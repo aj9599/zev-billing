@@ -473,6 +473,7 @@ export const de: Translations = {
   'dashboard.meterTypes.apartment': 'Wohnung',
   'dashboard.meterTypes.total': 'Gesamt',
   'dashboard.unknownUser': 'Unbekannter Benutzer',
+  'dashboard.noSolarToday': 'Heute noch keine Solarproduktion',
   'dashboard.chart.viewBalance': 'Bilanz',
   'dashboard.chart.viewConsumers': 'Verbraucher',
   'dashboard.chart.period1h': '1 Std.',

@@ -26,18 +26,7 @@ export default function ChargersHeader({
         flexWrap: 'wrap'
       }}>
         <div>
-          <h1 style={{
-            fontSize: isMobile ? '24px' : '32px',
-            fontWeight: '800',
-            marginBottom: '6px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '12px',
-            background: '#0d6073',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            backgroundClip: 'text'
-          }}>
+          <h1 className="page-title">
             <Car size={isMobile ? 24 : 32} style={{ color: '#0d6073' }} />
             {t('chargers.title')}
           </h1>
@@ -54,15 +43,14 @@ export default function ChargersHeader({
               alignItems: 'center',
               gap: '8px',
               padding: isMobile ? '8px 14px' : '10px 18px',
-              background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-              color: 'white',
-              border: 'none',
+              backgroundColor: 'white',
+              color: '#0d6073',
+              border: '1.5px solid #e5e7eb',
               borderRadius: '10px',
               fontSize: '14px',
               fontWeight: '600',
               cursor: 'pointer',
-              transition: 'all 0.2s',
-              boxShadow: '0 2px 6px rgba(16, 185, 129, 0.25)'
+              transition: 'all 0.2s'
             }}
           >
             <Download size={16} />

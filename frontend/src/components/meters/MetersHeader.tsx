@@ -30,18 +30,7 @@ export default function MetersHeader({
             flexWrap: 'wrap'
         }}>
             <div>
-                <h1 style={{
-                    fontSize: isMobile ? '24px' : '32px',
-                    fontWeight: '800',
-                    marginBottom: '6px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: isMobile ? '8px' : '12px',
-                    background: '#0d6073',
-                    WebkitBackgroundClip: 'text',
-                    WebkitTextFillColor: 'transparent',
-                    backgroundClip: 'text'
-                }}>
+                <h1 className="page-title">
                     <Zap size={isMobile ? 24 : 32} style={{ color: '#0d6073' }} />
                     {t('meters.title')}
                 </h1>
@@ -82,7 +71,7 @@ export default function MetersHeader({
                         gap: '8px',
                         padding: isMobile ? '8px 14px' : '8px 16px',
                         backgroundColor: 'white',
-                        color: '#10b981',
+                        color: '#0d6073',
                         border: '1px solid #e5e7eb',
                         borderRadius: '8px',
                         fontSize: '13px',

@@ -361,7 +361,6 @@ export default function Chargers() {
             borderRadius: '12px',
             padding: '16px 20px',
             boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
-            borderLeft: `4px solid ${stat.color}`,
             display: 'flex',
             alignItems: 'center',
             gap: '14px',

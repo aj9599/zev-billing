@@ -27,18 +27,7 @@ export default function UsersHeader({
       flexWrap: 'wrap'
     }}>
       <div>
-        <h1 style={{
-          fontSize: isMobile ? '24px' : '32px',
-          fontWeight: '800',
-          marginBottom: '6px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: isMobile ? '8px' : '12px',
-          background: '#0d6073',
-          WebkitBackgroundClip: 'text',
-          WebkitTextFillColor: 'transparent',
-          backgroundClip: 'text'
-        }}>
+        <h1 className="page-title">
           <UsersIcon size={isMobile ? 24 : 32} style={{ color: '#0d6073' }} />
           {t('users.title')}
         </h1>

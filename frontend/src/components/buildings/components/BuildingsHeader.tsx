@@ -24,18 +24,7 @@ export default function BuildingsHeader({
       flexWrap: 'wrap'
     }}>
       <div>
-        <h1 style={{
-          fontSize: isMobile ? '24px' : '36px',
-          fontWeight: '800',
-          marginBottom: '8px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: isMobile ? '8px' : '12px',
-          background: '#0d6073',
-          WebkitBackgroundClip: 'text',
-          WebkitTextFillColor: 'transparent',
-          backgroundClip: 'text'
-        }}>
+        <h1 className="page-title">
           <Building size={isMobile ? 28 : 36} style={{ color: '#0d6073' }} />
           {t('buildings.title')}
         </h1>

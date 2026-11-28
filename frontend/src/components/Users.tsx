@@ -288,8 +288,7 @@ function StatsCard({ icon: Icon, label, value, color }: {
       backgroundColor: 'white',
       padding: '16px',
       borderRadius: '12px',
-      boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
-      borderLeft: `4px solid ${color}`
+      boxShadow: '0 1px 3px rgba(0,0,0,0.08)'
     }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <div>

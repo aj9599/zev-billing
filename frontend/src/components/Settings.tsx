@@ -52,18 +52,7 @@ export default function Settings() {
     <div className="settings-container" style={{ width: '100%', maxWidth: '100%' }}>
       {/* Header */}
       <div className="settings-header app-fade-in" style={{ marginBottom: '30px' }}>
-        <h1 style={{
-          fontSize: '36px',
-          fontWeight: '800',
-          marginBottom: '8px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '12px',
-          background: '#0d6073',
-          WebkitBackgroundClip: 'text',
-          WebkitTextFillColor: 'transparent',
-          backgroundClip: 'text'
-        }}>
+        <h1 className="page-title">
           <SettingsIcon size={36} style={{ color: '#0d6073' }} />
           {t('settings.title')}
         </h1>

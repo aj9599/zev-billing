@@ -593,12 +593,7 @@ export default function Devices() {
       {/* Header */}
       <div className="app-fade-in" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: isMobile ? '20px' : '28px', gap: '15px', flexWrap: 'wrap' }}>
         <div>
-          <h1 style={{
-            fontSize: isMobile ? '24px' : '32px', fontWeight: 800, marginBottom: '6px',
-            display: 'flex', alignItems: 'center', gap: isMobile ? '8px' : '12px',
-            background: '#0d6073',
-            WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
-          }}>
+          <h1 className="page-title">
             <Power size={isMobile ? 24 : 32} style={{ color: '#0d6073' }} /> {t('devices.title')}
           </h1>
           <p style={{ color: '#6b7280', fontSize: isMobile ? '13px' : '15px', margin: 0 }}>{t('devices.subtitle')}</p>
@@ -1318,7 +1313,7 @@ function StatCard({ icon: Icon, label, value, color, sublabel }: {
   label: string; value: number | string; color: string; sublabel?: string;
 }) {
   return (
-    <div style={{ backgroundColor: 'white', padding: '16px', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.08)', borderLeft: `4px solid ${color}` }}>
+    <div style={{ backgroundColor: 'white', padding: '16px', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.08)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <div>
           <div style={{ fontSize: '12px', color: '#6b7280', fontWeight: 500, marginBottom: '4px' }}>{label}</div>
