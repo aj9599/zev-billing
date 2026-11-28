@@ -28,7 +28,7 @@ export default function ConfigStep2Dates({
         {t('billConfig.step2.titleNew')}
       </h3>
 
-      <div style={{ padding: '20px', backgroundColor: '#f8f9fa', borderRadius: '8px' }}>
+      <div style={{ padding: '20px', backgroundColor: 'var(--bs-gray-100)', borderRadius: '8px' }}>
         <label style={{ display: 'block', fontWeight: '600', marginBottom: '12px', fontSize: '15px' }}>
           {t('billConfig.step2.selectPeriod')}
         </label>
@@ -38,7 +38,7 @@ export default function ConfigStep2Dates({
               display: 'block',
               fontSize: '14px',
               marginBottom: '6px',
-              color: '#6c757d',
+              color: 'var(--bs-gray-600)',
               fontWeight: '500'
             }}>
               {t('billConfig.step2.startDate')}
@@ -50,7 +50,7 @@ export default function ConfigStep2Dates({
               style={{
                 width: '100%',
                 padding: '12px',
-                border: '1px solid #ced4da',
+                border: '1px solid var(--bs-gray-400)',
                 borderRadius: '6px',
                 fontSize: '15px'
               }}
@@ -61,7 +61,7 @@ export default function ConfigStep2Dates({
               display: 'block',
               fontSize: '14px',
               marginBottom: '6px',
-              color: '#6c757d',
+              color: 'var(--bs-gray-600)',
               fontWeight: '500'
             }}>
               {t('billConfig.step2.endDate')}
@@ -73,7 +73,7 @@ export default function ConfigStep2Dates({
               style={{
                 width: '100%',
                 padding: '12px',
-                border: '1px solid #ced4da',
+                border: '1px solid var(--bs-gray-400)',
                 borderRadius: '6px',
                 fontSize: '15px'
               }}
@@ -85,7 +85,7 @@ export default function ConfigStep2Dates({
           <div style={{
             marginTop: '16px',
             padding: '12px',
-            backgroundColor: 'white',
+            backgroundColor: 'var(--surface)',
             borderRadius: '6px',
             fontSize: '14px'
           }}>

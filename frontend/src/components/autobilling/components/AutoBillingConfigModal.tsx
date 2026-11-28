@@ -120,7 +120,7 @@ export default function AutoBillingConfigModal({
       animation: 'ab-modalFadeIn 0.2s ease-out'
     }}>
       <div style={{
-        backgroundColor: 'white',
+        backgroundColor: 'var(--surface)',
         borderRadius: '20px',
         maxWidth: '900px',
         width: '100%',
@@ -189,7 +189,7 @@ export default function AutoBillingConfigModal({
           backgroundColor: 'var(--gray-50)'
         }}>
           <div style={{
-            backgroundColor: 'white',
+            backgroundColor: 'var(--surface)',
             borderRadius: '12px',
             border: '1px solid var(--gray-200)',
             padding: '24px'
@@ -313,14 +313,14 @@ export default function AutoBillingConfigModal({
           display: 'flex',
           justifyContent: 'space-between',
           gap: '12px',
-          backgroundColor: 'white',
+          backgroundColor: 'var(--surface)',
           flexShrink: 0
         }}>
           <button
             onClick={onClose}
             style={{
               padding: '10px 20px',
-              backgroundColor: 'white',
+              backgroundColor: 'var(--surface)',
               color: 'var(--gray-700)',
               border: '1px solid var(--gray-200)',
               borderRadius: '10px',
@@ -330,7 +330,7 @@ export default function AutoBillingConfigModal({
               transition: 'all 0.2s'
             }}
             onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--gray-50)'}
-            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'white'}
+            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'var(--surface)'}
           >
             {t('common.cancel')}
           </button>
@@ -341,7 +341,7 @@ export default function AutoBillingConfigModal({
                 onClick={() => onStepChange(step - 1)}
                 style={{
                   padding: '10px 20px',
-                  backgroundColor: 'white',
+                  backgroundColor: 'var(--surface)',
                   color: 'var(--brand)',
                   border: '1px solid var(--brand)',
                   borderRadius: '10px',

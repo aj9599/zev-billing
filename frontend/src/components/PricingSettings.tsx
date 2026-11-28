@@ -22,7 +22,7 @@ const inputStyle = (isMobile: boolean): React.CSSProperties => ({
   fontSize: isMobile ? '16px' : '14px',
   transition: 'border-color 0.2s, box-shadow 0.2s',
   outline: 'none',
-  backgroundColor: 'white'
+  backgroundColor: 'var(--surface)'
 });
 
 const labelStyle: React.CSSProperties = {
@@ -42,7 +42,7 @@ function CustomCheckbox({ checked, onChange, label }: { checked: boolean; onChan
         style={{
           width: '20px', height: '20px', borderRadius: '6px',
           border: checked ? '2px solid var(--brand)' : '2px solid var(--gray-300)',
-          backgroundColor: checked ? 'var(--brand)' : 'white',
+          backgroundColor: checked ? 'var(--brand)' : 'var(--surface)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           transition: 'all 0.15s', cursor: 'pointer', flexShrink: 0
         }}
@@ -289,7 +289,7 @@ export default function PricingSettings() {
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : 'repeat(3, 1fr)', gap: '16px', marginBottom: '24px' }}>
           {[1, 2, 3].map(i => (
-            <div key={i} style={{ backgroundColor: 'white', borderRadius: '12px', padding: '20px', boxShadow: '0 1px 3px rgba(0,0,0,0.08)', animation: 'ps-shimmer 1.5s ease-in-out infinite', animationDelay: `${i * 0.15}s` }}>
+            <div key={i} style={{ backgroundColor: 'var(--surface)', borderRadius: '12px', padding: '20px', boxShadow: '0 1px 3px rgba(0,0,0,0.08)', animation: 'ps-shimmer 1.5s ease-in-out infinite', animationDelay: `${i * 0.15}s` }}>
               <div style={{ width: '60%', height: '14px', backgroundColor: 'var(--gray-100)', borderRadius: '6px', marginBottom: '10px' }} />
               <div style={{ width: '40%', height: '28px', backgroundColor: 'var(--gray-100)', borderRadius: '6px' }} />
             </div>
@@ -320,7 +320,7 @@ export default function PricingSettings() {
             style={{
               display: 'flex', alignItems: 'center', gap: '8px',
               padding: isMobile ? '8px 14px' : '10px 18px',
-              backgroundColor: 'white', color: 'var(--brand)',
+              backgroundColor: 'var(--surface)', color: 'var(--brand)',
               border: '1px solid var(--gray-200)', borderRadius: '10px',
               fontSize: '14px', fontWeight: '500', cursor: 'pointer',
               transition: 'all 0.2s',
@@ -358,7 +358,7 @@ export default function PricingSettings() {
       }}>
         {statsCards.map((stat, idx) => (
           <div key={idx} style={{
-            backgroundColor: 'white',
+            backgroundColor: 'var(--surface)',
             borderRadius: '12px',
             padding: '16px 20px',
             boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
@@ -405,7 +405,7 @@ export default function PricingSettings() {
       <div style={{ marginBottom: '16px' }}>
         <div style={{
           position: 'relative', maxWidth: '400px',
-          backgroundColor: 'white', borderRadius: '12px',
+          backgroundColor: 'var(--surface)', borderRadius: '12px',
           boxShadow: '0 1px 3px rgba(0,0,0,0.08)'
         }}>
           <Search size={18} style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--gray-400)' }} />
@@ -442,7 +442,7 @@ export default function PricingSettings() {
             transition: 'all 0.2s', whiteSpace: 'nowrap',
             ...(selectedBuildingId === null
               ? { background: 'var(--brand)', color: 'white', boxShadow: '0 2px 8px rgba(13, 96, 115,0.3)' }
-              : { backgroundColor: 'white', color: 'var(--gray-500)', boxShadow: '0 1px 3px rgba(0,0,0,0.04)', border: '1px solid var(--gray-200)' }
+              : { backgroundColor: 'var(--surface)', color: 'var(--gray-500)', boxShadow: '0 1px 3px rgba(0,0,0,0.04)', border: '1px solid var(--gray-200)' }
             )
           }}
         >
@@ -473,7 +473,7 @@ export default function PricingSettings() {
                 transition: 'all 0.2s', whiteSpace: 'nowrap',
                 ...(isActive
                   ? { background: 'var(--brand)', color: 'white', boxShadow: '0 2px 8px rgba(13, 96, 115,0.3)' }
-                  : { backgroundColor: 'white', color: 'var(--gray-500)', boxShadow: '0 1px 3px rgba(0,0,0,0.04)', border: '1px solid var(--gray-200)' }
+                  : { backgroundColor: 'var(--surface)', color: 'var(--gray-500)', boxShadow: '0 1px 3px rgba(0,0,0,0.04)', border: '1px solid var(--gray-200)' }
                 )
               }}
             >
@@ -496,7 +496,7 @@ export default function PricingSettings() {
       {/* Settings by Building */}
       {settingsByBuilding.length === 0 ? (
         <div style={{
-          backgroundColor: 'white', borderRadius: '16px', padding: '60px 20px',
+          backgroundColor: 'var(--surface)', borderRadius: '16px', padding: '60px 20px',
           textAlign: 'center', color: 'var(--gray-400)',
           boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
           animation: 'ps-fadeSlideIn 0.4s ease-out'
@@ -517,7 +517,7 @@ export default function PricingSettings() {
               <div
                 onClick={() => toggleBuildingExpand(building.id)}
                 style={{
-                  backgroundColor: 'white',
+                  backgroundColor: 'var(--surface)',
                   padding: '16px 20px',
                   borderRadius: isExpanded ? '14px 14px 0 0' : '14px',
                   cursor: 'pointer',
@@ -566,7 +566,7 @@ export default function PricingSettings() {
               {/* Expanded Settings */}
               {isExpanded && (
                 <div style={{
-                  backgroundColor: 'white',
+                  backgroundColor: 'var(--surface)',
                   borderRadius: '0 0 14px 14px',
                   border: '1px solid var(--gray-200)',
                   borderTop: 'none',
@@ -730,7 +730,7 @@ export default function PricingSettings() {
           justifyContent: 'center', zIndex: 2000, padding: '20px'
         }} onClick={(e) => { if (e.target === e.currentTarget) setShowInstructions(false); }}>
           <div style={{
-            backgroundColor: 'white', borderRadius: '20px', maxWidth: '700px',
+            backgroundColor: 'var(--surface)', borderRadius: '20px', maxWidth: '700px',
             maxHeight: '90vh', overflow: 'auto', width: '100%',
             boxShadow: '0 20px 60px rgba(0,0,0,0.2)',
             animation: 'ps-slideUp 0.25s ease-out'
@@ -739,7 +739,7 @@ export default function PricingSettings() {
             <div style={{
               padding: '24px 28px 20px', borderBottom: '1px solid var(--gray-100)',
               display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-              position: 'sticky', top: 0, backgroundColor: 'white', zIndex: 1, borderRadius: '20px 20px 0 0'
+              position: 'sticky', top: 0, backgroundColor: 'var(--surface)', zIndex: 1, borderRadius: '20px 20px 0 0'
             }}>
               <h2 style={{ fontSize: '20px', fontWeight: '700', color: 'var(--gray-800)', margin: 0 }}>
                 {t('pricing.instructions.title')}
@@ -765,8 +765,8 @@ export default function PricingSettings() {
                 <p style={{ margin: 0, fontSize: '14px' }}>{t('pricing.instructions.pricingDescription')}</p>
               </div>
 
-              <div style={{ backgroundColor: '#fefce8', padding: '16px', borderRadius: '12px', marginBottom: '16px', border: '1px solid var(--amber-200)' }}>
-                <h3 style={{ fontSize: '16px', fontWeight: '700', marginBottom: '8px', color: '#a16207' }}>
+              <div style={{ backgroundColor: 'var(--yellow-50)', padding: '16px', borderRadius: '12px', marginBottom: '16px', border: '1px solid var(--amber-200)' }}>
+                <h3 style={{ fontSize: '16px', fontWeight: '700', marginBottom: '8px', color: 'var(--yellow-700)' }}>
                   {t('pricing.zevVsVzev.title')}
                 </h3>
                 <div style={{ marginBottom: '12px' }}>
@@ -789,8 +789,8 @@ export default function PricingSettings() {
                 </div>
               </div>
 
-              <div style={{ backgroundColor: '#fefce8', padding: '16px', borderRadius: '12px', marginBottom: '16px', border: '1px solid var(--amber-200)' }}>
-                <h3 style={{ fontSize: '16px', fontWeight: '700', marginBottom: '8px', color: '#a16207' }}>
+              <div style={{ backgroundColor: 'var(--yellow-50)', padding: '16px', borderRadius: '12px', marginBottom: '16px', border: '1px solid var(--amber-200)' }}>
+                <h3 style={{ fontSize: '16px', fontWeight: '700', marginBottom: '8px', color: 'var(--yellow-700)' }}>
                   {t('pricing.instructions.howPricingWorks')}
                 </h3>
                 <ul style={{ marginLeft: '20px', fontSize: '14px' }}>
@@ -840,7 +840,7 @@ export default function PricingSettings() {
             </div>
 
             {/* Instructions Footer */}
-            <div style={{ padding: '16px 28px 24px', borderTop: '1px solid var(--gray-100)', position: 'sticky', bottom: 0, backgroundColor: 'white', borderRadius: '0 0 20px 20px' }}>
+            <div style={{ padding: '16px 28px 24px', borderTop: '1px solid var(--gray-100)', position: 'sticky', bottom: 0, backgroundColor: 'var(--surface)', borderRadius: '0 0 20px 20px' }}>
               <button onClick={() => setShowInstructions(false)} style={{
                 width: '100%', padding: '12px',
                 background: 'var(--brand)',
@@ -863,7 +863,7 @@ export default function PricingSettings() {
           zIndex: 1000, padding: '15px'
         }} onClick={(e) => { if (e.target === e.currentTarget) { setShowModal(false); setEditingSetting(null); } }}>
           <div style={{
-            backgroundColor: 'white', borderRadius: '20px',
+            backgroundColor: 'var(--surface)', borderRadius: '20px',
             width: '90%', maxWidth: '600px', maxHeight: '90vh',
             display: 'flex', flexDirection: 'column',
             boxShadow: '0 20px 60px rgba(0,0,0,0.2)',
@@ -907,7 +907,7 @@ export default function PricingSettings() {
             <div style={{ padding: '24px 28px', overflowY: 'auto', flex: 1, backgroundColor: 'var(--gray-50)' }}>
               <form id="pricing-form" onSubmit={handleSubmit}>
                 {/* Building Selection */}
-                <div style={{ backgroundColor: 'white', borderRadius: '12px', padding: '18px', border: '1px solid var(--gray-200)', marginBottom: '16px' }}>
+                <div style={{ backgroundColor: 'var(--surface)', borderRadius: '12px', padding: '18px', border: '1px solid var(--gray-200)', marginBottom: '16px' }}>
                   <label style={labelStyle}>{t('users.building')} *</label>
                   <select
                     required
@@ -947,7 +947,7 @@ export default function PricingSettings() {
                 </div>
 
                 {/* Power Prices */}
-                <div style={{ backgroundColor: 'white', borderRadius: '12px', padding: '18px', border: '1px solid var(--gray-200)', marginBottom: '16px' }}>
+                <div style={{ backgroundColor: 'var(--surface)', borderRadius: '12px', padding: '18px', border: '1px solid var(--gray-200)', marginBottom: '16px' }}>
                   <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--gray-500)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <Zap size={14} color="#3b82f6" /> {t('pricing.powerPricesSection')}
                   </div>
@@ -1023,7 +1023,7 @@ export default function PricingSettings() {
                 </div>
 
                 {/* Charging Prices */}
-                <div style={{ backgroundColor: 'white', borderRadius: '12px', padding: '18px', border: '1px solid var(--gray-200)', marginBottom: '16px' }}>
+                <div style={{ backgroundColor: 'var(--surface)', borderRadius: '12px', padding: '18px', border: '1px solid var(--gray-200)', marginBottom: '16px' }}>
                   <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--gray-500)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <Car size={14} color="#f59e0b" /> {t('pricing.chargingPricesSection')}
                   </div>
@@ -1046,7 +1046,7 @@ export default function PricingSettings() {
                 </div>
 
                 {/* VAT / MwSt. */}
-                <div style={{ backgroundColor: 'white', borderRadius: '12px', padding: '18px', border: '1px solid var(--gray-200)', marginBottom: '16px' }}>
+                <div style={{ backgroundColor: 'var(--surface)', borderRadius: '12px', padding: '18px', border: '1px solid var(--gray-200)', marginBottom: '16px' }}>
                   <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--gray-500)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                     <Percent size={14} color="#10b981" /> {t('pricing.vatSection')}
                   </div>
@@ -1073,7 +1073,7 @@ export default function PricingSettings() {
                 </div>
 
                 {/* Validity */}
-                <div style={{ backgroundColor: 'white', borderRadius: '12px', padding: '18px', border: '1px solid var(--gray-200)', marginBottom: '16px' }}>
+                <div style={{ backgroundColor: 'var(--surface)', borderRadius: '12px', padding: '18px', border: '1px solid var(--gray-200)', marginBottom: '16px' }}>
                   <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--gray-500)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '14px' }}>
                     {t('pricing.validPeriod')}
                   </div>
@@ -1096,7 +1096,7 @@ export default function PricingSettings() {
                 </div>
 
                 {/* Options */}
-                <div style={{ backgroundColor: 'white', borderRadius: '12px', padding: '18px', border: '1px solid var(--gray-200)' }}>
+                <div style={{ backgroundColor: 'var(--surface)', borderRadius: '12px', padding: '18px', border: '1px solid var(--gray-200)' }}>
                   <CustomCheckbox
                     checked={formData.is_active ?? true}
                     onChange={(v) => setFormData({ ...formData, is_active: v })}
@@ -1128,12 +1128,12 @@ export default function PricingSettings() {
               display: 'flex', gap: '12px', flexShrink: 0
             }}>
               <button type="button" onClick={() => { setShowModal(false); setEditingSetting(null); }} style={{
-                flex: 1, padding: '12px', backgroundColor: 'white', color: 'var(--gray-500)',
+                flex: 1, padding: '12px', backgroundColor: 'var(--surface)', color: 'var(--gray-500)',
                 border: '1px solid var(--gray-200)', borderRadius: '10px',
                 fontSize: '14px', fontWeight: '600', cursor: 'pointer', transition: 'all 0.15s'
               }}
                 onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--gray-50)'; e.currentTarget.style.borderColor = 'var(--gray-300)'; }}
-                onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'white'; e.currentTarget.style.borderColor = 'var(--gray-200)'; }}
+                onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'var(--surface)'; e.currentTarget.style.borderColor = 'var(--gray-200)'; }}
               >
                 {t('common.cancel')}
               </button>

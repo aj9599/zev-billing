@@ -166,7 +166,7 @@ export default function ChargerDetailModal({
             padding: '20px'
         }}>
             <div ref={panelRef} style={{
-                backgroundColor: 'white',
+                backgroundColor: 'var(--surface)',
                 borderRadius: '24px',
                 padding: '28px',
                 maxWidth: '520px',
@@ -231,7 +231,7 @@ export default function ChargerDetailModal({
                     display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '20px'
                 }}>
                     <div style={{
-                        padding: '14px', backgroundColor: 'var(--sky-50)', borderRadius: '14px', border: '1px solid #bae6fd'
+                        padding: '14px', backgroundColor: 'var(--sky-50)', borderRadius: '14px', border: '1px solid var(--sky-200)'
                     }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
                             <Battery size={14} color="#0284c7" />
@@ -246,7 +246,7 @@ export default function ChargerDetailModal({
                     </div>
                     <div style={{
                         padding: '14px', backgroundColor: isCharging ? 'var(--green-50)' : 'var(--slate-50)',
-                        borderRadius: '14px', border: `1px solid ${isCharging ? '#86efac' : 'var(--slate-200)'}`
+                        borderRadius: '14px', border: `1px solid ${isCharging ? 'var(--green-300)' : 'var(--slate-200)'}`
                     }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
                             <TrendingUp size={14} color={isCharging ? '#16a34a' : '#64748b'} />
@@ -261,7 +261,7 @@ export default function ChargerDetailModal({
                     </div>
                     {currentPowerKW > 0 && (
                         <div style={{
-                            padding: '14px', backgroundColor: 'var(--green-50)', borderRadius: '14px', border: '1px solid #86efac'
+                            padding: '14px', backgroundColor: 'var(--green-50)', borderRadius: '14px', border: '1px solid var(--green-300)'
                         }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
                                 <Zap size={14} color="#16a34a" />
@@ -290,7 +290,7 @@ export default function ChargerDetailModal({
                             </span>
                         </div>
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
-                            <div style={{ padding: '12px', backgroundColor: 'rgba(255,255,255,0.7)', borderRadius: '12px', border: '1px solid #fcd34d' }}>
+                            <div style={{ padding: '12px', backgroundColor: 'rgba(255,255,255,0.7)', borderRadius: '12px', border: '1px solid var(--amber-300)' }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '5px', marginBottom: '4px' }}>
                                     <Sun size={13} color="#f59e0b" />
                                     <span style={{ fontSize: '11px', fontWeight: '700', color: 'var(--amber-700)', textTransform: 'uppercase' }}>{t('chargers.session.solar')}</span>
@@ -316,7 +316,7 @@ export default function ChargerDetailModal({
                 {liveSession && sessionEnergy > 0 && (
                     <div style={{
                         padding: '14px', backgroundColor: '#faf5ff', borderRadius: '14px',
-                        border: '1px solid #e9d5ff', marginBottom: '20px'
+                        border: '1px solid var(--purple-200)', marginBottom: '20px'
                     }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '10px' }}>
                             <Activity size={14} color="#7c3aed" />
@@ -395,7 +395,7 @@ export default function ChargerDetailModal({
                                 <div style={{ padding: '10px', backgroundColor: 'rgba(255,255,255,0.9)', borderRadius: '10px', border: '1px solid rgba(229,231,235,0.6)' }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '4px' }}>
                                         <Calendar size={12} color="#10b981" />
-                                        <span style={{ fontSize: '10px', fontWeight: '700', color: '#047857', textTransform: 'uppercase' }}>
+                                        <span style={{ fontSize: '10px', fontWeight: '700', color: 'var(--emerald-700)', textTransform: 'uppercase' }}>
                                             {t('chargers.stats.thisMonth')}
                                         </span>
                                     </div>

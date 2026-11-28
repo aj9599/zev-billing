@@ -73,7 +73,7 @@ export const UpdateInfoCard = ({ updateInfo, showUpdateCard, onClose }: UpdateIn
               <div style={{ 
                 marginTop: '12px',
                 padding: '12px',
-                backgroundColor: 'white',
+                backgroundColor: 'var(--surface)',
                 borderRadius: '8px',
                 fontFamily: 'monospace',
                 fontSize: '12px',

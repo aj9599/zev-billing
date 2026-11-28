@@ -28,7 +28,7 @@ export default function SharedMeterBuildingGroup({
       <div
         onClick={() => setIsExpanded(!isExpanded)}
         style={{
-          backgroundColor: 'white',
+          backgroundColor: 'var(--surface)',
           padding: '16px 20px',
           borderRadius: isExpanded ? '14px 14px 0 0' : '14px',
           cursor: 'pointer',
@@ -94,7 +94,7 @@ export default function SharedMeterBuildingGroup({
       {/* Building Content */}
       {isExpanded && (
         <div style={{
-          backgroundColor: 'white',
+          backgroundColor: 'var(--surface)',
           borderRadius: '0 0 14px 14px',
           border: '1px solid var(--gray-200)',
           borderTop: 'none',

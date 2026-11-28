@@ -200,7 +200,7 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
       justifyContent: 'center', zIndex: 2500, padding: '20px'
     }}>
       <div style={{
-        backgroundColor: 'white', borderRadius: '16px', padding: '32px',
+        backgroundColor: 'var(--surface)', borderRadius: '16px', padding: '32px',
         maxWidth: '700px', width: '100%', boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)',
         maxHeight: '90vh', overflow: 'auto'
       }}>
@@ -447,7 +447,7 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
                         border: `2px solid ${isSelected ? type.color : 'var(--gray-200)'}`,
                         borderRadius: '12px',
                         cursor: 'pointer',
-                        backgroundColor: isSelected ? `${type.color}15` : 'white',
+                        backgroundColor: isSelected ? `${type.color}15` : 'var(--surface)',
                         transition: 'all 0.2s',
                         display: 'flex',
                         alignItems: 'center',
@@ -594,7 +594,7 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
 
             {newConnectionType === 'mqtt' && (
               <div style={{
-                backgroundColor: '#f3e8ff', padding: '16px', borderRadius: '12px',
+                backgroundColor: 'var(--purple-100)', padding: '16px', borderRadius: '12px',
                 border: '2px solid var(--violet-500)'
               }}>
                 <div style={{ marginBottom: '12px' }}>

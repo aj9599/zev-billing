@@ -210,7 +210,7 @@ export default function AdminLogs() {
                 onClick={() => setLogMode(mode)}
                 style={{
                   padding: '8px 16px',
-                  backgroundColor: isActive ? 'var(--blue-500)' : 'white',
+                  backgroundColor: isActive ? 'var(--blue-500)' : 'var(--surface)',
                   color: isActive ? 'white' : 'var(--gray-500)',
                   border: isActive ? '2px solid var(--blue-500)' : '2px solid var(--gray-200)',
                   borderRadius: '8px',
@@ -251,7 +251,7 @@ export default function AdminLogs() {
                 padding: '6px 12px',
                 border: isActive ? `2px solid ${opt.color}` : '2px solid var(--gray-200)',
                 borderRadius: '20px',
-                backgroundColor: isActive ? opt.color + '14' : 'white',
+                backgroundColor: isActive ? opt.color + '14' : 'var(--surface)',
                 color: isActive ? opt.color : 'var(--gray-500)',
                 fontSize: '13px',
                 fontWeight: isActive ? '600' : '400',

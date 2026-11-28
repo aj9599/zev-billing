@@ -6,7 +6,7 @@ export default function AutoBillingEmptyState() {
 
   return (
     <div style={{
-      backgroundColor: 'white',
+      backgroundColor: 'var(--surface)',
       borderRadius: '14px',
       boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
       border: '1px solid var(--gray-200)',

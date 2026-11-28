@@ -31,7 +31,7 @@ export default function BuildingFilterCards({
     <>
       {/* Search bar - card style */}
       <div style={{
-        backgroundColor: 'white',
+        backgroundColor: 'var(--surface)',
         padding: isMobile ? '12px' : '12px 16px',
         borderRadius: '12px',
         boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
@@ -89,7 +89,7 @@ export default function BuildingFilterCards({
             alignItems: 'center',
             gap: '6px',
             padding: isMobile ? '6px 12px' : '8px 16px',
-            backgroundColor: selectedBuildingId === 'all' ? 'var(--brand)' : 'white',
+            backgroundColor: selectedBuildingId === 'all' ? 'var(--brand)' : 'var(--surface)',
             color: selectedBuildingId === 'all' ? 'white' : 'var(--gray-700)',
             borderRadius: '20px',
             border: selectedBuildingId === 'all' ? '1px solid var(--brand)' : '1px solid var(--gray-200)',
@@ -126,7 +126,7 @@ export default function BuildingFilterCards({
                 alignItems: 'center',
                 gap: '6px',
                 padding: isMobile ? '6px 12px' : '8px 16px',
-                backgroundColor: isSelected ? 'var(--brand)' : 'white',
+                backgroundColor: isSelected ? 'var(--brand)' : 'var(--surface)',
                 color: isSelected ? 'white' : 'var(--gray-700)',
                 borderRadius: '20px',
                 border: isSelected ? '1px solid var(--brand)' : '1px solid var(--gray-200)',

@@ -36,7 +36,7 @@ export default function BuildingSelector({
         onClick={() => onSelect(null)}
         style={{
           padding: '8px 18px',
-          background: isSelected(null) ? 'var(--brand)' : 'white',
+          background: isSelected(null) ? 'var(--brand)' : 'var(--surface)',
           color: isSelected(null) ? 'white' : 'var(--gray-700)',
           borderRadius: '20px',
           border: isSelected(null) ? 'none' : '1px solid var(--gray-200)',
@@ -71,7 +71,7 @@ export default function BuildingSelector({
           onClick={() => onSelect(building.id)}
           style={{
             padding: '8px 18px',
-            background: isSelected(building.id) ? 'var(--brand)' : 'white',
+            background: isSelected(building.id) ? 'var(--brand)' : 'var(--surface)',
             color: isSelected(building.id) ? 'white' : 'var(--gray-700)',
             borderRadius: '20px',
             border: isSelected(building.id) ? 'none' : '1px solid var(--gray-200)',

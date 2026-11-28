@@ -22,7 +22,7 @@ export default function BuildingFilter({
     padding: isMobile ? '8px 14px' : '8px 18px',
     borderRadius: '20px',
     border: isActive ? '1.5px solid #0d6073' : '1.5px solid #e5e7eb',
-    backgroundColor: isActive ? '#0d6073' : 'white',
+    backgroundColor: isActive ? '#0d6073' : 'var(--surface)',
     color: isActive ? 'white' : '#6b7280',
     fontSize: '13px',
     fontWeight: '600',

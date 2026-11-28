@@ -6,6 +6,7 @@ import type { LicenseStatus } from '../types';
 import { useTranslation } from '../i18n';
 import { pollWhileVisible } from '../utils/polling';
 import Logo from './Logo';
+import ThemeToggle from './ThemeToggle';
 
 interface LayoutProps {
   onLogout: () => void;
@@ -320,15 +321,15 @@ export default function Layout({ onLogout }: LayoutProps) {
           </div>
         </nav>
 
-        {/* Language Switcher */}
+        {/* Language switcher and theme toggle */}
+        <div style={{ display: 'flex', gap: '8px', marginBottom: '12px', flexShrink: 0 }}>
         <div style={{ 
+          flex: 1,
           display: 'flex', 
           gap: '8px', 
           padding: '8px', 
           backgroundColor: '#0d4552',
           borderRadius: '8px',
-          marginBottom: '12px',
-          flexShrink: 0
         }}>
           <button
             onClick={() => setLanguage('en')}
@@ -365,6 +366,8 @@ export default function Layout({ onLogout }: LayoutProps) {
             DE
           </button>
         </div>
+        <ThemeToggle onDark size={50} />
+        </div>
 
         <button
           onClick={handleLogout}
@@ -394,7 +397,7 @@ export default function Layout({ onLogout }: LayoutProps) {
         marginLeft: '250px',
         flex: 1,
         padding: '30px',
-        backgroundColor: '#f5f5f5',
+        backgroundColor: 'var(--bg)',
         minHeight: '100vh',
         width: 'calc(100% - 250px)',
         boxSizing: 'border-box'

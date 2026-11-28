@@ -97,7 +97,7 @@ export default function EmailSettings() {
 
       {/* Email Notifications Card */}
       <div className="app-fade-in" style={{
-        backgroundColor: 'white',
+        backgroundColor: 'var(--surface)',
         borderRadius: '14px',
         border: '1px solid var(--gray-200)',
         boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
@@ -419,7 +419,7 @@ export default function EmailSettings() {
               disabled={emailTestLoading || !emailForm.smtp_host}
               style={{
                 padding: '10px 20px',
-                background: 'white', color: 'var(--brand)',
+                background: 'var(--surface)', color: 'var(--brand)',
                 border: '1px solid var(--brand)', borderRadius: '8px',
                 fontSize: '13px', fontWeight: '600', cursor: (emailTestLoading || !emailForm.smtp_host) ? 'not-allowed' : 'pointer',
                 opacity: (emailTestLoading || !emailForm.smtp_host) ? 0.5 : 1,
@@ -434,7 +434,7 @@ export default function EmailSettings() {
               disabled={emailHealthTestLoading || !emailForm.smtp_host}
               style={{
                 padding: '10px 20px',
-                background: 'white', color: 'var(--emerald-500)',
+                background: 'var(--surface)', color: 'var(--emerald-500)',
                 border: '1px solid var(--emerald-500)', borderRadius: '8px',
                 fontSize: '13px', fontWeight: '600', cursor: (emailHealthTestLoading || !emailForm.smtp_host) ? 'not-allowed' : 'pointer',
                 opacity: (emailHealthTestLoading || !emailForm.smtp_host) ? 0.5 : 1,

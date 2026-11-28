@@ -71,7 +71,7 @@ export default function CustomItemFormModal({
       animation: 'ci-fadeIn 0.2s ease-out'
     }}>
       <div style={{
-        backgroundColor: 'white',
+        backgroundColor: 'var(--surface)',
         borderRadius: '20px',
         maxWidth: '600px',
         width: '100%',
@@ -139,7 +139,7 @@ export default function CustomItemFormModal({
           <form id="custom-item-form" onSubmit={handleSubmit}>
             {/* Building Selection */}
             <div style={{
-              backgroundColor: 'white',
+              backgroundColor: 'var(--surface)',
               borderRadius: '12px',
               border: '1px solid var(--gray-200)',
               padding: '16px',
@@ -171,7 +171,7 @@ export default function CustomItemFormModal({
                   fontSize: '14px',
                   outline: 'none',
                   transition: 'border-color 0.2s',
-                  backgroundColor: 'white',
+                  backgroundColor: 'var(--surface)',
                   cursor: 'pointer'
                 }}
                 onFocus={(e) => !errors.building_id && (e.target.style.borderColor = 'var(--brand)')}
@@ -201,7 +201,7 @@ export default function CustomItemFormModal({
 
             {/* Description */}
             <div style={{
-              backgroundColor: 'white',
+              backgroundColor: 'var(--surface)',
               borderRadius: '12px',
               border: '1px solid var(--gray-200)',
               padding: '16px',
@@ -236,7 +236,7 @@ export default function CustomItemFormModal({
                   fontSize: '14px',
                   outline: 'none',
                   transition: 'border-color 0.2s',
-                  backgroundColor: 'white'
+                  backgroundColor: 'var(--surface)'
                 }}
                 onFocus={(e) => !errors.description && (e.target.style.borderColor = 'var(--brand)')}
                 onBlur={(e) => !errors.description && (e.target.style.borderColor = 'var(--gray-200)')}
@@ -258,7 +258,7 @@ export default function CustomItemFormModal({
 
             {/* Amount and Category */}
             <div style={{
-              backgroundColor: 'white',
+              backgroundColor: 'var(--surface)',
               borderRadius: '12px',
               border: '1px solid var(--gray-200)',
               padding: '16px',
@@ -297,7 +297,7 @@ export default function CustomItemFormModal({
                       fontSize: '14px',
                       outline: 'none',
                       transition: 'border-color 0.2s',
-                      backgroundColor: 'white'
+                      backgroundColor: 'var(--surface)'
                     }}
                     onFocus={(e) => !errors.amount && (e.target.style.borderColor = 'var(--brand)')}
                     onBlur={(e) => !errors.amount && (e.target.style.borderColor = 'var(--gray-200)')}
@@ -340,7 +340,7 @@ export default function CustomItemFormModal({
                       borderRadius: '8px',
                       fontSize: '14px',
                       cursor: 'pointer',
-                      backgroundColor: 'white',
+                      backgroundColor: 'var(--surface)',
                       transition: 'border-color 0.2s'
                     }}
                     onFocus={(e) => e.target.style.borderColor = 'var(--brand)'}
@@ -357,7 +357,7 @@ export default function CustomItemFormModal({
 
             {/* Frequency */}
             <div style={{
-              backgroundColor: 'white',
+              backgroundColor: 'var(--surface)',
               borderRadius: '12px',
               border: '1px solid var(--gray-200)',
               padding: '16px',
@@ -385,7 +385,7 @@ export default function CustomItemFormModal({
                   borderRadius: '8px',
                   fontSize: '14px',
                   cursor: 'pointer',
-                  backgroundColor: 'white',
+                  backgroundColor: 'var(--surface)',
                   transition: 'border-color 0.2s'
                 }}
                 onFocus={(e) => e.target.style.borderColor = 'var(--brand)'}
@@ -406,7 +406,7 @@ export default function CustomItemFormModal({
 
             {/* Active Status */}
             <div style={{
-              backgroundColor: 'white',
+              backgroundColor: 'var(--surface)',
               borderRadius: '12px',
               border: '1px solid var(--gray-200)',
               padding: '16px'
@@ -443,7 +443,7 @@ export default function CustomItemFormModal({
           display: 'flex',
           gap: '10px',
           flexShrink: 0,
-          backgroundColor: 'white'
+          backgroundColor: 'var(--surface)'
         }}>
           <button
             type="button"
@@ -452,7 +452,7 @@ export default function CustomItemFormModal({
             style={{
               flex: 1,
               padding: '10px',
-              backgroundColor: 'white',
+              backgroundColor: 'var(--surface)',
               color: 'var(--gray-700)',
               border: '1px solid var(--gray-200)',
               borderRadius: '10px',
@@ -463,7 +463,7 @@ export default function CustomItemFormModal({
               opacity: saving ? 0.6 : 1
             }}
             onMouseEnter={(e) => !saving && (e.currentTarget.style.backgroundColor = 'var(--gray-50)')}
-            onMouseLeave={(e) => !saving && (e.currentTarget.style.backgroundColor = 'white')}
+            onMouseLeave={(e) => !saving && (e.currentTarget.style.backgroundColor = 'var(--surface)')}
           >
             {t('common.cancel')}
           </button>

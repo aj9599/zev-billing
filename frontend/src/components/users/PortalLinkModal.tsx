@@ -60,9 +60,9 @@ export default function PortalLinkModal({ userId, userName, onClose, t }: Props)
 
   const content = (
     <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 2000, padding: 16, backdropFilter: 'blur(4px)' }}>
-      <div onClick={(e) => e.stopPropagation()} style={{ background: 'white', borderRadius: 16, width: '100%', maxWidth: 480, boxShadow: '0 20px 60px rgba(0,0,0,0.2)', overflow: 'hidden' }}>
+      <div onClick={(e) => e.stopPropagation()} style={{ background: 'var(--surface)', borderRadius: 16, width: '100%', maxWidth: 480, boxShadow: '0 20px 60px rgba(0,0,0,0.2)', overflow: 'hidden' }}>
         {/* Header */}
-        <div style={{ padding: '18px 22px', borderBottom: '1px solid #f0f0f0', display: 'flex', alignItems: 'center', gap: 12 }}>
+        <div style={{ padding: '18px 22px', borderBottom: '1px solid var(--neutral-150)', display: 'flex', alignItems: 'center', gap: 12 }}>
           <div style={{ width: 36, height: 36, borderRadius: 10, background: 'linear-gradient(135deg, var(--brand), var(--brand-strong))', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <KeyRound size={18} color="white" />
           </div>
@@ -100,10 +100,10 @@ export default function PortalLinkModal({ userId, userName, onClose, t }: Props)
                 </button>
               </div>
               <div style={{ display: 'flex', gap: 10 }}>
-                <button onClick={generate} disabled={busy} style={{ flex: 1, padding: '9px', borderRadius: 9, border: '1px solid var(--gray-200)', background: 'white', color: 'var(--gray-700)', fontSize: 13, fontWeight: 600, cursor: busy ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}>
+                <button onClick={generate} disabled={busy} style={{ flex: 1, padding: '9px', borderRadius: 9, border: '1px solid var(--gray-200)', background: 'var(--surface)', color: 'var(--gray-700)', fontSize: 13, fontWeight: 600, cursor: busy ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}>
                   <RefreshCw size={14} /> {t('portal.admin.regenerate')}
                 </button>
-                <button onClick={revoke} disabled={busy} style={{ flex: 1, padding: '9px', borderRadius: 9, border: '1px solid var(--red-200)', background: 'white', color: 'var(--red-600)', fontSize: 13, fontWeight: 600, cursor: busy ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}>
+                <button onClick={revoke} disabled={busy} style={{ flex: 1, padding: '9px', borderRadius: 9, border: '1px solid var(--red-200)', background: 'var(--surface)', color: 'var(--red-600)', fontSize: 13, fontWeight: 600, cursor: busy ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7 }}>
                   <Ban size={14} /> {t('portal.admin.revoke')}
                 </button>
               </div>

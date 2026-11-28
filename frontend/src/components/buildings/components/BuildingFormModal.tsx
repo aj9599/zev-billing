@@ -77,8 +77,8 @@ export default function BuildingFormModal({
           justifyContent: 'space-between',
           alignItems: 'center',
           padding: isMobile ? '16px 20px' : '20px 30px',
-          backgroundColor: 'white',
-          borderBottom: '1px solid #f0f0f0'
+          backgroundColor: 'var(--surface)',
+          borderBottom: '1px solid var(--neutral-150)'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <div style={{
@@ -147,7 +147,7 @@ export default function BuildingFormModal({
             <div style={{
               marginBottom: '20px',
               padding: '14px 16px',
-              backgroundColor: 'white',
+              backgroundColor: 'var(--surface)',
               borderRadius: '10px',
               border: '1px solid var(--gray-200)'
             }}>
@@ -192,7 +192,7 @@ export default function BuildingFormModal({
               <div style={{
                 marginBottom: '20px',
                 padding: '16px',
-                backgroundColor: 'white',
+                backgroundColor: 'var(--surface)',
                 borderRadius: '10px',
                 border: '1px solid var(--gray-200)'
               }}>
@@ -264,7 +264,7 @@ export default function BuildingFormModal({
                 <div style={{
                   marginBottom: '20px',
                   padding: '16px',
-                  backgroundColor: 'white',
+                  backgroundColor: 'var(--surface)',
                   borderRadius: '10px',
                   border: '1px solid var(--gray-200)'
                 }}>
@@ -316,7 +316,7 @@ export default function BuildingFormModal({
                 <div style={{
                   marginBottom: '20px',
                   padding: '14px 16px',
-                  backgroundColor: 'white',
+                  backgroundColor: 'var(--surface)',
                   borderRadius: '10px',
                   border: '1px solid var(--gray-200)'
                 }}>
@@ -395,7 +395,7 @@ export default function BuildingFormModal({
             <div style={{
               marginBottom: '0',
               padding: '16px',
-              backgroundColor: 'white',
+              backgroundColor: 'var(--surface)',
               borderRadius: '10px',
               border: '1px solid var(--gray-200)'
             }}>
@@ -426,8 +426,8 @@ export default function BuildingFormModal({
           flexDirection: isMobile ? 'column' : 'row',
           gap: '10px',
           padding: isMobile ? '16px 20px' : '16px 30px',
-          backgroundColor: 'white',
-          borderTop: '1px solid #f0f0f0'
+          backgroundColor: 'var(--surface)',
+          borderTop: '1px solid var(--neutral-150)'
         }}>
           <button
             type="submit"
@@ -456,7 +456,7 @@ export default function BuildingFormModal({
             style={{
               flex: isMobile ? 1 : 'none',
               padding: '12px 24px',
-              backgroundColor: 'white',
+              backgroundColor: 'var(--surface)',
               color: 'var(--gray-500)',
               border: '1px solid var(--gray-200)',
               borderRadius: '10px',
@@ -466,7 +466,7 @@ export default function BuildingFormModal({
               transition: 'all 0.2s'
             }}
             onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--gray-50)'; e.currentTarget.style.borderColor = 'var(--gray-300)'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'white'; e.currentTarget.style.borderColor = 'var(--gray-200)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'var(--surface)'; e.currentTarget.style.borderColor = 'var(--gray-200)'; }}
           >
             {t('common.cancel')}
           </button>
@@ -494,7 +494,7 @@ const inputStyle = (isMobile: boolean): React.CSSProperties => ({
   borderRadius: '8px',
   fontSize: isMobile ? '16px' : '14px',
   color: '#1f2937',
-  backgroundColor: 'white',
+  backgroundColor: 'var(--surface)',
   transition: 'border-color 0.2s, box-shadow 0.2s',
   outline: 'none'
 });

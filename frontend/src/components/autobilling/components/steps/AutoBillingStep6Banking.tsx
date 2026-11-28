@@ -39,7 +39,7 @@ export default function AutoBillingStep6Banking({
         {t('billConfig.step5.bankingInfo')}
       </h3>
 
-      <p style={{ color: '#6c757d', marginBottom: '24px', fontSize: '14px' }}>
+      <p style={{ color: 'var(--bs-gray-600)', marginBottom: '24px', fontSize: '14px' }}>
         {t('autoBilling.bankingDescription')}
       </p>
 
@@ -57,7 +57,7 @@ export default function AutoBillingStep6Banking({
             style={{
               width: '100%',
               padding: '10px',
-              border: '1px solid #ced4da',
+              border: '1px solid var(--bs-gray-400)',
               borderRadius: '6px',
               fontSize: '15px'
             }}
@@ -77,14 +77,14 @@ export default function AutoBillingStep6Banking({
             style={{
               width: '100%',
               padding: '10px',
-              border: '1px solid #ced4da',
+              border: '1px solid var(--bs-gray-400)',
               borderRadius: '6px',
               fontSize: '15px',
               fontFamily: 'monospace',
               letterSpacing: '1px'
             }}
           />
-          <small style={{ fontSize: '12px', color: '#666' }}>
+          <small style={{ fontSize: '12px', color: 'var(--neutral-600)' }}>
             {t('autoBilling.ibanFormat')}
           </small>
         </div>
@@ -102,7 +102,7 @@ export default function AutoBillingStep6Banking({
             style={{
               width: '100%',
               padding: '10px',
-              border: '1px solid #ced4da',
+              border: '1px solid var(--bs-gray-400)',
               borderRadius: '6px',
               fontSize: '15px'
             }}
@@ -119,8 +119,8 @@ export default function AutoBillingStep6Banking({
         border: '1px solid #4caf50'
       }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-          <Landmark size={20} style={{ color: '#1b5e20', flexShrink: 0, marginTop: '2px' }} />
-          <div style={{ fontSize: '14px', color: '#1b5e20' }}>
+          <Landmark size={20} style={{ color: 'var(--green-900)', flexShrink: 0, marginTop: '2px' }} />
+          <div style={{ fontSize: '14px', color: 'var(--green-900)' }}>
             <strong style={{ display: 'block', marginBottom: '4px' }}>
               {t('autoBilling.qrBillInfo.title')}
             </strong>
@@ -136,15 +136,15 @@ export default function AutoBillingStep6Banking({
         <div style={{
           marginTop: '16px',
           padding: '12px 16px',
-          backgroundColor: '#fff3cd',
+          backgroundColor: 'var(--warn-bg)',
           borderRadius: '6px',
-          border: '1px solid #ffc107',
+          border: '1px solid var(--warn-line)',
           display: 'flex',
           alignItems: 'center',
           gap: '10px'
         }}>
-          <AlertTriangle size={16} style={{ color: '#856404', flexShrink: 0 }} />
-          <span style={{ fontSize: '14px', color: '#856404' }}>
+          <AlertTriangle size={16} style={{ color: 'var(--warn-text)', flexShrink: 0 }} />
+          <span style={{ fontSize: '14px', color: 'var(--warn-text)' }}>
             {t('autoBilling.ibanRequired')}
           </span>
         </div>

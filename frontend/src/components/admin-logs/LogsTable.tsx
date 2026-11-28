@@ -46,7 +46,7 @@ export const LogsTable = ({ logs, loading, filter = 'all' }: LogsTableProps) => 
 
   return (
     <div className="desktop-table" style={{
-      backgroundColor: 'white',
+      backgroundColor: 'var(--surface)',
       borderRadius: '16px',
       boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
       overflow: 'hidden',

@@ -33,7 +33,7 @@ export const LogsTableMobile = ({ logs, loading, filter = 'all' }: LogsTableMobi
   return (
     <div className="mobile-cards">
       <div style={{
-        backgroundColor: 'white',
+        backgroundColor: 'var(--surface)',
         borderRadius: '12px',
         padding: '16px',
         marginBottom: '16px',
@@ -51,7 +51,7 @@ export const LogsTableMobile = ({ logs, loading, filter = 'all' }: LogsTableMobi
         const category = categorizeAction(log.action);
         return (
           <div key={log.id} style={{
-            backgroundColor: 'white',
+            backgroundColor: 'var(--surface)',
             borderRadius: '12px',
             padding: '16px',
             marginBottom: '12px',
@@ -109,7 +109,7 @@ export const LogsTableMobile = ({ logs, loading, filter = 'all' }: LogsTableMobi
 
       {filteredLogs.length === 0 && !loading && (
         <div style={{
-          backgroundColor: 'white',
+          backgroundColor: 'var(--surface)',
           padding: '40px 20px',
           textAlign: 'center',
           color: 'var(--gray-400)',
@@ -121,7 +121,7 @@ export const LogsTableMobile = ({ logs, loading, filter = 'all' }: LogsTableMobi
 
       {loading && (
         <div style={{
-          backgroundColor: 'white',
+          backgroundColor: 'var(--surface)',
           padding: '40px 20px',
           textAlign: 'center',
           color: 'var(--gray-400)',

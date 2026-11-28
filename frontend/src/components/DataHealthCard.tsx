@@ -36,7 +36,7 @@ export default function DataHealthCard() {
 
   return (
     <div className="fade-in" style={{
-      backgroundColor: 'white',
+      backgroundColor: 'var(--surface)',
       borderRadius: '12px',
       boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
       padding: '20px',
@@ -92,7 +92,7 @@ export default function DataHealthCard() {
           {problemMeters.map(m => (
             <div key={m.id} style={{
               display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start',
-              padding: '8px 10px', borderRadius: '8px', backgroundColor: '#f8f9fa'
+              padding: '8px 10px', borderRadius: '8px', backgroundColor: 'var(--bs-gray-100)'
             }}>
               <div style={{ minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '14px', fontWeight: 600, color: 'var(--gray-700)' }}>

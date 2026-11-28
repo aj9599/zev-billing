@@ -37,7 +37,7 @@ const inputStyle = (isMobile: boolean, mono?: boolean): React.CSSProperties => (
     fontSize: isMobile ? '16px' : '14px',
     transition: 'border-color 0.2s, box-shadow 0.2s',
     outline: 'none',
-    backgroundColor: 'white',
+    backgroundColor: 'var(--surface)',
     ...(mono ? { fontFamily: 'monospace' } : {})
 });
 
@@ -75,7 +75,7 @@ function CustomCheckbox({ checked, onChange, label }: { checked: boolean; onChan
                     height: '20px',
                     borderRadius: '6px',
                     border: checked ? '2px solid var(--brand)' : '2px solid var(--gray-300)',
-                    backgroundColor: checked ? 'var(--brand)' : 'white',
+                    backgroundColor: checked ? 'var(--brand)' : 'var(--surface)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -153,7 +153,7 @@ export default function ChargerFormModal({
       animation: 'cfm-fadeIn 0.2s ease-out'
     }}>
       <div style={{
-        backgroundColor: 'white',
+        backgroundColor: 'var(--surface)',
         borderRadius: '16px',
         width: '90%',
         maxWidth: '700px',
@@ -257,7 +257,7 @@ export default function ChargerFormModal({
           <form id="charger-form" onSubmit={onSubmit}>
             {/* Basic Info Section */}
             <div style={{
-              backgroundColor: 'white',
+              backgroundColor: 'var(--surface)',
               borderRadius: '12px',
               padding: isMobile ? '16px' : '20px',
               border: '1px solid var(--gray-200)',
@@ -391,7 +391,7 @@ export default function ChargerFormModal({
 
             {/* Connection Config Section */}
             <div style={{
-              backgroundColor: 'white',
+              backgroundColor: 'var(--surface)',
               borderRadius: '12px',
               padding: isMobile ? '16px' : '20px',
               border: '1px solid var(--gray-200)',
@@ -1343,7 +1343,7 @@ export default function ChargerFormModal({
 
             {/* Options Section */}
             <div style={{
-              backgroundColor: 'white',
+              backgroundColor: 'var(--surface)',
               borderRadius: '12px',
               padding: isMobile ? '16px' : '20px',
               border: '1px solid var(--gray-200)',
@@ -1395,7 +1395,7 @@ export default function ChargerFormModal({
           display: 'flex',
           gap: '12px',
           flexShrink: 0,
-          backgroundColor: 'white'
+          backgroundColor: 'var(--surface)'
         }}>
           <button
             type="button"
@@ -1403,7 +1403,7 @@ export default function ChargerFormModal({
             style={{
               flex: 1,
               padding: '12px',
-              backgroundColor: 'white',
+              backgroundColor: 'var(--surface)',
               color: 'var(--gray-700)',
               border: '1px solid var(--gray-200)',
               borderRadius: '10px',
@@ -1417,7 +1417,7 @@ export default function ChargerFormModal({
               e.currentTarget.style.borderColor = 'var(--gray-300)';
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = 'white';
+              e.currentTarget.style.backgroundColor = 'var(--surface)';
               e.currentTarget.style.borderColor = 'var(--gray-200)';
             }}
           >

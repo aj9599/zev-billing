@@ -298,7 +298,7 @@ function FloorMap({ floors, isMobile }: { floors: FloorConfig[]; isMobile: boole
                       fontSize: '10px',
                       fontWeight: '600',
                       padding: '2px 6px',
-                      backgroundColor: 'white',
+                      backgroundColor: 'var(--surface)',
                       borderRadius: '4px',
                       color: 'var(--gray-700)',
                       border: '1px solid var(--gray-200)',

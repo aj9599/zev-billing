@@ -23,7 +23,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
             padding: '20px'
         }}>
             <div className="modal-content" style={{
-                backgroundColor: 'white',
+                backgroundColor: 'var(--surface)',
                 borderRadius: '12px',
                 padding: '30px',
                 maxWidth: '800px',
@@ -96,7 +96,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                         </ol>
 
                         <div style={{
-                            backgroundColor: '#fff',
+                            backgroundColor: 'var(--surface)',
                             padding: '12px',
                             borderRadius: '6px',
                             marginBottom: '12px',
@@ -124,7 +124,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                         </ol>
 
                         <div style={{
-                            backgroundColor: '#fff',
+                            backgroundColor: 'var(--surface)',
                             padding: '12px',
                             borderRadius: '6px',
                             marginTop: '10px',
@@ -155,7 +155,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                         </p>
 
                         <div style={{
-                            backgroundColor: '#fff',
+                            backgroundColor: 'var(--surface)',
                             padding: '12px',
                             borderRadius: '6px',
                             marginBottom: '12px',
@@ -174,7 +174,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                         </div>
 
                         <div style={{
-                            backgroundColor: '#fff',
+                            backgroundColor: 'var(--surface)',
                             padding: '12px',
                             borderRadius: '6px',
                             marginBottom: '12px',
@@ -193,7 +193,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                         </div>
 
                         <div style={{
-                            backgroundColor: '#fff',
+                            backgroundColor: 'var(--surface)',
                             padding: '12px',
                             borderRadius: '6px',
                             marginTop: '10px',
@@ -273,7 +273,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                             {t('meters.instructions.smartmeAuthMethods')}
                         </h4>
                         <div style={{
-                            backgroundColor: '#fff',
+                            backgroundColor: 'var(--surface)',
                             padding: '12px',
                             borderRadius: '6px',
                             marginBottom: '12px'
@@ -377,7 +377,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                             {t('meters.instructions.smartmeApiKeySetup')}
                         </h4>
                         <div style={{
-                            backgroundColor: '#fff',
+                            backgroundColor: 'var(--surface)',
                             padding: '12px',
                             borderRadius: '6px',
                             marginBottom: '12px',
@@ -412,7 +412,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                             {t('meters.instructions.smartmeConfigExample')}
                         </h4>
                         <div style={{
-                            backgroundColor: '#fff',
+                            backgroundColor: 'var(--surface)',
                             padding: '12px',
                             borderRadius: '6px',
                             marginBottom: '12px',
@@ -457,7 +457,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                             {t('meters.instructions.smartmeDataCollection')}
                         </h4>
                         <div style={{
-                            backgroundColor: '#fff',
+                            backgroundColor: 'var(--surface)',
                             padding: '12px',
                             borderRadius: '6px',
                             fontSize: '13px'
@@ -487,7 +487,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                         {t('meters.instructions.mqttTitle')}
                     </h3>
                     <div style={{
-                        backgroundColor: '#f3e8ff',
+                        backgroundColor: 'var(--purple-100)',
                         padding: '16px',
                         borderRadius: '8px',
                         marginBottom: '16px',
@@ -529,7 +529,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                             {t('meters.instructions.mqttFormatsTitle')}
                         </h4>
                         <div style={{
-                            backgroundColor: '#fff',
+                            backgroundColor: 'var(--surface)',
                             padding: '12px',
                             borderRadius: '6px',
                             marginTop: '10px',
@@ -566,7 +566,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                             {t('meters.instructions.mqttConfigTitle')}
                         </h4>
                         <div style={{
-                            backgroundColor: '#fff',
+                            backgroundColor: 'var(--surface)',
                             padding: '12px',
                             borderRadius: '6px',
                             marginTop: '10px',
@@ -620,7 +620,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                             <li><strong>{t('meters.instructions.udpStep5')}</strong></li>
                         </ol>
                         <div style={{
-                            backgroundColor: '#fff',
+                            backgroundColor: 'var(--surface)',
                             padding: '12px',
                             borderRadius: '6px',
                             marginTop: '10px',
@@ -677,12 +677,12 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                             fontWeight: '600',
                             marginTop: '16px',
                             marginBottom: '8px',
-                            color: '#0c4a6e'
+                            color: 'var(--sky-900)'
                         }}>
                             {t('meters.instructions.modbusWhatYouNeed')}
                         </h4>
                         <div style={{
-                            backgroundColor: '#fff',
+                            backgroundColor: 'var(--surface)',
                             padding: '12px',
                             borderRadius: '6px',
                             marginBottom: '12px',
@@ -703,7 +703,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                             fontWeight: '600',
                             marginTop: '16px',
                             marginBottom: '8px',
-                            color: '#0c4a6e'
+                            color: 'var(--sky-900)'
                         }}>
                             {t('meters.instructions.modbusConfigSteps')}
                         </h4>
@@ -756,12 +756,12 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                             fontWeight: '600',
                             marginTop: '16px',
                             marginBottom: '8px',
-                            color: '#0c4a6e'
+                            color: 'var(--sky-900)'
                         }}>
                             {t('meters.instructions.modbusReadingManual')}
                         </h4>
                         <div style={{
-                            backgroundColor: '#fff',
+                            backgroundColor: 'var(--surface)',
                             padding: '12px',
                             borderRadius: '6px',
                             marginBottom: '12px',
@@ -820,12 +820,12 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                             fontWeight: '600',
                             marginTop: '16px',
                             marginBottom: '8px',
-                            color: '#0c4a6e'
+                            color: 'var(--sky-900)'
                         }}>
                             {t('meters.instructions.modbusCommonConfigs')}
                         </h4>
                         <div style={{
-                            backgroundColor: '#fff',
+                            backgroundColor: 'var(--surface)',
                             padding: '12px',
                             borderRadius: '6px',
                             marginBottom: '12px',
@@ -953,7 +953,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                             <li>
                                 <strong>{t('meters.instructions.troubleshootingModbusLabel')}</strong> {t('meters.instructions.troubleshootingModbus1')}{' '}
                                 <code style={{
-                                    backgroundColor: '#fff',
+                                    backgroundColor: 'var(--surface)',
                                     padding: '2px 6px',
                                     borderRadius: '4px'
                                 }}>
@@ -972,7 +972,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                             <li>
                                 <strong>{t('meters.instructions.troubleshootingMqttLabel')}</strong> {t('meters.instructions.troubleshootingMqttBroker')}{' '}
                                 <code style={{
-                                    backgroundColor: '#fff',
+                                    backgroundColor: 'var(--surface)',
                                     padding: '2px 6px',
                                     borderRadius: '4px'
                                 }}>
@@ -982,7 +982,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                             <li>
                                 <strong>{t('meters.instructions.troubleshootingMqttLabel')}</strong> {t('meters.instructions.troubleshootingMqttSubscribe')}{' '}
                                 <code style={{
-                                    backgroundColor: '#fff',
+                                    backgroundColor: 'var(--surface)',
                                     padding: '2px 6px',
                                     borderRadius: '4px'
                                 }}>
@@ -992,7 +992,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                             <li>
                                 <strong>{t('meters.instructions.troubleshootingMqttLabel')}</strong> {t('meters.instructions.troubleshootingMqttPublish')}{' '}
                                 <code style={{
-                                    backgroundColor: '#fff',
+                                    backgroundColor: 'var(--surface)',
                                     padding: '2px 6px',
                                     borderRadius: '4px'
                                 }}>
@@ -1002,7 +1002,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                             <li>
                                 {t('meters.instructions.troubleshootingService')}{' '}
                                 <code style={{
-                                    backgroundColor: '#fff',
+                                    backgroundColor: 'var(--surface)',
                                     padding: '2px 6px',
                                     borderRadius: '4px'
                                 }}>
@@ -1012,7 +1012,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                             <li>
                                 {t('meters.instructions.troubleshootingLogs')}{' '}
                                 <code style={{
-                                    backgroundColor: '#fff',
+                                    backgroundColor: 'var(--surface)',
                                     padding: '2px 6px',
                                     borderRadius: '4px'
                                 }}>
@@ -1022,7 +1022,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                             <li>
                                 {t('meters.instructions.troubleshootingNetwork')}{' '}
                                 <code style={{
-                                    backgroundColor: '#fff',
+                                    backgroundColor: 'var(--surface)',
                                     padding: '2px 6px',
                                     borderRadius: '4px'
                                 }}>
@@ -1040,7 +1040,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                         width: '100%',
                         marginTop: '24px',
                         padding: '12px',
-                        backgroundColor: '#007bff',
+                        backgroundColor: 'var(--bs-blue)',
                         color: 'white',
                         border: 'none',
                         borderRadius: '6px',

@@ -133,7 +133,7 @@ export default function SharedMeterConfig({ selectedBuildingId }: SharedMeterCon
 
       {/* Info Banner */}
       <div style={{
-        backgroundColor: '#e7f3ff',
+        backgroundColor: 'var(--info-bg)',
         border: '2px solid var(--brand)',
         borderRadius: '12px',
         padding: '20px',
@@ -159,9 +159,9 @@ export default function SharedMeterConfig({ selectedBuildingId }: SharedMeterCon
         <div style={{
           textAlign: 'center',
           padding: '80px 20px',
-          backgroundColor: '#f8f9fa',
+          backgroundColor: 'var(--bs-gray-100)',
           borderRadius: '12px',
-          border: '2px dashed #dee2e6'
+          border: '2px dashed var(--bs-gray-300)'
         }}>
           <div style={{
             width: '80px',

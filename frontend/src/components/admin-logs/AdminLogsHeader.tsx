@@ -80,7 +80,7 @@ export const AdminLogsHeader = ({
               width: '6px',
               height: '6px',
               borderRadius: '50%',
-              backgroundColor: isLive ? 'var(--emerald-500)' : '#dc3545',
+              backgroundColor: isLive ? 'var(--emerald-500)' : 'var(--bs-red)',
               animation: isLive ? 'pulse 2s infinite' : 'none'
             }}></span>
             {isLive ? 'LIVE' : 'OFFLINE'}

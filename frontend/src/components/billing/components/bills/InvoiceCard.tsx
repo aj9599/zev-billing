@@ -51,7 +51,7 @@ export default function InvoiceCard({
     <article
       aria-label={`Invoice ${invoice.invoice_number}`}
       style={{
-        backgroundColor: isArchived ? 'var(--gray-50)' : 'white',
+        backgroundColor: isArchived ? 'var(--gray-50)' : 'var(--surface)',
         borderRadius: '12px',
         padding: '16px',
         marginBottom: '10px',
@@ -154,7 +154,7 @@ export default function InvoiceCard({
           padding: '9px',
           borderRadius: '8px',
           border: isPaid ? '1px solid rgba(16,185,129,0.3)' : '1px solid var(--gray-200)',
-          backgroundColor: isPaid ? 'rgba(16,185,129,0.1)' : 'white',
+          backgroundColor: isPaid ? 'rgba(16,185,129,0.1)' : 'var(--surface)',
           color: isPaid ? 'var(--emerald-600)' : 'var(--gray-500)',
           fontSize: '12px',
           fontWeight: 600,

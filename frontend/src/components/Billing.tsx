@@ -87,7 +87,7 @@ export default function Billing() {
                 alignItems: 'center',
                 gap: '8px',
                 padding: isMobile ? '8px 14px' : '10px 18px',
-                backgroundColor: 'white',
+                backgroundColor: 'var(--surface)',
                 color: 'var(--brand)',
                 border: '1px solid var(--gray-200)',
                 borderRadius: '10px',
@@ -109,7 +109,7 @@ export default function Billing() {
                 alignItems: 'center',
                 gap: '8px',
                 padding: isMobile ? '8px 14px' : '10px 18px',
-                backgroundColor: 'white',
+                backgroundColor: 'var(--surface)',
                 color: 'var(--purple-500)',
                 border: '1px solid var(--gray-200)',
                 borderRadius: '10px',
@@ -182,7 +182,7 @@ export default function Billing() {
                 fontSize: '14px',
                 transition: 'border-color 0.2s, box-shadow 0.2s',
                 outline: 'none',
-                backgroundColor: 'white'
+                backgroundColor: 'var(--surface)'
               }}
               onFocus={(e) => { e.target.style.borderColor = 'var(--brand)'; e.target.style.boxShadow = '0 0 0 3px rgba(13, 96, 115,0.1)'; }}
               onBlur={(e) => { e.target.style.borderColor = 'var(--gray-200)'; e.target.style.boxShadow = 'none'; }}

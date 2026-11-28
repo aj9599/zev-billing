@@ -89,7 +89,7 @@ export default function Settings() {
       }}>
         {/* Password Change Card */}
         <div className="settings-card" style={{
-          backgroundColor: 'white',
+          backgroundColor: 'var(--surface)',
           borderRadius: '14px',
           border: '1px solid var(--gray-200)',
           boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
@@ -165,7 +165,7 @@ export default function Settings() {
                     fontSize: '14px',
                     transition: 'border-color 0.2s',
                     outline: 'none',
-                    backgroundColor: 'white'
+                    backgroundColor: 'var(--surface)'
                   }}
                   placeholder={t('settings.enterCurrentPassword')}
                   onFocus={(e) => {
@@ -208,7 +208,7 @@ export default function Settings() {
                     fontSize: '14px',
                     transition: 'border-color 0.2s',
                     outline: 'none',
-                    backgroundColor: 'white'
+                    backgroundColor: 'var(--surface)'
                   }}
                   placeholder={t('settings.enterNewPassword')}
                   onFocus={(e) => {
@@ -263,7 +263,7 @@ export default function Settings() {
                     fontSize: '14px',
                     transition: 'border-color 0.2s',
                     outline: 'none',
-                    backgroundColor: 'white'
+                    backgroundColor: 'var(--surface)'
                   }}
                   placeholder={t('settings.confirmNewPassword')}
                   onFocus={(e) => {
@@ -307,7 +307,7 @@ export default function Settings() {
 
         {/* Security Tips Card */}
         <div className="settings-card" style={{
-          backgroundColor: 'white',
+          backgroundColor: 'var(--surface)',
           borderRadius: '14px',
           border: '1px solid var(--gray-200)',
           boxShadow: '0 1px 3px rgba(0,0,0,0.06)',

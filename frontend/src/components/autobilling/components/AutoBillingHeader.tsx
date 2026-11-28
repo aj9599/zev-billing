@@ -42,7 +42,7 @@ export default function AutoBillingHeader({
             alignItems: 'center',
             gap: '8px',
             padding: '10px 18px',
-            backgroundColor: 'white',
+            backgroundColor: 'var(--surface)',
             color: 'var(--brand)',
             border: '1px solid var(--gray-200)',
             borderRadius: '10px',

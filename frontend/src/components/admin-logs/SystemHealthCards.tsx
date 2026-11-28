@@ -24,7 +24,7 @@ export const SystemHealthCards = ({ systemHealth }: SystemHealthCardsProps) => {
         width: '100%'
       }}>
         <div className="debug-card" style={{
-          backgroundColor: 'white', 
+          backgroundColor: 'var(--surface)', 
           padding: '24px', 
           borderRadius: '16px',
           boxShadow: '0 4px 12px rgba(0,0,0,0.08)', 
@@ -49,7 +49,7 @@ export const SystemHealthCards = ({ systemHealth }: SystemHealthCardsProps) => {
         </div>
 
         <div className="debug-card" style={{
-          backgroundColor: 'white', 
+          backgroundColor: 'var(--surface)', 
           padding: '24px', 
           borderRadius: '16px',
           boxShadow: '0 4px 12px rgba(0,0,0,0.08)', 
@@ -74,7 +74,7 @@ export const SystemHealthCards = ({ systemHealth }: SystemHealthCardsProps) => {
         </div>
 
         <div className="debug-card" style={{
-          backgroundColor: 'white', 
+          backgroundColor: 'var(--surface)', 
           padding: '24px', 
           borderRadius: '16px',
           boxShadow: '0 4px 12px rgba(0,0,0,0.08)', 
@@ -100,7 +100,7 @@ export const SystemHealthCards = ({ systemHealth }: SystemHealthCardsProps) => {
 
         {systemHealth.temperature > 0 && (
           <div className="debug-card" style={{
-            backgroundColor: 'white', 
+            backgroundColor: 'var(--surface)', 
             padding: '24px', 
             borderRadius: '16px',
             boxShadow: '0 4px 12px rgba(0,0,0,0.08)', 
@@ -123,7 +123,7 @@ export const SystemHealthCards = ({ systemHealth }: SystemHealthCardsProps) => {
         )}
 
         <div className="debug-card" style={{
-          backgroundColor: 'white', 
+          backgroundColor: 'var(--surface)', 
           padding: '24px', 
           borderRadius: '16px',
           boxShadow: '0 4px 12px rgba(0,0,0,0.08)', 

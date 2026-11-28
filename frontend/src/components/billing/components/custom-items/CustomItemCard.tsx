@@ -45,7 +45,7 @@ export default function CustomItemCard({
         padding: '14px 16px',
         border: '1px solid var(--gray-200)',
         borderRadius: '10px',
-        backgroundColor: item.is_active ? 'white' : '#fafafa',
+        backgroundColor: item.is_active ? 'var(--surface)' : 'var(--neutral-50)',
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',

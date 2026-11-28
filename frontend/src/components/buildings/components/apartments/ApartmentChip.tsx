@@ -90,7 +90,7 @@ export default function ApartmentChip({
             style={{
               padding: '4px',
               border: 'none',
-              background: 'white',
+              background: 'var(--surface)',
               borderRadius: '4px',
               cursor: 'pointer',
               display: 'flex'

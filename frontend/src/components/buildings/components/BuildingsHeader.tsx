@@ -58,7 +58,7 @@ export default function BuildingsHeader({
             alignItems: 'center',
             gap: '8px',
             padding: isMobile ? '10px 16px' : '10px 20px',
-            backgroundColor: '#007bff',
+            backgroundColor: 'var(--bs-blue)',
             color: 'white',
             border: 'none',
             borderRadius: '6px',

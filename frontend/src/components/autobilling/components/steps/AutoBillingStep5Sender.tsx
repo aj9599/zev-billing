@@ -34,7 +34,7 @@ export default function AutoBillingStep5Sender({
         {t('billConfig.step5.senderInfo')}
       </h3>
 
-      <p style={{ color: '#6c757d', marginBottom: '24px', fontSize: '14px' }}>
+      <p style={{ color: 'var(--bs-gray-600)', marginBottom: '24px', fontSize: '14px' }}>
         {t('autoBilling.senderDescription')}
       </p>
 
@@ -52,7 +52,7 @@ export default function AutoBillingStep5Sender({
             style={{
               width: '100%',
               padding: '10px',
-              border: '1px solid #ced4da',
+              border: '1px solid var(--bs-gray-400)',
               borderRadius: '6px',
               fontSize: '15px'
             }}
@@ -72,7 +72,7 @@ export default function AutoBillingStep5Sender({
             style={{
               width: '100%',
               padding: '10px',
-              border: '1px solid #ced4da',
+              border: '1px solid var(--bs-gray-400)',
               borderRadius: '6px',
               fontSize: '15px'
             }}
@@ -93,7 +93,7 @@ export default function AutoBillingStep5Sender({
               style={{
                 width: '100%',
                 padding: '10px',
-                border: '1px solid #ced4da',
+                border: '1px solid var(--bs-gray-400)',
                 borderRadius: '6px',
                 fontSize: '15px'
               }}
@@ -111,7 +111,7 @@ export default function AutoBillingStep5Sender({
               style={{
                 width: '100%',
                 padding: '10px',
-                border: '1px solid #ced4da',
+                border: '1px solid var(--bs-gray-400)',
                 borderRadius: '6px',
                 fontSize: '15px'
               }}
@@ -130,7 +130,7 @@ export default function AutoBillingStep5Sender({
             style={{
               width: '100%',
               padding: '10px',
-              border: '1px solid #ced4da',
+              border: '1px solid var(--bs-gray-400)',
               borderRadius: '6px',
               fontSize: '15px'
             }}
@@ -148,7 +148,7 @@ export default function AutoBillingStep5Sender({
       <div style={{
         marginTop: '24px',
         padding: '16px',
-        backgroundColor: '#e7f3ff',
+        backgroundColor: 'var(--info-bg)',
         borderRadius: '8px',
         border: '1px solid var(--blue-500)'
       }}>

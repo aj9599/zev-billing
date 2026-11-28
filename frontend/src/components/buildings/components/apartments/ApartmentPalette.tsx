@@ -63,7 +63,7 @@ export default function ApartmentPalette({
           style={{
             cursor: isMobile ? 'pointer' : 'grab',
             padding: isMobile ? '12px' : '16px',
-            backgroundColor: 'white',
+            backgroundColor: 'var(--surface)',
             borderRadius: '12px',
             border: `2px solid ${color}20`,
             boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
@@ -119,7 +119,7 @@ export default function ApartmentPalette({
         style={{
           cursor: isMobile ? 'default' : 'grab',
           padding: isMobile ? '12px' : '16px',
-          backgroundColor: 'white',
+          backgroundColor: 'var(--surface)',
           borderRadius: '12px',
           border: '2px solid rgba(251, 191, 36, 0.13)',
           boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
@@ -170,7 +170,7 @@ export default function ApartmentPalette({
       {!isMobile && (
         <div style={{
           padding: '16px',
-          backgroundColor: 'white',
+          backgroundColor: 'var(--surface)',
           borderRadius: '12px',
           border: '2px dashed var(--gray-200)'
         }}>

@@ -31,7 +31,7 @@ export default function SearchBar({ searchQuery, setSearchQuery, isMobile }: Sea
           style={{
             width: '100%',
             padding: '10px 10px 10px 40px',
-            border: '1px solid #ddd',
+            border: '1px solid var(--neutral-300)',
             borderRadius: '8px',
             fontSize: '14px'
           }}

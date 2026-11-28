@@ -45,7 +45,7 @@ export default function AutoBillingTestRunModal({ isOpen, running, result, error
       <div
         onClick={(e) => e.stopPropagation()}
         style={{
-          background: 'white', borderRadius: '14px',
+          background: 'var(--surface)', borderRadius: '14px',
           width: '100%', maxWidth: '520px',
           boxShadow: '0 20px 60px rgba(0,0,0,0.25)',
           overflow: 'hidden',
@@ -206,7 +206,7 @@ export default function AutoBillingTestRunModal({ isOpen, running, result, error
                   <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--amber-800)', marginBottom: '6px' }}>
                     {t('autoBilling.testRunWarnings')}
                   </div>
-                  <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '11px', color: '#78350f', lineHeight: '1.5' }}>
+                  <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '11px', color: 'var(--amber-900)', lineHeight: '1.5' }}>
                     {result.warnings.map((w, i) => (
                       <li key={i} style={{ wordBreak: 'break-word' }}>{w}</li>
                     ))}

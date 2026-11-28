@@ -114,15 +114,15 @@ export default function Buildings() {
     return (
       <div className="buildings-container">
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-          <div className="b-shimmer" style={{ height: '60px', borderRadius: '12px', background: '#f0f0f0' }} />
+          <div className="b-shimmer" style={{ height: '60px', borderRadius: '12px', background: 'var(--neutral-150)' }} />
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '16px' }}>
             {[1,2,3,4].map(i => (
-              <div key={i} className="b-shimmer" style={{ height: '100px', borderRadius: '12px', background: '#f0f0f0' }} />
+              <div key={i} className="b-shimmer" style={{ height: '100px', borderRadius: '12px', background: 'var(--neutral-150)' }} />
             ))}
           </div>
-          <div className="b-shimmer" style={{ height: '80px', borderRadius: '12px', background: '#f0f0f0' }} />
+          <div className="b-shimmer" style={{ height: '80px', borderRadius: '12px', background: 'var(--neutral-150)' }} />
           {[1,2].map(i => (
-            <div key={i} className="b-shimmer" style={{ height: '60px', borderRadius: '12px', background: '#f0f0f0' }} />
+            <div key={i} className="b-shimmer" style={{ height: '60px', borderRadius: '12px', background: 'var(--neutral-150)' }} />
           ))}
         </div>
         <style>{shimmerCSS}</style>
@@ -160,7 +160,7 @@ export default function Buildings() {
               alignItems: 'center',
               gap: '8px',
               padding: isMobile ? '8px 14px' : '8px 16px',
-              backgroundColor: 'white',
+              backgroundColor: 'var(--surface)',
               color: 'var(--brand)',
               border: '1px solid var(--gray-200)',
               borderRadius: '8px',
@@ -238,7 +238,7 @@ export default function Buildings() {
 
       {/* ─── Search + Filter Bar ────────────────────────────────── */}
       <div className="b-fade-in" style={{
-        backgroundColor: 'white',
+        backgroundColor: 'var(--surface)',
         padding: isMobile ? '12px' : '12px 16px',
         borderRadius: '12px',
         boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
@@ -339,7 +339,7 @@ export default function Buildings() {
                   key={building.id}
                   className="b-building-card"
                   style={{
-                    backgroundColor: 'white',
+                    backgroundColor: 'var(--surface)',
                     borderRadius: '12px',
                     boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
                     overflow: 'hidden',
@@ -359,7 +359,7 @@ export default function Buildings() {
                       borderBottom: isExpanded ? '1px solid var(--gray-100)' : 'none',
                       transition: 'background-color 0.15s ease'
                     }}
-                    onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#fafafa'; }}
+                    onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--neutral-50)'; }}
                     onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1, minWidth: 0 }}>
@@ -468,7 +468,7 @@ export default function Buildings() {
       {/* ─── Empty State ────────────────────────────────────────── */}
       {filteredComplexes.length === 0 && filteredStandalone.length === 0 && (
         <div className="b-fade-in" style={{
-          backgroundColor: 'white',
+          backgroundColor: 'var(--surface)',
           borderRadius: '12px',
           padding: isMobile ? '40px 20px' : '60px 20px',
           textAlign: 'center',
@@ -519,7 +519,7 @@ export default function Buildings() {
         }
 
         .b-shimmer {
-          background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%) !important;
+          background: linear-gradient(90deg, var(--neutral-150) 25%, #e0e0e0 50%, var(--neutral-150) 75%) !important;
           background-size: 200% 100% !important;
           animation: b-shimmerAnim 1.5s infinite;
         }
@@ -578,7 +578,7 @@ function StatsCard({ icon: Icon, label, value, color, sublabel }: {
 }) {
   return (
     <div className="b-stats-card" style={{
-      backgroundColor: 'white',
+      backgroundColor: 'var(--surface)',
       padding: '16px',
       borderRadius: '12px',
       boxShadow: '0 1px 3px rgba(0,0,0,0.08)'

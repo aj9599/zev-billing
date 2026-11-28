@@ -134,8 +134,8 @@ export default function ExportModal({ type, items, buildings, onClose, onExport 
           justifyContent: 'space-between',
           alignItems: 'center',
           padding: '20px 24px',
-          backgroundColor: 'white',
-          borderBottom: '1px solid #f0f0f0'
+          backgroundColor: 'var(--surface)',
+          borderBottom: '1px solid var(--neutral-150)'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <div style={{
@@ -174,7 +174,7 @@ export default function ExportModal({ type, items, buildings, onClose, onExport 
           {/* Building Filter */}
           <div style={{
             marginBottom: '16px', padding: '16px',
-            backgroundColor: 'white', borderRadius: '10px', border: '1px solid var(--gray-200)'
+            backgroundColor: 'var(--surface)', borderRadius: '10px', border: '1px solid var(--gray-200)'
           }}>
             <label style={{
               display: 'flex', alignItems: 'center', gap: '8px',
@@ -206,7 +206,7 @@ export default function ExportModal({ type, items, buildings, onClose, onExport 
           {/* Multi-Select Item List */}
           <div style={{
             marginBottom: '16px', padding: '16px',
-            backgroundColor: 'white', borderRadius: '10px', border: '1px solid var(--gray-200)'
+            backgroundColor: 'var(--surface)', borderRadius: '10px', border: '1px solid var(--gray-200)'
           }}>
             <div style={{
               display: 'flex', justifyContent: 'space-between', alignItems: 'center',
@@ -241,7 +241,7 @@ export default function ExportModal({ type, items, buildings, onClose, onExport 
 
             <div style={{
               maxHeight: '240px', overflowY: 'auto', borderRadius: '8px',
-              border: '1px solid var(--gray-200)', backgroundColor: '#fafafa'
+              border: '1px solid var(--gray-200)', backgroundColor: 'var(--neutral-50)'
             }}>
               {selectedItemIds.size === 0 && (
                 <div style={{
@@ -359,7 +359,7 @@ export default function ExportModal({ type, items, buildings, onClose, onExport 
           {/* Date Range */}
           <div style={{
             padding: '16px',
-            backgroundColor: 'white', borderRadius: '10px', border: '1px solid var(--gray-200)'
+            backgroundColor: 'var(--surface)', borderRadius: '10px', border: '1px solid var(--gray-200)'
           }}>
             <label style={{
               display: 'flex', alignItems: 'center', gap: '6px',
@@ -405,8 +405,8 @@ export default function ExportModal({ type, items, buildings, onClose, onExport 
         <div style={{
           display: 'flex', gap: '10px',
           padding: '16px 24px',
-          backgroundColor: 'white',
-          borderTop: '1px solid #f0f0f0'
+          backgroundColor: 'var(--surface)',
+          borderTop: '1px solid var(--neutral-150)'
         }}>
           <button
             onClick={handleExport}
@@ -441,13 +441,13 @@ export default function ExportModal({ type, items, buildings, onClose, onExport 
           <button
             onClick={onClose}
             style={{
-              padding: '12px 24px', backgroundColor: 'white',
+              padding: '12px 24px', backgroundColor: 'var(--surface)',
               color: 'var(--gray-500)', border: '1px solid var(--gray-200)', borderRadius: '10px',
               fontSize: '14px', fontWeight: '600', cursor: 'pointer',
               transition: 'all 0.2s'
             }}
             onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--gray-50)'; e.currentTarget.style.borderColor = 'var(--gray-300)'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'white'; e.currentTarget.style.borderColor = 'var(--gray-200)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'var(--surface)'; e.currentTarget.style.borderColor = 'var(--gray-200)'; }}
           >
             {t('common.cancel')}
           </button>
@@ -466,7 +466,7 @@ const inputStyle: React.CSSProperties = {
   borderRadius: '8px',
   fontSize: '14px',
   color: 'var(--gray-800)',
-  backgroundColor: 'white',
+  backgroundColor: 'var(--surface)',
   transition: 'border-color 0.2s, box-shadow 0.2s',
   outline: 'none'
 };

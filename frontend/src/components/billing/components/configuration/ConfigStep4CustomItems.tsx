@@ -22,7 +22,7 @@ export default function ConfigStep4CustomItems({
       <h3 style={{ fontSize: '20px', fontWeight: '600', marginBottom: '16px' }}>
         {t('billConfig.step4.title')}
       </h3>
-      <p style={{ color: '#6c757d', marginBottom: '24px', fontSize: '14px' }}>
+      <p style={{ color: 'var(--bs-gray-600)', marginBottom: '24px', fontSize: '14px' }}>
         {t('billConfig.step4.description')}
       </p>
 
@@ -30,18 +30,18 @@ export default function ConfigStep4CustomItems({
         <div style={{
           padding: '40px',
           textAlign: 'center',
-          backgroundColor: '#f8f9fa',
+          backgroundColor: 'var(--bs-gray-100)',
           borderRadius: '8px',
-          color: '#6c757d'
+          color: 'var(--bs-gray-600)'
         }}>
           <DollarSign size={48} style={{ margin: '0 auto 16px', opacity: 0.3 }} />
           <p>{t('billConfig.step4.noItems')}</p>
         </div>
       ) : (
         <div style={{
-          border: '1px solid #dee2e6',
+          border: '1px solid var(--bs-gray-300)',
           borderRadius: '6px',
-          backgroundColor: 'white'
+          backgroundColor: 'var(--surface)'
         }}>
           {customItems.map(item => {
             const building = buildings.find(b => b.id === item.building_id);
@@ -53,18 +53,18 @@ export default function ConfigStep4CustomItems({
                   alignItems: 'start',
                   padding: '16px',
                   cursor: 'pointer',
-                  borderBottom: '1px solid #f0f0f0',
+                  borderBottom: '1px solid var(--neutral-150)',
                   transition: 'background-color 0.2s',
-                  backgroundColor: selectedCustomItems.includes(item.id) ? '#e7f3ff' : 'white'
+                  backgroundColor: selectedCustomItems.includes(item.id) ? 'var(--info-bg)' : 'var(--surface)'
                 }}
                 onMouseOver={(e) => {
                   if (!selectedCustomItems.includes(item.id)) {
-                    e.currentTarget.style.backgroundColor = '#f8f9fa';
+                    e.currentTarget.style.backgroundColor = 'var(--bs-gray-100)';
                   }
                 }}
                 onMouseOut={(e) => {
                   if (!selectedCustomItems.includes(item.id)) {
-                    e.currentTarget.style.backgroundColor = 'white';
+                    e.currentTarget.style.backgroundColor = 'var(--surface)';
                   }
                 }}
               >
@@ -84,7 +84,7 @@ export default function ConfigStep4CustomItems({
                   <div style={{ fontSize: '15px', fontWeight: '600', marginBottom: '4px' }}>
                     {item.description}
                   </div>
-                  <div style={{ fontSize: '13px', color: '#6c757d' }}>
+                  <div style={{ fontSize: '13px', color: 'var(--bs-gray-600)' }}>
                     {building?.name} • CHF {item.amount.toFixed(2)} • {item.frequency} • {item.category}
                   </div>
                 </div>
@@ -97,10 +97,10 @@ export default function ConfigStep4CustomItems({
       <div style={{
         marginTop: '20px',
         padding: '16px',
-        backgroundColor: '#e7f3ff',
+        backgroundColor: 'var(--info-bg)',
         borderRadius: '6px',
         fontSize: '14px',
-        color: '#004a99'
+        color: 'var(--info-text)'
       }}>
         <strong>{t('billConfig.step4.selected')}:</strong> {selectedCustomItems.length} {t('billConfig.step4.items')}
       </div>

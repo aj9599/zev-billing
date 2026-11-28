@@ -43,7 +43,7 @@ const DeleteConfirmationModal = memo(({
       padding: '20px'
     }}>
       <div style={{
-        backgroundColor: 'white', 
+        backgroundColor: 'var(--surface)', 
         borderRadius: '16px', 
         padding: '32px',
         maxWidth: '550px', 
@@ -94,7 +94,7 @@ const DeleteConfirmationModal = memo(({
                   <li style={{ marginBottom: '8px' }}>
                     <strong>{deletionImpact.sessions_count.toLocaleString()}</strong> {t('chargers.sessionsWillBeDeleted') || 'charging sessions'}
                     {deletionImpact.oldest_session && deletionImpact.newest_session && (
-                      <div style={{ fontSize: '12px', marginTop: '4px', color: '#78350f' }}>
+                      <div style={{ fontSize: '12px', marginTop: '4px', color: 'var(--amber-900)' }}>
                         {t('chargers.dataRange') || 'Data from'} {new Date(deletionImpact.oldest_session).toLocaleDateString()} {t('common.to') || 'to'} {new Date(deletionImpact.newest_session).toLocaleDateString()}
                       </div>
                     )}
