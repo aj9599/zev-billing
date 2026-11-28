@@ -253,3 +253,14 @@ func meterCounterSeries(rows []counterRow) slotEnergy {
 	}
 	return out
 }
+
+// hasExportEnergy reports whether a cumulative export register ever counts
+// up, i.e. the meter has an export register in use at all.
+func hasExportEnergy(rows []counterRow) bool {
+	for i := 1; i < len(rows); i++ {
+		if rows[i].Counter > rows[i-1].Counter {
+			return true
+		}
+	}
+	return false
+}
