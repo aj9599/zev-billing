@@ -41,13 +41,13 @@ export default function InstructionsModal({ onClose, t }: InstructionsModalProps
           </button>
         </div>
 
-        <div style={{ lineHeight: '1.8', color: '#374151' }}>
+        <div style={{ lineHeight: '1.8', color: 'var(--gray-700)' }}>
           <h3 style={{ 
             fontSize: '18px', 
             fontWeight: '600', 
             marginTop: '20px', 
             marginBottom: '10px', 
-            color: '#1f2937', 
+            color: 'var(--gray-800)', 
             display: 'flex', 
             alignItems: 'center', 
             gap: '8px' 
@@ -56,11 +56,11 @@ export default function InstructionsModal({ onClose, t }: InstructionsModalProps
             {t('chargers.instructions.loxoneTitle')}
           </h3>
           <div style={{ 
-            backgroundColor: '#d1fae5', 
+            backgroundColor: 'var(--emerald-100)', 
             padding: '16px', 
             borderRadius: '8px', 
             marginBottom: '16px', 
-            border: '2px solid #10b981' 
+            border: '2px solid var(--emerald-500)' 
           }}>
             <p style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
               <Star size={16} fill="#fbbf24" color="#fbbf24" />
@@ -125,7 +125,7 @@ export default function InstructionsModal({ onClose, t }: InstructionsModalProps
             fontWeight: '600', 
             marginTop: '20px', 
             marginBottom: '10px', 
-            color: '#1f2937', 
+            color: 'var(--gray-800)', 
             display: 'flex', 
             alignItems: 'center', 
             gap: '8px' 
@@ -134,11 +134,11 @@ export default function InstructionsModal({ onClose, t }: InstructionsModalProps
             {t('chargers.instructions.udpTitle')}
           </h3>
           <div style={{ 
-            backgroundColor: '#fef3c7', 
+            backgroundColor: 'var(--amber-100)', 
             padding: '16px', 
             borderRadius: '8px', 
             marginBottom: '16px', 
-            border: '2px solid #f59e0b' 
+            border: '2px solid var(--amber-500)' 
           }}>
             <p style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <AlertCircle size={16} color="#f59e0b" />
@@ -154,7 +154,7 @@ export default function InstructionsModal({ onClose, t }: InstructionsModalProps
             fontWeight: '600', 
             marginTop: '20px', 
             marginBottom: '10px', 
-            color: '#1f2937', 
+            color: 'var(--gray-800)', 
             display: 'flex', 
             alignItems: 'center', 
             gap: '8px' 
@@ -163,7 +163,7 @@ export default function InstructionsModal({ onClose, t }: InstructionsModalProps
             {t('chargers.instructions.stateAndModeTitle')}
           </h3>
           <div style={{ 
-            backgroundColor: '#f3f4f6', 
+            backgroundColor: 'var(--gray-100)', 
             padding: '16px', 
             borderRadius: '8px', 
             marginBottom: '16px' 
@@ -181,7 +181,7 @@ export default function InstructionsModal({ onClose, t }: InstructionsModalProps
             fontWeight: '600', 
             marginTop: '20px', 
             marginBottom: '10px', 
-            color: '#1f2937', 
+            color: 'var(--gray-800)', 
             display: 'flex', 
             alignItems: 'center', 
             gap: '8px' 
@@ -190,10 +190,10 @@ export default function InstructionsModal({ onClose, t }: InstructionsModalProps
             {t('chargers.instructions.troubleshootingTitle')}
           </h3>
           <div style={{ 
-            backgroundColor: '#fef3c7', 
+            backgroundColor: 'var(--amber-100)', 
             padding: '16px', 
             borderRadius: '8px', 
-            border: '1px solid #f59e0b' 
+            border: '1px solid var(--amber-500)' 
           }}>
             <ul style={{ marginLeft: '20px', fontSize: '13px' }}>
               <li>

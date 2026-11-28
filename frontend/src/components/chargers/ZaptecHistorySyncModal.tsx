@@ -57,7 +57,7 @@ export default function ZaptecHistorySyncModal({ charger, onClose, onDone, t }: 
       zIndex: 2000, padding: 16, backdropFilter: 'blur(4px)'
     }}>
       <div style={{
-        backgroundColor: '#f9fafb', borderRadius: 16, width: '100%', maxWidth: 540,
+        backgroundColor: 'var(--gray-50)', borderRadius: 16, width: '100%', maxWidth: 540,
         maxHeight: '90vh', overflow: 'hidden', boxShadow: '0 20px 60px rgba(0,0,0,0.18)',
         display: 'flex', flexDirection: 'column'
       }}>
@@ -70,16 +70,16 @@ export default function ZaptecHistorySyncModal({ charger, onClose, onDone, t }: 
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
             <div style={{
               width: 36, height: 36, borderRadius: 10,
-              background: 'linear-gradient(135deg, #a855f7 0%, #7c3aed 100%)',
+              background: 'linear-gradient(135deg, var(--purple-500) 0%, var(--violet-600) 100%)',
               display: 'flex', alignItems: 'center', justifyContent: 'center'
             }}>
               <History size={18} color="white" />
             </div>
             <div>
-              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: '#1f2937' }}>
+              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: 'var(--gray-800)' }}>
                 {t('chargers.syncZaptecHistory')}
               </h2>
-              <p style={{ margin: 0, fontSize: 12, color: '#6b7280' }}>
+              <p style={{ margin: 0, fontSize: 12, color: 'var(--gray-500)' }}>
                 {charger.name}
               </p>
             </div>
@@ -88,7 +88,7 @@ export default function ZaptecHistorySyncModal({ charger, onClose, onDone, t }: 
             onClick={onClose}
             style={{
               width: 30, height: 30, borderRadius: 8, border: 'none',
-              backgroundColor: '#f3f4f6', cursor: 'pointer',
+              backgroundColor: 'var(--gray-100)', cursor: 'pointer',
               display: 'flex', alignItems: 'center', justifyContent: 'center'
             }}
           >
@@ -114,11 +114,11 @@ export default function ZaptecHistorySyncModal({ charger, onClose, onDone, t }: 
           {/* Date range */}
           <div style={{
             padding: 16, backgroundColor: 'white', borderRadius: 10,
-            border: '1px solid #e5e7eb'
+            border: '1px solid var(--gray-200)'
           }}>
             <label style={{
               display: 'flex', alignItems: 'center', gap: 6,
-              marginBottom: 10, fontWeight: 600, fontSize: 13, color: '#374151'
+              marginBottom: 10, fontWeight: 600, fontSize: 13, color: 'var(--gray-700)'
             }}>
               <Calendar size={14} color="#a855f7" />
               {t('export.dateRange') || 'Date range'}
@@ -126,7 +126,7 @@ export default function ZaptecHistorySyncModal({ charger, onClose, onDone, t }: 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
               <div>
                 <label style={{
-                  display: 'block', marginBottom: 4, fontSize: 12, color: '#6b7280',
+                  display: 'block', marginBottom: 4, fontSize: 12, color: 'var(--gray-500)',
                   fontWeight: 500
                 }}>
                   {t('export.startDate')}
@@ -140,7 +140,7 @@ export default function ZaptecHistorySyncModal({ charger, onClose, onDone, t }: 
               </div>
               <div>
                 <label style={{
-                  display: 'block', marginBottom: 4, fontSize: 12, color: '#6b7280',
+                  display: 'block', marginBottom: 4, fontSize: 12, color: 'var(--gray-500)',
                   fontWeight: 500
                 }}>
                   {t('export.endDate')}
@@ -159,8 +159,8 @@ export default function ZaptecHistorySyncModal({ charger, onClose, onDone, t }: 
           {result && !result.error && (
             <div style={{
               marginTop: 18, padding: '14px 16px',
-              backgroundColor: '#f0fdf4', border: '1px solid #bbf7d0',
-              borderRadius: 10, color: '#166534'
+              backgroundColor: 'var(--green-50)', border: '1px solid var(--green-200)',
+              borderRadius: 10, color: 'var(--green-800)'
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8, fontWeight: 600 }}>
                 <CheckCircle size={16} />
@@ -176,7 +176,7 @@ export default function ZaptecHistorySyncModal({ charger, onClose, onDone, t }: 
                   <div>{t('chargers.syncSkipped')}: <strong>{result.skipped}</strong></div>
                 )}
                 {result.errors > 0 && (
-                  <div style={{ color: '#b91c1c' }}>
+                  <div style={{ color: 'var(--red-700)' }}>
                     {t('chargers.syncErrors')}: <strong>{result.errors}</strong>
                   </div>
                 )}
@@ -187,8 +187,8 @@ export default function ZaptecHistorySyncModal({ charger, onClose, onDone, t }: 
           {errorText && (
             <div style={{
               marginTop: 18, padding: '14px 16px',
-              backgroundColor: '#fef2f2', border: '1px solid #fecaca',
-              borderRadius: 10, color: '#b91c1c',
+              backgroundColor: 'var(--red-50)', border: '1px solid var(--red-200)',
+              borderRadius: 10, color: 'var(--red-700)',
               display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13
             }}>
               <AlertTriangle size={16} style={{ marginTop: 2, flexShrink: 0 }} />
@@ -211,8 +211,8 @@ export default function ZaptecHistorySyncModal({ charger, onClose, onDone, t }: 
             style={{
               flex: 1, padding: '11px 20px', borderRadius: 10, border: 'none',
               background: running
-                ? '#9ca3af'
-                : 'linear-gradient(135deg, #a855f7 0%, #7c3aed 100%)',
+                ? 'var(--gray-400)'
+                : 'linear-gradient(135deg, var(--purple-500) 0%, var(--violet-600) 100%)',
               color: 'white', fontSize: 14, fontWeight: 600,
               cursor: running ? 'not-allowed' : 'pointer',
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
@@ -227,8 +227,8 @@ export default function ZaptecHistorySyncModal({ charger, onClose, onDone, t }: 
             disabled={running}
             style={{
               padding: '11px 20px', borderRadius: 10,
-              backgroundColor: 'white', color: '#6b7280',
-              border: '1px solid #e5e7eb',
+              backgroundColor: 'white', color: 'var(--gray-500)',
+              border: '1px solid var(--gray-200)',
               fontSize: 14, fontWeight: 600,
               cursor: running ? 'not-allowed' : 'pointer'
             }}
@@ -242,7 +242,7 @@ export default function ZaptecHistorySyncModal({ charger, onClose, onDone, t }: 
 }
 
 const inputStyle: React.CSSProperties = {
-  width: '100%', padding: '9px 11px', border: '1px solid #e5e7eb',
-  borderRadius: 8, fontSize: 14, color: '#1f2937', backgroundColor: 'white',
+  width: '100%', padding: '9px 11px', border: '1px solid var(--gray-200)',
+  borderRadius: 8, fontSize: 14, color: 'var(--gray-800)', backgroundColor: 'white',
   outline: 'none'
 };

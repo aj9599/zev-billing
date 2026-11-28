@@ -23,8 +23,8 @@ export default function AutoBillingStepper({ currentStep }: AutoBillingStepperPr
   return (
     <div style={{
       padding: '20px 30px',
-      borderBottom: '1px solid #f3f4f6',
-      backgroundColor: '#f9fafb'
+      borderBottom: '1px solid var(--gray-100)',
+      backgroundColor: 'var(--gray-50)'
     }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', position: 'relative' }}>
         {steps.map((label, index) => {
@@ -51,7 +51,7 @@ export default function AutoBillingStepper({ currentStep }: AutoBillingStepperPr
                   left: '50%',
                   right: '-50%',
                   height: '2px',
-                  backgroundColor: isCompleted ? '#0d6073' : '#e5e7eb',
+                  backgroundColor: isCompleted ? 'var(--brand)' : 'var(--gray-200)',
                   zIndex: 0,
                   transition: 'background-color 0.3s'
                 }} />
@@ -63,10 +63,10 @@ export default function AutoBillingStepper({ currentStep }: AutoBillingStepperPr
                 height: '36px',
                 borderRadius: '50%',
                 background: isCompleted
-                  ? '#0d6073'
+                  ? 'var(--brand)'
                   : isCurrent
-                    ? '#0d6073'
-                    : '#e5e7eb',
+                    ? 'var(--brand)'
+                    : 'var(--gray-200)',
                 color: 'white',
                 display: 'flex',
                 alignItems: 'center',
@@ -87,7 +87,7 @@ export default function AutoBillingStepper({ currentStep }: AutoBillingStepperPr
                 fontSize: '10px',
                 textAlign: 'center',
                 fontWeight: isCurrent ? '700' : '500',
-                color: isCurrent ? '#0d6073' : isCompleted ? '#0d6073' : '#9ca3af',
+                color: isCurrent ? 'var(--brand)' : isCompleted ? 'var(--brand)' : 'var(--gray-400)',
                 lineHeight: '1.3',
                 maxWidth: '80px',
                 transition: 'all 0.3s'

@@ -150,11 +150,11 @@ export default function AutoBillingStep5Sender({
         padding: '16px',
         backgroundColor: '#e7f3ff',
         borderRadius: '8px',
-        border: '1px solid #3b82f6'
+        border: '1px solid var(--blue-500)'
       }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-          <Info size={20} style={{ color: '#1e40af', flexShrink: 0, marginTop: '2px' }} />
-          <div style={{ fontSize: '14px', color: '#1e40af' }}>
+          <Info size={20} style={{ color: 'var(--blue-800)', flexShrink: 0, marginTop: '2px' }} />
+          <div style={{ fontSize: '14px', color: 'var(--blue-800)' }}>
             <strong style={{ display: 'block', marginBottom: '4px' }}>
               {t('autoBilling.senderInfoNote.title')}
             </strong>

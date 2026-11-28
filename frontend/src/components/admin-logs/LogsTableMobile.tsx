@@ -39,10 +39,10 @@ export const LogsTableMobile = ({ logs, loading, filter = 'all' }: LogsTableMobi
         marginBottom: '16px',
         boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
       }}>
-        <h3 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '4px', color: '#1f2937' }}>
+        <h3 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '4px', color: 'var(--gray-800)' }}>
           {t('logs.activityLog')}
         </h3>
-        <span style={{ fontSize: '12px', color: '#9ca3af' }}>
+        <span style={{ fontSize: '12px', color: 'var(--gray-400)' }}>
           {filteredLogs.length} entries
         </span>
       </div>
@@ -64,7 +64,7 @@ export const LogsTableMobile = ({ logs, loading, filter = 'all' }: LogsTableMobi
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px', flexWrap: 'wrap' }}>
-                  <span style={{ fontSize: '15px', fontWeight: '600', color: '#1f2937' }}>
+                  <span style={{ fontSize: '15px', fontWeight: '600', color: 'var(--gray-800)' }}>
                     {log.action}
                   </span>
                   <span style={{
@@ -78,7 +78,7 @@ export const LogsTableMobile = ({ logs, loading, filter = 'all' }: LogsTableMobi
                     {categoryLabels[category]}
                   </span>
                 </div>
-                <div style={{ fontSize: '12px', color: '#6b7280', fontFamily: 'monospace', marginBottom: '8px' }}>
+                <div style={{ fontSize: '12px', color: 'var(--gray-500)', fontFamily: 'monospace', marginBottom: '8px' }}>
                   {new Date(log.created_at).toLocaleString('de-CH')}
                 </div>
               </div>
@@ -87,9 +87,9 @@ export const LogsTableMobile = ({ logs, loading, filter = 'all' }: LogsTableMobi
             {log.details && (
               <div style={{
                 fontSize: '13px',
-                color: '#4b5563',
+                color: 'var(--gray-600)',
                 padding: '12px',
-                backgroundColor: '#f9fafb',
+                backgroundColor: 'var(--gray-50)',
                 borderRadius: '6px',
                 marginBottom: '8px',
                 wordBreak: 'break-word'
@@ -99,7 +99,7 @@ export const LogsTableMobile = ({ logs, loading, filter = 'all' }: LogsTableMobi
             )}
 
             {log.ip_address && (
-              <div style={{ fontSize: '12px', color: '#9ca3af', fontFamily: 'monospace' }}>
+              <div style={{ fontSize: '12px', color: 'var(--gray-400)', fontFamily: 'monospace' }}>
                 IP: {log.ip_address}
               </div>
             )}
@@ -112,7 +112,7 @@ export const LogsTableMobile = ({ logs, loading, filter = 'all' }: LogsTableMobi
           backgroundColor: 'white',
           padding: '40px 20px',
           textAlign: 'center',
-          color: '#9ca3af',
+          color: 'var(--gray-400)',
           borderRadius: '12px'
         }}>
           {t('logs.noLogs')}
@@ -124,7 +124,7 @@ export const LogsTableMobile = ({ logs, loading, filter = 'all' }: LogsTableMobi
           backgroundColor: 'white',
           padding: '40px 20px',
           textAlign: 'center',
-          color: '#9ca3af',
+          color: 'var(--gray-400)',
           borderRadius: '12px'
         }}>
           {t('logs.loadingLogs')}

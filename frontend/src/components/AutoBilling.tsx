@@ -141,14 +141,14 @@ export default function AutoBilling() {
         {/* Shimmer header */}
         <div style={{
           height: '40px', width: '320px', borderRadius: '10px',
-          background: 'linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%)',
+          background: 'linear-gradient(90deg, var(--gray-100) 25%, var(--gray-200) 50%, var(--gray-100) 75%)',
           backgroundSize: '200% 100%',
           animation: 'ab-shimmer 1.5s infinite',
           marginBottom: '8px'
         }} />
         <div style={{
           height: '16px', width: '250px', borderRadius: '6px',
-          background: 'linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%)',
+          background: 'linear-gradient(90deg, var(--gray-100) 25%, var(--gray-200) 50%, var(--gray-100) 75%)',
           backgroundSize: '200% 100%',
           animation: 'ab-shimmer 1.5s infinite',
           marginBottom: '30px'
@@ -158,11 +158,11 @@ export default function AutoBilling() {
           {[1, 2, 3].map(i => (
             <div key={i} style={{
               height: '240px', borderRadius: '14px',
-              background: 'linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%)',
+              background: 'linear-gradient(90deg, var(--gray-100) 25%, var(--gray-200) 50%, var(--gray-100) 75%)',
               backgroundSize: '200% 100%',
               animation: 'ab-shimmer 1.5s infinite',
               animationDelay: `${i * 0.15}s`,
-              border: '1px solid #e5e7eb'
+              border: '1px solid var(--gray-200)'
             }} />
           ))}
         </div>
@@ -213,13 +213,13 @@ export default function AutoBilling() {
           {buildings.length > 0 && (
             <div className="app-fade-in" style={{ marginBottom: '20px', animationDelay: '0.04s' }}>
               <div style={{ position: 'relative', maxWidth: '400px', marginBottom: '14px' }}>
-                <Search size={18} style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#9ca3af' }} />
+                <Search size={18} style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--gray-400)' }} />
                 <input
                   type="text"
                   placeholder={t('dashboard.searchBuildings')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  style={{ width: '100%', padding: '10px 14px 10px 42px', border: '1px solid #e5e7eb', borderRadius: '12px', fontSize: '14px', outline: 'none', boxSizing: 'border-box' }}
+                  style={{ width: '100%', padding: '10px 14px 10px 42px', border: '1px solid var(--gray-200)', borderRadius: '12px', fontSize: '14px', outline: 'none', boxSizing: 'border-box' }}
                 />
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
@@ -243,7 +243,7 @@ export default function AutoBilling() {
           )}
 
           {filteredConfigs.length === 0 ? (
-            <div className="app-fade-in" style={{ textAlign: 'center', padding: '40px', color: '#9ca3af', backgroundColor: 'white', borderRadius: '12px', border: '1px solid #e5e7eb' }}>
+            <div className="app-fade-in" style={{ textAlign: 'center', padding: '40px', color: 'var(--gray-400)', backgroundColor: 'white', borderRadius: '12px', border: '1px solid var(--gray-200)' }}>
               {t('autoBilling.emptyBuilding')}
             </div>
           ) : (

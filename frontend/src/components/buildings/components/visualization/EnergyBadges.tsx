@@ -35,7 +35,7 @@ export default function EnergyBadges({
           alignItems: 'center',
           gap: '5px',
           padding: isMobile ? '5px 10px' : '6px 12px',
-          backgroundColor: '#dbeafe',
+          backgroundColor: 'var(--blue-100)',
           borderRadius: '20px',
           border: '1px solid #93c5fd',
           boxShadow: '0 1px 3px rgba(0,0,0,0.06)'
@@ -44,7 +44,7 @@ export default function EnergyBadges({
           <span style={{
             fontSize: isMobile ? '10px' : '12px',
             fontWeight: '700',
-            color: '#1e40af'
+            color: 'var(--blue-800)'
           }}>
             {consumption.toFixed(2)} kW
           </span>
@@ -58,16 +58,16 @@ export default function EnergyBadges({
           alignItems: 'center',
           gap: '5px',
           padding: isMobile ? '5px 10px' : '6px 12px',
-          backgroundColor: '#fef3c7',
+          backgroundColor: 'var(--amber-100)',
           borderRadius: '20px',
-          border: '1px solid #fbbf24',
+          border: '1px solid var(--amber-400)',
           boxShadow: '0 1px 3px rgba(0,0,0,0.06)'
         }}>
           <Sun size={isMobile ? 11 : 13} color="#d97706" />
           <span style={{
             fontSize: isMobile ? '10px' : '12px',
             fontWeight: '700',
-            color: '#92400e'
+            color: 'var(--amber-800)'
           }}>
             {solarProduction.toFixed(2)} kW
           </span>
@@ -81,7 +81,7 @@ export default function EnergyBadges({
           alignItems: 'center',
           gap: '5px',
           padding: isMobile ? '5px 10px' : '6px 12px',
-          backgroundColor: isExporting ? '#ecfdf5' : '#fee2e2',
+          backgroundColor: isExporting ? 'var(--emerald-50)' : 'var(--red-100)',
           borderRadius: '20px',
           border: `1px solid ${isExporting ? '#6ee7b7' : '#fca5a5'}`,
           boxShadow: '0 1px 3px rgba(0,0,0,0.06)'
@@ -90,7 +90,7 @@ export default function EnergyBadges({
           <span style={{
             fontSize: isMobile ? '10px' : '12px',
             fontWeight: '700',
-            color: isExporting ? '#065f46' : '#991b1b'
+            color: isExporting ? 'var(--emerald-800)' : 'var(--red-800)'
           }}>
             {isExporting ? '-' : '+'}{Math.abs(gridPower).toFixed(2)} kW
           </span>

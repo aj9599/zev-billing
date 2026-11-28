@@ -343,10 +343,10 @@ export default function CSVUpload() {
     <div className="csv-upload-container" style={{ width: '100%', maxWidth: '100%' }}>
       <div className="csv-upload-header app-fade-in" style={{ marginBottom: '40px' }}>
         <h1 className="page-title">
-          <Database size={36} style={{ color: '#0d6073' }} />
+          <Database size={36} style={{ color: 'var(--brand)' }} />
           {t('csvUpload.pageTitle')}
         </h1>
-        <p style={{ color: '#6b7280', fontSize: '16px' }}>
+        <p style={{ color: 'var(--gray-500)', fontSize: '16px' }}>
           {t('csvUpload.pageSubtitle')}
         </p>
       </div>
@@ -381,7 +381,7 @@ export default function CSVUpload() {
           borderRadius: '20px', 
           padding: '40px',
           boxShadow: '0 8px 30px rgba(0,0,0,0.08)',
-          border: '1px solid #f3f4f6',
+          border: '1px solid var(--gray-100)',
         }}>
           <div style={{ 
             display: 'flex', 
@@ -389,13 +389,13 @@ export default function CSVUpload() {
             gap: '16px', 
             marginBottom: '32px',
             paddingBottom: '24px',
-            borderBottom: '2px solid #f3f4f6'
+            borderBottom: '2px solid var(--gray-100)'
           }}>
             <div style={{
               width: '56px',
               height: '56px',
               borderRadius: '16px',
-              background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+              background: 'linear-gradient(135deg, var(--emerald-500) 0%, var(--emerald-600) 100%)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -408,11 +408,11 @@ export default function CSVUpload() {
                 fontSize: '24px', 
                 fontWeight: '700', 
                 marginBottom: '4px',
-                color: '#1f2937'
+                color: 'var(--gray-800)'
               }}>
                 {t('csvUpload.selectCharger')}
               </h2>
-              <p style={{ fontSize: '14px', color: '#6b7280' }}>
+              <p style={{ fontSize: '14px', color: 'var(--gray-500)' }}>
                 {t('csvUpload.selectChargerDesc')}
               </p>
             </div>
@@ -423,7 +423,7 @@ export default function CSVUpload() {
               display: 'block', 
               marginBottom: '8px', 
               fontWeight: '600', 
-              color: '#374151',
+              color: 'var(--gray-700)',
               fontSize: '14px'
             }}>
               {t('csvUpload.chargerLabel')} *
@@ -435,14 +435,14 @@ export default function CSVUpload() {
                 width: '100%',
                 padding: '12px 16px',
                 borderRadius: '12px',
-                border: '2px solid #e5e7eb',
+                border: '2px solid var(--gray-200)',
                 fontSize: '15px',
                 backgroundColor: 'white',
                 cursor: 'pointer',
                 transition: 'all 0.3s ease'
               }}
-              onFocus={(e) => e.currentTarget.style.borderColor = '#0d6073'}
-              onBlur={(e) => e.currentTarget.style.borderColor = '#e5e7eb'}
+              onFocus={(e) => e.currentTarget.style.borderColor = 'var(--brand)'}
+              onBlur={(e) => e.currentTarget.style.borderColor = 'var(--gray-200)'}
             >
               <option value="">{t('csvUpload.selectChargerPlaceholder')}</option>
               {Object.entries(chargersByBuilding).map(([buildingName, buildingChargers]) => (
@@ -460,11 +460,11 @@ export default function CSVUpload() {
           {selectedChargerData && (
             <div style={{
               padding: '16px',
-              backgroundColor: '#f0fdf4',
+              backgroundColor: 'var(--green-50)',
               borderRadius: '12px',
               border: '2px solid #86efac'
             }}>
-              <h3 style={{ fontSize: '14px', fontWeight: '600', marginBottom: '8px', color: '#065f46' }}>
+              <h3 style={{ fontSize: '14px', fontWeight: '600', marginBottom: '8px', color: 'var(--emerald-800)' }}>
                 {t('csvUpload.selectedChargerDetails')}
               </h3>
               <div style={{ fontSize: '13px', color: '#047857' }}>
@@ -482,7 +482,7 @@ export default function CSVUpload() {
           borderRadius: '20px', 
           padding: '40px',
           boxShadow: '0 8px 30px rgba(0,0,0,0.08)',
-          border: '1px solid #f3f4f6',
+          border: '1px solid var(--gray-100)',
         }}>
           <div style={{ 
             display: 'flex', 
@@ -490,13 +490,13 @@ export default function CSVUpload() {
             gap: '16px', 
             marginBottom: '32px',
             paddingBottom: '24px',
-            borderBottom: '2px solid #f3f4f6'
+            borderBottom: '2px solid var(--gray-100)'
           }}>
             <div style={{
               width: '56px',
               height: '56px',
               borderRadius: '16px',
-              background: '#0d6073',
+              background: 'var(--brand)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -509,39 +509,39 @@ export default function CSVUpload() {
                 fontSize: '24px', 
                 fontWeight: '700', 
                 marginBottom: '4px',
-                color: '#1f2937'
+                color: 'var(--gray-800)'
               }}>
                 {t('csvUpload.uploadCSVFile')}
               </h2>
-              <p style={{ fontSize: '14px', color: '#6b7280' }}>
+              <p style={{ fontSize: '14px', color: 'var(--gray-500)' }}>
                 {t('csvUpload.uploadCSVFileDesc')}
               </p>
             </div>
           </div>
 
           <div style={{
-            border: '2px dashed #d1d5db',
+            border: '2px dashed var(--gray-300)',
             borderRadius: '12px',
             padding: '40px',
             textAlign: 'center',
             marginBottom: '24px',
-            backgroundColor: '#f9fafb',
+            backgroundColor: 'var(--gray-50)',
             transition: 'all 0.3s ease',
             position: 'relative'
           }}
           onDragOver={(e) => {
             e.preventDefault();
-            e.currentTarget.style.borderColor = '#0d6073';
-            e.currentTarget.style.backgroundColor = '#eef2ff';
+            e.currentTarget.style.borderColor = 'var(--brand)';
+            e.currentTarget.style.backgroundColor = 'var(--indigo-50)';
           }}
           onDragLeave={(e) => {
-            e.currentTarget.style.borderColor = '#d1d5db';
-            e.currentTarget.style.backgroundColor = '#f9fafb';
+            e.currentTarget.style.borderColor = 'var(--gray-300)';
+            e.currentTarget.style.backgroundColor = 'var(--gray-50)';
           }}
           onDrop={(e) => {
             e.preventDefault();
-            e.currentTarget.style.borderColor = '#d1d5db';
-            e.currentTarget.style.backgroundColor = '#f9fafb';
+            e.currentTarget.style.borderColor = 'var(--gray-300)';
+            e.currentTarget.style.backgroundColor = 'var(--gray-50)';
             const file = e.dataTransfer.files[0];
             if (file && file.name.endsWith('.csv')) {
               setSelectedFile(file);
@@ -553,10 +553,10 @@ export default function CSVUpload() {
             }
           }}>
             <FileSpreadsheet size={48} color="#9ca3af" style={{ margin: '0 auto 16px' }} />
-            <p style={{ fontSize: '16px', color: '#4b5563', marginBottom: '8px', fontWeight: '500' }}>
+            <p style={{ fontSize: '16px', color: 'var(--gray-600)', marginBottom: '8px', fontWeight: '500' }}>
               {selectedFile ? selectedFile.name : t('csvUpload.dragDropFile')}
             </p>
-            <p style={{ fontSize: '13px', color: '#9ca3af' }}>
+            <p style={{ fontSize: '13px', color: 'var(--gray-400)' }}>
               {t('csvUpload.orClickToSelect')}
             </p>
             <input
@@ -582,7 +582,7 @@ export default function CSVUpload() {
                 style={{
                   flex: 1,
                   padding: '12px',
-                  background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                  background: 'linear-gradient(135deg, var(--emerald-500) 0%, var(--emerald-600) 100%)',
                   color: 'white',
                   border: 'none',
                   borderRadius: '12px',
@@ -604,7 +604,7 @@ export default function CSVUpload() {
                 style={{
                   flex: 1,
                   padding: '12px',
-                  background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)',
+                  background: 'linear-gradient(135deg, var(--amber-500) 0%, var(--amber-600) 100%)',
                   color: 'white',
                   border: 'none',
                   borderRadius: '12px',
@@ -628,7 +628,7 @@ export default function CSVUpload() {
             <div style={{
               display: 'flex', gap: '10px', alignItems: 'flex-start',
               padding: '14px 16px', marginBottom: '16px', borderRadius: '12px',
-              backgroundColor: '#eef2ff', border: '1px solid #c7d2fe', color: '#3730a3', fontSize: '14px'
+              backgroundColor: 'var(--indigo-50)', border: '1px solid var(--indigo-200)', color: '#3730a3', fontSize: '14px'
             }}>
               <FileSpreadsheet size={18} style={{ flexShrink: 0, marginTop: 2 }} />
               <span>{t('csvUpload.e3dcInfo')}</span>
@@ -641,7 +641,7 @@ export default function CSVUpload() {
             style={{
               width: '100%',
               padding: '16px',
-              background: uploadDisabled ? '#9ca3af' : '#0d6073',
+              background: uploadDisabled ? 'var(--gray-400)' : 'var(--brand)',
               color: 'white',
               border: 'none',
               borderRadius: '12px',
@@ -686,7 +686,7 @@ export default function CSVUpload() {
           borderRadius: '20px',
           padding: '40px',
           boxShadow: '0 8px 30px rgba(0,0,0,0.08)',
-          border: '1px solid #f3f4f6',
+          border: '1px solid var(--gray-100)',
           marginBottom: '30px'
         }}>
           <div style={{ 
@@ -695,14 +695,14 @@ export default function CSVUpload() {
             justifyContent: 'space-between',
             marginBottom: '24px',
             paddingBottom: '16px',
-            borderBottom: '2px solid #f3f4f6'
+            borderBottom: '2px solid var(--gray-100)'
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
               <div style={{
                 width: '48px',
                 height: '48px',
                 borderRadius: '12px',
-                background: '#0d6073',
+                background: 'var(--brand)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -715,11 +715,11 @@ export default function CSVUpload() {
                   fontSize: '20px', 
                   fontWeight: '700', 
                   marginBottom: '4px',
-                  color: '#1f2937'
+                  color: 'var(--gray-800)'
                 }}>
                   {t('csvUpload.csvDataEditor')}
                 </h2>
-                <p style={{ fontSize: '13px', color: '#6b7280' }}>
+                <p style={{ fontSize: '13px', color: 'var(--gray-500)' }}>
                   {t('csvUpload.csvDataEditorDesc').replace('{count}', csvData.length.toString())}
                 </p>
               </div>
@@ -732,13 +732,13 @@ export default function CSVUpload() {
               borderCollapse: 'collapse',
               fontSize: '13px'
             }}>
-              <thead style={{ position: 'sticky', top: 0, backgroundColor: '#f9fafb', zIndex: 10 }}>
-                <tr style={{ borderBottom: '2px solid #e5e7eb' }}>
+              <thead style={{ position: 'sticky', top: 0, backgroundColor: 'var(--gray-50)', zIndex: 10 }}>
+                <tr style={{ borderBottom: '2px solid var(--gray-200)' }}>
                   <th style={{ 
                     padding: '12px', 
                     textAlign: 'left',
                     fontWeight: '600',
-                    color: '#374151',
+                    color: 'var(--gray-700)',
                     width: '50px'
                   }}>
                     {t('csvUpload.rowNumber')}
@@ -748,7 +748,7 @@ export default function CSVUpload() {
                       padding: '12px', 
                       textAlign: 'left',
                       fontWeight: '600',
-                      color: '#374151'
+                      color: 'var(--gray-700)'
                     }}>
                       {header}
                     </th>
@@ -757,7 +757,7 @@ export default function CSVUpload() {
                     padding: '12px', 
                     textAlign: 'center',
                     fontWeight: '600',
-                    color: '#374151',
+                    color: 'var(--gray-700)',
                     width: '120px'
                   }}>
                     {t('csvUpload.actions')}
@@ -767,12 +767,12 @@ export default function CSVUpload() {
               <tbody>
                 {csvData.map((row, rowIdx) => (
                   <tr key={rowIdx} style={{ 
-                    borderBottom: '1px solid #f3f4f6',
-                    backgroundColor: editingRow === rowIdx ? '#f0f9ff' : 'white'
+                    borderBottom: '1px solid var(--gray-100)',
+                    backgroundColor: editingRow === rowIdx ? 'var(--sky-50)' : 'white'
                   }}>
                     <td style={{ 
                       padding: '12px',
-                      color: '#9ca3af',
+                      color: 'var(--gray-400)',
                       fontWeight: '600'
                     }}>
                       {rowIdx + 1}
@@ -787,13 +787,13 @@ export default function CSVUpload() {
                             style={{
                               width: '100%',
                               padding: '8px 12px',
-                              border: '2px solid #0d6073',
+                              border: '2px solid var(--brand)',
                               borderRadius: '8px',
                               fontSize: '13px'
                             }}
                           />
                         ) : (
-                          <span style={{ color: '#6b7280' }}>{row[header]}</span>
+                          <span style={{ color: 'var(--gray-500)' }}>{row[header]}</span>
                         )}
                       </td>
                     ))}
@@ -804,7 +804,7 @@ export default function CSVUpload() {
                             onClick={() => saveEdit(rowIdx)}
                             style={{
                               padding: '6px 12px',
-                              background: '#10b981',
+                              background: 'var(--emerald-500)',
                               color: 'white',
                               border: 'none',
                               borderRadius: '8px',
@@ -823,7 +823,7 @@ export default function CSVUpload() {
                             onClick={cancelEditing}
                             style={{
                               padding: '6px 12px',
-                              background: '#6b7280',
+                              background: 'var(--gray-500)',
                               color: 'white',
                               border: 'none',
                               borderRadius: '8px',
@@ -845,7 +845,7 @@ export default function CSVUpload() {
                             onClick={() => startEditing(rowIdx)}
                             style={{
                               padding: '6px 12px',
-                              background: '#0d6073',
+                              background: 'var(--brand)',
                               color: 'white',
                               border: 'none',
                               borderRadius: '8px',
@@ -864,7 +864,7 @@ export default function CSVUpload() {
                             onClick={() => deleteRow(rowIdx)}
                             style={{
                               padding: '6px 12px',
-                              background: '#ef4444',
+                              background: 'var(--red-500)',
                               color: 'white',
                               border: 'none',
                               borderRadius: '8px',
@@ -896,7 +896,7 @@ export default function CSVUpload() {
         padding: '40px',
         animationDelay: '0.1s',
         boxShadow: '0 8px 30px rgba(0,0,0,0.08)',
-        border: '1px solid #f3f4f6',
+        border: '1px solid var(--gray-100)',
       }}>
         <div style={{ 
           display: 'flex', 
@@ -904,7 +904,7 @@ export default function CSVUpload() {
           gap: '16px', 
           marginBottom: '32px',
           paddingBottom: '24px',
-          borderBottom: '2px solid #f3f4f6'
+          borderBottom: '2px solid var(--gray-100)'
         }}>
           <div style={{
             width: '56px',
@@ -923,11 +923,11 @@ export default function CSVUpload() {
               fontSize: '24px', 
               fontWeight: '700', 
               marginBottom: '4px',
-              color: '#1f2937'
+              color: 'var(--gray-800)'
             }}>
               {t('csvUpload.instructionsTitle')}
             </h2>
-            <p style={{ fontSize: '14px', color: '#6b7280' }}>
+            <p style={{ fontSize: '14px', color: 'var(--gray-500)' }}>
               {t('csvUpload.instructionsSubtitle')}
             </p>
           </div>
@@ -958,9 +958,9 @@ export default function CSVUpload() {
           ].map((step, idx) => (
             <div key={idx} style={{
               padding: '16px',
-              backgroundColor: '#f9fafb',
+              backgroundColor: 'var(--gray-50)',
               borderRadius: '12px',
-              border: '1px solid #e5e7eb',
+              border: '1px solid var(--gray-200)',
               display: 'flex',
               alignItems: 'start',
               gap: '16px',
@@ -986,11 +986,11 @@ export default function CSVUpload() {
                   fontSize: '15px', 
                   fontWeight: '600', 
                   marginBottom: '4px',
-                  color: '#1f2937'
+                  color: 'var(--gray-800)'
                 }}>
                   {step.title}
                 </h3>
-                <p style={{ fontSize: '13px', color: '#6b7280', lineHeight: '1.5', margin: 0 }}>
+                <p style={{ fontSize: '13px', color: 'var(--gray-500)', lineHeight: '1.5', margin: 0 }}>
                   {step.desc}
                 </p>
               </div>
@@ -1001,13 +1001,13 @@ export default function CSVUpload() {
         <div style={{
           marginTop: '24px',
           padding: '16px',
-          backgroundColor: '#fef3c7',
-          border: '2px solid #fbbf24',
+          backgroundColor: 'var(--amber-100)',
+          border: '2px solid var(--amber-400)',
           borderRadius: '12px'
         }}>
           <p style={{ 
             fontSize: '13px', 
-            color: '#92400e', 
+            color: 'var(--amber-800)', 
             margin: 0,
             fontWeight: '500',
             display: 'flex',
@@ -1022,15 +1022,15 @@ export default function CSVUpload() {
         <div style={{
           marginTop: '24px',
           padding: '20px',
-          backgroundColor: '#f0f9ff',
-          border: '2px solid #3b82f6',
+          backgroundColor: 'var(--sky-50)',
+          border: '2px solid var(--blue-500)',
           borderRadius: '12px'
         }}>
           <h3 style={{ 
             fontSize: '15px', 
             fontWeight: '600', 
             marginBottom: '12px',
-            color: '#1e40af',
+            color: 'var(--blue-800)',
             display: 'flex',
             alignItems: 'center',
             gap: '8px'
@@ -1040,12 +1040,12 @@ export default function CSVUpload() {
           </h3>
           
           <div style={{ marginBottom: '16px' }}>
-            <p style={{ fontSize: '14px', fontWeight: '600', color: '#1f2937', marginBottom: '8px' }}>
+            <p style={{ fontSize: '14px', fontWeight: '600', color: 'var(--gray-800)', marginBottom: '8px' }}>
               {t('csvUpload.simplifiedFormatLabel')}
             </p>
             <pre style={{ 
-              backgroundColor: '#1f2937', 
-              color: '#10b981',
+              backgroundColor: 'var(--gray-800)', 
+              color: 'var(--emerald-500)',
               padding: '12px', 
               borderRadius: '8px', 
               fontSize: '12px',
@@ -1058,17 +1058,17 @@ export default function CSVUpload() {
 2025-11-22 14:30:00,user456,22.3,priority,charging
 2025-11-22 18:00:00,,10.2,normal,idle`}
             </pre>
-            <p style={{ fontSize: '12px', color: '#6b7280', marginTop: '8px', fontStyle: 'italic' }}>
+            <p style={{ fontSize: '12px', color: 'var(--gray-500)', marginTop: '8px', fontStyle: 'italic' }}>
               {t('csvUpload.simplifiedFormatNote')}
             </p>
           </div>
 
           <div>
-            <p style={{ fontSize: '14px', fontWeight: '600', color: '#1f2937', marginBottom: '8px' }}>
+            <p style={{ fontSize: '14px', fontWeight: '600', color: 'var(--gray-800)', marginBottom: '8px' }}>
               {t('csvUpload.fullFormatLabel')}
             </p>
             <pre style={{ 
-              backgroundColor: '#1f2937', 
+              backgroundColor: 'var(--gray-800)', 
               color: '#60a5fa',
               padding: '12px', 
               borderRadius: '8px', 
@@ -1081,7 +1081,7 @@ export default function CSVUpload() {
 5,Main Charger,Tesla,Building A,2025-11-22 11:00:00,user123,15.5,normal,charging
 5,Main Charger,Tesla,Building A,2025-11-22 14:30:00,user456,22.3,priority,charging`}
             </pre>
-            <p style={{ fontSize: '12px', color: '#6b7280', marginTop: '8px', fontStyle: 'italic' }}>
+            <p style={{ fontSize: '12px', color: 'var(--gray-500)', marginTop: '8px', fontStyle: 'italic' }}>
               {t('csvUpload.fullFormatNote')}
             </p>
           </div>

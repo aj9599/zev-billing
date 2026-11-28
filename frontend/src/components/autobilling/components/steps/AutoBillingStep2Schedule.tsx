@@ -114,9 +114,9 @@ export default function AutoBillingStep2Schedule({
       <div style={{
         marginTop: '20px',
         padding: '16px',
-        backgroundColor: '#eef2ff',
+        backgroundColor: 'var(--indigo-50)',
         borderRadius: '8px',
-        border: '1px solid #c7d2fe'
+        border: '1px solid var(--indigo-200)'
       }}>
         <label style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', cursor: 'pointer' }}>
           <input
@@ -130,7 +130,7 @@ export default function AutoBillingStep2Schedule({
               <Mail size={14} />
               {t('autoBilling.autoEmail.toggle')}
             </div>
-            <div style={{ fontSize: '12px', color: '#4338ca', marginTop: '4px' }}>
+            <div style={{ fontSize: '12px', color: 'var(--indigo-700)', marginTop: '4px' }}>
               {t('autoBilling.autoEmail.description')}
             </div>
           </div>

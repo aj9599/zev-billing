@@ -48,13 +48,13 @@ export default function YearGroup({
                         fontSize: '14px',
                         fontWeight: '600',
                         margin: 0,
-                        color: '#1f2937'
+                        color: 'var(--gray-800)'
                     }}>
                         {year}
                     </h3>
                     <span style={{
                         backgroundColor: '#0d607315',
-                        color: '#0d6073',
+                        color: 'var(--brand)',
                         padding: '1px 8px',
                         borderRadius: '10px',
                         fontSize: '11px',
@@ -63,7 +63,7 @@ export default function YearGroup({
                         {invoices.length}
                     </span>
                 </div>
-                <div style={{ color: '#0d6073' }}>
+                <div style={{ color: 'var(--brand)' }}>
                     {isExpanded ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
                 </div>
             </div>

@@ -119,7 +119,7 @@ export default function AutoBillingInstructionsModal({
         {/* Header */}
         <div style={{
           padding: '20px 24px',
-          borderBottom: '1px solid #f3f4f6',
+          borderBottom: '1px solid var(--gray-100)',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -129,12 +129,12 @@ export default function AutoBillingInstructionsModal({
             <div style={{
               width: '36px', height: '36px', borderRadius: '10px',
               backgroundColor: '#0d607315',
-              color: '#0d6073',
+              color: 'var(--brand)',
               display: 'flex', alignItems: 'center', justifyContent: 'center'
             }}>
               <Calendar size={18} />
             </div>
-            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: '#1f2937' }}>
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, color: 'var(--gray-800)' }}>
               {t('autoBilling.instructions.title')}
             </h2>
           </div>
@@ -142,12 +142,12 @@ export default function AutoBillingInstructionsModal({
             onClick={onClose}
             style={{
               width: '32px', height: '32px', borderRadius: '8px',
-              border: 'none', backgroundColor: '#f3f4f6', color: '#6b7280',
+              border: 'none', backgroundColor: 'var(--gray-100)', color: 'var(--gray-500)',
               cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
               transition: 'all 0.2s'
             }}
-            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#e5e7eb'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#f3f4f6'; }}
+            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--gray-200)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'var(--gray-100)'; }}
           >
             <X size={16} />
           </button>
@@ -158,14 +158,14 @@ export default function AutoBillingInstructionsModal({
           padding: '24px',
           overflowY: 'auto',
           flex: 1,
-          backgroundColor: '#f9fafb'
+          backgroundColor: 'var(--gray-50)'
         }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {sections.map((section, index) => (
               <div key={index} style={{
                 backgroundColor: 'white',
                 borderRadius: '12px',
-                border: '1px solid #e5e7eb',
+                border: '1px solid var(--gray-200)',
                 padding: '16px',
                 animation: `abi-fadeSlideIn 0.3s ease-out ${index * 0.05}s both`
               }}>
@@ -177,11 +177,11 @@ export default function AutoBillingInstructionsModal({
                   }}>
                     {section.icon}
                   </div>
-                  <h3 style={{ fontSize: '15px', fontWeight: '700', margin: 0, color: '#1f2937' }}>
+                  <h3 style={{ fontSize: '15px', fontWeight: '700', margin: 0, color: 'var(--gray-800)' }}>
                     {section.title}
                   </h3>
                 </div>
-                <div style={{ fontSize: '13px', color: '#4b5563', lineHeight: '1.6', paddingLeft: '42px' }}>
+                <div style={{ fontSize: '13px', color: 'var(--gray-600)', lineHeight: '1.6', paddingLeft: '42px' }}>
                   {section.content}
                 </div>
               </div>
@@ -192,7 +192,7 @@ export default function AutoBillingInstructionsModal({
         {/* Footer */}
         <div style={{
           padding: '16px 24px',
-          borderTop: '1px solid #f3f4f6',
+          borderTop: '1px solid var(--gray-100)',
           flexShrink: 0,
           backgroundColor: 'white'
         }}>
@@ -201,7 +201,7 @@ export default function AutoBillingInstructionsModal({
             style={{
               width: '100%',
               padding: '10px',
-              background: '#0d6073',
+              background: 'var(--brand)',
               color: 'white',
               border: 'none',
               borderRadius: '10px',

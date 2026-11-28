@@ -25,7 +25,7 @@ export default function CustomSplitsEditor({
     <div style={{
       backgroundColor: 'white',
       borderRadius: '12px',
-      border: '1px solid #e5e7eb',
+      border: '1px solid var(--gray-200)',
       padding: '16px',
       marginBottom: '16px'
     }}>
@@ -33,7 +33,7 @@ export default function CustomSplitsEditor({
         fontSize: '13px',
         fontWeight: '600',
         marginBottom: '10px',
-        color: '#374151',
+        color: 'var(--gray-700)',
         textTransform: 'uppercase',
         letterSpacing: '0.5px'
       }}>
@@ -48,20 +48,20 @@ export default function CustomSplitsEditor({
               alignItems: 'center',
               gap: '12px',
               padding: '10px 12px',
-              backgroundColor: '#f9fafb',
+              backgroundColor: 'var(--gray-50)',
               borderRadius: '8px',
-              border: '1px solid #f3f4f6'
+              border: '1px solid var(--gray-100)'
             }}
           >
             <label style={{
               flex: 1,
               fontSize: '13px',
               fontWeight: '500',
-              color: '#374151'
+              color: 'var(--gray-700)'
             }}>
               {user.first_name} {user.last_name}
               {user.apartment_unit && (
-                <span style={{ color: '#9ca3af', marginLeft: '6px', fontSize: '12px' }}>
+                <span style={{ color: 'var(--gray-400)', marginLeft: '6px', fontSize: '12px' }}>
                   (Apt {user.apartment_unit})
                 </span>
               )}
@@ -77,16 +77,16 @@ export default function CustomSplitsEditor({
                 style={{
                   width: '75px',
                   padding: '6px 10px',
-                  border: '1px solid #e5e7eb',
+                  border: '1px solid var(--gray-200)',
                   borderRadius: '6px',
                   fontSize: '13px',
                   textAlign: 'right',
                   transition: 'border-color 0.2s'
                 }}
-                onFocus={(e) => e.target.style.borderColor = '#0d6073'}
-                onBlur={(e) => e.target.style.borderColor = '#e5e7eb'}
+                onFocus={(e) => e.target.style.borderColor = 'var(--brand)'}
+                onBlur={(e) => e.target.style.borderColor = 'var(--gray-200)'}
               />
-              <span style={{ fontSize: '13px', fontWeight: '600', color: '#9ca3af' }}>
+              <span style={{ fontSize: '13px', fontWeight: '600', color: 'var(--gray-400)' }}>
                 %
               </span>
             </div>
@@ -103,13 +103,13 @@ export default function CustomSplitsEditor({
         alignItems: 'center',
         border: `1px solid ${isValid ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.2)'}`
       }}>
-        <span style={{ fontSize: '13px', fontWeight: '600', color: '#1f2937' }}>
+        <span style={{ fontSize: '13px', fontWeight: '600', color: 'var(--gray-800)' }}>
           {t('common.total')}:
         </span>
         <span style={{
           fontSize: '14px',
           fontWeight: '700',
-          color: isValid ? '#059669' : '#ef4444'
+          color: isValid ? 'var(--emerald-600)' : 'var(--red-500)'
         }}>
           {total.toFixed(2)}%
         </span>
@@ -117,7 +117,7 @@ export default function CustomSplitsEditor({
       {!isValid && (
         <p style={{
           fontSize: '11px',
-          color: '#ef4444',
+          color: 'var(--red-500)',
           marginTop: '6px',
           fontWeight: '500'
         }}>

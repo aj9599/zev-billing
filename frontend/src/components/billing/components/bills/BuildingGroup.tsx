@@ -89,8 +89,8 @@ export default function BuildingGroup({
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
-                    border: '1px solid #e5e7eb',
-                    borderBottom: isExpanded ? '1px solid #f3f4f6' : '1px solid #e5e7eb',
+                    border: '1px solid var(--gray-200)',
+                    borderBottom: isExpanded ? '1px solid var(--gray-100)' : '1px solid var(--gray-200)',
                     transition: 'all 0.2s',
                     boxShadow: '0 1px 3px rgba(0,0,0,0.06)'
                 }}
@@ -99,21 +99,21 @@ export default function BuildingGroup({
                     <div style={{
                         width: '36px', height: '36px', borderRadius: '10px',
                         backgroundColor: '#0d607315',
-                        color: '#0d6073',
+                        color: 'var(--brand)',
                         display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
                     }}>
                         <BuildingIcon size={18} />
                     </div>
                     <div>
-                        <h2 style={{ fontSize: '16px', fontWeight: '700', margin: 0, color: '#1f2937' }}>
+                        <h2 style={{ fontSize: '16px', fontWeight: '700', margin: 0, color: 'var(--gray-800)' }}>
                             {building.name}
                         </h2>
-                        <p style={{ fontSize: '13px', color: '#9ca3af', margin: '2px 0 0 0' }}>
+                        <p style={{ fontSize: '13px', color: 'var(--gray-400)', margin: '2px 0 0 0' }}>
                             {invoices.length} {invoices.length === 1 ? t('billing.invoice') : t('billing.invoicesPlural')}
                         </p>
                     </div>
                 </div>
-                <div style={{ color: '#9ca3af', transition: 'transform 0.2s' }}>
+                <div style={{ color: 'var(--gray-400)', transition: 'transform 0.2s' }}>
                     {isExpanded ? <ChevronDown size={20} /> : <ChevronRight size={20} />}
                 </div>
             </div>
@@ -123,7 +123,7 @@ export default function BuildingGroup({
                 <div style={{
                     backgroundColor: 'white',
                     borderRadius: '0 0 14px 14px',
-                    border: '1px solid #e5e7eb',
+                    border: '1px solid var(--gray-200)',
                     borderTop: 'none',
                     padding: '16px 20px',
                     boxShadow: '0 1px 3px rgba(0,0,0,0.06)'
@@ -151,12 +151,12 @@ export default function BuildingGroup({
                                         fontSize: '14px',
                                         fontWeight: '600',
                                         margin: 0,
-                                        color: '#92400e'
+                                        color: 'var(--amber-800)'
                                     }}>
                                         {t('billing.archiveSection')}
                                     </h3>
                                 </div>
-                                <div style={{ color: '#d97706' }}>
+                                <div style={{ color: 'var(--amber-600)' }}>
                                     {expandedYears.has('archive-' + building.id) ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
                                 </div>
                             </div>
@@ -169,7 +169,7 @@ export default function BuildingGroup({
                                                 fontSize: '13px',
                                                 fontWeight: '600',
                                                 marginBottom: '8px',
-                                                color: '#6b7280'
+                                                color: 'var(--gray-500)'
                                             }}>
                                                 {userName} ({userInvoices.length}{' '}
                                                 {userInvoices.length === 1 ? t('billing.invoice') : t('billing.invoices')})

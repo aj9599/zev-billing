@@ -383,7 +383,7 @@ export const SystemHealthCharts = ({ healthHistory }: SystemHealthChartsProps) =
         style={{
           backgroundColor: 'white',
           borderRadius: '14px',
-          border: '1px solid #e5e7eb',
+          border: '1px solid var(--gray-200)',
           boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
           overflow: 'hidden',
           animation: `shc-fadeSlideIn 0.4s ease-out ${index * 0.08}s both`
@@ -423,7 +423,7 @@ export const SystemHealthCharts = ({ healthHistory }: SystemHealthChartsProps) =
             fontSize: isMobile ? '13px' : '14px',
             fontWeight: '600',
             margin: 0,
-            color: '#374151'
+            color: 'var(--gray-700)'
           }}>
             {colors.label}
           </h3>
@@ -471,7 +471,7 @@ export const SystemHealthCharts = ({ healthHistory }: SystemHealthChartsProps) =
             }}>
               <div style={{
                 fontSize: '11px',
-                color: '#9ca3af',
+                color: 'var(--gray-400)',
                 marginBottom: '2px',
                 fontWeight: '500'
               }}>
@@ -509,13 +509,13 @@ export const SystemHealthCharts = ({ healthHistory }: SystemHealthChartsProps) =
           alignItems: 'center',
           justifyContent: 'center'
         }}>
-          <Activity size={16} style={{ color: '#0d6073' }} />
+          <Activity size={16} style={{ color: 'var(--brand)' }} />
         </div>
         <h2 style={{
           fontSize: '18px',
           fontWeight: '700',
           margin: 0,
-          color: '#1f2937'
+          color: 'var(--gray-800)'
         }}>
           {t('logs.performance24h')}
         </h2>

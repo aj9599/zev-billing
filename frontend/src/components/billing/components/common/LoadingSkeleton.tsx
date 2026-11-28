@@ -7,7 +7,7 @@ export function TableSkeleton() {
       <div style={{
         backgroundColor: 'white',
         borderRadius: '12px',
-        border: '1px solid #e5e7eb',
+        border: '1px solid var(--gray-200)',
         overflow: 'hidden',
         padding: '16px',
         boxShadow: '0 1px 3px rgba(0,0,0,0.06)'
@@ -15,7 +15,7 @@ export function TableSkeleton() {
         {[1, 2, 3, 4, 5].map((i) => (
           <div key={i} style={{
             height: '52px',
-            backgroundColor: '#f3f4f6',
+            backgroundColor: 'var(--gray-100)',
             borderRadius: '10px',
             marginBottom: '10px',
             animation: 'bl-shimmer 1.5s ease-in-out infinite',
@@ -42,12 +42,12 @@ export function TableSkeleton() {
         borderRadius: '12px',
         padding: '16px',
         marginBottom: '10px',
-        border: '1px solid #e5e7eb',
+        border: '1px solid var(--gray-200)',
         boxShadow: '0 1px 3px rgba(0,0,0,0.06)'
       }}>
         <div style={{
           height: '18px',
-          backgroundColor: '#f3f4f6',
+          backgroundColor: 'var(--gray-100)',
           borderRadius: '6px',
           marginBottom: '8px',
           width: '60%',
@@ -55,7 +55,7 @@ export function TableSkeleton() {
         }} />
         <div style={{
           height: '14px',
-          backgroundColor: '#f3f4f6',
+          backgroundColor: 'var(--gray-100)',
           borderRadius: '6px',
           marginBottom: '8px',
           width: '80%',
@@ -64,7 +64,7 @@ export function TableSkeleton() {
         }} />
         <div style={{
           height: '14px',
-          backgroundColor: '#f3f4f6',
+          backgroundColor: 'var(--gray-100)',
           borderRadius: '6px',
           width: '40%',
           animation: 'bl-shimmer 1.5s ease-in-out infinite',
@@ -90,7 +90,7 @@ export function TableSkeleton() {
           <div key={i} style={{ marginBottom: '18px' }}>
             <div style={{
               height: '12px',
-              backgroundColor: '#f3f4f6',
+              backgroundColor: 'var(--gray-100)',
               borderRadius: '4px',
               marginBottom: '8px',
               width: '30%',
@@ -99,7 +99,7 @@ export function TableSkeleton() {
             }} />
             <div style={{
               height: '40px',
-              backgroundColor: '#f3f4f6',
+              backgroundColor: 'var(--gray-100)',
               borderRadius: '10px',
               animation: 'bl-shimmer 1.5s ease-in-out infinite',
               animationDelay: `${i * 0.1 + 0.05}s`

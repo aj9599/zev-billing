@@ -53,7 +53,7 @@ export default function BuildingFilterCards({
             fontSize: '14px',
             outline: 'none',
             backgroundColor: 'transparent',
-            color: '#1f2937'
+            color: 'var(--gray-800)'
           }}
         />
         {searchQuery && (
@@ -62,7 +62,7 @@ export default function BuildingFilterCards({
             style={{
               background: 'none',
               border: 'none',
-              color: '#9ca3af',
+              color: 'var(--gray-400)',
               cursor: 'pointer',
               fontSize: '18px',
               padding: '0 4px',
@@ -89,10 +89,10 @@ export default function BuildingFilterCards({
             alignItems: 'center',
             gap: '6px',
             padding: isMobile ? '6px 12px' : '8px 16px',
-            backgroundColor: selectedBuildingId === 'all' ? '#0d6073' : 'white',
-            color: selectedBuildingId === 'all' ? 'white' : '#374151',
+            backgroundColor: selectedBuildingId === 'all' ? 'var(--brand)' : 'white',
+            color: selectedBuildingId === 'all' ? 'white' : 'var(--gray-700)',
             borderRadius: '20px',
-            border: selectedBuildingId === 'all' ? '1px solid #0d6073' : '1px solid #e5e7eb',
+            border: selectedBuildingId === 'all' ? '1px solid var(--brand)' : '1px solid var(--gray-200)',
             boxShadow: selectedBuildingId === 'all' ? '0 2px 8px rgba(13, 96, 115, 0.3)' : '0 1px 3px rgba(0,0,0,0.06)',
             cursor: 'pointer',
             fontSize: '13px',
@@ -108,7 +108,7 @@ export default function BuildingFilterCards({
             fontWeight: '700',
             padding: '1px 6px',
             borderRadius: '10px',
-            backgroundColor: selectedBuildingId === 'all' ? 'rgba(255,255,255,0.2)' : '#f3f4f6'
+            backgroundColor: selectedBuildingId === 'all' ? 'rgba(255,255,255,0.2)' : 'var(--gray-100)'
           }}>
             {users.filter(u => u.is_active).length}
           </span>
@@ -126,10 +126,10 @@ export default function BuildingFilterCards({
                 alignItems: 'center',
                 gap: '6px',
                 padding: isMobile ? '6px 12px' : '8px 16px',
-                backgroundColor: isSelected ? '#0d6073' : 'white',
-                color: isSelected ? 'white' : '#374151',
+                backgroundColor: isSelected ? 'var(--brand)' : 'white',
+                color: isSelected ? 'white' : 'var(--gray-700)',
                 borderRadius: '20px',
-                border: isSelected ? '1px solid #0d6073' : '1px solid #e5e7eb',
+                border: isSelected ? '1px solid var(--brand)' : '1px solid var(--gray-200)',
                 boxShadow: isSelected ? '0 2px 8px rgba(13, 96, 115, 0.3)' : '0 1px 3px rgba(0,0,0,0.06)',
                 cursor: 'pointer',
                 fontSize: '13px',
@@ -144,7 +144,7 @@ export default function BuildingFilterCards({
                 fontWeight: '700',
                 padding: '1px 6px',
                 borderRadius: '10px',
-                backgroundColor: isSelected ? 'rgba(255,255,255,0.2)' : '#f3f4f6'
+                backgroundColor: isSelected ? 'rgba(255,255,255,0.2)' : 'var(--gray-100)'
               }}>
                 {userCount}
               </span>

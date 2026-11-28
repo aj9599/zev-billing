@@ -37,7 +37,7 @@ export default function AdminUsersSection({
         fontSize: isMobile ? '14px' : '15px',
         fontWeight: '700',
         marginBottom: '12px',
-        color: '#374151',
+        color: 'var(--gray-700)',
         display: 'flex',
         alignItems: 'center',
         gap: '8px',
@@ -50,9 +50,9 @@ export default function AdminUsersSection({
           fontSize: '11px',
           fontWeight: '600',
           padding: '2px 8px',
-          backgroundColor: '#f3f4f6',
+          backgroundColor: 'var(--gray-100)',
           borderRadius: '10px',
-          color: '#6b7280',
+          color: 'var(--gray-500)',
           textTransform: 'none',
           letterSpacing: '0'
         }}>
@@ -69,7 +69,7 @@ export default function AdminUsersSection({
       }}>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
-            <tr style={{ borderBottom: '1px solid #f3f4f6' }}>
+            <tr style={{ borderBottom: '1px solid var(--gray-100)' }}>
               <th style={thStyle}>{t('users.status')}</th>
               <th style={thStyle}>{t('common.name')}</th>
               <th style={thStyle}>{t('common.email')}</th>
@@ -83,7 +83,7 @@ export default function AdminUsersSection({
                 key={user.id}
                 className="u-table-row"
                 style={{
-                  borderBottom: '1px solid #f9fafb',
+                  borderBottom: '1px solid var(--gray-50)',
                   opacity: user.is_active ? 1 : 0.5,
                   transition: 'background-color 0.15s'
                 }}
@@ -96,12 +96,12 @@ export default function AdminUsersSection({
                   )}
                 </td>
                 <td style={tdStyle}>
-                  <span style={{ fontWeight: '600', color: '#1f2937' }}>
+                  <span style={{ fontWeight: '600', color: 'var(--gray-800)' }}>
                     {user.first_name} {user.last_name}
                   </span>
                 </td>
-                <td style={{ ...tdStyle, color: '#6b7280', fontSize: '13px' }}>{user.email}</td>
-                <td style={{ ...tdStyle, fontSize: '12px', color: '#6b7280' }}>
+                <td style={{ ...tdStyle, color: 'var(--gray-500)', fontSize: '13px' }}>{user.email}</td>
+                <td style={{ ...tdStyle, fontSize: '12px', color: 'var(--gray-500)' }}>
                   {getManagedBuildingsNames(user.managed_buildings, buildings)}
                 </td>
                 <td style={{ ...tdStyle, textAlign: 'right' }}>
@@ -121,7 +121,7 @@ export default function AdminUsersSection({
           </tbody>
         </table>
         {adminUsers.length === 0 && (
-          <div style={{ padding: '40px', textAlign: 'center', color: '#9ca3af', fontSize: '14px' }}>
+          <div style={{ padding: '40px', textAlign: 'center', color: 'var(--gray-400)', fontSize: '14px' }}>
             <User size={24} color="#d1d5db" style={{ marginBottom: '8px' }} />
             <p style={{ margin: 0 }}>{showArchive ? t('users.noArchivedAdminUsers') : t('users.noAdminUsers')}</p>
           </div>
@@ -138,7 +138,7 @@ export default function AdminUsersSection({
             typeBadgeColor="#0d6073"
             typeBadgeBg="#eef2ff"
             extra={
-              <div style={{ fontSize: '12px', color: '#0d6073', display: 'flex', alignItems: 'center', gap: '6px', marginTop: '6px' }}>
+              <div style={{ fontSize: '12px', color: 'var(--brand)', display: 'flex', alignItems: 'center', gap: '6px', marginTop: '6px' }}>
                 <Building size={13} />
                 <strong>{t('users.manages')}:</strong> {getManagedBuildingsNames(user.managed_buildings, buildings)}
               </div>
@@ -150,7 +150,7 @@ export default function AdminUsersSection({
           />
         ))}
         {adminUsers.length === 0 && (
-          <div style={{ backgroundColor: 'white', padding: '40px 20px', textAlign: 'center', color: '#9ca3af', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.08)' }}>
+          <div style={{ backgroundColor: 'white', padding: '40px 20px', textAlign: 'center', color: 'var(--gray-400)', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.08)' }}>
             {showArchive ? t('users.noArchivedAdminUsers') : t('users.noAdminUsers')}
           </div>
         )}
@@ -223,14 +223,14 @@ function UserMobileCard({ user, typeBadge, typeBadgeColor, typeBadgeBg, extra, h
               {typeBadge}
             </span>
           </div>
-          <h3 style={{ fontSize: '15px', fontWeight: '600', margin: '0 0 4px 0', color: '#1f2937' }}>
+          <h3 style={{ fontSize: '15px', fontWeight: '600', margin: '0 0 4px 0', color: 'var(--gray-800)' }}>
             {user.first_name} {user.last_name}
           </h3>
-          <div style={{ fontSize: '12px', color: '#6b7280', display: 'flex', alignItems: 'center', gap: '5px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--gray-500)', display: 'flex', alignItems: 'center', gap: '5px' }}>
             <Mail size={12} /> {user.email}
           </div>
           {user.phone && (
-            <div style={{ fontSize: '12px', color: '#6b7280', display: 'flex', alignItems: 'center', gap: '5px', marginTop: '3px' }}>
+            <div style={{ fontSize: '12px', color: 'var(--gray-500)', display: 'flex', alignItems: 'center', gap: '5px', marginTop: '3px' }}>
               <Phone size={12} /> {user.phone}
             </div>
           )}
@@ -253,7 +253,7 @@ const thStyle: React.CSSProperties = {
   textAlign: 'left',
   fontWeight: '600',
   fontSize: '12px',
-  color: '#6b7280',
+  color: 'var(--gray-500)',
   textTransform: 'uppercase',
   letterSpacing: '0.5px'
 };

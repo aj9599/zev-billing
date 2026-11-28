@@ -24,32 +24,32 @@ export default function InstructionsModal({ onClose, t }: InstructionsModalProps
           </button>
         </div>
 
-        <div style={{ lineHeight: '1.8', color: '#374151' }}>
-          <div style={{ backgroundColor: '#f0fdf4', padding: '16px', borderRadius: '8px', marginBottom: '16px', border: '2px solid #22c55e' }}>
-            <h3 style={{ fontSize: '18px', fontWeight: '600', marginBottom: '10px', color: '#1f2937', display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div style={{ lineHeight: '1.8', color: 'var(--gray-700)' }}>
+          <div style={{ backgroundColor: 'var(--green-50)', padding: '16px', borderRadius: '8px', marginBottom: '16px', border: '2px solid var(--green-500)' }}>
+            <h3 style={{ fontSize: '18px', fontWeight: '600', marginBottom: '10px', color: 'var(--gray-800)', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <UsersIcon size={20} color="#22c55e" />
               {t('users.instructions.whatIsRegularUser')}
             </h3>
             <p>{t('users.instructions.regularUserDescription')}</p>
           </div>
 
-          <div style={{ backgroundColor: '#f0f9ff', padding: '16px', borderRadius: '8px', marginBottom: '16px', border: '2px solid #3b82f6' }}>
-            <h3 style={{ fontSize: '18px', fontWeight: '600', marginBottom: '10px', color: '#1f2937', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div style={{ backgroundColor: 'var(--sky-50)', padding: '16px', borderRadius: '8px', marginBottom: '16px', border: '2px solid var(--blue-500)' }}>
+            <h3 style={{ fontSize: '18px', fontWeight: '600', marginBottom: '10px', color: 'var(--gray-800)', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <User size={20} color="#3b82f6" />
               {t('users.instructions.whatIsAdminUser')}
             </h3>
             <p>{t('users.instructions.adminUserDescription')}</p>
           </div>
 
-          <div style={{ backgroundColor: '#fef3c7', padding: '16px', borderRadius: '8px', marginBottom: '16px', border: '2px solid #f59e0b' }}>
-            <h3 style={{ fontSize: '18px', fontWeight: '600', marginBottom: '10px', color: '#1f2937', display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div style={{ backgroundColor: 'var(--amber-100)', padding: '16px', borderRadius: '8px', marginBottom: '16px', border: '2px solid var(--amber-500)' }}>
+            <h3 style={{ fontSize: '18px', fontWeight: '600', marginBottom: '10px', color: 'var(--gray-800)', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Home size={20} color="#f59e0b" />
               {t('users.instructions.apartmentsAndStatus')}
             </h3>
             <p>{t('users.instructions.apartmentsAndStatusDescription')}</p>
           </div>
 
-          <h3 style={{ fontSize: '18px', fontWeight: '600', marginTop: '20px', marginBottom: '10px', color: '#1f2937' }}>
+          <h3 style={{ fontSize: '18px', fontWeight: '600', marginTop: '20px', marginBottom: '10px', color: 'var(--gray-800)' }}>
             {t('users.instructions.howToUse')}
           </h3>
           <ul style={{ marginLeft: '20px' }}>
@@ -62,8 +62,8 @@ export default function InstructionsModal({ onClose, t }: InstructionsModalProps
             <li>{t('users.instructions.step7')}</li>
           </ul>
 
-          <div style={{ backgroundColor: '#fef3c7', padding: '16px', borderRadius: '8px', marginTop: '16px', border: '1px solid #f59e0b' }}>
-            <h3 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '8px', color: '#1f2937' }}>
+          <div style={{ backgroundColor: 'var(--amber-100)', padding: '16px', borderRadius: '8px', marginTop: '16px', border: '1px solid var(--amber-500)' }}>
+            <h3 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '8px', color: 'var(--gray-800)' }}>
               {t('users.instructions.rfidTitle')}
             </h3>
             <ul style={{ marginLeft: '20px', fontSize: '14px' }}>
@@ -75,7 +75,7 @@ export default function InstructionsModal({ onClose, t }: InstructionsModalProps
           </div>
 
           <div style={{ backgroundColor: '#ede9fe', padding: '16px', borderRadius: '8px', marginTop: '16px', border: '1px solid #a78bfa' }}>
-            <h3 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '8px', color: '#1f2937' }}>
+            <h3 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '8px', color: 'var(--gray-800)' }}>
               {t('users.instructions.tips')}
             </h3>
             <ul style={{ marginLeft: '20px', fontSize: '14px' }}>

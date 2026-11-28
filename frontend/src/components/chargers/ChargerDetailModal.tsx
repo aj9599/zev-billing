@@ -181,22 +181,22 @@ export default function ChargerDetailModal({
                 <button onClick={onClose} style={{
                     position: 'absolute', top: '16px', right: '16px',
                     width: '32px', height: '32px', borderRadius: '50%',
-                    border: 'none', backgroundColor: '#f3f4f6',
+                    border: 'none', backgroundColor: 'var(--gray-100)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    cursor: 'pointer', color: '#6b7280',
+                    cursor: 'pointer', color: 'var(--gray-500)',
                     transition: 'background-color 0.15s'
                 }}
-                    onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#e5e7eb'; }}
-                    onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#f3f4f6'; }}
+                    onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--gray-200)'; }}
+                    onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'var(--gray-100)'; }}
                 >
                     <X size={18} />
                 </button>
 
                 {/* Header */}
-                <h2 style={{ fontSize: '22px', fontWeight: '700', color: '#1f2937', margin: '0 0 4px 0' }}>
+                <h2 style={{ fontSize: '22px', fontWeight: '700', color: 'var(--gray-800)', margin: '0 0 4px 0' }}>
                     {charger.name}
                 </h2>
-                <p style={{ fontSize: '13px', color: '#6b7280', margin: '0 0 20px 0' }}>
+                <p style={{ fontSize: '13px', color: 'var(--gray-500)', margin: '0 0 20px 0' }}>
                     {connectionLabel}
                 </p>
 
@@ -206,21 +206,21 @@ export default function ChargerDetailModal({
                 }}>
                     <span style={{
                         padding: '5px 12px', borderRadius: '8px', fontSize: '12px', fontWeight: '600',
-                        backgroundColor: isCharging ? '#d1fae5' : stateValue === '5' ? '#dbeafe' : stateValue === '2' ? '#fef3c7' : '#f3f4f6',
-                        color: isCharging ? '#059669' : stateValue === '5' ? '#2563eb' : stateValue === '2' ? '#d97706' : '#6b7280'
+                        backgroundColor: isCharging ? 'var(--emerald-100)' : stateValue === '5' ? 'var(--blue-100)' : stateValue === '2' ? 'var(--amber-100)' : 'var(--gray-100)',
+                        color: isCharging ? 'var(--emerald-600)' : stateValue === '5' ? 'var(--blue-600)' : stateValue === '2' ? 'var(--amber-600)' : 'var(--gray-500)'
                     }}>
                         {stateDisplay}
                     </span>
                     <span style={{
                         padding: '5px 12px', borderRadius: '8px', fontSize: '12px', fontWeight: '600',
-                        backgroundColor: 'rgba(139,92,246,0.1)', color: '#7c3aed'
+                        backgroundColor: 'rgba(139,92,246,0.1)', color: 'var(--violet-600)'
                     }}>
                         {modeDisplay}
                     </span>
                     <span style={{
                         padding: '5px 12px', borderRadius: '8px', fontSize: '12px', fontWeight: '600',
                         backgroundColor: charger.is_active ? 'rgba(34,197,94,0.1)' : 'rgba(239,68,68,0.1)',
-                        color: charger.is_active ? '#22c55e' : '#ef4444'
+                        color: charger.is_active ? 'var(--green-500)' : 'var(--red-500)'
                     }}>
                         {charger.is_active ? t('common.active') : t('common.inactive')}
                     </span>
@@ -231,47 +231,47 @@ export default function ChargerDetailModal({
                     display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '20px'
                 }}>
                     <div style={{
-                        padding: '14px', backgroundColor: '#f0f9ff', borderRadius: '14px', border: '1px solid #bae6fd'
+                        padding: '14px', backgroundColor: 'var(--sky-50)', borderRadius: '14px', border: '1px solid #bae6fd'
                     }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
                             <Battery size={14} color="#0284c7" />
-                            <span style={{ fontSize: '11px', fontWeight: '700', color: '#0369a1', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                            <span style={{ fontSize: '11px', fontWeight: '700', color: 'var(--sky-700)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                                 {t('chargers.energy.total')}
                             </span>
                         </div>
-                        <div style={{ fontSize: '22px', fontWeight: '700', color: '#1f2937' }}>
+                        <div style={{ fontSize: '22px', fontWeight: '700', color: 'var(--gray-800)' }}>
                             {totalEnergy.toFixed(3)}
-                            <span style={{ fontSize: '13px', fontWeight: '600', color: '#6b7280', marginLeft: '4px' }}>kWh</span>
+                            <span style={{ fontSize: '13px', fontWeight: '600', color: 'var(--gray-500)', marginLeft: '4px' }}>kWh</span>
                         </div>
                     </div>
                     <div style={{
-                        padding: '14px', backgroundColor: isCharging ? '#f0fdf4' : '#f8fafc',
-                        borderRadius: '14px', border: `1px solid ${isCharging ? '#86efac' : '#e2e8f0'}`
+                        padding: '14px', backgroundColor: isCharging ? 'var(--green-50)' : 'var(--slate-50)',
+                        borderRadius: '14px', border: `1px solid ${isCharging ? '#86efac' : 'var(--slate-200)'}`
                     }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
                             <TrendingUp size={14} color={isCharging ? '#16a34a' : '#64748b'} />
-                            <span style={{ fontSize: '11px', fontWeight: '700', color: isCharging ? '#15803d' : '#64748b', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                            <span style={{ fontSize: '11px', fontWeight: '700', color: isCharging ? 'var(--green-700)' : 'var(--slate-500)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                                 {isCharging ? t('chargers.energy.currentSession') : t('chargers.energy.lastSession')}
                             </span>
                         </div>
-                        <div style={{ fontSize: '22px', fontWeight: '700', color: isCharging ? '#16a34a' : '#1f2937' }}>
+                        <div style={{ fontSize: '22px', fontWeight: '700', color: isCharging ? 'var(--green-600)' : 'var(--gray-800)' }}>
                             {sessionEnergy.toFixed(3)}
-                            <span style={{ fontSize: '13px', fontWeight: '600', color: '#6b7280', marginLeft: '4px' }}>kWh</span>
+                            <span style={{ fontSize: '13px', fontWeight: '600', color: 'var(--gray-500)', marginLeft: '4px' }}>kWh</span>
                         </div>
                     </div>
                     {currentPowerKW > 0 && (
                         <div style={{
-                            padding: '14px', backgroundColor: '#f0fdf4', borderRadius: '14px', border: '1px solid #86efac'
+                            padding: '14px', backgroundColor: 'var(--green-50)', borderRadius: '14px', border: '1px solid #86efac'
                         }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
                                 <Zap size={14} color="#16a34a" />
-                                <span style={{ fontSize: '11px', fontWeight: '700', color: '#15803d', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                                <span style={{ fontSize: '11px', fontWeight: '700', color: 'var(--green-700)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                                     {t('chargers.energy.currentPower')}
                                 </span>
                             </div>
-                            <div style={{ fontSize: '22px', fontWeight: '700', color: '#16a34a' }}>
+                            <div style={{ fontSize: '22px', fontWeight: '700', color: 'var(--green-600)' }}>
                                 {currentPowerKW.toFixed(1)}
-                                <span style={{ fontSize: '13px', fontWeight: '600', color: '#6b7280', marginLeft: '4px' }}>kW</span>
+                                <span style={{ fontSize: '13px', fontWeight: '600', color: 'var(--gray-500)', marginLeft: '4px' }}>kW</span>
                             </div>
                         </div>
                     )}
@@ -280,12 +280,12 @@ export default function ChargerDetailModal({
                 {/* E3/DC session solar/grid split */}
                 {hasSessionSplit && (
                     <div style={{
-                        padding: '14px', backgroundColor: '#fffbeb', borderRadius: '14px',
-                        border: '1px solid #fde68a', marginBottom: '20px'
+                        padding: '14px', backgroundColor: 'var(--amber-50)', borderRadius: '14px',
+                        border: '1px solid var(--amber-200)', marginBottom: '20px'
                     }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '12px' }}>
                             <Sun size={14} color="#f59e0b" />
-                            <span style={{ fontSize: '12px', fontWeight: '700', color: '#b45309', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                            <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--amber-700)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                                 {isCharging ? t('chargers.energy.currentSession') : t('chargers.energy.lastSession')} — {t('chargers.session.splitTitle')}
                             </span>
                         </div>
@@ -293,19 +293,19 @@ export default function ChargerDetailModal({
                             <div style={{ padding: '12px', backgroundColor: 'rgba(255,255,255,0.7)', borderRadius: '12px', border: '1px solid #fcd34d' }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '5px', marginBottom: '4px' }}>
                                     <Sun size={13} color="#f59e0b" />
-                                    <span style={{ fontSize: '11px', fontWeight: '700', color: '#b45309', textTransform: 'uppercase' }}>{t('chargers.session.solar')}</span>
+                                    <span style={{ fontSize: '11px', fontWeight: '700', color: 'var(--amber-700)', textTransform: 'uppercase' }}>{t('chargers.session.solar')}</span>
                                 </div>
-                                <div style={{ fontSize: '20px', fontWeight: '700', color: '#1f2937' }}>
-                                    {sessionSolar.toFixed(3)} <span style={{ fontSize: '12px', fontWeight: '600', color: '#6b7280' }}>kWh</span>
+                                <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--gray-800)' }}>
+                                    {sessionSolar.toFixed(3)} <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--gray-500)' }}>kWh</span>
                                 </div>
                             </div>
-                            <div style={{ padding: '12px', backgroundColor: 'rgba(255,255,255,0.7)', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
+                            <div style={{ padding: '12px', backgroundColor: 'rgba(255,255,255,0.7)', borderRadius: '12px', border: '1px solid var(--slate-200)' }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '5px', marginBottom: '4px' }}>
                                     <Zap size={13} color="#64748b" />
-                                    <span style={{ fontSize: '11px', fontWeight: '700', color: '#475569', textTransform: 'uppercase' }}>{t('chargers.session.grid')}</span>
+                                    <span style={{ fontSize: '11px', fontWeight: '700', color: 'var(--slate-600)', textTransform: 'uppercase' }}>{t('chargers.session.grid')}</span>
                                 </div>
-                                <div style={{ fontSize: '20px', fontWeight: '700', color: '#1f2937' }}>
-                                    {sessionGrid.toFixed(3)} <span style={{ fontSize: '12px', fontWeight: '600', color: '#6b7280' }}>kWh</span>
+                                <div style={{ fontSize: '20px', fontWeight: '700', color: 'var(--gray-800)' }}>
+                                    {sessionGrid.toFixed(3)} <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--gray-500)' }}>kWh</span>
                                 </div>
                             </div>
                         </div>
@@ -320,7 +320,7 @@ export default function ChargerDetailModal({
                     }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '10px' }}>
                             <Activity size={14} color="#7c3aed" />
-                            <span style={{ fontSize: '12px', fontWeight: '700', color: '#5b21b6', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                            <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--violet-800)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                                 {isCharging ? t('chargers.session.activeSession') : t('chargers.session.lastSession')}
                             </span>
                         </div>
@@ -345,21 +345,21 @@ export default function ChargerDetailModal({
                 {(liveData?.voltage || liveData?.current) && (
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '20px' }}>
                         {liveData?.voltage && (
-                            <div style={{ padding: '12px', backgroundColor: '#f9fafb', borderRadius: '12px', border: '1px solid #e5e7eb' }}>
+                            <div style={{ padding: '12px', backgroundColor: 'var(--gray-50)', borderRadius: '12px', border: '1px solid var(--gray-200)' }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '4px' }}>
                                     <Gauge size={12} color="#6b7280" />
-                                    <span style={{ fontSize: '11px', color: '#6b7280', fontWeight: '600' }}>{t('chargers.electrical.voltage')}</span>
+                                    <span style={{ fontSize: '11px', color: 'var(--gray-500)', fontWeight: '600' }}>{t('chargers.electrical.voltage')}</span>
                                 </div>
-                                <div style={{ fontSize: '16px', fontWeight: '600', color: '#1f2937' }}>{liveData.voltage.toFixed(0)} V</div>
+                                <div style={{ fontSize: '16px', fontWeight: '600', color: 'var(--gray-800)' }}>{liveData.voltage.toFixed(0)} V</div>
                             </div>
                         )}
                         {liveData?.current && (
-                            <div style={{ padding: '12px', backgroundColor: '#f9fafb', borderRadius: '12px', border: '1px solid #e5e7eb' }}>
+                            <div style={{ padding: '12px', backgroundColor: 'var(--gray-50)', borderRadius: '12px', border: '1px solid var(--gray-200)' }}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '4px' }}>
                                     <Activity size={12} color="#6b7280" />
-                                    <span style={{ fontSize: '11px', color: '#6b7280', fontWeight: '600' }}>{t('chargers.electrical.current')}</span>
+                                    <span style={{ fontSize: '11px', color: 'var(--gray-500)', fontWeight: '600' }}>{t('chargers.electrical.current')}</span>
                                 </div>
-                                <div style={{ fontSize: '16px', fontWeight: '600', color: '#1f2937' }}>{liveData.current.toFixed(3)} A</div>
+                                <div style={{ fontSize: '16px', fontWeight: '600', color: 'var(--gray-800)' }}>{liveData.current.toFixed(3)} A</div>
                             </div>
                         )}
                     </div>
@@ -382,12 +382,12 @@ export default function ChargerDetailModal({
                                 <div style={{ padding: '10px', backgroundColor: 'rgba(255,255,255,0.9)', borderRadius: '10px', border: '1px solid rgba(229,231,235,0.6)' }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '4px' }}>
                                         <Calendar size={12} color="#3b82f6" />
-                                        <span style={{ fontSize: '10px', fontWeight: '700', color: '#1e40af', textTransform: 'uppercase' }}>
+                                        <span style={{ fontSize: '10px', fontWeight: '700', color: 'var(--blue-800)', textTransform: 'uppercase' }}>
                                             {t('chargers.stats.thisWeek')}
                                         </span>
                                     </div>
-                                    <div style={{ fontSize: '17px', fontWeight: '700', color: '#1f2937' }}>
-                                        {liveData.weekly_energy.toFixed(1)} <span style={{ fontSize: '11px', color: '#6b7280' }}>kWh</span>
+                                    <div style={{ fontSize: '17px', fontWeight: '700', color: 'var(--gray-800)' }}>
+                                        {liveData.weekly_energy.toFixed(1)} <span style={{ fontSize: '11px', color: 'var(--gray-500)' }}>kWh</span>
                                     </div>
                                 </div>
                             )}
@@ -399,11 +399,11 @@ export default function ChargerDetailModal({
                                             {t('chargers.stats.thisMonth')}
                                         </span>
                                     </div>
-                                    <div style={{ fontSize: '17px', fontWeight: '700', color: '#1f2937' }}>
-                                        {liveData.monthly_energy.toFixed(1)} <span style={{ fontSize: '11px', color: '#6b7280' }}>kWh</span>
+                                    <div style={{ fontSize: '17px', fontWeight: '700', color: 'var(--gray-800)' }}>
+                                        {liveData.monthly_energy.toFixed(1)} <span style={{ fontSize: '11px', color: 'var(--gray-500)' }}>kWh</span>
                                     </div>
                                     {monthComparison && monthComparison.percentage > 0 && (
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '3px', fontSize: '10px', color: monthComparison.isIncrease ? '#059669' : '#dc2626', fontWeight: '600', marginTop: '2px' }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '3px', fontSize: '10px', color: monthComparison.isIncrease ? 'var(--emerald-600)' : 'var(--red-600)', fontWeight: '600', marginTop: '2px' }}>
                                             {monthComparison.isIncrease ? <TrendingUp size={10} /> : <TrendingDown size={10} />}
                                             {monthComparison.percentage.toFixed(0)}%
                                         </div>
@@ -414,15 +414,15 @@ export default function ChargerDetailModal({
                                 <div style={{ padding: '10px', backgroundColor: 'rgba(255,255,255,0.9)', borderRadius: '10px', border: '1px solid rgba(229,231,235,0.6)' }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '4px' }}>
                                         <Calendar size={12} color="#f59e0b" />
-                                        <span style={{ fontSize: '10px', fontWeight: '700', color: '#d97706', textTransform: 'uppercase' }}>
+                                        <span style={{ fontSize: '10px', fontWeight: '700', color: 'var(--amber-600)', textTransform: 'uppercase' }}>
                                             {t('chargers.stats.thisYear')}
                                         </span>
                                     </div>
-                                    <div style={{ fontSize: '17px', fontWeight: '700', color: '#1f2937' }}>
-                                        {liveData.yearly_energy.toFixed(1)} <span style={{ fontSize: '11px', color: '#6b7280' }}>kWh</span>
+                                    <div style={{ fontSize: '17px', fontWeight: '700', color: 'var(--gray-800)' }}>
+                                        {liveData.yearly_energy.toFixed(1)} <span style={{ fontSize: '11px', color: 'var(--gray-500)' }}>kWh</span>
                                     </div>
                                     {yearComparison && yearComparison.percentage > 0 && (
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '3px', fontSize: '10px', color: yearComparison.isIncrease ? '#059669' : '#dc2626', fontWeight: '600', marginTop: '2px' }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '3px', fontSize: '10px', color: yearComparison.isIncrease ? 'var(--emerald-600)' : 'var(--red-600)', fontWeight: '600', marginTop: '2px' }}>
                                             {yearComparison.isIncrease ? <TrendingUp size={10} /> : <TrendingDown size={10} />}
                                             {yearComparison.percentage.toFixed(0)}%
                                         </div>
@@ -435,27 +435,27 @@ export default function ChargerDetailModal({
 
                 {/* Connection Details */}
                 <div style={{
-                    padding: '14px', backgroundColor: '#f9fafb', borderRadius: '14px', border: '1px solid #e5e7eb'
+                    padding: '14px', backgroundColor: 'var(--gray-50)', borderRadius: '14px', border: '1px solid var(--gray-200)'
                 }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-                        <span style={{ fontSize: '12px', color: '#6b7280', fontWeight: '500' }}>{t('chargers.connection')}</span>
-                        <span style={{ fontSize: '12px', fontWeight: '600', color: '#0d6073', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                        <span style={{ fontSize: '12px', color: 'var(--gray-500)', fontWeight: '500' }}>{t('chargers.connection')}</span>
+                        <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--brand)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                             {connectionLabel}
                         </span>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-                        <span style={{ fontSize: '12px', color: '#6b7280', fontWeight: '500' }}>{t('chargers.chargingMode')}</span>
-                        <span style={{ padding: '3px 10px', borderRadius: '6px', fontSize: '11px', fontWeight: '600', backgroundColor: 'rgba(156,163,175,0.1)', color: '#6b7280' }}>
+                        <span style={{ fontSize: '12px', color: 'var(--gray-500)', fontWeight: '500' }}>{t('chargers.chargingMode')}</span>
+                        <span style={{ padding: '3px 10px', borderRadius: '6px', fontSize: '11px', fontWeight: '600', backgroundColor: 'rgba(156,163,175,0.1)', color: 'var(--gray-500)' }}>
                             {modeDisplay}
                         </span>
                     </div>
                     {liveData?.rfid && (
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-                            <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: '#6b7280', fontWeight: '500' }}>
+                            <span style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', color: 'var(--gray-500)', fontWeight: '500' }}>
                                 <CreditCard size={13} color="#7c3aed" />
                                 {t('chargers.rfidTag')}
                             </span>
-                            <span style={{ padding: '3px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '700', fontFamily: 'monospace', backgroundColor: 'rgba(124,58,237,0.1)', color: '#5b21b6' }} title={liveData.rfid}>
+                            <span style={{ padding: '3px 10px', borderRadius: '6px', fontSize: '12px', fontWeight: '700', fontFamily: 'monospace', backgroundColor: 'rgba(124,58,237,0.1)', color: 'var(--violet-800)' }} title={liveData.rfid}>
                                 {liveData.rfid}
                             </span>
                         </div>
@@ -468,13 +468,13 @@ export default function ChargerDetailModal({
                         }}>
                             {isConnected ? <Wifi size={14} color="#22c55e" /> : <WifiOff size={14} color="#ef4444" />}
                             <div style={{ flex: 1 }}>
-                                <div style={{ fontSize: '12px', fontWeight: '600', color: isConnected ? '#22c55e' : '#ef4444' }}>
+                                <div style={{ fontSize: '12px', fontWeight: '600', color: isConnected ? 'var(--green-500)' : 'var(--red-500)' }}>
                                     {isConnected
                                         ? (charger.connection_type === 'loxone_api' ? t('chargers.loxoneConnected') : t('chargers.zaptecConnected'))
                                         : (charger.connection_type === 'loxone_api' ? t('chargers.loxoneDisconnected') : t('chargers.zaptecDisconnected'))}
                                 </div>
                                 {lastUpdate && (
-                                    <div style={{ fontSize: '11px', color: '#6b7280', marginTop: '1px' }}>
+                                    <div style={{ fontSize: '11px', color: 'var(--gray-500)', marginTop: '1px' }}>
                                         {t('chargers.lastUpdate')}: {new Date(lastUpdate).toLocaleTimeString(undefined, { hour12: false })}
                                     </div>
                                 )}

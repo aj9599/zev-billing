@@ -298,7 +298,7 @@ export default function Layout({ onLogout }: LayoutProps) {
                         marginBottom: '2px',
                         borderRadius: '8px',
                         backgroundColor: isActive ? '#1a6a7d' : 'transparent',
-                        color: isActive ? '#fff' : '#d1d5db',
+                        color: isActive ? '#fff' : 'var(--gray-300)',
                         textDecoration: 'none',
                         transition: 'background-color 0.2s',
                         fontSize: '13px'
@@ -335,9 +335,9 @@ export default function Layout({ onLogout }: LayoutProps) {
             style={{
               flex: 1,
               padding: '8px',
-              backgroundColor: language === 'en' ? '#0d6073' : 'transparent',
+              backgroundColor: language === 'en' ? 'var(--brand)' : 'transparent',
               color: 'white',
-              border: language === 'en' ? '2px solid #0d6073' : '1px solid #1a6a7d',
+              border: language === 'en' ? '2px solid var(--brand)' : '1px solid #1a6a7d',
               borderRadius: '6px',
               fontSize: '13px',
               fontWeight: '600',
@@ -352,9 +352,9 @@ export default function Layout({ onLogout }: LayoutProps) {
             style={{
               flex: 1,
               padding: '8px',
-              backgroundColor: language === 'de' ? '#0d6073' : 'transparent',
+              backgroundColor: language === 'de' ? 'var(--brand)' : 'transparent',
               color: 'white',
-              border: language === 'de' ? '2px solid #0d6073' : '1px solid #1a6a7d',
+              border: language === 'de' ? '2px solid var(--brand)' : '1px solid #1a6a7d',
               borderRadius: '6px',
               fontSize: '13px',
               fontWeight: '600',

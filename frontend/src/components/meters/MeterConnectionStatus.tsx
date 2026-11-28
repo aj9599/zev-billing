@@ -47,12 +47,12 @@ function ConnectionBadge({ icon: Icon, color, bgColor, label, detail, detail2 }:
                     {label}
                 </div>
                 {detail && (
-                    <div style={{ fontSize: '11px', color: '#6b7280', marginTop: '2px' }}>
+                    <div style={{ fontSize: '11px', color: 'var(--gray-500)', marginTop: '2px' }}>
                         {detail}
                     </div>
                 )}
                 {detail2 && (
-                    <div style={{ fontSize: '11px', color: '#6b7280' }}>
+                    <div style={{ fontSize: '11px', color: 'var(--gray-500)' }}>
                         {detail2}
                     </div>
                 )}

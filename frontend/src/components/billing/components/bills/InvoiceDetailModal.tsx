@@ -90,7 +90,7 @@ export default function InvoiceDetailModal({
         {/* Header */}
         <div style={{
           padding: '24px 28px 18px',
-          borderBottom: '1px solid #f3f4f6',
+          borderBottom: '1px solid var(--gray-100)',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'flex-start',
@@ -98,7 +98,7 @@ export default function InvoiceDetailModal({
         }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '6px' }}>
-              <h2 id="invoice-modal-title" style={{ fontSize: '20px', fontWeight: '700', margin: 0, color: '#1f2937' }}>
+              <h2 id="invoice-modal-title" style={{ fontSize: '20px', fontWeight: '700', margin: 0, color: 'var(--gray-800)' }}>
                 {t('billing.invoice')}
               </h2>
               <span style={{
@@ -108,7 +108,7 @@ export default function InvoiceDetailModal({
                 {invoice.status.toUpperCase()}
               </span>
             </div>
-            <p style={{ fontSize: '13px', color: '#9ca3af', margin: 0, fontFamily: 'monospace' }}>
+            <p style={{ fontSize: '13px', color: 'var(--gray-400)', margin: 0, fontFamily: 'monospace' }}>
               #{invoice.invoice_number}
             </p>
           </div>
@@ -116,12 +116,12 @@ export default function InvoiceDetailModal({
             onClick={onClose}
             style={{
               width: '36px', height: '36px', borderRadius: '10px', border: 'none',
-              backgroundColor: '#f3f4f6', color: '#6b7280',
+              backgroundColor: 'var(--gray-100)', color: 'var(--gray-500)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               cursor: 'pointer', transition: 'all 0.15s', flexShrink: 0
             }}
-            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#e5e7eb'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#f3f4f6'; }}
+            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--gray-200)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'var(--gray-100)'; }}
           >
             <X size={18} />
           </button>
@@ -132,7 +132,7 @@ export default function InvoiceDetailModal({
           padding: '20px 28px',
           overflowY: 'auto',
           flex: 1,
-          backgroundColor: '#f9fafb'
+          backgroundColor: 'var(--gray-50)'
         }}>
           {/* Bill To + Period */}
           <div style={{
@@ -143,32 +143,32 @@ export default function InvoiceDetailModal({
           }}>
             {invoice.user && (
               <div style={{
-                backgroundColor: 'white', padding: '16px', borderRadius: '12px', border: '1px solid #e5e7eb'
+                backgroundColor: 'white', padding: '16px', borderRadius: '12px', border: '1px solid var(--gray-200)'
               }}>
-                <h3 style={{ fontSize: '12px', fontWeight: '600', color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '8px' }}>
+                <h3 style={{ fontSize: '12px', fontWeight: '600', color: 'var(--gray-500)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '8px' }}>
                   {t('billing.billTo')}
                 </h3>
-                <address style={{ fontSize: '14px', lineHeight: '1.6', fontStyle: 'normal', color: '#1f2937' }}>
+                <address style={{ fontSize: '14px', lineHeight: '1.6', fontStyle: 'normal', color: 'var(--gray-800)' }}>
                   <strong>{invoice.user.first_name} {invoice.user.last_name}</strong>
                   {!invoice.user.is_active && (
-                    <span style={{ color: '#9ca3af', fontSize: '11px', marginLeft: '6px' }}>
+                    <span style={{ color: 'var(--gray-400)', fontSize: '11px', marginLeft: '6px' }}>
                       ({t('billing.archived')})
                     </span>
                   )}
                   <br />
                   {invoice.user.address_street}<br />
                   {invoice.user.address_zip} {invoice.user.address_city}<br />
-                  <span style={{ color: '#6b7280' }}>{invoice.user.email}</span>
+                  <span style={{ color: 'var(--gray-500)' }}>{invoice.user.email}</span>
                 </address>
               </div>
             )}
             <div style={{
-              backgroundColor: 'white', padding: '16px', borderRadius: '12px', border: '1px solid #e5e7eb'
+              backgroundColor: 'white', padding: '16px', borderRadius: '12px', border: '1px solid var(--gray-200)'
             }}>
-              <h3 style={{ fontSize: '12px', fontWeight: '600', color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '8px' }}>
+              <h3 style={{ fontSize: '12px', fontWeight: '600', color: 'var(--gray-500)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '8px' }}>
                 {t('billing.periodLabel')}
               </h3>
-              <p style={{ fontSize: '14px', color: '#1f2937', margin: 0 }}>
+              <p style={{ fontSize: '14px', color: 'var(--gray-800)', margin: 0 }}>
                 {formatDate(invoice.period_start)} {t('pricing.to')} {formatDate(invoice.period_end)}
               </p>
             </div>
@@ -176,20 +176,20 @@ export default function InvoiceDetailModal({
 
           {/* Line Items */}
           <div style={{
-            backgroundColor: 'white', borderRadius: '12px', border: '1px solid #e5e7eb', overflow: 'hidden'
+            backgroundColor: 'white', borderRadius: '12px', border: '1px solid var(--gray-200)', overflow: 'hidden'
           }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>
-                <tr style={{ backgroundColor: '#f9fafb' }}>
+                <tr style={{ backgroundColor: 'var(--gray-50)' }}>
                   <th style={{
                     padding: '12px 16px', textAlign: 'left', fontWeight: '600',
-                    fontSize: '12px', color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.5px'
+                    fontSize: '12px', color: 'var(--gray-500)', textTransform: 'uppercase', letterSpacing: '0.5px'
                   }}>
                     {t('billing.description')}
                   </th>
                   <th style={{
                     padding: '12px 16px', textAlign: 'right', fontWeight: '600',
-                    fontSize: '12px', color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.5px'
+                    fontSize: '12px', color: 'var(--gray-500)', textTransform: 'uppercase', letterSpacing: '0.5px'
                   }}>
                     {t('billing.amount')}
                   </th>
@@ -222,7 +222,7 @@ export default function InvoiceDetailModal({
                   if (isSeparator) {
                     return (
                       <tr key={item.id}>
-                        <td colSpan={2} style={{ padding: '4px', borderTop: '1px solid #f3f4f6' }}></td>
+                        <td colSpan={2} style={{ padding: '4px', borderTop: '1px solid var(--gray-100)' }}></td>
                       </tr>
                     );
                   }
@@ -232,11 +232,11 @@ export default function InvoiceDetailModal({
                       <tr key={item.id}>
                         <td colSpan={2} style={{
                           padding: '10px 16px',
-                          backgroundColor: '#fef3c7',
-                          color: '#92400e',
+                          backgroundColor: 'var(--amber-100)',
+                          color: 'var(--amber-800)',
                           fontSize: '12px',
                           fontWeight: 600,
-                          borderTop: '1px solid #fde68a',
+                          borderTop: '1px solid var(--amber-200)',
                           display: 'flex',
                           alignItems: 'flex-start',
                           gap: '8px'
@@ -257,12 +257,12 @@ export default function InvoiceDetailModal({
                   return (
                     <tr
                       key={item.id}
-                      style={{ borderTop: '1px solid #f3f4f6', backgroundColor }}
+                      style={{ borderTop: '1px solid var(--gray-100)', backgroundColor }}
                     >
                       <td style={{
                         padding: '12px 16px',
                         fontWeight: isHeader || isSolar || isNormal || isBattery || isChargingNormal || isChargingPriority || isChargingBattery ? '600' : 'normal',
-                        color: isInfo ? '#9ca3af' : '#1f2937',
+                        color: isInfo ? 'var(--gray-400)' : 'var(--gray-800)',
                         fontSize: isInfo ? '13px' : '14px',
                         display: 'flex',
                         alignItems: 'center',
@@ -280,7 +280,7 @@ export default function InvoiceDetailModal({
                         padding: '12px 16px',
                         textAlign: 'right',
                         fontWeight: item.total_price > 0 ? '700' : 'normal',
-                        color: item.total_price > 0 ? '#1f2937' : '#9ca3af',
+                        color: item.total_price > 0 ? 'var(--gray-800)' : 'var(--gray-400)',
                         fontSize: '14px'
                       }}>
                         {item.total_price > 0 ? `${invoice.currency} ${item.total_price.toFixed(2)}` : ''}
@@ -298,7 +298,7 @@ export default function InvoiceDetailModal({
               background: 'linear-gradient(135deg, #0d607308, #0a4c5a08)',
               borderTop: '2px solid #0d607320'
             }}>
-              <p style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: '#1f2937' }}>
+              <p style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: 'var(--gray-800)' }}>
                 {t('billing.total')} {invoice.currency} {invoice.total_amount.toFixed(2)}
               </p>
             </div>
@@ -308,7 +308,7 @@ export default function InvoiceDetailModal({
         {/* Footer */}
         <div style={{
           padding: '16px 28px 20px',
-          borderTop: '1px solid #f3f4f6',
+          borderTop: '1px solid var(--gray-100)',
           display: 'flex',
           gap: '12px',
           flexShrink: 0
@@ -319,7 +319,7 @@ export default function InvoiceDetailModal({
               flex: 1,
               padding: '12px',
               backgroundColor: 'rgba(16,185,129,0.1)',
-              color: '#059669',
+              color: 'var(--emerald-600)',
               border: '1px solid rgba(16,185,129,0.2)',
               borderRadius: '10px',
               fontSize: '14px',
@@ -340,7 +340,7 @@ export default function InvoiceDetailModal({
             style={{
               flex: 1,
               padding: '12px',
-              background: '#0d6073',
+              background: 'var(--brand)',
               color: 'white',
               border: 'none',
               borderRadius: '10px',

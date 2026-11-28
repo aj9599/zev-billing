@@ -75,15 +75,15 @@ export default function ConfigStep1Selection({
           backgroundColor: '#e0e7ff',
           borderRadius: '8px',
           marginBottom: '20px',
-          border: '2px solid #4338ca'
+          border: '2px solid var(--indigo-700)'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
             <Zap size={24} color="#4338ca" />
-            <h4 style={{ fontSize: '16px', fontWeight: '600', margin: 0, color: '#4338ca' }}>
+            <h4 style={{ fontSize: '16px', fontWeight: '600', margin: 0, color: 'var(--indigo-700)' }}>
               {t('billConfig.vzevMode.title')}
             </h4>
           </div>
-          <p style={{ fontSize: '14px', margin: 0, color: '#4338ca' }}>
+          <p style={{ fontSize: '14px', margin: 0, color: 'var(--indigo-700)' }}>
             {t('billConfig.vzevMode.description')}
           </p>
         </div>
@@ -111,7 +111,7 @@ export default function ConfigStep1Selection({
                 cursor: 'pointer',
                 borderBottom: '1px solid #f0f0f0',
                 transition: 'background-color 0.2s',
-                backgroundColor: building.is_group ? '#f0f9ff' : 'white'
+                backgroundColor: building.is_group ? 'var(--sky-50)' : 'white'
               }}
               onMouseOver={(e) => e.currentTarget.style.backgroundColor = building.is_group ? '#e0f2fe' : '#f8f9fa'}
               onMouseOut={(e) => e.currentTarget.style.backgroundColor = building.is_group ? '#f0f9ff' : 'white'}
@@ -122,13 +122,13 @@ export default function ConfigStep1Selection({
                 onChange={() => onBuildingToggle(building.id)}
                 style={{ marginRight: '12px', cursor: 'pointer', width: '18px', height: '18px' }}
               />
-              <Home size={16} style={{ marginRight: '8px', color: building.is_group ? '#0284c7' : '#0d6073' }} />
+              <Home size={16} style={{ marginRight: '8px', color: building.is_group ? 'var(--sky-600)' : 'var(--brand)' }} />
               <span style={{ fontSize: '15px', fontWeight: '500' }}>{building.name}</span>
               {building.is_group && (
                 <span style={{
                   marginLeft: '8px',
                   padding: '2px 8px',
-                  backgroundColor: '#4338ca',
+                  backgroundColor: 'var(--indigo-700)',
                   color: 'white',
                   borderRadius: '4px',
                   fontSize: '11px',
@@ -166,7 +166,7 @@ export default function ConfigStep1Selection({
                     gap: '8px',
                     padding: '12px 14px',
                     borderRadius: '8px',
-                    border: active ? '2px solid #0d6073' : '1px solid #dee2e6',
+                    border: active ? '2px solid var(--brand)' : '1px solid #dee2e6',
                     backgroundColor: active ? '#eef0ff' : 'white',
                     color: active ? '#3b41a8' : '#495057',
                     fontWeight: active ? 600 : 500,
@@ -194,15 +194,15 @@ export default function ConfigStep1Selection({
           backgroundColor: '#fff7ed',
           borderRadius: '8px',
           marginBottom: '20px',
-          border: '2px solid #f59e0b'
+          border: '2px solid var(--amber-500)'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
             <Home size={20} color="#b45309" />
-            <h4 style={{ fontSize: '15px', fontWeight: '600', margin: 0, color: '#b45309' }}>
+            <h4 style={{ fontSize: '15px', fontWeight: '600', margin: 0, color: 'var(--amber-700)' }}>
               {billingMode === 'charger' ? t('billConfig.step1.modeCharger') : t('billConfig.step1.modeBuilding')}
             </h4>
           </div>
-          <p style={{ fontSize: '13px', margin: 0, color: '#92400e' }}>
+          <p style={{ fontSize: '13px', margin: 0, color: 'var(--amber-800)' }}>
             {billingMode === 'charger'
               ? t('billConfig.step1.modeChargerDescription')
               : t('billConfig.step1.modeBuildingDescription')}
@@ -217,7 +217,7 @@ export default function ConfigStep1Selection({
             2. {t('billConfig.step1.selectRecipient')}
           </label>
           {recipientCandidates.length === 0 ? (
-            <div style={{ padding: '12px 14px', borderRadius: '6px', backgroundColor: '#fee2e2', color: '#991b1b', fontSize: '13px' }}>
+            <div style={{ padding: '12px 14px', borderRadius: '6px', backgroundColor: 'var(--red-100)', color: 'var(--red-800)', fontSize: '13px' }}>
               {t('billConfig.step1.noRecipientFound')}
             </div>
           ) : (
@@ -263,7 +263,7 @@ export default function ConfigStep1Selection({
                 {t('billConfig.step1.selectCharger')}
               </label>
               {chargerCandidates.length === 0 ? (
-                <div style={{ padding: '12px 14px', borderRadius: '6px', backgroundColor: '#fee2e2', color: '#991b1b', fontSize: '13px' }}>
+                <div style={{ padding: '12px 14px', borderRadius: '6px', backgroundColor: 'var(--red-100)', color: 'var(--red-800)', fontSize: '13px' }}>
                   {t('billConfig.step1.noChargerFound')}
                 </div>
               ) : (
@@ -307,7 +307,7 @@ export default function ConfigStep1Selection({
               onClick={onSelectAllActive}
               style={{
                 padding: '6px 12px',
-                backgroundColor: '#0d6073',
+                backgroundColor: 'var(--brand)',
                 color: 'white',
                 border: 'none',
                 borderRadius: '4px',
@@ -350,7 +350,7 @@ export default function ConfigStep1Selection({
                 if (apartments.length === 0) {
                   return (
                     <div key={actualBuildingId} style={{ padding: '20px', borderBottom: '2px solid #e9ecef' }}>
-                      <div style={{ fontWeight: '600', marginBottom: '8px', color: '#0d6073' }}>
+                      <div style={{ fontWeight: '600', marginBottom: '8px', color: 'var(--brand)' }}>
                         {actualBuilding?.name}
                         {building?.is_group && (
                           <span style={{ marginLeft: '8px', fontSize: '12px', color: '#6c757d' }}>
@@ -371,7 +371,7 @@ export default function ConfigStep1Selection({
                       padding: '12px 16px',
                       backgroundColor: '#f8f9fa',
                       fontWeight: '600',
-                      color: '#0d6073',
+                      color: 'var(--brand)',
                       fontSize: '14px',
                       borderBottom: '1px solid #dee2e6'
                     }}>
@@ -418,7 +418,7 @@ export default function ConfigStep1Selection({
                           />
                           <div style={{ flex: 1 }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                              <Home size={14} style={{ color: '#0d6073' }} />
+                              <Home size={14} style={{ color: 'var(--brand)' }} />
                               <span style={{ fontSize: '15px', fontWeight: '600' }}>
                                 {t('billConfig.step1.apartmentLabel')} {apartment.apartment_unit}
                               </span>

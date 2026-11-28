@@ -118,7 +118,7 @@ export default function EnergyFlowCard({
             <div style={{
               marginTop: '12px',
               padding: '10px 14px',
-              backgroundColor: '#f9fafb',
+              backgroundColor: 'var(--gray-50)',
               borderRadius: '10px'
             }}>
               <div style={{
@@ -127,20 +127,20 @@ export default function EnergyFlowCard({
                 alignItems: 'center',
                 marginBottom: '6px'
               }}>
-                <span style={{ fontSize: '12px', color: '#6b7280', fontWeight: '500' }}>
+                <span style={{ fontSize: '12px', color: 'var(--gray-500)', fontWeight: '500' }}>
                   {t('buildings.energyFlow.solarCoverage')}
                 </span>
                 <span style={{
                   fontSize: '13px',
                   fontWeight: '700',
-                  color: solarCoverage >= 50 ? '#059669' : solarCoverage >= 25 ? '#d97706' : '#6b7280'
+                  color: solarCoverage >= 50 ? 'var(--emerald-600)' : solarCoverage >= 25 ? 'var(--amber-600)' : 'var(--gray-500)'
                 }}>
                   {solarCoverage.toFixed(0)}%
                 </span>
               </div>
               <div style={{
                 height: '6px',
-                backgroundColor: '#e5e7eb',
+                backgroundColor: 'var(--gray-200)',
                 borderRadius: '3px',
                 overflow: 'hidden'
               }}>
@@ -148,10 +148,10 @@ export default function EnergyFlowCard({
                   height: '100%',
                   width: `${Math.min(solarCoverage, 100)}%`,
                   background: solarCoverage >= 50
-                    ? 'linear-gradient(90deg, #10b981, #059669)'
+                    ? 'linear-gradient(90deg, var(--emerald-500), var(--emerald-600))'
                     : solarCoverage >= 25
-                    ? 'linear-gradient(90deg, #f59e0b, #d97706)'
-                    : 'linear-gradient(90deg, #9ca3af, #6b7280)',
+                    ? 'linear-gradient(90deg, var(--amber-500), var(--amber-600))'
+                    : 'linear-gradient(90deg, var(--gray-400), var(--gray-500))',
                   borderRadius: '3px',
                   transition: 'width 0.6s ease'
                 }} />
@@ -163,7 +163,7 @@ export default function EnergyFlowCard({
         <div style={{
           textAlign: 'center',
           padding: '20px',
-          color: '#9ca3af',
+          color: 'var(--gray-400)',
           fontSize: '13px'
         }}>
           <Zap size={24} color="#d1d5db" style={{ marginBottom: '8px' }} />
@@ -177,7 +177,7 @@ export default function EnergyFlowCard({
         gap: '8px',
         flexWrap: 'wrap',
         paddingTop: '12px',
-        borderTop: '1px solid #f3f4f6'
+        borderTop: '1px solid var(--gray-100)'
       }}>
         <StatChip icon={Zap} label={t('buildings.metersCount')} value={buildingMeters.length} color="#f59e0b" />
         {buildingChargers.length > 0 && (
@@ -216,13 +216,13 @@ function StatChip({ icon: Icon, label, value, color }: {
       alignItems: 'center',
       gap: '6px',
       padding: '6px 12px',
-      backgroundColor: '#f9fafb',
+      backgroundColor: 'var(--gray-50)',
       borderRadius: '8px',
       fontSize: '12px'
     }}>
       <Icon size={13} color={color} />
-      <span style={{ color: '#6b7280', fontWeight: '500' }}>{label}</span>
-      <span style={{ fontWeight: '700', color: '#1f2937' }}>{value}</span>
+      <span style={{ color: 'var(--gray-500)', fontWeight: '500' }}>{label}</span>
+      <span style={{ fontWeight: '700', color: 'var(--gray-800)' }}>{value}</span>
     </div>
   );
 }
@@ -242,7 +242,7 @@ function FloorMap({ floors, isMobile }: { floors: FloorConfig[]; isMobile: boole
   return (
     <div style={{
       marginTop: '12px',
-      borderTop: '1px solid #f3f4f6',
+      borderTop: '1px solid var(--gray-100)',
       paddingTop: '12px'
     }}>
       <div style={{
@@ -252,7 +252,7 @@ function FloorMap({ floors, isMobile }: { floors: FloorConfig[]; isMobile: boole
         marginBottom: '8px'
       }}>
         <Layers size={13} color="#0d6073" />
-        <span style={{ fontSize: '12px', fontWeight: '600', color: '#374151' }}>
+        <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--gray-700)' }}>
           Apartments
         </span>
       </div>
@@ -267,15 +267,15 @@ function FloorMap({ floors, isMobile }: { floors: FloorConfig[]; isMobile: boole
               alignItems: 'center',
               gap: '8px',
               padding: isMobile ? '6px 8px' : '6px 10px',
-              backgroundColor: isAttic ? '#fffbeb' : isUnderground ? '#f3f4f6' : '#f8fafc',
+              backgroundColor: isAttic ? 'var(--amber-50)' : isUnderground ? 'var(--gray-100)' : 'var(--slate-50)',
               borderRadius: '6px',
-              borderLeft: `3px solid ${isAttic ? '#f59e0b' : isUnderground ? '#9ca3af' : '#0d6073'}`
+              borderLeft: `3px solid ${isAttic ? 'var(--amber-500)' : isUnderground ? 'var(--gray-400)' : 'var(--brand)'}`
             }}>
               {/* Floor label */}
               <span style={{
                 fontSize: '11px',
                 fontWeight: '600',
-                color: isAttic ? '#92400e' : isUnderground ? '#6b7280' : '#374151',
+                color: isAttic ? 'var(--amber-800)' : isUnderground ? 'var(--gray-500)' : 'var(--gray-700)',
                 minWidth: isMobile ? '50px' : '60px',
                 flexShrink: 0,
                 whiteSpace: 'nowrap',
@@ -300,8 +300,8 @@ function FloorMap({ floors, isMobile }: { floors: FloorConfig[]; isMobile: boole
                       padding: '2px 6px',
                       backgroundColor: 'white',
                       borderRadius: '4px',
-                      color: '#374151',
-                      border: '1px solid #e5e7eb',
+                      color: 'var(--gray-700)',
+                      border: '1px solid var(--gray-200)',
                       display: 'flex',
                       alignItems: 'center',
                       gap: '3px'
@@ -311,7 +311,7 @@ function FloorMap({ floors, isMobile }: { floors: FloorConfig[]; isMobile: boole
                     </span>
                   ))
                 ) : (
-                  <span style={{ fontSize: '10px', color: '#9ca3af', fontStyle: 'italic' }}>—</span>
+                  <span style={{ fontSize: '10px', color: 'var(--gray-400)', fontStyle: 'italic' }}>—</span>
                 )}
               </div>
             </div>

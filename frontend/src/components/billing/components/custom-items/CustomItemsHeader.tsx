@@ -22,7 +22,7 @@ export default function CustomItemsHeader({ onAddNew, itemCount }: CustomItemsHe
         <div style={{
           width: '36px', height: '36px', borderRadius: '10px',
           backgroundColor: '#0d607315',
-          color: '#0d6073',
+          color: 'var(--brand)',
           display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
         }}>
           <DollarSign size={18} />
@@ -33,13 +33,13 @@ export default function CustomItemsHeader({ onAddNew, itemCount }: CustomItemsHe
             fontWeight: '700',
             margin: 0,
             marginBottom: '2px',
-            color: '#1f2937'
+            color: 'var(--gray-800)'
           }}>
             {t('customItems.title')}
           </h2>
           <p style={{
             fontSize: '13px',
-            color: '#9ca3af',
+            color: 'var(--gray-400)',
             margin: 0
           }}>
             {itemCount} {itemCount === 1 ? t('customItems.item') : t('customItems.items')} {t('customItems.configured')}
@@ -55,7 +55,7 @@ export default function CustomItemsHeader({ onAddNew, itemCount }: CustomItemsHe
           alignItems: 'center',
           gap: '8px',
           padding: '10px 18px',
-          background: '#0d6073',
+          background: 'var(--brand)',
           color: 'white',
           border: 'none',
           borderRadius: '10px',

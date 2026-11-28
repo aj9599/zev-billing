@@ -27,7 +27,7 @@ export default function SharedMeterCard({
     <tr
       className="sm-table-row"
       style={{
-        borderBottom: '1px solid #f3f4f6',
+        borderBottom: '1px solid var(--gray-100)',
         transition: 'background-color 0.2s'
       }}
     >
@@ -44,7 +44,7 @@ export default function SharedMeterCard({
           }}>
             <Zap size={15} color="#f59e0b" />
           </div>
-          <span style={{ fontWeight: '600', color: '#1f2937' }}>{config.meter_name}</span>
+          <span style={{ fontWeight: '600', color: 'var(--gray-800)' }}>{config.meter_name}</span>
         </div>
       </td>
       <td style={{ padding: '12px', fontSize: '13px' }}>
@@ -53,7 +53,7 @@ export default function SharedMeterCard({
           padding: '4px 10px',
           borderRadius: '12px',
           backgroundColor: '#0d607315',
-          color: '#0d6073',
+          color: 'var(--brand)',
           fontSize: '12px',
           fontWeight: '600'
         }}>
@@ -65,7 +65,7 @@ export default function SharedMeterCard({
         textAlign: 'right',
         fontSize: '14px',
         fontWeight: '600',
-        color: '#1f2937'
+        color: 'var(--gray-800)'
       }}>
         {config.pricing_mode === 'solar_grid_custom'
           ? `${t('sharedMeters.solarPrice')} ${config.solar_price.toFixed(3)} / ${t('sharedMeters.gridPrice')} ${config.grid_price.toFixed(3)}`
@@ -90,7 +90,7 @@ export default function SharedMeterCard({
               justifyContent: 'center',
               transition: 'all 0.2s',
               backgroundColor: 'rgba(13, 96, 115, 0.1)',
-              color: '#0d6073'
+              color: 'var(--brand)'
             }}
           >
             <Edit2 size={14} />
@@ -110,7 +110,7 @@ export default function SharedMeterCard({
               justifyContent: 'center',
               transition: 'all 0.2s',
               backgroundColor: 'rgba(239, 68, 68, 0.1)',
-              color: '#ef4444'
+              color: 'var(--red-500)'
             }}
           >
             <Trash2 size={14} />
@@ -120,7 +120,7 @@ export default function SharedMeterCard({
 
       <style>{`
         .sm-table-row:hover {
-          background-color: #f9fafb;
+          background-color: var(--gray-50);
         }
         .sm-btn-edit:hover {
           background-color: rgba(13, 96, 115, 0.2) !important;

@@ -54,25 +54,25 @@ export const LogsTable = ({ logs, loading, filter = 'all' }: LogsTableProps) => 
     }}>
       <div style={{
         padding: '20px',
-        borderBottom: '2px solid #f3f4f6',
-        backgroundColor: '#f9fafb',
+        borderBottom: '2px solid var(--gray-100)',
+        backgroundColor: 'var(--gray-50)',
         fontWeight: '700',
         fontSize: '18px',
-        color: '#1f2937',
+        color: 'var(--gray-800)',
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center'
       }}>
         <span>{t('logs.activityLog')}</span>
-        <span style={{ fontSize: '13px', fontWeight: '400', color: '#9ca3af' }}>
+        <span style={{ fontSize: '13px', fontWeight: '400', color: 'var(--gray-400)' }}>
           {filteredLogs.length} {filter !== 'all' ? `(${categoryLabels[filter]})` : ''} entries
         </span>
       </div>
 
       <div style={{ maxHeight: '600px', overflow: 'auto', width: '100%' }}>
         <table style={{ width: '100%' }}>
-          <thead style={{ position: 'sticky', top: 0, backgroundColor: '#f9fafb', zIndex: 10 }}>
-            <tr style={{ borderBottom: '2px solid #e5e7eb' }}>
+          <thead style={{ position: 'sticky', top: 0, backgroundColor: 'var(--gray-50)', zIndex: 10 }}>
+            <tr style={{ borderBottom: '2px solid var(--gray-200)' }}>
               <th style={{ padding: '16px', textAlign: 'left', fontWeight: '600', width: '40px' }}></th>
               <th style={{ padding: '16px', textAlign: 'left', fontWeight: '600' }}>{t('logs.timestamp')}</th>
               <th style={{ padding: '16px', textAlign: 'left', fontWeight: '600' }}>{t('logs.action')}</th>
@@ -86,16 +86,16 @@ export const LogsTable = ({ logs, loading, filter = 'all' }: LogsTableProps) => 
               const badge = categoryBadgeColors[category];
               return (
                 <tr key={log.id} style={{
-                  borderBottom: '1px solid #f3f4f6',
+                  borderBottom: '1px solid var(--gray-100)',
                   backgroundColor: getLogColor(log.action),
                   transition: 'all 0.2s ease'
                 }}
-                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f9fafb'}
+                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--gray-50)'}
                 onMouseLeave={(e) => e.currentTarget.style.backgroundColor = getLogColor(log.action)}>
                   <td style={{ padding: '16px', textAlign: 'center' }}>
                     <LogIcon action={log.action} />
                   </td>
-                  <td style={{ padding: '16px', fontSize: '13px', color: '#6b7280', whiteSpace: 'nowrap', fontFamily: 'monospace' }}>
+                  <td style={{ padding: '16px', fontSize: '13px', color: 'var(--gray-500)', whiteSpace: 'nowrap', fontFamily: 'monospace' }}>
                     {new Date(log.created_at).toLocaleString('de-CH')}
                   </td>
                   <td style={{ padding: '16px' }}>
@@ -114,10 +114,10 @@ export const LogsTable = ({ logs, loading, filter = 'all' }: LogsTableProps) => 
                       </span>
                     </div>
                   </td>
-                  <td style={{ padding: '16px', fontSize: '14px', color: '#6b7280', maxWidth: '400px', wordBreak: 'break-word' }}>
+                  <td style={{ padding: '16px', fontSize: '14px', color: 'var(--gray-500)', maxWidth: '400px', wordBreak: 'break-word' }}>
                     {log.details || '-'}
                   </td>
-                  <td style={{ padding: '16px', fontSize: '13px', fontFamily: 'monospace', color: '#6b7280' }}>
+                  <td style={{ padding: '16px', fontSize: '13px', fontFamily: 'monospace', color: 'var(--gray-500)' }}>
                     {log.ip_address || '-'}
                   </td>
                 </tr>
@@ -128,13 +128,13 @@ export const LogsTable = ({ logs, loading, filter = 'all' }: LogsTableProps) => 
       </div>
 
       {filteredLogs.length === 0 && !loading && (
-        <div style={{ padding: '60px', textAlign: 'center', color: '#9ca3af' }}>
+        <div style={{ padding: '60px', textAlign: 'center', color: 'var(--gray-400)' }}>
           {filter !== 'all' ? `No ${categoryLabels[filter]} logs found` : t('logs.noLogs')}
         </div>
       )}
 
       {loading && (
-        <div style={{ padding: '60px', textAlign: 'center', color: '#9ca3af' }}>
+        <div style={{ padding: '60px', textAlign: 'center', color: 'var(--gray-400)' }}>
           {t('logs.loadingLogs')}
         </div>
       )}

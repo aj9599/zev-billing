@@ -15,8 +15,8 @@ export default function RoofSection({ hasSolar, atticApartments, isMobile }: Roo
     <div style={{
       width: '100%',
       padding: isMobile ? '12px' : '16px',
-      backgroundColor: '#fffbeb',
-      borderBottom: '2px solid #f59e0b',
+      backgroundColor: 'var(--amber-50)',
+      borderBottom: '2px solid var(--amber-500)',
       display: 'flex',
       flexDirection: 'column',
       gap: '10px'
@@ -37,8 +37,8 @@ export default function RoofSection({ hasSolar, atticApartments, isMobile }: Roo
             width: '28px',
             height: '28px',
             borderRadius: '8px',
-            backgroundColor: '#fef3c7',
-            border: '1px solid #fbbf24',
+            backgroundColor: 'var(--amber-100)',
+            border: '1px solid var(--amber-400)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center'
@@ -48,7 +48,7 @@ export default function RoofSection({ hasSolar, atticApartments, isMobile }: Roo
           <span style={{
             fontSize: isMobile ? '11px' : '12px',
             fontWeight: '700',
-            color: '#92400e',
+            color: 'var(--amber-800)',
             textTransform: 'uppercase',
             letterSpacing: '0.5px'
           }}>
@@ -65,14 +65,14 @@ export default function RoofSection({ hasSolar, atticApartments, isMobile }: Roo
             padding: '4px 10px',
             backgroundColor: 'white',
             borderRadius: '20px',
-            border: '1px solid #fbbf24',
+            border: '1px solid var(--amber-400)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.06)'
           }}>
             <div style={{
               width: isMobile ? '20px' : '24px',
               height: isMobile ? '20px' : '24px',
               borderRadius: '50%',
-              backgroundColor: '#fbbf24',
+              backgroundColor: 'var(--amber-400)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -84,7 +84,7 @@ export default function RoofSection({ hasSolar, atticApartments, isMobile }: Roo
             <span style={{
               fontSize: isMobile ? '10px' : '11px',
               fontWeight: '700',
-              color: '#d97706'
+              color: 'var(--amber-600)'
             }}>
               Solar
             </span>
@@ -101,12 +101,12 @@ export default function RoofSection({ hasSolar, atticApartments, isMobile }: Roo
           padding: '6px',
           backgroundColor: 'rgba(217, 119, 6, 0.08)',
           borderRadius: '8px',
-          border: '1px dashed #fbbf24'
+          border: '1px dashed var(--amber-400)'
         }}>
           {Array.from({ length: isMobile ? 8 : 12 }).map((_, i) => (
             <div key={i} style={{
               height: isMobile ? '8px' : '10px',
-              backgroundColor: '#3b82f6',
+              backgroundColor: 'var(--blue-500)',
               borderRadius: '2px',
               opacity: 0.3
             }} />
@@ -124,9 +124,9 @@ export default function RoofSection({ hasSolar, atticApartments, isMobile }: Roo
           {atticApartments.slice(0, isMobile ? 3 : 5).map((apt, i) => (
             <div key={i} style={{
               padding: '4px 10px',
-              backgroundColor: '#fef3c7',
+              backgroundColor: 'var(--amber-100)',
               borderRadius: '8px',
-              border: '1px solid #fbbf24',
+              border: '1px solid var(--amber-400)',
               display: 'flex',
               alignItems: 'center',
               gap: '4px',
@@ -136,7 +136,7 @@ export default function RoofSection({ hasSolar, atticApartments, isMobile }: Roo
               <span style={{
                 fontSize: isMobile ? '10px' : '11px',
                 fontWeight: '700',
-                color: '#92400e',
+                color: 'var(--amber-800)',
                 whiteSpace: 'nowrap'
               }}>
                 {apt}
@@ -149,7 +149,7 @@ export default function RoofSection({ hasSolar, atticApartments, isMobile }: Roo
               backgroundColor: '#fef3c780',
               borderRadius: '8px',
               fontSize: isMobile ? '10px' : '11px',
-              color: '#92400e',
+              color: 'var(--amber-800)',
               fontWeight: '600',
               display: 'flex',
               alignItems: 'center'

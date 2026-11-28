@@ -75,7 +75,7 @@ export default function AutoBillingStep7Review({
         backgroundColor: '#f8f9fa',
         borderRadius: '8px'
       }}>
-        <h4 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '12px', color: '#0d6073' }}>
+        <h4 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '12px', color: 'var(--brand)' }}>
           {t('autoBilling.modal.configurationSummary')}
         </h4>
         <ul style={{ margin: 0, paddingLeft: '20px', fontSize: '14px', lineHeight: '1.8' }}>
@@ -144,7 +144,7 @@ export default function AutoBillingStep7Review({
         backgroundColor: '#e7f3ff',
         borderRadius: '8px'
       }}>
-        <h4 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '12px', color: '#1e40af' }}>
+        <h4 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '12px', color: 'var(--blue-800)' }}>
           {t('autoBilling.review.billingItems')}
         </h4>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
@@ -154,7 +154,7 @@ export default function AutoBillingStep7Review({
             borderRadius: '6px',
             textAlign: 'center'
           }}>
-            <div style={{ fontSize: '24px', fontWeight: '700', color: '#0d6073' }}>
+            <div style={{ fontSize: '24px', fontWeight: '700', color: 'var(--brand)' }}>
               {sharedMeterCount}
             </div>
             <div style={{ fontSize: '13px', color: '#6c757d' }}>
@@ -167,7 +167,7 @@ export default function AutoBillingStep7Review({
             borderRadius: '6px',
             textAlign: 'center'
           }}>
-            <div style={{ fontSize: '24px', fontWeight: '700', color: '#0d6073' }}>
+            <div style={{ fontSize: '24px', fontWeight: '700', color: 'var(--brand)' }}>
               {customItemCount}
             </div>
             <div style={{ fontSize: '13px', color: '#6c757d' }}>
@@ -182,14 +182,14 @@ export default function AutoBillingStep7Review({
         <div style={{
           marginBottom: '16px',
           padding: '16px',
-          backgroundColor: '#f0fdf4',
+          backgroundColor: 'var(--green-50)',
           borderRadius: '8px',
           border: '1px solid #86efac'
         }}>
-          <h4 style={{ fontSize: '14px', fontWeight: '600', marginBottom: '8px', color: '#166534' }}>
+          <h4 style={{ fontSize: '14px', fontWeight: '600', marginBottom: '8px', color: 'var(--green-800)' }}>
             {t('billConfig.step5.senderInfo')}
           </h4>
-          <p style={{ margin: 0, fontSize: '13px', lineHeight: '1.6', color: '#15803d' }}>
+          <p style={{ margin: 0, fontSize: '13px', lineHeight: '1.6', color: 'var(--green-700)' }}>
             {senderName}<br />
             {senderAddress && `${senderAddress}`}
             {(senderAddress && (senderZip || senderCity)) && <br />}
@@ -202,14 +202,14 @@ export default function AutoBillingStep7Review({
       {bankIban && (
         <div style={{
           padding: '16px',
-          backgroundColor: '#f0fdf4',
+          backgroundColor: 'var(--green-50)',
           borderRadius: '8px',
           border: '1px solid #86efac'
         }}>
-          <h4 style={{ fontSize: '14px', fontWeight: '600', marginBottom: '8px', color: '#166534' }}>
+          <h4 style={{ fontSize: '14px', fontWeight: '600', marginBottom: '8px', color: 'var(--green-800)' }}>
             {t('billConfig.step5.bankingInfo')}
           </h4>
-          <p style={{ margin: 0, fontSize: '13px', lineHeight: '1.6', color: '#15803d' }}>
+          <p style={{ margin: 0, fontSize: '13px', lineHeight: '1.6', color: 'var(--green-700)' }}>
             {bankName && <>{bankName}<br /></>}
             <span style={{ fontFamily: 'monospace' }}>{bankIban}</span>
             {bankAccountHolder && <><br />{bankAccountHolder}</>}

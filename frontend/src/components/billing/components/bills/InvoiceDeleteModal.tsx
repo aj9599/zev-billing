@@ -74,18 +74,18 @@ const InvoiceDeleteModal = memo(({
             <AlertTriangle size={24} color="#ef4444" />
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: 700, color: '#1f2937', margin: 0 }}>
+            <h2 style={{ fontSize: '20px', fontWeight: 700, color: 'var(--gray-800)', margin: 0 }}>
               {t('billing.deleteConfirmTitle')}
             </h2>
-            <p style={{ fontSize: '14px', color: '#6b7280', margin: '4px 0 0 0' }}>
+            <p style={{ fontSize: '14px', color: 'var(--gray-500)', margin: '4px 0 0 0' }}>
               {t('billing.deleteWarning')}
             </p>
           </div>
         </div>
 
         <div style={{
-          backgroundColor: '#f9fafb',
-          border: '1px solid #e5e7eb',
+          backgroundColor: 'var(--gray-50)',
+          border: '1px solid var(--gray-200)',
           borderRadius: '12px',
           padding: '16px',
           marginBottom: '20px',
@@ -97,7 +97,7 @@ const InvoiceDeleteModal = memo(({
             width: '40px',
             height: '40px',
             borderRadius: '8px',
-            backgroundColor: '#eef2ff',
+            backgroundColor: 'var(--indigo-50)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -106,10 +106,10 @@ const InvoiceDeleteModal = memo(({
             <FileText size={20} color="#6366f1" />
           </div>
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: '15px', fontWeight: 600, color: '#1f2937' }}>
+            <div style={{ fontSize: '15px', fontWeight: 600, color: 'var(--gray-800)' }}>
               {invoice.invoice_number}
             </div>
-            <div style={{ fontSize: '13px', color: '#6b7280', marginTop: '2px' }}>
+            <div style={{ fontSize: '13px', color: 'var(--gray-500)', marginTop: '2px' }}>
               {recipientName ? `${recipientName} · ` : ''}
               {formatDate(invoice.period_start)} – {formatDate(invoice.period_end)}
               {' · '}
@@ -118,7 +118,7 @@ const InvoiceDeleteModal = memo(({
           </div>
         </div>
 
-        <p style={{ fontSize: '14px', color: '#374151', margin: '0 0 24px 0' }}>
+        <p style={{ fontSize: '14px', color: 'var(--gray-700)', margin: '0 0 24px 0' }}>
           {t('billing.deleteConfirm')}
         </p>
 
@@ -129,8 +129,8 @@ const InvoiceDeleteModal = memo(({
             style={{
               flex: 1,
               padding: '12px',
-              backgroundColor: '#f3f4f6',
-              color: '#374151',
+              backgroundColor: 'var(--gray-100)',
+              color: 'var(--gray-700)',
               border: 'none',
               borderRadius: '8px',
               fontSize: '14px',
@@ -146,7 +146,7 @@ const InvoiceDeleteModal = memo(({
             style={{
               flex: 1,
               padding: '12px',
-              backgroundColor: loading ? '#fca5a5' : '#ef4444',
+              backgroundColor: loading ? '#fca5a5' : 'var(--red-500)',
               color: 'white',
               border: 'none',
               borderRadius: '8px',

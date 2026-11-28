@@ -192,22 +192,22 @@ export default function Dashboard() {
       <div className="dashboard-container">
         <div style={{
           padding: '30px',
-          backgroundColor: '#fef2f2',
+          backgroundColor: 'var(--red-50)',
           borderRadius: '12px',
-          border: '1px solid #fecaca',
-          color: '#991b1b',
+          border: '1px solid var(--red-200)',
+          color: 'var(--red-800)',
           marginBottom: '20px'
         }}>
           <h3 style={{ marginTop: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
             <AlertTriangle size={20} />
             {t('dashboard.errorLoading')}
           </h3>
-          <p style={{ color: '#b91c1c' }}>{error}</p>
+          <p style={{ color: 'var(--red-700)' }}>{error}</p>
           <button
             onClick={() => { setLoading(true); loadData(); }}
             style={{
               padding: '10px 20px',
-              backgroundColor: '#0d6073',
+              backgroundColor: 'var(--brand)',
               color: 'white',
               border: 'none',
               borderRadius: '8px',
@@ -239,10 +239,10 @@ export default function Dashboard() {
       {/* ─── Header ───────────────────────────────────────────────── */}
       <div className="dashboard-header app-fade-in" style={{ marginBottom: '28px' }}>
         <h1 className="page-title dashboard-title">
-          <LayoutDashboard className="dashboard-icon" size={32} style={{ color: '#0d6073' }} />
+          <LayoutDashboard className="dashboard-icon" size={32} style={{ color: 'var(--brand)' }} />
           {t('dashboard.title')}
         </h1>
-        <p className="dashboard-subtitle" style={{ color: '#6b7280', fontSize: '15px', margin: 0 }}>
+        <p className="dashboard-subtitle" style={{ color: 'var(--gray-500)', fontSize: '15px', margin: 0 }}>
           {t('dashboard.subtitle')}
         </p>
       </div>
@@ -303,14 +303,14 @@ export default function Dashboard() {
           flexWrap: 'wrap',
           gap: '12px'
         }}>
-          <h2 style={{ fontSize: '16px', fontWeight: '700', margin: 0, color: '#374151' }}>
+          <h2 style={{ fontSize: '16px', fontWeight: '700', margin: 0, color: 'var(--gray-700)' }}>
             {t('dashboard.energyFlow')}
           </h2>
           <div className="energy-flow-controls" style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
             {/* Period pills */}
             <div style={{
               display: 'flex',
-              backgroundColor: '#f3f4f6',
+              backgroundColor: 'var(--gray-100)',
               borderRadius: '8px',
               padding: '3px',
               gap: '2px'
@@ -326,8 +326,8 @@ export default function Dashboard() {
                     borderRadius: '6px',
                     fontSize: '12px',
                     fontWeight: energyFlowPeriod === p ? '700' : '500',
-                    backgroundColor: energyFlowPeriod === p ? (p === 'live' ? '#dcfce7' : 'white') : 'transparent',
-                    color: energyFlowPeriod === p ? (p === 'live' ? '#15803d' : '#0d6073') : '#6b7280',
+                    backgroundColor: energyFlowPeriod === p ? (p === 'live' ? 'var(--green-100)' : 'white') : 'transparent',
+                    color: energyFlowPeriod === p ? (p === 'live' ? 'var(--green-700)' : 'var(--brand)') : 'var(--gray-500)',
                     cursor: 'pointer',
                     transition: 'all 0.2s ease',
                     boxShadow: energyFlowPeriod === p ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
@@ -338,7 +338,7 @@ export default function Dashboard() {
                     <span style={{
                       position: 'absolute', top: '5px', right: '5px',
                       width: '6px', height: '6px', borderRadius: '50%',
-                      backgroundColor: '#22c55e',
+                      backgroundColor: 'var(--green-500)',
                       animation: 'pulse-dot 1.5s infinite'
                     }} />
                   )}
@@ -352,13 +352,13 @@ export default function Dashboard() {
               onChange={(e) => setEnergyFlowBuildingId(Number(e.target.value))}
               style={{
                 padding: '5px 10px',
-                border: '1px solid #e5e7eb',
+                border: '1px solid var(--gray-200)',
                 borderRadius: '8px',
                 fontSize: '12px',
                 outline: 'none',
                 backgroundColor: 'white',
                 cursor: 'pointer',
-                color: '#374151',
+                color: 'var(--gray-700)',
                 fontWeight: '500'
               }}
             >
@@ -446,15 +446,15 @@ export default function Dashboard() {
               {isLiveMode && (
                 <div style={{
                   position: 'absolute', top: '0', left: '0',
-                  backgroundColor: '#dcfce7',
-                  color: '#15803d',
+                  backgroundColor: 'var(--green-100)',
+                  color: 'var(--green-700)',
                   padding: '4px 10px',
                   borderRadius: '20px',
                   fontSize: '11px',
                   fontWeight: '600',
                   display: 'flex', alignItems: 'center', gap: '4px'
                 }}>
-                  <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#22c55e', animation: 'pulse-dot 1.5s infinite' }} />
+                  <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: 'var(--green-500)', animation: 'pulse-dot 1.5s infinite' }} />
                   {t('dashboard.energyFlowLiveUpdating')}
                 </div>
               )}
@@ -462,8 +462,8 @@ export default function Dashboard() {
               {hasSolar && (
                 <div style={{
                   position: 'absolute', top: '0', right: '0',
-                  backgroundColor: selfConsPctVal >= 60 ? '#dcfce7' : selfConsPctVal >= 30 ? '#fef3c7' : '#fee2e2',
-                  color: selfConsPctVal >= 60 ? '#15803d' : selfConsPctVal >= 30 ? '#a16207' : '#b91c1c',
+                  backgroundColor: selfConsPctVal >= 60 ? 'var(--green-100)' : selfConsPctVal >= 30 ? 'var(--amber-100)' : 'var(--red-100)',
+                  color: selfConsPctVal >= 60 ? 'var(--green-700)' : selfConsPctVal >= 30 ? '#a16207' : 'var(--red-700)',
                   padding: '4px 12px',
                   borderRadius: '20px',
                   fontSize: '12px',
@@ -486,8 +486,8 @@ export default function Dashboard() {
                   <div style={{
                     width: '68px', height: '68px', borderRadius: '50%',
                     background: hasSolar
-                      ? 'linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%)'
-                      : 'linear-gradient(135deg, #e5e7eb 0%, #d1d5db 100%)',
+                      ? 'linear-gradient(135deg, var(--amber-400) 0%, var(--amber-500) 100%)'
+                      : 'linear-gradient(135deg, var(--gray-200) 0%, var(--gray-300) 100%)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     margin: '0 auto 8px',
                     boxShadow: hasSolar ? '0 4px 14px rgba(245,158,11,0.3)' : 'none',
@@ -495,8 +495,8 @@ export default function Dashboard() {
                   }}>
                     <Sun size={30} color="white" />
                   </div>
-                  <div style={{ fontSize: '13px', fontWeight: '600', color: '#374151' }}>{t('dashboard.energyFlowSolar')}</div>
-                  <div style={{ fontSize: '16px', fontWeight: '700', color: hasSolar ? '#f59e0b' : '#9ca3af' }}>
+                  <div style={{ fontSize: '13px', fontWeight: '600', color: 'var(--gray-700)' }}>{t('dashboard.energyFlowSolar')}</div>
+                  <div style={{ fontSize: '16px', fontWeight: '700', color: hasSolar ? 'var(--amber-500)' : 'var(--gray-400)' }}>
                     {formatValue(solarVal)}
                   </div>
                 </div>
@@ -504,7 +504,7 @@ export default function Dashboard() {
                 {/* Vertical connector: Solar -> Building */}
                 <div style={{
                   width: '3px', height: '32px', margin: '0 auto',
-                  background: hasSolar ? 'linear-gradient(180deg, #fbbf24, #3b82f6)' : '#e5e7eb',
+                  background: hasSolar ? 'linear-gradient(180deg, var(--amber-400), var(--blue-500))' : 'var(--gray-200)',
                   position: 'relative', transition: 'background 0.3s'
                 }}>
                   {hasSolar && (
@@ -513,7 +513,7 @@ export default function Dashboard() {
                       width: 0, height: 0,
                       borderLeft: '5.5px solid transparent',
                       borderRight: '5.5px solid transparent',
-                      borderTop: '8px solid #3b82f6'
+                      borderTop: '8px solid var(--blue-500)'
                     }} />
                   )}
                 </div>
@@ -532,9 +532,9 @@ export default function Dashboard() {
                       width: '56px', height: '56px', borderRadius: '50%',
                       background: hasGrid
                         ? (isImporting
-                          ? 'linear-gradient(135deg, #6b7280 0%, #4b5563 100%)'
-                          : 'linear-gradient(135deg, #10b981 0%, #059669 100%)')
-                        : 'linear-gradient(135deg, #e5e7eb 0%, #d1d5db 100%)',
+                          ? 'linear-gradient(135deg, var(--gray-500) 0%, var(--gray-600) 100%)'
+                          : 'linear-gradient(135deg, var(--emerald-500) 0%, var(--emerald-600) 100%)')
+                        : 'linear-gradient(135deg, var(--gray-200) 0%, var(--gray-300) 100%)',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                       margin: '0 auto 6px',
                       boxShadow: hasGrid ? '0 4px 12px rgba(107,114,128,0.25)' : 'none',
@@ -542,11 +542,11 @@ export default function Dashboard() {
                     }}>
                       <Zap size={24} color="white" />
                     </div>
-                    <div style={{ fontSize: '12px', fontWeight: '600', color: '#374151' }}>{t('dashboard.energyFlowGrid')}</div>
-                    <div style={{ fontSize: '14px', fontWeight: '700', color: hasGrid ? (isImporting ? '#6b7280' : '#10b981') : '#9ca3af' }}>
+                    <div style={{ fontSize: '12px', fontWeight: '600', color: 'var(--gray-700)' }}>{t('dashboard.energyFlowGrid')}</div>
+                    <div style={{ fontSize: '14px', fontWeight: '700', color: hasGrid ? (isImporting ? 'var(--gray-500)' : 'var(--emerald-500)') : 'var(--gray-400)' }}>
                       {formatValue(gridMainVal)}
                     </div>
-                    <div style={{ fontSize: '10px', fontWeight: '600', color: isImporting ? '#9ca3af' : '#6ee7b7', marginTop: '2px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                    <div style={{ fontSize: '10px', fontWeight: '600', color: isImporting ? 'var(--gray-400)' : '#6ee7b7', marginTop: '2px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                       {gridLabel}
                     </div>
                   </div>
@@ -554,14 +554,14 @@ export default function Dashboard() {
                   {/* Horizontal connector: Grid ↔ Building */}
                   <div style={{
                     flex: '1', maxWidth: '90px', minWidth: '30px', height: '3px',
-                    background: hasGrid ? (isImporting ? 'linear-gradient(90deg, #6b7280, #3b82f6)' : 'linear-gradient(90deg, #3b82f6, #10b981)') : '#e5e7eb',
+                    background: hasGrid ? (isImporting ? 'linear-gradient(90deg, var(--gray-500), var(--blue-500))' : 'linear-gradient(90deg, var(--blue-500), var(--emerald-500))') : 'var(--gray-200)',
                     position: 'relative', transition: 'background 0.3s'
                   }}>
                     {hasGrid && isImporting && (
-                      <div style={{ position: 'absolute', right: '-6px', top: '-4px', width: 0, height: 0, borderTop: '5.5px solid transparent', borderBottom: '5.5px solid transparent', borderLeft: '8px solid #3b82f6' }} />
+                      <div style={{ position: 'absolute', right: '-6px', top: '-4px', width: 0, height: 0, borderTop: '5.5px solid transparent', borderBottom: '5.5px solid transparent', borderLeft: '8px solid var(--blue-500)' }} />
                     )}
                     {hasGrid && !isImporting && (
-                      <div style={{ position: 'absolute', left: '-6px', top: '-4px', width: 0, height: 0, borderTop: '5.5px solid transparent', borderBottom: '5.5px solid transparent', borderRight: '8px solid #10b981' }} />
+                      <div style={{ position: 'absolute', left: '-6px', top: '-4px', width: 0, height: 0, borderTop: '5.5px solid transparent', borderBottom: '5.5px solid transparent', borderRight: '8px solid var(--emerald-500)' }} />
                     )}
                   </div>
 
@@ -569,7 +569,7 @@ export default function Dashboard() {
                   <div style={{ textAlign: 'center', minWidth: '100px', flex: '0 0 auto' }}>
                     <div style={{
                       width: '72px', height: '72px', borderRadius: '50%',
-                      background: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)',
+                      background: 'linear-gradient(135deg, var(--blue-500) 0%, var(--blue-600) 100%)',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                       margin: '0 auto 8px',
                       boxShadow: '0 4px 14px rgba(59,130,246,0.3)',
@@ -577,18 +577,18 @@ export default function Dashboard() {
                     }}>
                       <Building size={32} color="white" />
                     </div>
-                    <div style={{ fontSize: '13px', fontWeight: '600', color: '#374151' }}>{t('dashboard.energyFlowBuilding')}</div>
-                    <div style={{ fontSize: '17px', fontWeight: '800', color: '#3b82f6' }}>{formatValue(consumptionVal)}</div>
+                    <div style={{ fontSize: '13px', fontWeight: '600', color: 'var(--gray-700)' }}>{t('dashboard.energyFlowBuilding')}</div>
+                    <div style={{ fontSize: '17px', fontWeight: '800', color: 'var(--blue-500)' }}>{formatValue(consumptionVal)}</div>
                   </div>
 
                   {/* Horizontal connector: Building -> EV */}
                   <div style={{
                     flex: '1', maxWidth: '90px', minWidth: '30px', height: '3px',
-                    background: hasEv ? 'linear-gradient(90deg, #3b82f6, #8b5cf6)' : '#e5e7eb',
+                    background: hasEv ? 'linear-gradient(90deg, var(--blue-500), var(--violet-500))' : 'var(--gray-200)',
                     position: 'relative', transition: 'background 0.3s'
                   }}>
                     {hasEv && (
-                      <div style={{ position: 'absolute', right: '-6px', top: '-4px', width: 0, height: 0, borderTop: '5.5px solid transparent', borderBottom: '5.5px solid transparent', borderLeft: '8px solid #8b5cf6' }} />
+                      <div style={{ position: 'absolute', right: '-6px', top: '-4px', width: 0, height: 0, borderTop: '5.5px solid transparent', borderBottom: '5.5px solid transparent', borderLeft: '8px solid var(--violet-500)' }} />
                     )}
                   </div>
 
@@ -599,7 +599,7 @@ export default function Dashboard() {
                   }}>
                     <div style={{
                       width: '56px', height: '56px', borderRadius: '50%',
-                      background: hasEv ? 'linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%)' : 'linear-gradient(135deg, #e5e7eb 0%, #d1d5db 100%)',
+                      background: hasEv ? 'linear-gradient(135deg, var(--violet-500) 0%, var(--violet-600) 100%)' : 'linear-gradient(135deg, var(--gray-200) 0%, var(--gray-300) 100%)',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                       margin: '0 auto 6px',
                       boxShadow: hasEv ? '0 4px 12px rgba(139,92,246,0.3)' : 'none',
@@ -607,8 +607,8 @@ export default function Dashboard() {
                     }}>
                       <Car size={24} color="white" />
                     </div>
-                    <div style={{ fontSize: '12px', fontWeight: '600', color: '#374151' }}>{t('dashboard.energyFlowCharging')}</div>
-                    <div style={{ fontSize: '14px', fontWeight: '700', color: hasEv ? '#8b5cf6' : '#9ca3af' }}>{formatValue(evVal)}</div>
+                    <div style={{ fontSize: '12px', fontWeight: '600', color: 'var(--gray-700)' }}>{t('dashboard.energyFlowCharging')}</div>
+                    <div style={{ fontSize: '14px', fontWeight: '700', color: hasEv ? 'var(--violet-500)' : 'var(--gray-400)' }}>{formatValue(evVal)}</div>
                   </div>
                 </div>
 
@@ -620,23 +620,23 @@ export default function Dashboard() {
                     <div style={{
                       width: '3px', height: '32px', margin: '0 auto',
                       background: hasBatteryFlow
-                        ? (batteryCharging ? 'linear-gradient(180deg, #3b82f6, #10b981)' : 'linear-gradient(180deg, #14b8a6, #3b82f6)')
-                        : '#e5e7eb',
+                        ? (batteryCharging ? 'linear-gradient(180deg, var(--blue-500), var(--emerald-500))' : 'linear-gradient(180deg, var(--teal-500), var(--blue-500))')
+                        : 'var(--gray-200)',
                       position: 'relative', transition: 'background 0.3s'
                     }}>
                       {hasBatteryFlow && batteryCharging && (
-                        <div style={{ position: 'absolute', bottom: '-5px', left: '-4px', width: 0, height: 0, borderLeft: '5.5px solid transparent', borderRight: '5.5px solid transparent', borderTop: '8px solid #10b981' }} />
+                        <div style={{ position: 'absolute', bottom: '-5px', left: '-4px', width: 0, height: 0, borderLeft: '5.5px solid transparent', borderRight: '5.5px solid transparent', borderTop: '8px solid var(--emerald-500)' }} />
                       )}
                       {hasBatteryFlow && batteryDischarging && (
-                        <div style={{ position: 'absolute', top: '-5px', left: '-4px', width: 0, height: 0, borderLeft: '5.5px solid transparent', borderRight: '5.5px solid transparent', borderBottom: '8px solid #14b8a6' }} />
+                        <div style={{ position: 'absolute', top: '-5px', left: '-4px', width: 0, height: 0, borderLeft: '5.5px solid transparent', borderRight: '5.5px solid transparent', borderBottom: '8px solid var(--teal-500)' }} />
                       )}
                     </div>
                     <div style={{ textAlign: 'center', opacity: hasBatteryFlow ? 1 : 0.45, transition: 'opacity 0.3s' }}>
                       <div style={{
                         width: '60px', height: '60px', borderRadius: '50%',
                         background: hasBatteryFlow
-                          ? (batteryCharging ? 'linear-gradient(135deg, #34d399 0%, #10b981 100%)' : 'linear-gradient(135deg, #2dd4bf 0%, #14b8a6 100%)')
-                          : 'linear-gradient(135deg, #e5e7eb 0%, #d1d5db 100%)',
+                          ? (batteryCharging ? 'linear-gradient(135deg, #34d399 0%, var(--emerald-500) 100%)' : 'linear-gradient(135deg, #2dd4bf 0%, var(--teal-500) 100%)')
+                          : 'linear-gradient(135deg, var(--gray-200) 0%, var(--gray-300) 100%)',
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                         margin: '0 auto 6px',
                         boxShadow: hasBatteryFlow ? '0 4px 12px rgba(20,184,166,0.3)' : 'none',
@@ -644,9 +644,9 @@ export default function Dashboard() {
                       }}>
                         {batteryCharging ? <BatteryCharging size={26} color="white" /> : <Battery size={26} color="white" />}
                       </div>
-                      <div style={{ fontSize: '12px', fontWeight: '600', color: '#374151' }}>{t('dashboard.energyFlowBattery')}</div>
-                      <div style={{ fontSize: '14px', fontWeight: '700', color: hasBatteryFlow ? batteryColor : '#9ca3af' }}>{formatValue(batterySignedVal)}</div>
-                      <div style={{ fontSize: '10px', fontWeight: '600', color: '#9ca3af', marginTop: '2px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                      <div style={{ fontSize: '12px', fontWeight: '600', color: 'var(--gray-700)' }}>{t('dashboard.energyFlowBattery')}</div>
+                      <div style={{ fontSize: '14px', fontWeight: '700', color: hasBatteryFlow ? batteryColor : 'var(--gray-400)' }}>{formatValue(batterySignedVal)}</div>
+                      <div style={{ fontSize: '10px', fontWeight: '600', color: 'var(--gray-400)', marginTop: '2px', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                         {batteryLabel}{typeof batterySocPct === 'number' && batterySocPct > 0 ? ` · ${Math.round(batterySocPct)}%` : ''}
                       </div>
                     </div>
@@ -656,13 +656,13 @@ export default function Dashboard() {
                 {/* Secondary info: if both import AND export exist */}
                 {gridImportVal > 0.01 && gridExportVal > 0.01 && (
                   <div style={{
-                    marginTop: '12px', padding: '6px 16px', backgroundColor: '#f9fafb',
-                    borderRadius: '8px', fontSize: '12px', color: '#6b7280',
+                    marginTop: '12px', padding: '6px 16px', backgroundColor: 'var(--gray-50)',
+                    borderRadius: '8px', fontSize: '12px', color: 'var(--gray-500)',
                     display: 'flex', gap: '16px', justifyContent: 'center'
                   }}>
-                    <span>{t('dashboard.energyFlowGridImport')}: <strong style={{ color: '#4b5563' }}>{formatValue(gridImportVal)}</strong></span>
-                    <span style={{ color: '#d1d5db' }}>|</span>
-                    <span>{t('dashboard.energyFlowGridExport')}: <strong style={{ color: '#10b981' }}>{formatValue(gridExportVal)}</strong></span>
+                    <span>{t('dashboard.energyFlowGridImport')}: <strong style={{ color: 'var(--gray-600)' }}>{formatValue(gridImportVal)}</strong></span>
+                    <span style={{ color: 'var(--gray-300)' }}>|</span>
+                    <span>{t('dashboard.energyFlowGridExport')}: <strong style={{ color: 'var(--emerald-500)' }}>{formatValue(gridExportVal)}</strong></span>
                   </div>
                 )}
               </div>
@@ -673,27 +673,27 @@ export default function Dashboard() {
                 <div style={{ textAlign: 'center', opacity: hasSolar ? 1 : 0.3 }}>
                   <div style={{
                     width: '60px', height: '60px', borderRadius: '50%',
-                    background: hasSolar ? 'linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%)' : 'linear-gradient(135deg, #e5e7eb 0%, #d1d5db 100%)',
+                    background: hasSolar ? 'linear-gradient(135deg, var(--amber-400) 0%, var(--amber-500) 100%)' : 'linear-gradient(135deg, var(--gray-200) 0%, var(--gray-300) 100%)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     margin: '0 auto 6px',
                     boxShadow: hasSolar ? '0 4px 12px rgba(245,158,11,0.3)' : 'none'
                   }}>
                     <Sun size={26} color="white" />
                   </div>
-                  <div style={{ fontSize: '12px', fontWeight: '600', color: '#374151' }}>{t('dashboard.energyFlowSolar')}</div>
-                  <div style={{ fontSize: '15px', fontWeight: '700', color: hasSolar ? '#f59e0b' : '#9ca3af' }}>{formatValue(solarVal)}</div>
+                  <div style={{ fontSize: '12px', fontWeight: '600', color: 'var(--gray-700)' }}>{t('dashboard.energyFlowSolar')}</div>
+                  <div style={{ fontSize: '15px', fontWeight: '700', color: hasSolar ? 'var(--amber-500)' : 'var(--gray-400)' }}>{formatValue(solarVal)}</div>
                 </div>
 
                 {/* Vertical connector */}
-                <div style={{ width: '3px', height: '24px', margin: '0 auto', background: hasSolar ? 'linear-gradient(180deg, #fbbf24, #3b82f6)' : '#e5e7eb', position: 'relative' }}>
-                  {hasSolar && <div style={{ position: 'absolute', bottom: '-4px', left: '-3.5px', width: 0, height: 0, borderLeft: '5px solid transparent', borderRight: '5px solid transparent', borderTop: '7px solid #3b82f6' }} />}
+                <div style={{ width: '3px', height: '24px', margin: '0 auto', background: hasSolar ? 'linear-gradient(180deg, var(--amber-400), var(--blue-500))' : 'var(--gray-200)', position: 'relative' }}>
+                  {hasSolar && <div style={{ position: 'absolute', bottom: '-4px', left: '-3.5px', width: 0, height: 0, borderLeft: '5px solid transparent', borderRight: '5px solid transparent', borderTop: '7px solid var(--blue-500)' }} />}
                 </div>
 
                 {/* Building (center) */}
                 <div style={{ textAlign: 'center' }}>
                   <div style={{
                     width: '68px', height: '68px', borderRadius: '50%',
-                    background: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)',
+                    background: 'linear-gradient(135deg, var(--blue-500) 0%, var(--blue-600) 100%)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     margin: '0 auto 6px',
                     boxShadow: '0 4px 14px rgba(59,130,246,0.3)',
@@ -701,48 +701,48 @@ export default function Dashboard() {
                   }}>
                     <Building size={28} color="white" />
                   </div>
-                  <div style={{ fontSize: '13px', fontWeight: '600', color: '#374151' }}>{t('dashboard.energyFlowBuilding')}</div>
-                  <div style={{ fontSize: '16px', fontWeight: '800', color: '#3b82f6' }}>{formatValue(consumptionVal)}</div>
+                  <div style={{ fontSize: '13px', fontWeight: '600', color: 'var(--gray-700)' }}>{t('dashboard.energyFlowBuilding')}</div>
+                  <div style={{ fontSize: '16px', fontWeight: '800', color: 'var(--blue-500)' }}>{formatValue(consumptionVal)}</div>
                 </div>
 
                 {/* Bottom row: Grid and EV side by side */}
                 <div style={{ display: 'flex', justifyContent: 'center', gap: '32px', marginTop: '4px' }}>
                   {/* Grid branch */}
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: hasGrid ? 1 : 0.3 }}>
-                    <div style={{ width: '3px', height: '20px', background: hasGrid ? (isImporting ? 'linear-gradient(180deg, #3b82f6, #6b7280)' : 'linear-gradient(180deg, #3b82f6, #10b981)') : '#e5e7eb', position: 'relative' }}>
-                      {hasGrid && isImporting && <div style={{ position: 'absolute', top: '-4px', left: '-3.5px', width: 0, height: 0, borderLeft: '5px solid transparent', borderRight: '5px solid transparent', borderBottom: '7px solid #3b82f6' }} />}
-                      {hasGrid && !isImporting && <div style={{ position: 'absolute', bottom: '-4px', left: '-3.5px', width: 0, height: 0, borderLeft: '5px solid transparent', borderRight: '5px solid transparent', borderTop: '7px solid #10b981' }} />}
+                    <div style={{ width: '3px', height: '20px', background: hasGrid ? (isImporting ? 'linear-gradient(180deg, var(--blue-500), var(--gray-500))' : 'linear-gradient(180deg, var(--blue-500), var(--emerald-500))') : 'var(--gray-200)', position: 'relative' }}>
+                      {hasGrid && isImporting && <div style={{ position: 'absolute', top: '-4px', left: '-3.5px', width: 0, height: 0, borderLeft: '5px solid transparent', borderRight: '5px solid transparent', borderBottom: '7px solid var(--blue-500)' }} />}
+                      {hasGrid && !isImporting && <div style={{ position: 'absolute', bottom: '-4px', left: '-3.5px', width: 0, height: 0, borderLeft: '5px solid transparent', borderRight: '5px solid transparent', borderTop: '7px solid var(--emerald-500)' }} />}
                     </div>
                     <div style={{
                       width: '50px', height: '50px', borderRadius: '50%',
-                      background: hasGrid ? (isImporting ? 'linear-gradient(135deg, #6b7280 0%, #4b5563 100%)' : 'linear-gradient(135deg, #10b981 0%, #059669 100%)') : 'linear-gradient(135deg, #e5e7eb 0%, #d1d5db 100%)',
+                      background: hasGrid ? (isImporting ? 'linear-gradient(135deg, var(--gray-500) 0%, var(--gray-600) 100%)' : 'linear-gradient(135deg, var(--emerald-500) 0%, var(--emerald-600) 100%)') : 'linear-gradient(135deg, var(--gray-200) 0%, var(--gray-300) 100%)',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                       margin: '0 auto 4px',
                       boxShadow: hasGrid ? '0 3px 10px rgba(107,114,128,0.25)' : 'none'
                     }}>
                       <Zap size={20} color="white" />
                     </div>
-                    <div style={{ fontSize: '11px', fontWeight: '600', color: '#374151' }}>{t('dashboard.energyFlowGrid')}</div>
-                    <div style={{ fontSize: '13px', fontWeight: '700', color: hasGrid ? (isImporting ? '#6b7280' : '#10b981') : '#9ca3af' }}>{formatValue(gridMainVal)}</div>
-                    <div style={{ fontSize: '9px', fontWeight: '600', color: isImporting ? '#9ca3af' : '#6ee7b7', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{gridLabel}</div>
+                    <div style={{ fontSize: '11px', fontWeight: '600', color: 'var(--gray-700)' }}>{t('dashboard.energyFlowGrid')}</div>
+                    <div style={{ fontSize: '13px', fontWeight: '700', color: hasGrid ? (isImporting ? 'var(--gray-500)' : 'var(--emerald-500)') : 'var(--gray-400)' }}>{formatValue(gridMainVal)}</div>
+                    <div style={{ fontSize: '9px', fontWeight: '600', color: isImporting ? 'var(--gray-400)' : '#6ee7b7', textTransform: 'uppercase', letterSpacing: '0.5px' }}>{gridLabel}</div>
                   </div>
 
                   {/* EV branch */}
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: hasEv ? 1 : 0.3 }}>
-                    <div style={{ width: '3px', height: '20px', background: hasEv ? 'linear-gradient(180deg, #3b82f6, #8b5cf6)' : '#e5e7eb', position: 'relative' }}>
-                      {hasEv && <div style={{ position: 'absolute', bottom: '-4px', left: '-3.5px', width: 0, height: 0, borderLeft: '5px solid transparent', borderRight: '5px solid transparent', borderTop: '7px solid #8b5cf6' }} />}
+                    <div style={{ width: '3px', height: '20px', background: hasEv ? 'linear-gradient(180deg, var(--blue-500), var(--violet-500))' : 'var(--gray-200)', position: 'relative' }}>
+                      {hasEv && <div style={{ position: 'absolute', bottom: '-4px', left: '-3.5px', width: 0, height: 0, borderLeft: '5px solid transparent', borderRight: '5px solid transparent', borderTop: '7px solid var(--violet-500)' }} />}
                     </div>
                     <div style={{
                       width: '50px', height: '50px', borderRadius: '50%',
-                      background: hasEv ? 'linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%)' : 'linear-gradient(135deg, #e5e7eb 0%, #d1d5db 100%)',
+                      background: hasEv ? 'linear-gradient(135deg, var(--violet-500) 0%, var(--violet-600) 100%)' : 'linear-gradient(135deg, var(--gray-200) 0%, var(--gray-300) 100%)',
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
                       margin: '0 auto 4px',
                       boxShadow: hasEv ? '0 3px 10px rgba(139,92,246,0.3)' : 'none'
                     }}>
                       <Car size={20} color="white" />
                     </div>
-                    <div style={{ fontSize: '11px', fontWeight: '600', color: '#374151' }}>{t('dashboard.energyFlowCharging')}</div>
-                    <div style={{ fontSize: '13px', fontWeight: '700', color: hasEv ? '#8b5cf6' : '#9ca3af' }}>{formatValue(evVal)}</div>
+                    <div style={{ fontSize: '11px', fontWeight: '600', color: 'var(--gray-700)' }}>{t('dashboard.energyFlowCharging')}</div>
+                    <div style={{ fontSize: '13px', fontWeight: '700', color: hasEv ? 'var(--violet-500)' : 'var(--gray-400)' }}>{formatValue(evVal)}</div>
                   </div>
                 </div>
 
@@ -751,25 +751,25 @@ export default function Dashboard() {
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: '8px' }}>
                     <div style={{
                       width: '3px', height: '20px',
-                      background: hasBatteryFlow ? (batteryCharging ? 'linear-gradient(180deg, #3b82f6, #10b981)' : 'linear-gradient(180deg, #14b8a6, #3b82f6)') : '#e5e7eb',
+                      background: hasBatteryFlow ? (batteryCharging ? 'linear-gradient(180deg, var(--blue-500), var(--emerald-500))' : 'linear-gradient(180deg, var(--teal-500), var(--blue-500))') : 'var(--gray-200)',
                       position: 'relative'
                     }}>
-                      {hasBatteryFlow && batteryCharging && <div style={{ position: 'absolute', bottom: '-4px', left: '-3.5px', width: 0, height: 0, borderLeft: '5px solid transparent', borderRight: '5px solid transparent', borderTop: '7px solid #10b981' }} />}
-                      {hasBatteryFlow && batteryDischarging && <div style={{ position: 'absolute', top: '-4px', left: '-3.5px', width: 0, height: 0, borderLeft: '5px solid transparent', borderRight: '5px solid transparent', borderBottom: '7px solid #14b8a6' }} />}
+                      {hasBatteryFlow && batteryCharging && <div style={{ position: 'absolute', bottom: '-4px', left: '-3.5px', width: 0, height: 0, borderLeft: '5px solid transparent', borderRight: '5px solid transparent', borderTop: '7px solid var(--emerald-500)' }} />}
+                      {hasBatteryFlow && batteryDischarging && <div style={{ position: 'absolute', top: '-4px', left: '-3.5px', width: 0, height: 0, borderLeft: '5px solid transparent', borderRight: '5px solid transparent', borderBottom: '7px solid var(--teal-500)' }} />}
                     </div>
                     <div style={{ textAlign: 'center', opacity: hasBatteryFlow ? 1 : 0.45 }}>
                       <div style={{
                         width: '50px', height: '50px', borderRadius: '50%',
-                        background: hasBatteryFlow ? (batteryCharging ? 'linear-gradient(135deg, #34d399 0%, #10b981 100%)' : 'linear-gradient(135deg, #2dd4bf 0%, #14b8a6 100%)') : 'linear-gradient(135deg, #e5e7eb 0%, #d1d5db 100%)',
+                        background: hasBatteryFlow ? (batteryCharging ? 'linear-gradient(135deg, #34d399 0%, var(--emerald-500) 100%)' : 'linear-gradient(135deg, #2dd4bf 0%, var(--teal-500) 100%)') : 'linear-gradient(135deg, var(--gray-200) 0%, var(--gray-300) 100%)',
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                         margin: '4px auto 4px',
                         boxShadow: hasBatteryFlow ? '0 3px 10px rgba(20,184,166,0.3)' : 'none'
                       }}>
                         {batteryCharging ? <BatteryCharging size={20} color="white" /> : <Battery size={20} color="white" />}
                       </div>
-                      <div style={{ fontSize: '11px', fontWeight: '600', color: '#374151' }}>{t('dashboard.energyFlowBattery')}</div>
-                      <div style={{ fontSize: '13px', fontWeight: '700', color: hasBatteryFlow ? batteryColor : '#9ca3af' }}>{formatValue(batterySignedVal)}</div>
-                      <div style={{ fontSize: '9px', fontWeight: '600', color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                      <div style={{ fontSize: '11px', fontWeight: '600', color: 'var(--gray-700)' }}>{t('dashboard.energyFlowBattery')}</div>
+                      <div style={{ fontSize: '13px', fontWeight: '700', color: hasBatteryFlow ? batteryColor : 'var(--gray-400)' }}>{formatValue(batterySignedVal)}</div>
+                      <div style={{ fontSize: '9px', fontWeight: '600', color: 'var(--gray-400)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                         {batteryLabel}{typeof batterySocPct === 'number' && batterySocPct > 0 ? ` · ${Math.round(batterySocPct)}%` : ''}
                       </div>
                     </div>
@@ -779,13 +779,13 @@ export default function Dashboard() {
                 {/* Secondary info */}
                 {gridImportVal > 0.01 && gridExportVal > 0.01 && (
                   <div style={{
-                    marginTop: '12px', padding: '6px 12px', backgroundColor: '#f9fafb',
-                    borderRadius: '8px', fontSize: '11px', color: '#6b7280',
+                    marginTop: '12px', padding: '6px 12px', backgroundColor: 'var(--gray-50)',
+                    borderRadius: '8px', fontSize: '11px', color: 'var(--gray-500)',
                     display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap'
                   }}>
-                    <span>{t('dashboard.energyFlowGridImport')}: <strong style={{ color: '#4b5563' }}>{formatValue(gridImportVal)}</strong></span>
-                    <span style={{ color: '#d1d5db' }}>|</span>
-                    <span>{t('dashboard.energyFlowGridExport')}: <strong style={{ color: '#10b981' }}>{formatValue(gridExportVal)}</strong></span>
+                    <span>{t('dashboard.energyFlowGridImport')}: <strong style={{ color: 'var(--gray-600)' }}>{formatValue(gridImportVal)}</strong></span>
+                    <span style={{ color: 'var(--gray-300)' }}>|</span>
+                    <span>{t('dashboard.energyFlowGridExport')}: <strong style={{ color: 'var(--emerald-500)' }}>{formatValue(gridExportVal)}</strong></span>
                   </div>
                 )}
               </div>
@@ -799,13 +799,13 @@ export default function Dashboard() {
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   backdropFilter: 'blur(2px)'
                 }}>
-                  <div style={{ fontSize: '13px', color: '#6b7280', fontWeight: '500' }}>...</div>
+                  <div style={{ fontSize: '13px', color: 'var(--gray-500)', fontWeight: '500' }}>...</div>
                 </div>
               )}
             </div>
           );
         })() : (
-          <div style={{ textAlign: 'center', padding: '40px 20px', color: '#9ca3af' }}>
+          <div style={{ textAlign: 'center', padding: '40px 20px', color: 'var(--gray-400)' }}>
             <Zap size={32} color="#d1d5db" style={{ marginBottom: '8px' }} />
             <p style={{ margin: 0, fontSize: '13px' }}>{t('dashboard.noConsumptionData')}</p>
           </div>
@@ -826,7 +826,7 @@ export default function Dashboard() {
         flexWrap: 'wrap',
         gap: '12px'
       }}>
-        <h2 style={{ fontSize: '16px', fontWeight: '700', margin: 0, color: '#374151' }}>
+        <h2 style={{ fontSize: '16px', fontWeight: '700', margin: 0, color: 'var(--gray-700)' }}>
           {t('dashboard.consumptionByBuilding')}
         </h2>
         <div className="controls-group" style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
@@ -838,7 +838,7 @@ export default function Dashboard() {
             className="search-input"
             style={{
               padding: '7px 12px',
-              border: '1px solid #e5e7eb',
+              border: '1px solid var(--gray-200)',
               borderRadius: '8px',
               fontSize: '13px',
               minWidth: '180px',
@@ -871,15 +871,15 @@ export default function Dashboard() {
                   borderRadius: '12px',
                   boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
                   textAlign: 'center',
-                  color: '#9ca3af'
+                  color: 'var(--gray-400)'
                 }}>
-                  <h3 style={{ marginTop: 0, color: '#6b7280' }}>{t('dashboard.noBuildings')}</h3>
+                  <h3 style={{ marginTop: 0, color: 'var(--gray-500)' }}>{t('dashboard.noBuildings')}</h3>
                   <p>{t('dashboard.noBuildingsMatch').replace('{query}', searchQuery)}</p>
                   <button
                     onClick={() => setSearchQuery('')}
                     style={{
                       padding: '8px 16px',
-                      backgroundColor: '#0d6073',
+                      backgroundColor: 'var(--brand)',
                       color: 'white',
                       border: 'none',
                       borderRadius: '8px',
@@ -900,10 +900,10 @@ export default function Dashboard() {
                 {searchQuery && (
                   <div style={{
                     padding: '10px 14px',
-                    backgroundColor: '#f0f9ff',
+                    backgroundColor: 'var(--sky-50)',
                     borderRadius: '8px',
                     fontSize: '13px',
-                    color: '#0369a1',
+                    color: 'var(--sky-700)',
                     border: '1px solid #bae6fd'
                   }}>
                     {t('dashboard.showingBuildings')
@@ -937,7 +937,7 @@ export default function Dashboard() {
                           justifyContent: 'space-between',
                           cursor: 'pointer',
                           userSelect: 'none',
-                          borderBottom: isExpanded ? '1px solid #f3f4f6' : 'none',
+                          borderBottom: isExpanded ? '1px solid var(--gray-100)' : 'none',
                           transition: 'background-color 0.15s ease'
                         }}
                         onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#fafafa'; }}
@@ -953,12 +953,12 @@ export default function Dashboard() {
                             fontSize: '16px',
                             fontWeight: '600',
                             margin: 0,
-                            color: '#1f2937'
+                            color: 'var(--gray-800)'
                           }}>
                             {building.building_name}
                           </h3>
                         </div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: '#9ca3af' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: 'var(--gray-400)' }}>
                           <span>{meters.length} {t('dashboard.chart.meters')}</span>
                         </div>
                       </div>
@@ -969,7 +969,7 @@ export default function Dashboard() {
                           {meters.length > 0 ? (
                             <BuildingEnergyChart building={building} period={period} />
                           ) : (
-                            <div style={{ textAlign: 'center', padding: '48px 20px', color: '#9ca3af' }}>
+                            <div style={{ textAlign: 'center', padding: '48px 20px', color: 'var(--gray-400)' }}>
                               {t('dashboard.noMetersConfigured')}<br />
                               <small>{t('dashboard.addMeters')}</small>
                             </div>
@@ -990,9 +990,9 @@ export default function Dashboard() {
           borderRadius: '12px',
           boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
           textAlign: 'center',
-          color: '#9ca3af'
+          color: 'var(--gray-400)'
         }}>
-          <h3 style={{ marginTop: 0, color: '#6b7280' }}>{t('dashboard.noBuildings')}</h3>
+          <h3 style={{ marginTop: 0, color: 'var(--gray-500)' }}>{t('dashboard.noBuildings')}</h3>
           <p>{t('dashboard.createBuildings')}</p>
         </div>
       )}
@@ -1024,24 +1024,24 @@ export default function Dashboard() {
             }}
               onClick={() => healthIssues > 0 && setHealthExpanded(!healthExpanded)}
             >
-              <h2 style={{ fontSize: '16px', fontWeight: '700', margin: 0, color: '#374151', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <h2 style={{ fontSize: '16px', fontWeight: '700', margin: 0, color: 'var(--gray-700)', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <Wifi size={18} color={healthIssues === 0 ? '#22c55e' : '#f59e0b'} />
                 {t('dashboard.systemHealth')}
               </h2>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <span style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '13px', color: '#22c55e', fontWeight: '600' }}>
-                  <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#22c55e', display: 'inline-block' }} />
+                <span style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '13px', color: 'var(--green-500)', fontWeight: '600' }}>
+                  <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: 'var(--green-500)', display: 'inline-block' }} />
                   {systemHealth.online_count}
                 </span>
                 {systemHealth.stale_count > 0 && (
-                  <span style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '13px', color: '#f59e0b', fontWeight: '600' }}>
-                    <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#f59e0b', display: 'inline-block' }} />
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '13px', color: 'var(--amber-500)', fontWeight: '600' }}>
+                    <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: 'var(--amber-500)', display: 'inline-block' }} />
                     {systemHealth.stale_count}
                   </span>
                 )}
                 {systemHealth.offline_count > 0 && (
-                  <span style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '13px', color: '#ef4444', fontWeight: '600' }}>
-                    <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#ef4444', display: 'inline-block', animation: 'pulse-dot 2s infinite' }} />
+                  <span style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '13px', color: 'var(--red-500)', fontWeight: '600' }}>
+                    <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: 'var(--red-500)', display: 'inline-block', animation: 'pulse-dot 2s infinite' }} />
                     {systemHealth.offline_count}
                   </span>
                 )}
@@ -1063,13 +1063,13 @@ export default function Dashboard() {
 
               const chip = (icon: React.ReactNode, label: string, value: string) => (
                 <div style={{
-                  flex: '1 1 90px', padding: '10px 12px', backgroundColor: '#f9fafb',
+                  flex: '1 1 90px', padding: '10px 12px', backgroundColor: 'var(--gray-50)',
                   borderRadius: '8px', border: '1px solid #f0f0f0'
                 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#9ca3af', fontSize: '11px', fontWeight: 600, marginBottom: '4px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--gray-400)', fontSize: '11px', fontWeight: 600, marginBottom: '4px' }}>
                     {icon}{label}
                   </div>
-                  <div style={{ fontSize: '16px', fontWeight: 700, color: '#1f2937' }}>{value}</div>
+                  <div style={{ fontSize: '16px', fontWeight: 700, color: 'var(--gray-800)' }}>{value}</div>
                 </div>
               );
 
@@ -1078,15 +1078,15 @@ export default function Dashboard() {
                   {/* Always-present "operational" banner */}
                   <div style={{
                     display: 'flex', alignItems: 'center', gap: '10px',
-                    padding: '12px 14px', backgroundColor: '#f0fdf4',
-                    border: '1px solid #bbf7d0', borderRadius: '10px', marginBottom: '12px'
+                    padding: '12px 14px', backgroundColor: 'var(--green-50)',
+                    border: '1px solid var(--green-200)', borderRadius: '10px', marginBottom: '12px'
                   }}>
                     <CheckCircle2 size={20} color="#16a34a" />
                     <div>
-                      <div style={{ fontSize: '14px', fontWeight: 700, color: '#15803d' }}>
+                      <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--green-700)' }}>
                         {t('dashboard.allOperational')}
                       </div>
-                      <div style={{ fontSize: '12px', color: '#16a34a' }}>
+                      <div style={{ fontSize: '12px', color: 'var(--green-600)' }}>
                         {t('dashboard.allDevicesOnline')}
                       </div>
                     </div>
@@ -1110,7 +1110,7 @@ export default function Dashboard() {
                   .map(device => (
                     <div key={`${device.type}-${device.id}`} style={{
                       display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                      padding: '8px 12px', backgroundColor: '#f9fafb', borderRadius: '8px',
+                      padding: '8px 12px', backgroundColor: 'var(--gray-50)', borderRadius: '8px',
                       fontSize: '13px'
                     }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -1120,9 +1120,9 @@ export default function Dashboard() {
                           <AlertTriangle size={14} color="#f59e0b" />
                         )}
                         <span style={{ fontWeight: '500' }}>{device.name}</span>
-                        <span style={{ color: '#9ca3af', fontSize: '12px' }}>{device.building_name}</span>
+                        <span style={{ color: 'var(--gray-400)', fontSize: '12px' }}>{device.building_name}</span>
                       </div>
-                      <div style={{ fontSize: '12px', color: '#9ca3af' }}>
+                      <div style={{ fontSize: '12px', color: 'var(--gray-400)' }}>
                         {device.last_reading ? `${timeAgo(device.last_reading)} ${t('dashboard.ago')}` : '-'}
                       </div>
                     </div>
@@ -1142,11 +1142,11 @@ export default function Dashboard() {
             padding: '20px',
             animationDelay: '0.3s'
           }}>
-            <h2 style={{ fontSize: '16px', fontWeight: '700', margin: '0 0 4px 0', color: '#374151', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <h2 style={{ fontSize: '16px', fontWeight: '700', margin: '0 0 4px 0', color: 'var(--gray-700)', display: 'flex', alignItems: 'center', gap: '8px' }}>
               <DollarSign size={18} color="#0d6073" />
               {t('dashboard.costOverview')}
             </h2>
-            <p style={{ fontSize: '12px', color: '#9ca3af', margin: '0 0 16px 0' }}>{t('dashboard.costOverviewSubtitle')}</p>
+            <p style={{ fontSize: '12px', color: 'var(--gray-400)', margin: '0 0 16px 0' }}>{t('dashboard.costOverviewSubtitle')}</p>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
               {costOverview.buildings.map(b => {
@@ -1155,20 +1155,20 @@ export default function Dashboard() {
                 return (
                   <div key={b.building_id}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                      <span style={{ fontSize: '13px', fontWeight: '500', color: '#374151' }}>{b.building_name}</span>
-                      <span style={{ fontSize: '14px', fontWeight: '700', color: '#1f2937' }}>
+                      <span style={{ fontSize: '13px', fontWeight: '500', color: 'var(--gray-700)' }}>{b.building_name}</span>
+                      <span style={{ fontSize: '14px', fontWeight: '700', color: 'var(--gray-800)' }}>
                         {b.currency} {b.total_cost.toFixed(2)}
                       </span>
                     </div>
-                    <div style={{ height: '8px', backgroundColor: '#f3f4f6', borderRadius: '4px', overflow: 'hidden', display: 'flex' }}>
+                    <div style={{ height: '8px', backgroundColor: 'var(--gray-100)', borderRadius: '4px', overflow: 'hidden', display: 'flex' }}>
                       {b.grid_cost > 0 && (
-                        <div style={{ width: `${(b.grid_cost / b.total_cost) * barWidth}%`, backgroundColor: '#3b82f6', transition: 'width 0.6s ease' }} />
+                        <div style={{ width: `${(b.grid_cost / b.total_cost) * barWidth}%`, backgroundColor: 'var(--blue-500)', transition: 'width 0.6s ease' }} />
                       )}
                       {b.solar_cost > 0 && (
-                        <div style={{ width: `${(b.solar_cost / b.total_cost) * barWidth}%`, backgroundColor: '#f59e0b', transition: 'width 0.6s ease' }} />
+                        <div style={{ width: `${(b.solar_cost / b.total_cost) * barWidth}%`, backgroundColor: 'var(--amber-500)', transition: 'width 0.6s ease' }} />
                       )}
                       {b.charging_cost > 0 && (
-                        <div style={{ width: `${(b.charging_cost / b.total_cost) * barWidth}%`, backgroundColor: '#8b5cf6', transition: 'width 0.6s ease' }} />
+                        <div style={{ width: `${(b.charging_cost / b.total_cost) * barWidth}%`, backgroundColor: 'var(--violet-500)', transition: 'width 0.6s ease' }} />
                       )}
                     </div>
                   </div>
@@ -1177,22 +1177,22 @@ export default function Dashboard() {
             </div>
 
             {/* Cost legend + total */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '16px', paddingTop: '12px', borderTop: '1px solid #f3f4f6' }}>
-              <div style={{ display: 'flex', gap: '12px', fontSize: '11px', color: '#6b7280' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '16px', paddingTop: '12px', borderTop: '1px solid var(--gray-100)' }}>
+              <div style={{ display: 'flex', gap: '12px', fontSize: '11px', color: 'var(--gray-500)' }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <span style={{ width: '8px', height: '8px', borderRadius: '2px', backgroundColor: '#3b82f6', display: 'inline-block' }} />
+                  <span style={{ width: '8px', height: '8px', borderRadius: '2px', backgroundColor: 'var(--blue-500)', display: 'inline-block' }} />
                   {t('dashboard.gridCost')}
                 </span>
                 <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <span style={{ width: '8px', height: '8px', borderRadius: '2px', backgroundColor: '#f59e0b', display: 'inline-block' }} />
+                  <span style={{ width: '8px', height: '8px', borderRadius: '2px', backgroundColor: 'var(--amber-500)', display: 'inline-block' }} />
                   {t('dashboard.solarCost')}
                 </span>
                 <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <span style={{ width: '8px', height: '8px', borderRadius: '2px', backgroundColor: '#8b5cf6', display: 'inline-block' }} />
+                  <span style={{ width: '8px', height: '8px', borderRadius: '2px', backgroundColor: 'var(--violet-500)', display: 'inline-block' }} />
                   {t('dashboard.chargingCost')}
                 </span>
               </div>
-              <div style={{ fontSize: '15px', fontWeight: '700', color: '#1f2937' }}>
+              <div style={{ fontSize: '15px', fontWeight: '700', color: 'var(--gray-800)' }}>
                 {t('dashboard.totalCost')}: {costOverview.currency} {costOverview.total_cost.toFixed(2)}
               </div>
             </div>
@@ -1236,17 +1236,17 @@ export default function Dashboard() {
         }
 
         .search-input:focus {
-          border-color: #0d6073 !important;
+          border-color: var(--brand) !important;
           box-shadow: 0 0 0 3px rgba(13, 96, 115, 0.1);
         }
 
         .period-select:focus {
-          border-color: #0d6073 !important;
+          border-color: var(--brand) !important;
           box-shadow: 0 0 0 3px rgba(13, 96, 115, 0.1);
         }
 
         .ef-pill:hover {
-          color: #374151 !important;
+          color: var(--gray-700) !important;
         }
 
         /* Energy flow: desktop visible, mobile hidden by default */

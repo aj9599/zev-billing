@@ -137,7 +137,7 @@ export default function ConfigStep5Review({
         backgroundColor: '#f8f9fa',
         borderRadius: '8px'
       }}>
-        <h4 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '12px', color: '#0d6073' }}>
+        <h4 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '12px', color: 'var(--brand)' }}>
           {t('billConfig.step5.summary')}
         </h4>
         <ul style={{ margin: 0, paddingLeft: '20px', fontSize: '14px', lineHeight: '1.8' }}>
@@ -173,11 +173,11 @@ export default function ConfigStep5Review({
       <div style={{
         marginBottom: '20px',
         padding: '14px 16px',
-        backgroundColor: '#eef2ff',
-        border: '1px solid #c7d2fe',
+        backgroundColor: 'var(--indigo-50)',
+        border: '1px solid var(--indigo-200)',
         borderRadius: '10px'
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 700, color: '#4338ca', marginBottom: '10px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', fontWeight: 700, color: 'var(--indigo-700)', marginBottom: '10px' }}>
           <Bookmark size={14} /> {t('billConfig.step5.savedProfiles')}
         </div>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>
@@ -194,7 +194,7 @@ export default function ConfigStep5Review({
               type="button"
               onClick={handleDeleteProfile}
               title={t('common.delete')}
-              style={{ ...fieldStyle, border: 'none', cursor: 'pointer', backgroundColor: 'rgba(239,68,68,0.1)', color: '#ef4444', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
+              style={{ ...fieldStyle, border: 'none', cursor: 'pointer', backgroundColor: 'rgba(239,68,68,0.1)', color: 'var(--red-500)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
             >
               <Trash2 size={15} />
             </button>
@@ -215,7 +215,7 @@ export default function ConfigStep5Review({
               ...fieldStyle,
               border: 'none',
               cursor: newProfileName.trim() ? 'pointer' : 'not-allowed',
-              backgroundColor: newProfileName.trim() ? '#4f46e5' : '#c7d2fe',
+              backgroundColor: newProfileName.trim() ? '#4f46e5' : 'var(--indigo-200)',
               color: 'white',
               fontWeight: 600
             }}

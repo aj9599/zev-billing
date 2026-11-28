@@ -86,7 +86,7 @@ export default function MeterCard({
                 background: isVirtual
                     ? 'linear-gradient(135deg, #fdf2f8 0%, #ffffff 55%)'
                     : isNonMid
-                        ? 'linear-gradient(135deg, #fffbeb 0%, #ffffff 55%)'
+                        ? 'linear-gradient(135deg, var(--amber-50) 0%, #ffffff 55%)'
                         : 'white',
                 borderRadius: '16px',
                 padding: '24px',
@@ -97,7 +97,7 @@ export default function MeterCard({
                         ? '1px solid #fcd34d'
                         : '1px solid #f0f0f0',
                 // Green accent strip down the left edge marks billing-valid meters.
-                borderLeft: isMid ? '4px solid #22c55e' : undefined,
+                borderLeft: isMid ? '4px solid var(--green-500)' : undefined,
                 position: 'relative',
                 transition: 'all 0.2s ease',
                 opacity: meter.is_archived ? 0.7 : 1,
@@ -132,7 +132,7 @@ export default function MeterCard({
                         borderRadius: '50%',
                         border: 'none',
                         backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                        color: '#3b82f6',
+                        color: 'var(--blue-500)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -161,7 +161,7 @@ export default function MeterCard({
                             borderRadius: '50%',
                             border: 'none',
                             backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                            color: '#10b981',
+                            color: 'var(--emerald-500)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -191,7 +191,7 @@ export default function MeterCard({
                             borderRadius: '50%',
                             border: 'none',
                             backgroundColor: 'rgba(13, 96, 115, 0.1)',
-                            color: '#0d6073',
+                            color: 'var(--brand)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -221,7 +221,7 @@ export default function MeterCard({
                             borderRadius: '50%',
                             border: 'none',
                             backgroundColor: 'rgba(107, 114, 128, 0.1)',
-                            color: '#6b7280',
+                            color: 'var(--gray-500)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -249,7 +249,7 @@ export default function MeterCard({
                             borderRadius: '50%',
                             border: 'none',
                             backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                            color: '#10b981',
+                            color: 'var(--emerald-500)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -278,7 +278,7 @@ export default function MeterCard({
                         borderRadius: '50%',
                         border: 'none',
                         backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                        color: '#ef4444',
+                        color: 'var(--red-500)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -305,14 +305,14 @@ export default function MeterCard({
                     fontSize: '20px',
                     fontWeight: '600',
                     marginBottom: '6px',
-                    color: '#1f2937',
+                    color: 'var(--gray-800)',
                     lineHeight: '1.3'
                 }}>
                     {meter.name}
                 </h3>
                 <p style={{
                     fontSize: '14px',
-                    color: '#6b7280',
+                    color: 'var(--gray-500)',
                     margin: 0
                 }}>
                     {getMeterTypeLabel(meter.meter_type, t)}
@@ -331,7 +331,7 @@ export default function MeterCard({
                         marginTop: '8px'
                     }}>
                         <Calculator size={14} color="#db2777" />
-                        <span style={{ fontSize: '12px', fontWeight: '600', color: '#db2777' }}>
+                        <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--pink-600)' }}>
                             {t('meters.virtualBadge')}
                         </span>
                     </div>
@@ -344,13 +344,13 @@ export default function MeterCard({
                         alignItems: 'center',
                         gap: '6px',
                         padding: '4px 12px',
-                        backgroundColor: '#dcfce7',
+                        backgroundColor: 'var(--green-100)',
                         border: '1px solid #86efac',
                         borderRadius: '12px',
                         marginTop: '8px'
                     }}>
                         <ShieldCheck size={14} color="#16a34a" />
-                        <span style={{ fontSize: '12px', fontWeight: '600', color: '#16a34a' }}>
+                        <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--green-600)' }}>
                             {t('meters.midBadge')}
                         </span>
                     </div>
@@ -363,13 +363,13 @@ export default function MeterCard({
                         alignItems: 'center',
                         gap: '6px',
                         padding: '4px 12px',
-                        backgroundColor: '#fef3c7',
+                        backgroundColor: 'var(--amber-100)',
                         border: '1px solid #fcd34d',
                         borderRadius: '12px',
                         marginTop: '8px'
                     }}>
                         <ShieldAlert size={14} color="#d97706" />
-                        <span style={{ fontSize: '12px', fontWeight: '600', color: '#d97706' }}>
+                        <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--amber-600)' }}>
                             {t('meters.nonMidBadge')}
                         </span>
                     </div>
@@ -382,13 +382,13 @@ export default function MeterCard({
                         alignItems: 'center',
                         gap: '6px',
                         padding: '4px 12px',
-                        backgroundColor: '#fef3c7',
-                        border: '1px solid #f59e0b',
+                        backgroundColor: 'var(--amber-100)',
+                        border: '1px solid var(--amber-500)',
                         borderRadius: '12px',
                         marginTop: '8px'
                     }}>
                         <Archive size={14} color="#f59e0b" />
-                        <span style={{ fontSize: '12px', fontWeight: '600', color: '#f59e0b' }}>
+                        <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--amber-500)' }}>
                             {t('meters.archived')}
                             {meter.replaced_by_meter_id && (
                                 <> - {t('meters.replacedBy')} #{meter.replaced_by_meter_id}</>
@@ -400,7 +400,7 @@ export default function MeterCard({
                 {meter.apartment_unit && (
                     <p style={{
                         fontSize: '13px',
-                        color: '#0d6073',
+                        color: 'var(--brand)',
                         margin: '4px 0 0 0',
                         fontWeight: '500',
                         display: 'flex',
@@ -415,7 +415,7 @@ export default function MeterCard({
                 {linkedUser && (
                     <p style={{
                         fontSize: '12px',
-                        color: '#10b981',
+                        color: 'var(--emerald-500)',
                         margin: '4px 0 0 0',
                         fontWeight: '500',
                         display: 'flex',
@@ -426,7 +426,7 @@ export default function MeterCard({
                             width: '14px',
                             height: '14px',
                             borderRadius: '50%',
-                            backgroundColor: '#10b981',
+                            backgroundColor: 'var(--emerald-500)',
                             color: 'white',
                             display: 'flex',
                             alignItems: 'center',
@@ -442,15 +442,15 @@ export default function MeterCard({
             </div>
 
             {/* Meter Details (pinned to the bottom so equal-height cards align) */}
-            <div style={{ marginTop: 'auto', paddingTop: '20px', borderTop: '1px solid #f3f4f6' }}>
+            <div style={{ marginTop: 'auto', paddingTop: '20px', borderTop: '1px solid var(--gray-100)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                    <span style={{ fontSize: '13px', color: '#9ca3af', fontWeight: '500' }}>
+                    <span style={{ fontSize: '13px', color: 'var(--gray-400)', fontWeight: '500' }}>
                         {t('meters.connection')}
                     </span>
                     <span style={{
                         fontSize: '13px',
                         fontWeight: '600',
-                        color: '#0d6073',
+                        color: 'var(--brand)',
                         textTransform: 'uppercase',
                         letterSpacing: '0.5px'
                     }}>
@@ -473,9 +473,9 @@ export default function MeterCard({
                         {/* Import Energy */}
                         <div style={{
                             padding: '10px',
-                            backgroundColor: '#f0f9ff',
+                            backgroundColor: 'var(--sky-50)',
                             borderRadius: '8px',
-                            border: '1px solid #e0f2fe'
+                            border: '1px solid var(--sky-100)'
                         }}>
                             <div style={{
                                 display: 'flex',
@@ -483,12 +483,12 @@ export default function MeterCard({
                                 gap: '6px',
                                 marginBottom: '4px'
                             }}>
-                                <TrendingUp size={14} style={{ color: '#0284c7' }} />
-                                <span style={{ fontSize: '11px', color: '#0369a1', fontWeight: '600' }}>
+                                <TrendingUp size={14} style={{ color: 'var(--sky-600)' }} />
+                                <span style={{ fontSize: '11px', color: 'var(--sky-700)', fontWeight: '600' }}>
                                     {t('meters.import')}
                                 </span>
                             </div>
-                            <div style={{ fontSize: '15px', fontWeight: '600', color: '#1f2937' }}>
+                            <div style={{ fontSize: '15px', fontWeight: '600', color: 'var(--gray-800)' }}>
                                 {meter.last_reading ? `${meter.last_reading.toFixed(3)} kWh` : '-'}
                             </div>
                         </div>
@@ -496,9 +496,9 @@ export default function MeterCard({
                         {/* Export Energy */}
                         <div style={{
                             padding: '10px',
-                            backgroundColor: '#f0fdf4',
+                            backgroundColor: 'var(--green-50)',
                             borderRadius: '8px',
-                            border: '1px solid #dcfce7'
+                            border: '1px solid var(--green-100)'
                         }}>
                             <div style={{
                                 display: 'flex',
@@ -506,12 +506,12 @@ export default function MeterCard({
                                 gap: '6px',
                                 marginBottom: '4px'
                             }}>
-                                <TrendingDown size={14} style={{ color: '#16a34a' }} />
-                                <span style={{ fontSize: '11px', color: '#15803d', fontWeight: '600' }}>
+                                <TrendingDown size={14} style={{ color: 'var(--green-600)' }} />
+                                <span style={{ fontSize: '11px', color: 'var(--green-700)', fontWeight: '600' }}>
                                     {t('meters.export')}
                                 </span>
                             </div>
-                            <div style={{ fontSize: '15px', fontWeight: '600', color: '#1f2937' }}>
+                            <div style={{ fontSize: '15px', fontWeight: '600', color: 'var(--gray-800)' }}>
                                 {meter.last_reading_export ? `${meter.last_reading_export.toFixed(3)} kWh` : '0.000 kWh'}
                             </div>
                         </div>
@@ -523,18 +523,18 @@ export default function MeterCard({
                        last_reading. Fall back so both kinds show a value. */
                     <div style={{
                         padding: '10px',
-                        backgroundColor: '#f0fdf4',
+                        backgroundColor: 'var(--green-50)',
                         borderRadius: '8px',
-                        border: '1px solid #dcfce7',
+                        border: '1px solid var(--green-100)',
                         marginBottom: '12px'
                     }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
-                            <Sun size={14} style={{ color: '#16a34a' }} />
-                            <span style={{ fontSize: '11px', color: '#15803d', fontWeight: '600' }}>
+                            <Sun size={14} style={{ color: 'var(--green-600)' }} />
+                            <span style={{ fontSize: '11px', color: 'var(--green-700)', fontWeight: '600' }}>
                                 {t('meters.production')}
                             </span>
                         </div>
-                        <div style={{ fontSize: '15px', fontWeight: '600', color: '#1f2937' }}>
+                        <div style={{ fontSize: '15px', fontWeight: '600', color: 'var(--gray-800)' }}>
                             {(() => {
                                 const production = meter.last_reading_export || meter.last_reading;
                                 return production ? `${production.toFixed(3)} kWh` : '0.000 kWh';
@@ -545,10 +545,10 @@ export default function MeterCard({
                     /* Single reading display for other meter types */
                     <div style={{ marginBottom: '12px' }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <span style={{ fontSize: '13px', color: '#9ca3af', fontWeight: '500' }}>
+                            <span style={{ fontSize: '13px', color: 'var(--gray-400)', fontWeight: '500' }}>
                                 {t('meters.lastReading')}
                             </span>
-                            <span style={{ fontSize: '15px', fontWeight: '600', color: '#1f2937' }}>
+                            <span style={{ fontSize: '15px', fontWeight: '600', color: 'var(--gray-800)' }}>
                                 {meter.last_reading ? `${meter.last_reading.toFixed(3)} kWh` : '-'}
                             </span>
                         </div>
@@ -560,7 +560,7 @@ export default function MeterCard({
                     (intentionally not collected). */}
                 {meter.is_active && (
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-                        <span style={{ fontSize: '13px', color: '#9ca3af', fontWeight: '500' }}>
+                        <span style={{ fontSize: '13px', color: 'var(--gray-400)', fontWeight: '500' }}>
                             {t('meters.lastUpdate')}
                         </span>
                         {(() => {
@@ -584,7 +584,7 @@ export default function MeterCard({
                 )}
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: '13px', color: '#9ca3af', fontWeight: '500' }}>
+                    <span style={{ fontSize: '13px', color: 'var(--gray-400)', fontWeight: '500' }}>
                         {t('common.status')}
                     </span>
                     <span style={{
@@ -593,7 +593,7 @@ export default function MeterCard({
                         fontSize: '12px',
                         fontWeight: '600',
                         backgroundColor: meter.is_active ? 'rgba(34, 197, 94, 0.1)' : 'rgba(239, 68, 68, 0.1)',
-                        color: meter.is_active ? '#22c55e' : '#ef4444'
+                        color: meter.is_active ? 'var(--green-500)' : 'var(--red-500)'
                     }}>
                         {meter.is_active ? t('common.active') : t('common.inactive')}
                     </span>

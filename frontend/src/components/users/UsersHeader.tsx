@@ -28,10 +28,10 @@ export default function UsersHeader({
     }}>
       <div>
         <h1 className="page-title">
-          <UsersIcon size={isMobile ? 24 : 32} style={{ color: '#0d6073' }} />
+          <UsersIcon size={isMobile ? 24 : 32} style={{ color: 'var(--brand)' }} />
           {t('users.title')}
         </h1>
-        <p style={{ color: '#6b7280', fontSize: isMobile ? '13px' : '15px', margin: 0 }}>
+        <p style={{ color: 'var(--gray-500)', fontSize: isMobile ? '13px' : '15px', margin: 0 }}>
           {showArchive ? t('users.archivedUsersSubtitle') : t('users.subtitle')}
         </p>
       </div>
@@ -44,9 +44,9 @@ export default function UsersHeader({
             alignItems: 'center',
             gap: '8px',
             padding: isMobile ? '8px 14px' : '8px 16px',
-            backgroundColor: showArchive ? '#6b7280' : 'white',
-            color: showArchive ? 'white' : '#0d6073',
-            border: showArchive ? 'none' : '1px solid #e5e7eb',
+            backgroundColor: showArchive ? 'var(--gray-500)' : 'white',
+            color: showArchive ? 'white' : 'var(--brand)',
+            border: showArchive ? 'none' : '1px solid var(--gray-200)',
             borderRadius: '8px',
             fontSize: '13px',
             fontWeight: '600',
@@ -66,8 +66,8 @@ export default function UsersHeader({
             gap: '8px',
             padding: isMobile ? '8px 14px' : '8px 16px',
             backgroundColor: 'white',
-            color: '#0d6073',
-            border: '1px solid #e5e7eb',
+            color: 'var(--brand)',
+            border: '1px solid var(--gray-200)',
             borderRadius: '8px',
             fontSize: '13px',
             fontWeight: '600',
@@ -86,7 +86,7 @@ export default function UsersHeader({
             alignItems: 'center',
             gap: '8px',
             padding: isMobile ? '8px 14px' : '8px 16px',
-            background: '#0d6073',
+            background: 'var(--brand)',
             color: 'white',
             border: 'none',
             borderRadius: '8px',

@@ -113,7 +113,7 @@ export default function BuildingEnergyChart({ building, period }: Props) {
 
   if (energy.points.length === 0) {
     return (
-      <div style={{ textAlign: 'center', padding: '48px 20px', color: '#9ca3af' }}>
+      <div style={{ textAlign: 'center', padding: '48px 20px', color: 'var(--gray-400)' }}>
         {t('dashboard.noConsumptionData')}<br />
         <small>{t('dashboard.metersConfigured')}</small>
       </div>
@@ -284,7 +284,7 @@ export default function BuildingEnergyChart({ building, period }: Props) {
           );
           return it.toggle ? (
             <button key={it.key} type="button" className="bec-chip" aria-pressed={!off} onClick={() => toggle(it.key)}
-              style={{ color: off ? '#9ca3af' : INK, textDecoration: off ? 'line-through' : 'none' }}>
+              style={{ color: off ? 'var(--gray-400)' : INK, textDecoration: off ? 'line-through' : 'none' }}>
               {content}
             </button>
           ) : (
@@ -299,7 +299,7 @@ export default function BuildingEnergyChart({ building, period }: Props) {
         .bec-kpi { background: #fff; padding: 10px 14px; }
         .bec-kpi b { display: block; font-size: 20px; line-height: 1.25; color: ${INK}; white-space: nowrap; }
         .bec-kpi span { font-size: 12px; color: ${INK2}; }
-        .bec-chip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid #e5e7eb; background: #fff;
+        .bec-chip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--gray-200); background: #fff;
           border-radius: 999px; padding: 0 12px; min-height: 30px; font-size: 12px; font-weight: 500; font-family: inherit; cursor: pointer; }
         .bec-chip-static { cursor: default; color: ${INK}; }
         @media (max-width: 640px) {
@@ -317,7 +317,7 @@ const hatchSwatch = (c: string): React.CSSProperties => ({
   border: `1px solid ${c}`,
 });
 const tipBox: React.CSSProperties = {
-  background: 'rgba(255,255,255,0.97)', border: '1px solid #e5e7eb', borderRadius: 10,
+  background: 'rgba(255,255,255,0.97)', border: '1px solid var(--gray-200)', borderRadius: 10,
   padding: '10px 12px', fontSize: 12, boxShadow: '0 6px 20px rgba(0,0,0,0.12)', minWidth: 200,
 };
 const tipRow: React.CSSProperties = { display: 'flex', justifyContent: 'space-between', gap: 14, alignItems: 'center', margin: '2px 0', whiteSpace: 'nowrap' };

@@ -42,7 +42,7 @@ export default function RegularUsersSection({
         fontSize: isMobile ? '14px' : '15px',
         fontWeight: '700',
         marginBottom: '12px',
-        color: '#374151',
+        color: 'var(--gray-700)',
         display: 'flex',
         alignItems: 'center',
         gap: '8px',
@@ -55,9 +55,9 @@ export default function RegularUsersSection({
           fontSize: '11px',
           fontWeight: '600',
           padding: '2px 8px',
-          backgroundColor: '#f3f4f6',
+          backgroundColor: 'var(--gray-100)',
           borderRadius: '10px',
-          color: '#6b7280',
+          color: 'var(--gray-500)',
           textTransform: 'none',
           letterSpacing: '0'
         }}>
@@ -74,7 +74,7 @@ export default function RegularUsersSection({
       }}>
         <table style={{ width: '100%', borderCollapse: 'collapse' }}>
           <thead>
-            <tr style={{ borderBottom: '1px solid #f3f4f6' }}>
+            <tr style={{ borderBottom: '1px solid var(--gray-100)' }}>
               <th style={thStyle}>{t('users.status')}</th>
               <th style={thStyle}>{t('common.name')}</th>
               <th style={thStyle}>{t('common.email')}</th>
@@ -91,7 +91,7 @@ export default function RegularUsersSection({
                 key={user.id}
                 className="u-table-row"
                 style={{
-                  borderBottom: '1px solid #f9fafb',
+                  borderBottom: '1px solid var(--gray-50)',
                   opacity: user.is_active ? 1 : 0.5,
                   transition: 'background-color 0.15s'
                 }}
@@ -104,11 +104,11 @@ export default function RegularUsersSection({
                   )}
                 </td>
                 <td style={tdStyle}>
-                  <span style={{ fontWeight: '600', color: '#1f2937' }}>
+                  <span style={{ fontWeight: '600', color: 'var(--gray-800)' }}>
                     {user.first_name} {user.last_name}
                   </span>
                 </td>
-                <td style={{ ...tdStyle, color: '#6b7280', fontSize: '13px' }}>{user.email}</td>
+                <td style={{ ...tdStyle, color: 'var(--gray-500)', fontSize: '13px' }}>{user.email}</td>
                 <td style={tdStyle}>
                   {user.apartment_unit ? (
                     <span style={{
@@ -116,8 +116,8 @@ export default function RegularUsersSection({
                       alignItems: 'center',
                       gap: '4px',
                       padding: '3px 8px',
-                      backgroundColor: '#f0fdf4',
-                      color: '#15803d',
+                      backgroundColor: 'var(--green-50)',
+                      color: 'var(--green-700)',
                       borderRadius: '6px',
                       fontSize: '12px',
                       fontWeight: '600'
@@ -125,7 +125,7 @@ export default function RegularUsersSection({
                       <Home size={12} />
                       {user.apartment_unit}
                     </span>
-                  ) : <span style={{ color: '#d1d5db' }}>—</span>}
+                  ) : <span style={{ color: 'var(--gray-300)' }}>—</span>}
                 </td>
                 <td style={{ ...tdStyle, fontSize: '12px' }}>
                   {user.rent_start_date ? (
@@ -134,8 +134,8 @@ export default function RegularUsersSection({
                       alignItems: 'center',
                       gap: '4px',
                       padding: '3px 8px',
-                      backgroundColor: '#fef3c7',
-                      color: '#92400e',
+                      backgroundColor: 'var(--amber-100)',
+                      color: 'var(--amber-800)',
                       borderRadius: '6px',
                       fontSize: '11px',
                       fontWeight: '600'
@@ -144,7 +144,7 @@ export default function RegularUsersSection({
                       {formatRentPeriod(user.rent_start_date, user.rent_end_date)}
                     </span>
                   ) : (
-                    <span style={{ color: '#ef4444', fontSize: '11px', fontWeight: '600' }}>
+                    <span style={{ color: 'var(--red-500)', fontSize: '11px', fontWeight: '600' }}>
                       {t('users.notSet')}
                     </span>
                   )}
@@ -156,8 +156,8 @@ export default function RegularUsersSection({
                       alignItems: 'center',
                       gap: '4px',
                       padding: '3px 8px',
-                      backgroundColor: '#eef2ff',
-                      color: '#4338ca',
+                      backgroundColor: 'var(--indigo-50)',
+                      color: 'var(--indigo-700)',
                       borderRadius: '6px',
                       fontSize: '11px',
                       fontWeight: '600',
@@ -166,9 +166,9 @@ export default function RegularUsersSection({
                       <CreditCard size={11} />
                       {user.charger_ids}
                     </span>
-                  ) : <span style={{ color: '#d1d5db' }}>—</span>}
+                  ) : <span style={{ color: 'var(--gray-300)' }}>—</span>}
                 </td>
-                <td style={{ ...tdStyle, fontSize: '13px', color: '#6b7280' }}>
+                <td style={{ ...tdStyle, fontSize: '13px', color: 'var(--gray-500)' }}>
                   {getBuildingName(user.building_id, buildings)}
                 </td>
                 <td style={{ ...tdStyle, textAlign: 'right' }}>
@@ -189,7 +189,7 @@ export default function RegularUsersSection({
           </tbody>
         </table>
         {regularUsers.length === 0 && (
-          <div style={{ padding: '40px', textAlign: 'center', color: '#9ca3af', fontSize: '14px' }}>
+          <div style={{ padding: '40px', textAlign: 'center', color: 'var(--gray-400)', fontSize: '14px' }}>
             <UsersIcon size={24} color="#d1d5db" style={{ marginBottom: '8px' }} />
             <p style={{ margin: 0 }}>{showArchive ? t('users.noArchivedRegularUsers') : t('users.noRegularUsers')}</p>
           </div>
@@ -208,22 +208,22 @@ export default function RegularUsersSection({
             extra={
               <>
                 {user.apartment_unit && (
-                  <div style={{ fontSize: '12px', color: '#15803d', display: 'flex', alignItems: 'center', gap: '5px', marginTop: '4px' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--green-700)', display: 'flex', alignItems: 'center', gap: '5px', marginTop: '4px' }}>
                     <Home size={12} /> {user.apartment_unit}
                   </div>
                 )}
                 {user.rent_start_date && (
-                  <div style={{ fontSize: '12px', color: '#92400e', display: 'flex', alignItems: 'center', gap: '5px', marginTop: '3px' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--amber-800)', display: 'flex', alignItems: 'center', gap: '5px', marginTop: '3px' }}>
                     <Calendar size={12} /> {formatRentPeriod(user.rent_start_date, user.rent_end_date)}
                   </div>
                 )}
                 {user.charger_ids && (
-                  <div style={{ fontSize: '12px', color: '#4338ca', display: 'flex', alignItems: 'center', gap: '5px', marginTop: '3px' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--indigo-700)', display: 'flex', alignItems: 'center', gap: '5px', marginTop: '3px' }}>
                     <CreditCard size={12} /> {user.charger_ids}
                   </div>
                 )}
                 {user.building_id && (
-                  <div style={{ fontSize: '12px', color: '#6b7280', display: 'flex', alignItems: 'center', gap: '5px', marginTop: '3px' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--gray-500)', display: 'flex', alignItems: 'center', gap: '5px', marginTop: '3px' }}>
                     <MapPin size={12} /> {getBuildingName(user.building_id, buildings)}
                   </div>
                 )}
@@ -236,7 +236,7 @@ export default function RegularUsersSection({
           />
         ))}
         {regularUsers.length === 0 && (
-          <div style={{ backgroundColor: 'white', padding: '40px 20px', textAlign: 'center', color: '#9ca3af', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.08)' }}>
+          <div style={{ backgroundColor: 'white', padding: '40px 20px', textAlign: 'center', color: 'var(--gray-400)', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.08)' }}>
             {showArchive ? t('users.noArchivedRegularUsers') : t('users.noRegularUsers')}
           </div>
         )}
@@ -261,7 +261,7 @@ const thStyle: React.CSSProperties = {
   textAlign: 'left',
   fontWeight: '600',
   fontSize: '12px',
-  color: '#6b7280',
+  color: 'var(--gray-500)',
   textTransform: 'uppercase',
   letterSpacing: '0.5px'
 };

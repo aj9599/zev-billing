@@ -458,7 +458,7 @@ export default function BillConfigModal({
             fontSize: '24px',
             fontWeight: 'bold',
             margin: 0,
-            background: '#0d6073',
+            background: 'var(--brand)',
             WebkitBackgroundClip: 'text',
             WebkitTextFillColor: 'transparent',
             backgroundClip: 'text'
@@ -609,8 +609,8 @@ export default function BillConfigModal({
                 style={{
                   padding: '12px 24px',
                   backgroundColor: 'white',
-                  color: '#0d6073',
-                  border: '1px solid #0d6073',
+                  color: 'var(--brand)',
+                  border: '1px solid var(--brand)',
                   borderRadius: '6px',
                   cursor: 'pointer',
                   fontSize: '15px',
@@ -631,7 +631,7 @@ export default function BillConfigModal({
                 disabled={!canProceed()}
                 style={{
                   padding: '12px 24px',
-                  backgroundColor: canProceed() ? '#0d6073' : '#ced4da',
+                  backgroundColor: canProceed() ? 'var(--brand)' : '#ced4da',
                   color: 'white',
                   border: 'none',
                   borderRadius: '6px',

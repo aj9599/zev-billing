@@ -9,7 +9,7 @@ export default function AutoBillingEmptyState() {
       backgroundColor: 'white',
       borderRadius: '14px',
       boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
-      border: '1px solid #e5e7eb',
+      border: '1px solid var(--gray-200)',
       padding: '60px 20px',
       textAlign: 'center'
     }}>
@@ -19,12 +19,12 @@ export default function AutoBillingEmptyState() {
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         margin: '0 auto 20px'
       }}>
-        <Calendar size={32} style={{ color: '#0d6073' }} />
+        <Calendar size={32} style={{ color: 'var(--brand)' }} />
       </div>
-      <p style={{ fontSize: '16px', marginBottom: '8px', fontWeight: '600', color: '#374151' }}>
+      <p style={{ fontSize: '16px', marginBottom: '8px', fontWeight: '600', color: 'var(--gray-700)' }}>
         {t('autoBilling.noConfigs')}
       </p>
-      <p style={{ fontSize: '14px', color: '#9ca3af', margin: 0 }}>
+      <p style={{ fontSize: '14px', color: 'var(--gray-400)', margin: 0 }}>
         {t('autoBilling.noConfigsDescription')}
       </p>
     </div>

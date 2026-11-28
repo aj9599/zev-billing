@@ -215,10 +215,10 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
               <RefreshCw size={24} color="#0d6073" />
             </div>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '700', color: '#1f2937', margin: 0 }}>
+              <h2 style={{ fontSize: '20px', fontWeight: '700', color: 'var(--gray-800)', margin: 0 }}>
                 {t('meters.replacement.title') || 'Replace Meter'}
               </h2>
-              <p style={{ fontSize: '14px', color: '#6b7280', margin: '4px 0 0 0' }}>
+              <p style={{ fontSize: '14px', color: 'var(--gray-500)', margin: '4px 0 0 0' }}>
                 {t('meters.replacement.subtitle') || 'Step'} {step} {t('common.of')} 6
               </p>
             </div>
@@ -230,54 +230,54 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
 
         {/* Progress Bar */}
         <div style={{
-          height: '4px', backgroundColor: '#e5e7eb', borderRadius: '2px', marginBottom: '24px', overflow: 'hidden'
+          height: '4px', backgroundColor: 'var(--gray-200)', borderRadius: '2px', marginBottom: '24px', overflow: 'hidden'
         }}>
           <div style={{
-            height: '100%', backgroundColor: '#0d6073', transition: 'width 0.3s',
+            height: '100%', backgroundColor: 'var(--brand)', transition: 'width 0.3s',
             width: `${(step / 6) * 100}%`
           }} />
         </div>
 
         {error && (
           <div style={{
-            backgroundColor: '#fee2e2', border: '2px solid #ef4444',
+            backgroundColor: 'var(--red-100)', border: '2px solid var(--red-500)',
             borderRadius: '8px', padding: '12px', marginBottom: '20px',
             display: 'flex', alignItems: 'center', gap: '8px'
           }}>
             <AlertTriangle size={20} color="#ef4444" />
-            <span style={{ color: '#991b1b', fontSize: '14px', fontWeight: '500' }}>{error}</span>
+            <span style={{ color: 'var(--red-800)', fontSize: '14px', fontWeight: '500' }}>{error}</span>
           </div>
         )}
 
         {/* Step 1: Introduction & Confirmation */}
         {step === 1 && (
           <div>
-            <h3 style={{ fontSize: '18px', fontWeight: '600', marginBottom: '16px', color: '#1f2937' }}>
+            <h3 style={{ fontSize: '18px', fontWeight: '600', marginBottom: '16px', color: 'var(--gray-800)' }}>
               {t('meters.replacement.step1.title') || 'Meter Replacement Overview'}
             </h3>
             
             <div style={{
-              backgroundColor: '#f0f9ff', border: '2px solid #3b82f6',
+              backgroundColor: 'var(--sky-50)', border: '2px solid var(--blue-500)',
               borderRadius: '12px', padding: '16px', marginBottom: '16px'
             }}>
-              <p style={{ fontSize: '14px', color: '#1e40af', margin: 0, lineHeight: '1.6' }}>
+              <p style={{ fontSize: '14px', color: 'var(--blue-800)', margin: 0, lineHeight: '1.6' }}>
                 <strong>{t('meters.replacement.step1.currentMeter') || 'Current Meter'}:</strong> {meter.name}
               </p>
-              <p style={{ fontSize: '14px', color: '#1e40af', margin: '8px 0 0 0', lineHeight: '1.6' }}>
+              <p style={{ fontSize: '14px', color: 'var(--blue-800)', margin: '8px 0 0 0', lineHeight: '1.6' }}>
                 <strong>{t('meters.replacement.step1.lastReading') || 'Last Reading'}:</strong> {meter.last_reading?.toFixed(3) || '0.000'} kWh
               </p>
-              <p style={{ fontSize: '14px', color: '#1e40af', margin: '8px 0 0 0', lineHeight: '1.6' }}>
+              <p style={{ fontSize: '14px', color: 'var(--blue-800)', margin: '8px 0 0 0', lineHeight: '1.6' }}>
                 <strong>{t('meters.replacement.step1.connectionType') || 'Connection Type'}:</strong> {meter.connection_type}
               </p>
             </div>
 
             <div style={{
-              backgroundColor: '#fef3c7', border: '2px solid #f59e0b',
+              backgroundColor: 'var(--amber-100)', border: '2px solid var(--amber-500)',
               borderRadius: '12px', padding: '16px', marginBottom: '16px'
             }}>
               <div style={{ display: 'flex', alignItems: 'start', gap: '12px' }}>
                 <Info size={20} color="#f59e0b" style={{ marginTop: '2px', flexShrink: 0 }} />
-                <div style={{ fontSize: '13px', color: '#92400e', lineHeight: '1.6' }}>
+                <div style={{ fontSize: '13px', color: 'var(--amber-800)', lineHeight: '1.6' }}>
                   <p style={{ margin: '0 0 8px 0', fontWeight: '600' }}>
                     {t('meters.replacement.step1.whatHappens') || 'What happens during replacement:'}
                   </p>
@@ -293,12 +293,12 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
             </div>
 
             <div style={{
-              backgroundColor: '#fee2e2', border: '2px solid #ef4444',
+              backgroundColor: 'var(--red-100)', border: '2px solid var(--red-500)',
               borderRadius: '12px', padding: '16px'
             }}>
               <div style={{ display: 'flex', alignItems: 'start', gap: '12px' }}>
                 <AlertTriangle size={20} color="#ef4444" style={{ marginTop: '2px', flexShrink: 0 }} />
-                <div style={{ fontSize: '13px', color: '#991b1b', lineHeight: '1.6' }}>
+                <div style={{ fontSize: '13px', color: 'var(--red-800)', lineHeight: '1.6' }}>
                   <p style={{ margin: 0, fontWeight: '600' }}>
                     {t('meters.replacement.step1.warning') || 'Important: This action cannot be undone. Make sure you have the correct readings before proceeding.'}
                   </p>
@@ -311,27 +311,27 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
         {/* Step 2: Enter Old Meter Final Reading */}
         {step === 2 && (
           <div>
-            <h3 style={{ fontSize: '18px', fontWeight: '600', marginBottom: '16px', color: '#1f2937' }}>
+            <h3 style={{ fontSize: '18px', fontWeight: '600', marginBottom: '16px', color: 'var(--gray-800)' }}>
               {t('meters.replacement.step2.title') || 'Old Meter Final Reading'}
             </h3>
             
             <div style={{ marginBottom: '16px' }}>
-              <p style={{ fontSize: '14px', color: '#6b7280', marginBottom: '12px', lineHeight: '1.6' }}>
+              <p style={{ fontSize: '14px', color: 'var(--gray-500)', marginBottom: '12px', lineHeight: '1.6' }}>
                 {t('meters.replacement.step2.instruction') || 'Enter the final reading from the old meter. This should be the last reading you can see on the physical meter before disconnecting it.'}
               </p>
               
               <div style={{
-                backgroundColor: '#f3f4f6', padding: '12px', borderRadius: '8px', marginBottom: '12px'
+                backgroundColor: 'var(--gray-100)', padding: '12px', borderRadius: '8px', marginBottom: '12px'
               }}>
-                <p style={{ fontSize: '13px', color: '#4b5563', margin: 0 }}>
+                <p style={{ fontSize: '13px', color: 'var(--gray-600)', margin: 0 }}>
                   <strong>{t('meters.replacement.step2.lastRecorded') || 'Last Recorded Reading'}:</strong> {meter.last_reading?.toFixed(3) || '0.000'} kWh
                 </p>
-                <p style={{ fontSize: '12px', color: '#6b7280', margin: '4px 0 0 0' }}>
+                <p style={{ fontSize: '12px', color: 'var(--gray-500)', margin: '4px 0 0 0' }}>
                   {t('meters.replacement.step2.reference') || 'Use this as reference - your final reading should be ≥ this value'}
                 </p>
               </div>
 
-              <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: '#374151' }}>
+              <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: 'var(--gray-700)' }}>
                 {t('meters.replacement.step2.finalReading') || 'Final Reading (kWh)'} *
               </label>
               <input
@@ -341,17 +341,17 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
                 onChange={(e) => setOldFinalReading(e.target.value)}
                 placeholder="300000.500"
                 style={{
-                  width: '100%', padding: '12px', border: '2px solid #e5e7eb',
+                  width: '100%', padding: '12px', border: '2px solid var(--gray-200)',
                   borderRadius: '8px', fontSize: '16px', fontFamily: 'monospace'
                 }}
               />
             </div>
 
             <div style={{
-              backgroundColor: '#dbeafe', border: '1px solid #3b82f6',
+              backgroundColor: 'var(--blue-100)', border: '1px solid var(--blue-500)',
               borderRadius: '8px', padding: '12px'
             }}>
-              <p style={{ fontSize: '13px', color: '#1e40af', margin: 0 }}>
+              <p style={{ fontSize: '13px', color: 'var(--blue-800)', margin: 0 }}>
                 💡 {t('meters.replacement.step2.tip') || 'Tip: Record this reading accurately. It will be used to calculate the offset for billing continuity.'}
               </p>
             </div>
@@ -361,12 +361,12 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
         {/* Step 3: Configure New Meter Details */}
         {step === 3 && (
           <div>
-            <h3 style={{ fontSize: '18px', fontWeight: '600', marginBottom: '16px', color: '#1f2937' }}>
+            <h3 style={{ fontSize: '18px', fontWeight: '600', marginBottom: '16px', color: 'var(--gray-800)' }}>
               {t('meters.replacement.step3.title') || 'New Meter Configuration'}
             </h3>
             
             <div style={{ marginBottom: '16px' }}>
-              <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: '#374151' }}>
+              <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: 'var(--gray-700)' }}>
                 {t('common.name')} *
               </label>
               <input
@@ -375,21 +375,21 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
                 onChange={(e) => setNewMeterName(e.target.value)}
                 placeholder={t('meters.replacement.step3.namePlaceholder') || 'Enter new meter name'}
                 style={{
-                  width: '100%', padding: '12px', border: '2px solid #e5e7eb',
+                  width: '100%', padding: '12px', border: '2px solid var(--gray-200)',
                   borderRadius: '8px', fontSize: '14px'
                 }}
               />
             </div>
 
             <div style={{ marginBottom: '16px' }}>
-              <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: '#374151' }}>
+              <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: 'var(--gray-700)' }}>
                 {t('meters.meterType')} *
               </label>
               <select
                 value={newMeterType}
                 onChange={(e) => setNewMeterType(e.target.value)}
                 style={{
-                  width: '100%', padding: '12px', border: '2px solid #e5e7eb',
+                  width: '100%', padding: '12px', border: '2px solid var(--gray-200)',
                   borderRadius: '8px', fontSize: '14px'
                 }}
               >
@@ -401,7 +401,7 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
 
             <label style={{
               display: 'flex', alignItems: 'center', gap: '12px',
-              padding: '12px', backgroundColor: '#f9fafb',
+              padding: '12px', backgroundColor: 'var(--gray-50)',
               borderRadius: '8px', cursor: 'pointer'
             }}>
               <input
@@ -410,7 +410,7 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
                 onChange={(e) => setCopySettings(e.target.checked)}
                 style={{ width: '20px', height: '20px', cursor: 'pointer' }}
               />
-              <span style={{ fontSize: '14px', fontWeight: '500', color: '#374151' }}>
+              <span style={{ fontSize: '14px', fontWeight: '500', color: 'var(--gray-700)' }}>
                 {t('meters.replacement.step3.copySettings') || 'Copy building and apartment settings from old meter'}
               </span>
             </label>
@@ -420,16 +420,16 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
         {/* Step 4: Connection Type & Configuration */}
         {step === 4 && (
           <div>
-            <h3 style={{ fontSize: '18px', fontWeight: '600', marginBottom: '16px', color: '#1f2937' }}>
+            <h3 style={{ fontSize: '18px', fontWeight: '600', marginBottom: '16px', color: 'var(--gray-800)' }}>
               {t('meters.replacement.step4.title') || 'Connection Configuration'}
             </h3>
 
-            <p style={{ fontSize: '14px', color: '#6b7280', marginBottom: '16px' }}>
+            <p style={{ fontSize: '14px', color: 'var(--gray-500)', marginBottom: '16px' }}>
               {t('meters.replacement.step4.subtitle') || 'Select how the new meter will send data. You can change the connection type if needed.'}
             </p>
 
             <div style={{ marginBottom: '20px' }}>
-              <label style={{ display: 'block', marginBottom: '12px', fontWeight: '600', fontSize: '14px', color: '#374151' }}>
+              <label style={{ display: 'block', marginBottom: '12px', fontWeight: '600', fontSize: '14px', color: 'var(--gray-700)' }}>
                 {t('meters.connectionType')} *
               </label>
               
@@ -444,7 +444,7 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
                       onClick={() => setNewConnectionType(type.value)}
                       style={{
                         padding: '16px',
-                        border: `2px solid ${isSelected ? type.color : '#e5e7eb'}`,
+                        border: `2px solid ${isSelected ? type.color : 'var(--gray-200)'}`,
                         borderRadius: '12px',
                         cursor: 'pointer',
                         backgroundColor: isSelected ? `${type.color}15` : 'white',
@@ -456,7 +456,7 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
                     >
                       <Icon size={24} color={type.color} />
                       <div style={{ flex: 1 }}>
-                        <div style={{ fontWeight: '600', fontSize: '14px', color: '#1f2937' }}>
+                        <div style={{ fontWeight: '600', fontSize: '14px', color: 'var(--gray-800)' }}>
                           {type.label}
                         </div>
                       </div>
@@ -470,34 +470,34 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
             {/* Connection-specific configuration */}
             {newConnectionType === 'loxone_api' && (
               <div style={{
-                backgroundColor: '#d1fae5', padding: '16px', borderRadius: '12px',
-                border: '2px solid #10b981', marginBottom: '16px'
+                backgroundColor: 'var(--emerald-100)', padding: '16px', borderRadius: '12px',
+                border: '2px solid var(--emerald-500)', marginBottom: '16px'
               }}>
                 {/* Loxone Mode Selection */}
                 {supportsExport && (
                   <div style={{ marginBottom: '12px' }}>
-                    <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: '#065f46' }}>
+                    <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: 'var(--emerald-800)' }}>
                       {t('meters.loxoneMode')} *
                     </label>
                     <select
                       value={newConnectionConfig.loxone_mode || 'meter_block'}
                       onChange={(e) => setNewConnectionConfig({ ...newConnectionConfig, loxone_mode: e.target.value as 'virtual_output' | 'meter_block' })}
                       style={{
-                        width: '100%', padding: '10px', border: '1px solid #10b981',
+                        width: '100%', padding: '10px', border: '1px solid var(--emerald-500)',
                         borderRadius: '6px', fontSize: '14px'
                       }}
                     >
                       <option value="meter_block">{t('meters.loxoneModeMeterBlock')}</option>
                       <option value="virtual_output">{t('meters.loxoneModeVirtualOutput')}</option>
                     </select>
-                    <p style={{ fontSize: '11px', color: '#065f46', marginTop: '4px', margin: '4px 0 0 0' }}>
+                    <p style={{ fontSize: '11px', color: 'var(--emerald-800)', marginTop: '4px', margin: '4px 0 0 0' }}>
                       {t('meters.loxoneModeHelp')}
                     </p>
                   </div>
                 )}
 
                 <div style={{ marginBottom: '12px' }}>
-                  <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: '#065f46' }}>
+                  <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: 'var(--emerald-800)' }}>
                     {t('meters.loxoneHost')} *
                   </label>
                   <input
@@ -506,14 +506,14 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
                     onChange={(e) => setNewConnectionConfig({ ...newConnectionConfig, loxone_host: e.target.value })}
                     placeholder="192.168.1.100"
                     style={{
-                      width: '100%', padding: '10px', border: '1px solid #10b981',
+                      width: '100%', padding: '10px', border: '1px solid var(--emerald-500)',
                       borderRadius: '6px', fontSize: '14px'
                     }}
                   />
                 </div>
 
                 <div style={{ marginBottom: '12px' }}>
-                  <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: '#065f46' }}>
+                  <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: 'var(--emerald-800)' }}>
                     {supportsExport && newConnectionConfig.loxone_mode === 'meter_block'
                       ? t('meters.loxoneMeterUuid')
                       : t('meters.loxoneDeviceUuidImport')} *
@@ -524,11 +524,11 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
                     onChange={(e) => setNewConnectionConfig({ ...newConnectionConfig, loxone_device_id: e.target.value })}
                     placeholder="1e475b8d-017e-c7b5-ffff336efb88726d"
                     style={{
-                      width: '100%', padding: '10px', border: '1px solid #10b981',
+                      width: '100%', padding: '10px', border: '1px solid var(--emerald-500)',
                       borderRadius: '6px', fontSize: '12px', fontFamily: 'monospace'
                     }}
                   />
-                  <p style={{ fontSize: '11px', color: '#065f46', marginTop: '4px', margin: '4px 0 0 0' }}>
+                  <p style={{ fontSize: '11px', color: 'var(--emerald-800)', marginTop: '4px', margin: '4px 0 0 0' }}>
                     {supportsExport && newConnectionConfig.loxone_mode === 'meter_block'
                       ? t('meters.loxoneMeterUuidDescription')
                       : t('meters.loxoneDeviceIdDescription')}
@@ -538,7 +538,7 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
                 {/* Export UUID field for virtual_output mode */}
                 {supportsExport && newConnectionConfig.loxone_mode === 'virtual_output' && (
                   <div style={{ marginBottom: '12px' }}>
-                    <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: '#065f46' }}>
+                    <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: 'var(--emerald-800)' }}>
                       {t('meters.loxoneDeviceUuidExport')} *
                     </label>
                     <input
@@ -547,11 +547,11 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
                       onChange={(e) => setNewConnectionConfig({ ...newConnectionConfig, loxone_export_device_id: e.target.value })}
                       placeholder="1fa3ef88-035e-7e1b-ffffed57184a04d2"
                       style={{
-                        width: '100%', padding: '10px', border: '1px solid #10b981',
+                        width: '100%', padding: '10px', border: '1px solid var(--emerald-500)',
                         borderRadius: '6px', fontSize: '12px', fontFamily: 'monospace'
                       }}
                     />
-                    <p style={{ fontSize: '11px', color: '#065f46', marginTop: '4px', margin: '4px 0 0 0' }}>
+                    <p style={{ fontSize: '11px', color: 'var(--emerald-800)', marginTop: '4px', margin: '4px 0 0 0' }}>
                       {t('meters.loxoneExportUuidDescription')}
                     </p>
                   </div>
@@ -559,7 +559,7 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                   <div>
-                    <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: '#065f46' }}>
+                    <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: 'var(--emerald-800)' }}>
                       {t('meters.loxoneUsername')}
                     </label>
                     <input
@@ -568,13 +568,13 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
                       onChange={(e) => setNewConnectionConfig({ ...newConnectionConfig, loxone_username: e.target.value })}
                       placeholder="admin"
                       style={{
-                        width: '100%', padding: '10px', border: '1px solid #10b981',
+                        width: '100%', padding: '10px', border: '1px solid var(--emerald-500)',
                         borderRadius: '6px', fontSize: '14px'
                       }}
                     />
                   </div>
                   <div>
-                    <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: '#065f46' }}>
+                    <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: 'var(--emerald-800)' }}>
                       {t('meters.loxonePassword')}
                     </label>
                     <input
@@ -583,7 +583,7 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
                       onChange={(e) => setNewConnectionConfig({ ...newConnectionConfig, loxone_password: e.target.value })}
                       placeholder="••••••••"
                       style={{
-                        width: '100%', padding: '10px', border: '1px solid #10b981',
+                        width: '100%', padding: '10px', border: '1px solid var(--emerald-500)',
                         borderRadius: '6px', fontSize: '14px'
                       }}
                     />
@@ -595,10 +595,10 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
             {newConnectionType === 'mqtt' && (
               <div style={{
                 backgroundColor: '#f3e8ff', padding: '16px', borderRadius: '12px',
-                border: '2px solid #8b5cf6'
+                border: '2px solid var(--violet-500)'
               }}>
                 <div style={{ marginBottom: '12px' }}>
-                  <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: '#5b21b6' }}>
+                  <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: 'var(--violet-800)' }}>
                     {t('meters.mqttTopic')} *
                   </label>
                   <input
@@ -607,7 +607,7 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
                     onChange={(e) => setNewConnectionConfig({ ...newConnectionConfig, mqtt_topic: e.target.value })}
                     placeholder="meters/building_name/meter_name"
                     style={{
-                      width: '100%', padding: '10px', border: '1px solid #8b5cf6',
+                      width: '100%', padding: '10px', border: '1px solid var(--violet-500)',
                       borderRadius: '6px', fontSize: '12px', fontFamily: 'monospace'
                     }}
                   />
@@ -615,7 +615,7 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
 
                 <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '12px', marginBottom: '12px' }}>
                   <div>
-                    <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: '#5b21b6' }}>
+                    <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: 'var(--violet-800)' }}>
                       {t('meters.mqttBrokerHost')} *
                     </label>
                     <input
@@ -624,13 +624,13 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
                       onChange={(e) => setNewConnectionConfig({ ...newConnectionConfig, mqtt_broker: e.target.value })}
                       placeholder="localhost"
                       style={{
-                        width: '100%', padding: '10px', border: '1px solid #8b5cf6',
+                        width: '100%', padding: '10px', border: '1px solid var(--violet-500)',
                         borderRadius: '6px', fontSize: '14px'
                       }}
                     />
                   </div>
                   <div>
-                    <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: '#5b21b6' }}>
+                    <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: 'var(--violet-800)' }}>
                       {t('meters.port')} *
                     </label>
                     <input
@@ -638,7 +638,7 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
                       value={newConnectionConfig.mqtt_port || 1883}
                       onChange={(e) => setNewConnectionConfig({ ...newConnectionConfig, mqtt_port: parseInt(e.target.value) })}
                       style={{
-                        width: '100%', padding: '10px', border: '1px solid #8b5cf6',
+                        width: '100%', padding: '10px', border: '1px solid var(--violet-500)',
                         borderRadius: '6px', fontSize: '14px'
                       }}
                     />
@@ -647,7 +647,7 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                   <div>
-                    <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: '#5b21b6' }}>
+                    <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: 'var(--violet-800)' }}>
                       {t('meters.mqttUsername')} ({t('common.optional')})
                     </label>
                     <input
@@ -655,13 +655,13 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
                       value={newConnectionConfig.mqtt_username || ''}
                       onChange={(e) => setNewConnectionConfig({ ...newConnectionConfig, mqtt_username: e.target.value })}
                       style={{
-                        width: '100%', padding: '10px', border: '1px solid #8b5cf6',
+                        width: '100%', padding: '10px', border: '1px solid var(--violet-500)',
                         borderRadius: '6px', fontSize: '14px'
                       }}
                     />
                   </div>
                   <div>
-                    <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: '#5b21b6' }}>
+                    <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: 'var(--violet-800)' }}>
                       {t('meters.mqttPassword')} ({t('common.optional')})
                     </label>
                     <input
@@ -669,7 +669,7 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
                       value={newConnectionConfig.mqtt_password || ''}
                       onChange={(e) => setNewConnectionConfig({ ...newConnectionConfig, mqtt_password: e.target.value })}
                       style={{
-                        width: '100%', padding: '10px', border: '1px solid #8b5cf6',
+                        width: '100%', padding: '10px', border: '1px solid var(--violet-500)',
                         borderRadius: '6px', fontSize: '14px'
                       }}
                     />
@@ -680,12 +680,12 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
 
             {newConnectionType === 'udp' && (
               <div style={{
-                backgroundColor: '#fef3c7', padding: '16px', borderRadius: '12px',
-                border: '2px solid #f59e0b'
+                backgroundColor: 'var(--amber-100)', padding: '16px', borderRadius: '12px',
+                border: '2px solid var(--amber-500)'
               }}>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: '12px' }}>
                   <div>
-                    <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: '#92400e' }}>
+                    <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: 'var(--amber-800)' }}>
                       {t('meters.listenPort')} *
                     </label>
                     <input
@@ -693,13 +693,13 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
                       value={newConnectionConfig.listen_port || 8888}
                       onChange={(e) => setNewConnectionConfig({ ...newConnectionConfig, listen_port: parseInt(e.target.value) })}
                       style={{
-                        width: '100%', padding: '10px', border: '1px solid #f59e0b',
+                        width: '100%', padding: '10px', border: '1px solid var(--amber-500)',
                         borderRadius: '6px', fontSize: '14px'
                       }}
                     />
                   </div>
                   <div>
-                    <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: '#92400e' }}>
+                    <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: 'var(--amber-800)' }}>
                       {t('meters.dataKey')} (Auto-generated)
                     </label>
                     <input
@@ -707,9 +707,9 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
                       value={newConnectionConfig.data_key || ''}
                       readOnly
                       style={{
-                        width: '100%', padding: '10px', border: '1px solid #f59e0b',
+                        width: '100%', padding: '10px', border: '1px solid var(--amber-500)',
                         borderRadius: '6px', fontSize: '11px', fontFamily: 'monospace',
-                        backgroundColor: '#fef3c7'
+                        backgroundColor: 'var(--amber-100)'
                       }}
                     />
                   </div>
@@ -719,12 +719,12 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
 
             {newConnectionType === 'modbus_tcp' && (
               <div style={{
-                backgroundColor: '#f3f4f6', padding: '16px', borderRadius: '12px',
-                border: '2px solid #6b7280'
+                backgroundColor: 'var(--gray-100)', padding: '16px', borderRadius: '12px',
+                border: '2px solid var(--gray-500)'
               }}>
                 <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '12px', marginBottom: '12px' }}>
                   <div>
-                    <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: '#374151' }}>
+                    <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: 'var(--gray-700)' }}>
                       {t('meters.ipAddress')} *
                     </label>
                     <input
@@ -733,13 +733,13 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
                       onChange={(e) => setNewConnectionConfig({ ...newConnectionConfig, ip_address: e.target.value })}
                       placeholder="192.168.1.100"
                       style={{
-                        width: '100%', padding: '10px', border: '1px solid #6b7280',
+                        width: '100%', padding: '10px', border: '1px solid var(--gray-500)',
                         borderRadius: '6px', fontSize: '14px'
                       }}
                     />
                   </div>
                   <div>
-                    <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: '#374151' }}>
+                    <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: 'var(--gray-700)' }}>
                       {t('meters.port')} *
                     </label>
                     <input
@@ -747,7 +747,7 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
                       value={newConnectionConfig.port || 502}
                       onChange={(e) => setNewConnectionConfig({ ...newConnectionConfig, port: parseInt(e.target.value) })}
                       style={{
-                        width: '100%', padding: '10px', border: '1px solid #6b7280',
+                        width: '100%', padding: '10px', border: '1px solid var(--gray-500)',
                         borderRadius: '6px', fontSize: '14px'
                       }}
                     />
@@ -755,7 +755,7 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
                 </div>
 
                 <div style={{ marginBottom: '12px' }}>
-                  <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: '#374151' }}>
+                  <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: 'var(--gray-700)' }}>
                     {t('meters.modbusUnitId')} *
                   </label>
                   <input
@@ -763,21 +763,21 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
                     value={newConnectionConfig.unit_id || 1}
                     onChange={(e) => setNewConnectionConfig({ ...newConnectionConfig, unit_id: parseInt(e.target.value) })}
                     style={{
-                      width: '100%', padding: '10px', border: '1px solid #6b7280',
+                      width: '100%', padding: '10px', border: '1px solid var(--gray-500)',
                       borderRadius: '6px', fontSize: '14px'
                     }}
                   />
                 </div>
 
                 <div style={{ marginBottom: '12px' }}>
-                  <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: '#374151' }}>
+                  <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: 'var(--gray-700)' }}>
                     {t('meters.modbusFunctionCode')} *
                   </label>
                   <select
                     value={newConnectionConfig.function_code || 3}
                     onChange={(e) => setNewConnectionConfig({ ...newConnectionConfig, function_code: parseInt(e.target.value) })}
                     style={{
-                      width: '100%', padding: '10px', border: '1px solid #6b7280',
+                      width: '100%', padding: '10px', border: '1px solid var(--gray-500)',
                       borderRadius: '6px', fontSize: '14px'
                     }}
                   >
@@ -787,7 +787,7 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
                 </div>
 
                 <div style={{ marginBottom: '12px' }}>
-                  <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: '#374151' }}>
+                  <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: 'var(--gray-700)' }}>
                     {t('meters.modbusDataType')} *
                   </label>
                   <select
@@ -800,7 +800,7 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
                           e.target.value === 'int32' ? 2 : 1
                     })}
                     style={{
-                      width: '100%', padding: '10px', border: '1px solid #6b7280',
+                      width: '100%', padding: '10px', border: '1px solid var(--gray-500)',
                       borderRadius: '6px', fontSize: '14px'
                     }}
                   >
@@ -812,12 +812,12 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
                 </div>
 
                 <div style={{
-                  backgroundColor: '#f0fdf4', padding: '12px', borderRadius: '6px',
-                  marginBottom: '12px', border: '1px solid #22c55e'
+                  backgroundColor: 'var(--green-50)', padding: '12px', borderRadius: '6px',
+                  marginBottom: '12px', border: '1px solid var(--green-500)'
                 }}>
-                  <strong style={{ color: '#15803d', fontSize: '14px' }}>{t('meters.modbusImportEnergy')}</strong>
+                  <strong style={{ color: 'var(--green-700)', fontSize: '14px' }}>{t('meters.modbusImportEnergy')}</strong>
                   <div style={{ marginTop: '12px' }}>
-                    <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: '#15803d' }}>
+                    <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: 'var(--green-700)' }}>
                       {t('meters.modbusRegisterAddress')} *
                     </label>
                     <input
@@ -825,7 +825,7 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
                       value={newConnectionConfig.register_address || 0}
                       onChange={(e) => setNewConnectionConfig({ ...newConnectionConfig, register_address: parseInt(e.target.value) })}
                       style={{
-                        width: '100%', padding: '10px', border: '1px solid #22c55e',
+                        width: '100%', padding: '10px', border: '1px solid var(--green-500)',
                         borderRadius: '6px', fontSize: '14px'
                       }}
                     />
@@ -834,8 +834,8 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
 
                 {supportsExport && (
                   <div style={{
-                    backgroundColor: '#fef3c7', padding: '12px', borderRadius: '6px',
-                    border: '1px solid #f59e0b'
+                    backgroundColor: 'var(--amber-100)', padding: '12px', borderRadius: '6px',
+                    border: '1px solid var(--amber-500)'
                   }}>
                     <label style={{
                       display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer'
@@ -848,12 +848,12 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
                           has_export_register: e.target.checked
                         })}
                       />
-                      <strong style={{ color: '#92400e', fontSize: '14px' }}>{t('meters.modbusExportRegister')}</strong>
+                      <strong style={{ color: 'var(--amber-800)', fontSize: '14px' }}>{t('meters.modbusExportRegister')}</strong>
                     </label>
 
                     {newConnectionConfig.has_export_register && (
                       <div style={{ marginTop: '12px' }}>
-                        <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: '#92400e' }}>
+                        <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: 'var(--amber-800)' }}>
                           {t('meters.modbusExportAddress')} *
                         </label>
                         <input
@@ -864,7 +864,7 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
                             export_register_address: parseInt(e.target.value)
                           })}
                           style={{
-                            width: '100%', padding: '10px', border: '1px solid #f59e0b',
+                            width: '100%', padding: '10px', border: '1px solid var(--amber-500)',
                             borderRadius: '6px', fontSize: '14px'
                           }}
                         />
@@ -880,16 +880,16 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
         {/* Step 5: New Meter Initial Reading */}
         {step === 5 && (
           <div>
-            <h3 style={{ fontSize: '18px', fontWeight: '600', marginBottom: '16px', color: '#1f2937' }}>
+            <h3 style={{ fontSize: '18px', fontWeight: '600', marginBottom: '16px', color: 'var(--gray-800)' }}>
               {t('meters.replacement.step5.title') || 'New Meter Initial Reading'}
             </h3>
             
             <div style={{ marginBottom: '16px' }}>
-              <p style={{ fontSize: '14px', color: '#6b7280', marginBottom: '12px', lineHeight: '1.6' }}>
+              <p style={{ fontSize: '14px', color: 'var(--gray-500)', marginBottom: '12px', lineHeight: '1.6' }}>
                 {t('meters.replacement.step5.instruction') || 'Enter the initial reading from the new meter. This is typically 0 or a small number for a new meter.'}
               </p>
 
-              <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: '#374151' }}>
+              <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: 'var(--gray-700)' }}>
                 {t('meters.replacement.step5.initialReading') || 'Initial Reading (kWh)'} *
               </label>
               <input
@@ -899,27 +899,27 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
                 onChange={(e) => setNewInitialReading(e.target.value)}
                 placeholder="0.000"
                 style={{
-                  width: '100%', padding: '12px', border: '2px solid #e5e7eb',
+                  width: '100%', padding: '12px', border: '2px solid var(--gray-200)',
                   borderRadius: '8px', fontSize: '16px', fontFamily: 'monospace'
                 }}
               />
             </div>
 
             <div style={{
-              backgroundColor: '#f0f9ff', border: '2px solid #3b82f6',
+              backgroundColor: 'var(--sky-50)', border: '2px solid var(--blue-500)',
               borderRadius: '12px', padding: '16px'
             }}>
-              <p style={{ fontSize: '14px', fontWeight: '600', color: '#1e40af', margin: '0 0 12px 0' }}>
+              <p style={{ fontSize: '14px', fontWeight: '600', color: 'var(--blue-800)', margin: '0 0 12px 0' }}>
                 📊 {t('meters.replacement.step5.offsetCalculation') || 'Offset Calculation Preview'}
               </p>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', fontSize: '14px', color: '#1e40af' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', fontSize: '14px', color: 'var(--blue-800)' }}>
                 <span>{parseFloat(oldFinalReading || '0').toFixed(3)} kWh</span>
                 <span>−</span>
                 <span>{parseFloat(newInitialReading || '0').toFixed(3)} kWh</span>
                 <span>=</span>
                 <strong style={{ fontSize: '16px' }}>{calculateOffset().toFixed(3)} kWh</strong>
               </div>
-              <p style={{ fontSize: '12px', color: '#1e40af', margin: '8px 0 0 0' }}>
+              <p style={{ fontSize: '12px', color: 'var(--blue-800)', margin: '8px 0 0 0' }}>
                 {t('meters.replacement.step5.offsetExplanation') || 'This offset will be applied to all new readings for billing continuity'}
               </p>
             </div>
@@ -929,47 +929,47 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
         {/* Step 6: Review & Confirm */}
         {step === 6 && (
           <div>
-            <h3 style={{ fontSize: '18px', fontWeight: '600', marginBottom: '16px', color: '#1f2937' }}>
+            <h3 style={{ fontSize: '18px', fontWeight: '600', marginBottom: '16px', color: 'var(--gray-800)' }}>
               {t('meters.replacement.step6.title') || 'Review & Confirm'}
             </h3>
             
             <div style={{
-              backgroundColor: '#f9fafb', borderRadius: '12px', padding: '20px',
-              marginBottom: '16px', border: '1px solid #e5e7eb'
+              backgroundColor: 'var(--gray-50)', borderRadius: '12px', padding: '20px',
+              marginBottom: '16px', border: '1px solid var(--gray-200)'
             }}>
               <div style={{ marginBottom: '16px' }}>
-                <h4 style={{ fontSize: '14px', fontWeight: '600', color: '#6b7280', margin: '0 0 8px 0' }}>
+                <h4 style={{ fontSize: '14px', fontWeight: '600', color: 'var(--gray-500)', margin: '0 0 8px 0' }}>
                   {t('meters.replacement.step6.oldMeter') || 'Old Meter'}
                 </h4>
-                <p style={{ fontSize: '14px', color: '#1f2937', margin: 0 }}>
+                <p style={{ fontSize: '14px', color: 'var(--gray-800)', margin: 0 }}>
                   <strong>{meter.name}</strong>
                 </p>
-                <p style={{ fontSize: '13px', color: '#6b7280', margin: '4px 0 0 0' }}>
+                <p style={{ fontSize: '13px', color: 'var(--gray-500)', margin: '4px 0 0 0' }}>
                   {t('meters.replacement.step6.finalReading')}: {parseFloat(oldFinalReading).toFixed(3)} kWh
                 </p>
               </div>
 
-              <div style={{ height: '2px', backgroundColor: '#e5e7eb', margin: '16px 0' }} />
+              <div style={{ height: '2px', backgroundColor: 'var(--gray-200)', margin: '16px 0' }} />
 
               <div>
-                <h4 style={{ fontSize: '14px', fontWeight: '600', color: '#6b7280', margin: '0 0 8px 0' }}>
+                <h4 style={{ fontSize: '14px', fontWeight: '600', color: 'var(--gray-500)', margin: '0 0 8px 0' }}>
                   {t('meters.replacement.step6.newMeter') || 'New Meter'}
                 </h4>
-                <p style={{ fontSize: '14px', color: '#1f2937', margin: 0 }}>
+                <p style={{ fontSize: '14px', color: 'var(--gray-800)', margin: 0 }}>
                   <strong>{newMeterName}</strong>
                 </p>
-                <p style={{ fontSize: '13px', color: '#6b7280', margin: '4px 0 0 0' }}>
+                <p style={{ fontSize: '13px', color: 'var(--gray-500)', margin: '4px 0 0 0' }}>
                   {t('meters.replacement.step6.initialReading')}: {parseFloat(newInitialReading).toFixed(3)} kWh
                 </p>
-                <p style={{ fontSize: '13px', color: '#6b7280', margin: '4px 0 0 0' }}>
+                <p style={{ fontSize: '13px', color: 'var(--gray-500)', margin: '4px 0 0 0' }}>
                   {t('meters.connectionType')}: {newConnectionType}
                 </p>
               </div>
 
-              <div style={{ height: '2px', backgroundColor: '#e5e7eb', margin: '16px 0' }} />
+              <div style={{ height: '2px', backgroundColor: 'var(--gray-200)', margin: '16px 0' }} />
 
               <div style={{
-                backgroundColor: '#3b82f6', color: 'white',
+                backgroundColor: 'var(--blue-500)', color: 'white',
                 borderRadius: '8px', padding: '12px', textAlign: 'center'
               }}>
                 <p style={{ fontSize: '13px', margin: '0 0 4px 0', opacity: 0.9 }}>
@@ -982,7 +982,7 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
             </div>
 
             <div style={{ marginBottom: '16px' }}>
-              <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: '#374151' }}>
+              <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: 'var(--gray-700)' }}>
                 {t('meters.replacement.step6.notes') || 'Replacement Notes (Optional)'}
               </label>
               <textarea
@@ -991,7 +991,7 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
                 placeholder={t('meters.replacement.step6.notesPlaceholder') || 'e.g., Meter malfunction, scheduled maintenance, upgrade...'}
                 rows={3}
                 style={{
-                  width: '100%', padding: '12px', border: '2px solid #e5e7eb',
+                  width: '100%', padding: '12px', border: '2px solid var(--gray-200)',
                   borderRadius: '8px', fontSize: '14px', fontFamily: 'inherit',
                   resize: 'vertical'
                 }}
@@ -999,12 +999,12 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
             </div>
 
             <div style={{
-              backgroundColor: '#fee2e2', border: '2px solid #ef4444',
+              backgroundColor: 'var(--red-100)', border: '2px solid var(--red-500)',
               borderRadius: '12px', padding: '16px'
             }}>
               <div style={{ display: 'flex', alignItems: 'start', gap: '12px' }}>
                 <AlertTriangle size={20} color="#ef4444" style={{ marginTop: '2px', flexShrink: 0 }} />
-                <div style={{ fontSize: '13px', color: '#991b1b', lineHeight: '1.6' }}>
+                <div style={{ fontSize: '13px', color: 'var(--red-800)', lineHeight: '1.6' }}>
                   <p style={{ margin: '0 0 8px 0', fontWeight: '600' }}>
                     {t('meters.replacement.step6.finalWarning') || 'Final Warning'}
                   </p>
@@ -1024,8 +1024,8 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
               onClick={handleBack}
               disabled={loading}
               style={{
-                flex: 1, padding: '12px', backgroundColor: '#f3f4f6',
-                color: '#374151', border: 'none', borderRadius: '8px',
+                flex: 1, padding: '12px', backgroundColor: 'var(--gray-100)',
+                color: 'var(--gray-700)', border: 'none', borderRadius: '8px',
                 fontSize: '14px', fontWeight: '600', cursor: loading ? 'not-allowed' : 'pointer',
                 opacity: loading ? 0.6 : 1
               }}
@@ -1038,7 +1038,7 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
             <button
               onClick={handleNext}
               style={{
-                flex: 1, padding: '12px', backgroundColor: '#0d6073',
+                flex: 1, padding: '12px', backgroundColor: 'var(--brand)',
                 color: 'white', border: 'none', borderRadius: '8px',
                 fontSize: '14px', fontWeight: '600', cursor: 'pointer',
                 display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px'
@@ -1052,7 +1052,7 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
               onClick={handleReplace}
               disabled={loading}
               style={{
-                flex: 1, padding: '12px', backgroundColor: loading ? '#fca5a5' : '#ef4444',
+                flex: 1, padding: '12px', backgroundColor: loading ? '#fca5a5' : 'var(--red-500)',
                 color: 'white', border: 'none', borderRadius: '8px',
                 fontSize: '14px', fontWeight: '600', cursor: loading ? 'not-allowed' : 'pointer',
                 opacity: loading ? 0.6 : 1,

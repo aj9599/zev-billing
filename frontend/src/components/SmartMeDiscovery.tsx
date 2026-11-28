@@ -62,17 +62,17 @@ export default function SmartMeDiscovery({
 
     return (
         <div style={{
-            backgroundColor: '#eff6ff',
+            backgroundColor: 'var(--blue-50)',
             padding: '14px',
             borderRadius: '10px',
             marginBottom: '14px',
-            border: '1px solid #bfdbfe'
+            border: '1px solid var(--blue-200)'
         }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
                 <Search size={16} color="#3b82f6" />
-                <strong style={{ fontSize: '14px', color: '#1e40af' }}>{t('meters.smartmeDiscoverTitle')}</strong>
+                <strong style={{ fontSize: '14px', color: 'var(--blue-800)' }}>{t('meters.smartmeDiscoverTitle')}</strong>
             </div>
-            <p style={{ fontSize: '12px', color: '#1e40af', margin: '0 0 10px 0' }}>
+            <p style={{ fontSize: '12px', color: 'var(--blue-800)', margin: '0 0 10px 0' }}>
                 {t('meters.smartmeDiscoverHint')}
             </p>
             <button
@@ -81,7 +81,7 @@ export default function SmartMeDiscovery({
                 disabled={busy}
                 style={{
                     padding: '10px 16px',
-                    backgroundColor: busy ? '#9ca3af' : '#3b82f6',
+                    backgroundColor: busy ? 'var(--gray-400)' : 'var(--blue-500)',
                     color: 'white',
                     border: 'none',
                     borderRadius: '8px',
@@ -98,9 +98,9 @@ export default function SmartMeDiscovery({
             >
                 <Search size={14} /> {busy ? t('meters.smartmeDiscovering') : t('meters.smartmeDiscover')}
             </button>
-            {error && <p style={{ fontSize: '12px', color: '#dc2626', margin: '8px 0 0 0' }}>{error}</p>}
+            {error && <p style={{ fontSize: '12px', color: 'var(--red-600)', margin: '8px 0 0 0' }}>{error}</p>}
             {!error && count !== null && count > 0 && (
-                <p style={{ fontSize: '12px', color: '#1e40af', margin: '8px 0 0 0' }}>
+                <p style={{ fontSize: '12px', color: 'var(--blue-800)', margin: '8px 0 0 0' }}>
                     {t('meters.smartmeDiscoverFound').replace('{count}', String(count))}
                 </p>
             )}

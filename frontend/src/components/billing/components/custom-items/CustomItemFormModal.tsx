@@ -85,7 +85,7 @@ export default function CustomItemFormModal({
         {/* Header */}
         <div style={{
           padding: '20px 24px',
-          borderBottom: '1px solid #f3f4f6',
+          borderBottom: '1px solid var(--gray-100)',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -95,7 +95,7 @@ export default function CustomItemFormModal({
             <div style={{
               width: '36px', height: '36px', borderRadius: '10px',
               backgroundColor: '#0d607315',
-              color: '#0d6073',
+              color: 'var(--brand)',
               display: 'flex', alignItems: 'center', justifyContent: 'center'
             }}>
               <DollarSign size={18} />
@@ -104,12 +104,12 @@ export default function CustomItemFormModal({
               <h2 style={{
                 fontSize: '18px',
                 fontWeight: '700',
-                color: '#1f2937',
+                color: 'var(--gray-800)',
                 margin: 0
               }}>
                 {editingItem ? t('customItems.editItem') : t('customItems.newItem')}
               </h2>
-              <p style={{ fontSize: '13px', color: '#9ca3af', margin: '2px 0 0 0' }}>
+              <p style={{ fontSize: '13px', color: 'var(--gray-400)', margin: '2px 0 0 0' }}>
                 {editingItem ? t('customItems.editSubtitle') : t('customItems.createSubtitle')}
               </p>
             </div>
@@ -118,12 +118,12 @@ export default function CustomItemFormModal({
             onClick={onClose}
             style={{
               width: '32px', height: '32px', borderRadius: '8px',
-              border: 'none', backgroundColor: '#f3f4f6', color: '#6b7280',
+              border: 'none', backgroundColor: 'var(--gray-100)', color: 'var(--gray-500)',
               cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
               transition: 'all 0.2s'
             }}
-            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#e5e7eb'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#f3f4f6'; }}
+            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--gray-200)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'var(--gray-100)'; }}
           >
             <X size={16} />
           </button>
@@ -134,14 +134,14 @@ export default function CustomItemFormModal({
           padding: '24px',
           overflowY: 'auto',
           flex: 1,
-          backgroundColor: '#f9fafb'
+          backgroundColor: 'var(--gray-50)'
         }}>
           <form id="custom-item-form" onSubmit={handleSubmit}>
             {/* Building Selection */}
             <div style={{
               backgroundColor: 'white',
               borderRadius: '12px',
-              border: '1px solid #e5e7eb',
+              border: '1px solid var(--gray-200)',
               padding: '16px',
               marginBottom: '16px'
             }}>
@@ -150,11 +150,11 @@ export default function CustomItemFormModal({
                 marginBottom: '8px',
                 fontSize: '13px',
                 fontWeight: '600',
-                color: '#374151',
+                color: 'var(--gray-700)',
                 textTransform: 'uppercase',
                 letterSpacing: '0.5px'
               }}>
-                {t('customItems.selectBuilding')} <span style={{ color: '#ef4444' }}>*</span>
+                {t('customItems.selectBuilding')} <span style={{ color: 'var(--red-500)' }}>*</span>
               </label>
               <select
                 value={formData.building_id || ''}
@@ -166,7 +166,7 @@ export default function CustomItemFormModal({
                 style={{
                   width: '100%',
                   padding: '10px 12px',
-                  border: `1px solid ${errors.building_id ? '#ef4444' : '#e5e7eb'}`,
+                  border: `1px solid ${errors.building_id ? 'var(--red-500)' : 'var(--gray-200)'}`,
                   borderRadius: '8px',
                   fontSize: '14px',
                   outline: 'none',
@@ -174,8 +174,8 @@ export default function CustomItemFormModal({
                   backgroundColor: 'white',
                   cursor: 'pointer'
                 }}
-                onFocus={(e) => !errors.building_id && (e.target.style.borderColor = '#0d6073')}
-                onBlur={(e) => !errors.building_id && (e.target.style.borderColor = '#e5e7eb')}
+                onFocus={(e) => !errors.building_id && (e.target.style.borderColor = 'var(--brand)')}
+                onBlur={(e) => !errors.building_id && (e.target.style.borderColor = 'var(--gray-200)')}
               >
                 <option value="">{t('customItems.selectBuildingPlaceholder')}</option>
                 {buildings.map(building => (
@@ -186,7 +186,7 @@ export default function CustomItemFormModal({
               </select>
               {errors.building_id && (
                 <p style={{
-                  color: '#ef4444',
+                  color: 'var(--red-500)',
                   fontSize: '12px',
                   marginTop: '4px',
                   display: 'flex',
@@ -203,7 +203,7 @@ export default function CustomItemFormModal({
             <div style={{
               backgroundColor: 'white',
               borderRadius: '12px',
-              border: '1px solid #e5e7eb',
+              border: '1px solid var(--gray-200)',
               padding: '16px',
               marginBottom: '16px'
             }}>
@@ -212,11 +212,11 @@ export default function CustomItemFormModal({
                 marginBottom: '8px',
                 fontSize: '13px',
                 fontWeight: '600',
-                color: '#374151',
+                color: 'var(--gray-700)',
                 textTransform: 'uppercase',
                 letterSpacing: '0.5px'
               }}>
-                {t('customItems.description')} <span style={{ color: '#ef4444' }}>*</span>
+                {t('customItems.description')} <span style={{ color: 'var(--red-500)' }}>*</span>
               </label>
               <input
                 type="text"
@@ -231,19 +231,19 @@ export default function CustomItemFormModal({
                 style={{
                   width: '100%',
                   padding: '10px 12px',
-                  border: `1px solid ${errors.description ? '#ef4444' : '#e5e7eb'}`,
+                  border: `1px solid ${errors.description ? 'var(--red-500)' : 'var(--gray-200)'}`,
                   borderRadius: '8px',
                   fontSize: '14px',
                   outline: 'none',
                   transition: 'border-color 0.2s',
                   backgroundColor: 'white'
                 }}
-                onFocus={(e) => !errors.description && (e.target.style.borderColor = '#0d6073')}
-                onBlur={(e) => !errors.description && (e.target.style.borderColor = '#e5e7eb')}
+                onFocus={(e) => !errors.description && (e.target.style.borderColor = 'var(--brand)')}
+                onBlur={(e) => !errors.description && (e.target.style.borderColor = 'var(--gray-200)')}
               />
               {errors.description && (
                 <p style={{
-                  color: '#ef4444',
+                  color: 'var(--red-500)',
                   fontSize: '12px',
                   marginTop: '4px',
                   display: 'flex',
@@ -260,7 +260,7 @@ export default function CustomItemFormModal({
             <div style={{
               backgroundColor: 'white',
               borderRadius: '12px',
-              border: '1px solid #e5e7eb',
+              border: '1px solid var(--gray-200)',
               padding: '16px',
               marginBottom: '16px'
             }}>
@@ -271,11 +271,11 @@ export default function CustomItemFormModal({
                     marginBottom: '8px',
                     fontSize: '13px',
                     fontWeight: '600',
-                    color: '#374151',
+                    color: 'var(--gray-700)',
                     textTransform: 'uppercase',
                     letterSpacing: '0.5px'
                   }}>
-                    {t('customItems.amount')} (CHF) <span style={{ color: '#ef4444' }}>*</span>
+                    {t('customItems.amount')} (CHF) <span style={{ color: 'var(--red-500)' }}>*</span>
                   </label>
                   <input
                     type="number"
@@ -292,19 +292,19 @@ export default function CustomItemFormModal({
                     style={{
                       width: '100%',
                       padding: '10px 12px',
-                      border: `1px solid ${errors.amount ? '#ef4444' : '#e5e7eb'}`,
+                      border: `1px solid ${errors.amount ? 'var(--red-500)' : 'var(--gray-200)'}`,
                       borderRadius: '8px',
                       fontSize: '14px',
                       outline: 'none',
                       transition: 'border-color 0.2s',
                       backgroundColor: 'white'
                     }}
-                    onFocus={(e) => !errors.amount && (e.target.style.borderColor = '#0d6073')}
-                    onBlur={(e) => !errors.amount && (e.target.style.borderColor = '#e5e7eb')}
+                    onFocus={(e) => !errors.amount && (e.target.style.borderColor = 'var(--brand)')}
+                    onBlur={(e) => !errors.amount && (e.target.style.borderColor = 'var(--gray-200)')}
                   />
                   {errors.amount && (
                     <p style={{
-                      color: '#ef4444',
+                      color: 'var(--red-500)',
                       fontSize: '12px',
                       marginTop: '4px',
                       display: 'flex',
@@ -323,11 +323,11 @@ export default function CustomItemFormModal({
                     marginBottom: '8px',
                     fontSize: '13px',
                     fontWeight: '600',
-                    color: '#374151',
+                    color: 'var(--gray-700)',
                     textTransform: 'uppercase',
                     letterSpacing: '0.5px'
                   }}>
-                    {t('customItems.category.label')} <span style={{ color: '#ef4444' }}>*</span>
+                    {t('customItems.category.label')} <span style={{ color: 'var(--red-500)' }}>*</span>
                   </label>
                   <select
                     value={formData.category}
@@ -336,15 +336,15 @@ export default function CustomItemFormModal({
                     style={{
                       width: '100%',
                       padding: '10px 12px',
-                      border: '1px solid #e5e7eb',
+                      border: '1px solid var(--gray-200)',
                       borderRadius: '8px',
                       fontSize: '14px',
                       cursor: 'pointer',
                       backgroundColor: 'white',
                       transition: 'border-color 0.2s'
                     }}
-                    onFocus={(e) => e.target.style.borderColor = '#0d6073'}
-                    onBlur={(e) => e.target.style.borderColor = '#e5e7eb'}
+                    onFocus={(e) => e.target.style.borderColor = 'var(--brand)'}
+                    onBlur={(e) => e.target.style.borderColor = 'var(--gray-200)'}
                   >
                     <option value="meter_rent">{t('customItems.category.meterRent')}</option>
                     <option value="maintenance">{t('customItems.category.maintenance')}</option>
@@ -359,7 +359,7 @@ export default function CustomItemFormModal({
             <div style={{
               backgroundColor: 'white',
               borderRadius: '12px',
-              border: '1px solid #e5e7eb',
+              border: '1px solid var(--gray-200)',
               padding: '16px',
               marginBottom: '16px'
             }}>
@@ -368,11 +368,11 @@ export default function CustomItemFormModal({
                 marginBottom: '8px',
                 fontSize: '13px',
                 fontWeight: '600',
-                color: '#374151',
+                color: 'var(--gray-700)',
                 textTransform: 'uppercase',
                 letterSpacing: '0.5px'
               }}>
-                {t('customItems.frequency.label')} <span style={{ color: '#ef4444' }}>*</span>
+                {t('customItems.frequency.label')} <span style={{ color: 'var(--red-500)' }}>*</span>
               </label>
               <select
                 value={formData.frequency}
@@ -381,22 +381,22 @@ export default function CustomItemFormModal({
                 style={{
                   width: '100%',
                   padding: '10px 12px',
-                  border: '1px solid #e5e7eb',
+                  border: '1px solid var(--gray-200)',
                   borderRadius: '8px',
                   fontSize: '14px',
                   cursor: 'pointer',
                   backgroundColor: 'white',
                   transition: 'border-color 0.2s'
                 }}
-                onFocus={(e) => e.target.style.borderColor = '#0d6073'}
-                onBlur={(e) => e.target.style.borderColor = '#e5e7eb'}
+                onFocus={(e) => e.target.style.borderColor = 'var(--brand)'}
+                onBlur={(e) => e.target.style.borderColor = 'var(--gray-200)'}
               >
                 <option value="once">{t('customItems.frequency.once')}</option>
                 <option value="monthly">{t('customItems.frequency.monthly')}</option>
                 <option value="quarterly">{t('customItems.frequency.quarterly')}</option>
                 <option value="yearly">{t('customItems.frequency.yearly')}</option>
               </select>
-              <p style={{ fontSize: '11px', color: '#9ca3af', marginTop: '6px', fontStyle: 'italic' }}>
+              <p style={{ fontSize: '11px', color: 'var(--gray-400)', marginTop: '6px', fontStyle: 'italic' }}>
                 {formData.frequency === 'once' && t('customItems.frequencyHelp.once')}
                 {formData.frequency === 'monthly' && t('customItems.frequencyHelp.monthly')}
                 {formData.frequency === 'quarterly' && t('customItems.frequencyHelp.quarterly')}
@@ -408,7 +408,7 @@ export default function CustomItemFormModal({
             <div style={{
               backgroundColor: 'white',
               borderRadius: '12px',
-              border: '1px solid #e5e7eb',
+              border: '1px solid var(--gray-200)',
               padding: '16px'
             }}>
               <label style={{
@@ -426,9 +426,9 @@ export default function CustomItemFormModal({
                   type="checkbox"
                   checked={formData.is_active}
                   onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
-                  style={{ width: '16px', height: '16px', cursor: 'pointer', accentColor: '#0d6073' }}
+                  style={{ width: '16px', height: '16px', cursor: 'pointer', accentColor: 'var(--brand)' }}
                 />
-                <span style={{ fontSize: '13px', fontWeight: '600', color: '#1f2937' }}>
+                <span style={{ fontSize: '13px', fontWeight: '600', color: 'var(--gray-800)' }}>
                   {formData.is_active ? t('customItems.active') : t('customItems.inactive')}
                 </span>
               </label>
@@ -439,7 +439,7 @@ export default function CustomItemFormModal({
         {/* Footer */}
         <div style={{
           padding: '16px 24px',
-          borderTop: '1px solid #f3f4f6',
+          borderTop: '1px solid var(--gray-100)',
           display: 'flex',
           gap: '10px',
           flexShrink: 0,
@@ -453,8 +453,8 @@ export default function CustomItemFormModal({
               flex: 1,
               padding: '10px',
               backgroundColor: 'white',
-              color: '#374151',
-              border: '1px solid #e5e7eb',
+              color: 'var(--gray-700)',
+              border: '1px solid var(--gray-200)',
               borderRadius: '10px',
               fontSize: '14px',
               fontWeight: '600',
@@ -462,7 +462,7 @@ export default function CustomItemFormModal({
               transition: 'all 0.2s',
               opacity: saving ? 0.6 : 1
             }}
-            onMouseEnter={(e) => !saving && (e.currentTarget.style.backgroundColor = '#f9fafb')}
+            onMouseEnter={(e) => !saving && (e.currentTarget.style.backgroundColor = 'var(--gray-50)')}
             onMouseLeave={(e) => !saving && (e.currentTarget.style.backgroundColor = 'white')}
           >
             {t('common.cancel')}
@@ -474,7 +474,7 @@ export default function CustomItemFormModal({
             style={{
               flex: 1,
               padding: '10px',
-              background: saving ? '#d1d5db' : '#0d6073',
+              background: saving ? 'var(--gray-300)' : 'var(--brand)',
               color: 'white',
               border: 'none',
               borderRadius: '10px',

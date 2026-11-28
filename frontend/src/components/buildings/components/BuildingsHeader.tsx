@@ -25,10 +25,10 @@ export default function BuildingsHeader({
     }}>
       <div>
         <h1 className="page-title">
-          <Building size={isMobile ? 28 : 36} style={{ color: '#0d6073' }} />
+          <Building size={isMobile ? 28 : 36} style={{ color: 'var(--brand)' }} />
           {t('buildings.title')}
         </h1>
-        <p style={{ color: '#6b7280', fontSize: isMobile ? '14px' : '16px' }}>
+        <p style={{ color: 'var(--gray-500)', fontSize: isMobile ? '14px' : '16px' }}>
           {t('buildings.subtitle')}
         </p>
       </div>

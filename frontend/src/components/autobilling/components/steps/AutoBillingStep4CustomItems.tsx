@@ -109,7 +109,7 @@ export default function AutoBillingStep4CustomItems({
               onClick={onSelectAll}
               style={{
                 padding: '6px 12px',
-                backgroundColor: '#0d6073',
+                backgroundColor: 'var(--brand)',
                 color: 'white',
                 border: 'none',
                 borderRadius: '4px',
@@ -190,7 +190,7 @@ export default function AutoBillingStep4CustomItems({
                       gap: '8px',
                       marginBottom: '4px' 
                     }}>
-                      <DollarSign size={16} style={{ color: '#0d6073' }} />
+                      <DollarSign size={16} style={{ color: 'var(--brand)' }} />
                       <span style={{ fontSize: '15px', fontWeight: '600' }}>
                         {item.description}
                       </span>

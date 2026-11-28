@@ -47,9 +47,9 @@ export default function ApartmentChip({
       onDragEnd={onDragEnd}
       style={{
         padding: isMobile ? '12px' : '14px',
-        backgroundColor: '#fef3c7',
+        backgroundColor: 'var(--amber-100)',
         borderRadius: '12px',
-        border: '2px solid #fbbf24',
+        border: '2px solid var(--amber-400)',
         cursor: isMobile || editing ? 'default' : 'grab',
         transition: 'all 0.2s',
         boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
@@ -79,7 +79,7 @@ export default function ApartmentChip({
             style={{
               flex: 1,
               padding: '4px 8px',
-              border: '2px solid #f59e0b',
+              border: '2px solid var(--amber-500)',
               borderRadius: '6px',
               fontSize: '13px',
               fontWeight: '600'
@@ -117,7 +117,7 @@ export default function ApartmentChip({
             <span style={{
               fontSize: '13px',
               fontWeight: '700',
-              color: '#92400e',
+              color: 'var(--amber-800)',
               whiteSpace: 'nowrap',
               overflow: 'hidden',
               textOverflow: 'ellipsis'

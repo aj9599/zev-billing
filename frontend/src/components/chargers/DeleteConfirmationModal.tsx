@@ -65,10 +65,10 @@ const DeleteConfirmationModal = memo(({
             <AlertTriangle size={24} color="#ef4444" />
           </div>
           <div>
-            <h2 style={{ fontSize: '20px', fontWeight: '700', color: '#1f2937', margin: 0 }}>
+            <h2 style={{ fontSize: '20px', fontWeight: '700', color: 'var(--gray-800)', margin: 0 }}>
               {t('chargers.deleteConfirmTitle') || 'Confirm Deletion'}
             </h2>
-            <p style={{ fontSize: '14px', color: '#6b7280', margin: '4px 0 0 0' }}>
+            <p style={{ fontSize: '14px', color: 'var(--gray-500)', margin: '4px 0 0 0' }}>
               {t('chargers.deleteWarning') || 'This action cannot be undone'}
             </p>
           </div>
@@ -77,16 +77,16 @@ const DeleteConfirmationModal = memo(({
         {deletionImpact && (
           <div style={{ marginBottom: '24px' }}>
             <div style={{
-              backgroundColor: '#fef3c7', 
-              border: '2px solid #f59e0b',
+              backgroundColor: 'var(--amber-100)', 
+              border: '2px solid var(--amber-500)',
               borderRadius: '12px', 
               padding: '16px', 
               marginBottom: '16px'
             }}>
-              <p style={{ fontSize: '14px', fontWeight: '600', color: '#92400e', marginBottom: '12px' }}>
+              <p style={{ fontSize: '14px', fontWeight: '600', color: 'var(--amber-800)', marginBottom: '12px' }}>
                 {t('chargers.deleteImpactTitle') || 'The following will be permanently deleted:'}
               </p>
-              <ul style={{ margin: 0, paddingLeft: '20px', color: '#92400e' }}>
+              <ul style={{ margin: 0, paddingLeft: '20px', color: 'var(--amber-800)' }}>
                 <li style={{ marginBottom: '8px' }}>
                   <strong>{deletionImpact.charger_name}</strong> {t('chargers.chargerWillBeDeleted') || '(Charger configuration)'}
                 </li>
@@ -104,13 +104,13 @@ const DeleteConfirmationModal = memo(({
             </div>
 
             <div style={{
-              backgroundColor: '#fee2e2', 
-              border: '2px solid #ef4444',
+              backgroundColor: 'var(--red-100)', 
+              border: '2px solid var(--red-500)',
               borderRadius: '12px', 
               padding: '16px', 
               marginBottom: '16px'
             }}>
-              <p style={{ fontSize: '13px', fontWeight: '600', color: '#991b1b', margin: 0 }}>
+              <p style={{ fontSize: '13px', fontWeight: '600', color: 'var(--red-800)', margin: 0 }}>
                 ⚠️ {t('chargers.dataLossWarning') || 'Warning: All historical data for this charger will be permanently lost. This cannot be recovered.'}
               </p>
             </div>
@@ -118,18 +118,18 @@ const DeleteConfirmationModal = memo(({
             <DeleteCaptcha onValidationChange={onCaptchaValidationChange} />
 
             <div style={{ marginBottom: '16px' }}>
-              <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: '#374151' }}>
+              <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', fontSize: '14px', color: 'var(--gray-700)' }}>
                 {t('chargers.typeToConfirm') || 'Type the charger name to confirm:'}
               </label>
               <div style={{
                 padding: '8px 12px', 
-                backgroundColor: '#f3f4f6',
+                backgroundColor: 'var(--gray-100)',
                 borderRadius: '6px', 
                 marginBottom: '8px', 
                 fontFamily: 'monospace',
                 fontSize: '14px', 
                 fontWeight: '600', 
-                color: '#1f2937'
+                color: 'var(--gray-800)'
               }}>
                 {deletionImpact.charger_name}
               </div>
@@ -141,7 +141,7 @@ const DeleteConfirmationModal = memo(({
                 style={{
                   width: '100%', 
                   padding: '12px', 
-                  border: '2px solid #e5e7eb',
+                  border: '2px solid var(--gray-200)',
                   borderRadius: '8px', 
                   fontSize: '14px', 
                   fontFamily: 'inherit'
@@ -154,7 +154,7 @@ const DeleteConfirmationModal = memo(({
               alignItems: 'center', 
               gap: '12px',
               padding: '12px', 
-              backgroundColor: '#f9fafb',
+              backgroundColor: 'var(--gray-50)',
               borderRadius: '8px', 
               cursor: 'pointer', 
               marginBottom: '16px'
@@ -165,7 +165,7 @@ const DeleteConfirmationModal = memo(({
                 onChange={(e) => onUnderstandCheckChange(e.target.checked)}
                 style={{ width: '20px', height: '20px', cursor: 'pointer' }}
               />
-              <span style={{ fontSize: '14px', fontWeight: '500', color: '#374151' }}>
+              <span style={{ fontSize: '14px', fontWeight: '500', color: 'var(--gray-700)' }}>
                 {t('chargers.understandDataLoss') || 'I understand that this will permanently delete all data and cannot be undone'}
               </span>
             </label>
@@ -178,8 +178,8 @@ const DeleteConfirmationModal = memo(({
             style={{
               flex: 1, 
               padding: '12px', 
-              backgroundColor: '#f3f4f6',
-              color: '#374151', 
+              backgroundColor: 'var(--gray-100)',
+              color: 'var(--gray-700)', 
               border: 'none', 
               borderRadius: '8px',
               fontSize: '14px', 
@@ -195,7 +195,7 @@ const DeleteConfirmationModal = memo(({
             style={{
               flex: 1, 
               padding: '12px',
-              backgroundColor: (!deleteUnderstandChecked || deleteConfirmationText !== deletionImpact?.charger_name || !captchaValid) ? '#fca5a5' : '#ef4444',
+              backgroundColor: (!deleteUnderstandChecked || deleteConfirmationText !== deletionImpact?.charger_name || !captchaValid) ? '#fca5a5' : 'var(--red-500)',
               color: 'white', 
               border: 'none', 
               borderRadius: '8px',

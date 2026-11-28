@@ -55,9 +55,9 @@ export default function AutoBillingTestRunModal({ isOpen, running, result, error
         {/* Header */}
         <div style={{
           padding: '18px 22px',
-          borderBottom: '1px solid #f3f4f6',
+          borderBottom: '1px solid var(--gray-100)',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          background: 'linear-gradient(135deg, #fef3c7 0%, #fed7aa 100%)'
+          background: 'linear-gradient(135deg, var(--amber-100) 0%, #fed7aa 100%)'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <FlaskConical size={20} color="#ea580c" />
@@ -86,10 +86,10 @@ export default function AutoBillingTestRunModal({ isOpen, running, result, error
           {running && (
             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', padding: '20px 0' }}>
               <Loader2 size={32} color="#ea580c" style={{ animation: 'ab-spin 1s linear infinite' }} />
-              <div style={{ fontSize: '14px', color: '#374151', fontWeight: '600' }}>
+              <div style={{ fontSize: '14px', color: 'var(--gray-700)', fontWeight: '600' }}>
                 {t('autoBilling.testRunInProgress')}
               </div>
-              <div style={{ fontSize: '12px', color: '#9ca3af', textAlign: 'center', maxWidth: '380px' }}>
+              <div style={{ fontSize: '12px', color: 'var(--gray-400)', textAlign: 'center', maxWidth: '380px' }}>
                 {t('autoBilling.testRunInProgressHint')}
               </div>
             </div>
@@ -105,7 +105,7 @@ export default function AutoBillingTestRunModal({ isOpen, running, result, error
             }}>
               <AlertTriangle size={18} color="#dc2626" style={{ flexShrink: 0, marginTop: '1px' }} />
               <div>
-                <div style={{ fontSize: '13px', fontWeight: '700', color: '#b91c1c', marginBottom: '4px' }}>
+                <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--red-700)', marginBottom: '4px' }}>
                   {t('autoBilling.testRunFailed')}
                 </div>
                 <div style={{ fontSize: '12px', color: '#7f1d1d', wordBreak: 'break-word' }}>
@@ -137,7 +137,7 @@ export default function AutoBillingTestRunModal({ isOpen, running, result, error
                 )}
                 <div style={{
                   fontSize: '13px', fontWeight: '700',
-                  color: overallSuccess ? '#065f46' : partialSuccess ? '#92400e' : '#b91c1c'
+                  color: overallSuccess ? 'var(--emerald-800)' : partialSuccess ? 'var(--amber-800)' : 'var(--red-700)'
                 }}>
                   {overallSuccess
                     ? t('autoBilling.testRunSuccess')
@@ -148,8 +148,8 @@ export default function AutoBillingTestRunModal({ isOpen, running, result, error
               </div>
 
               {/* Period summary */}
-              <div style={{ marginBottom: '14px', fontSize: '12px', color: '#6b7280' }}>
-                <strong style={{ color: '#374151' }}>{result.config_name}</strong>
+              <div style={{ marginBottom: '14px', fontSize: '12px', color: 'var(--gray-500)' }}>
+                <strong style={{ color: 'var(--gray-700)' }}>{result.config_name}</strong>
                 {' · '}
                 {t('autoBilling.testRunPeriod')}: {result.period_start} → {result.period_end}
               </div>
@@ -186,8 +186,8 @@ export default function AutoBillingTestRunModal({ isOpen, running, result, error
                 )}
                 {!result.email_requested && (
                   <div style={{
-                    fontSize: '11px', color: '#9ca3af', fontStyle: 'italic',
-                    padding: '6px 0', borderTop: '1px dashed #e5e7eb'
+                    fontSize: '11px', color: 'var(--gray-400)', fontStyle: 'italic',
+                    padding: '6px 0', borderTop: '1px dashed var(--gray-200)'
                   }}>
                     {t('autoBilling.testRunEmailDisabled')}
                   </div>
@@ -203,7 +203,7 @@ export default function AutoBillingTestRunModal({ isOpen, running, result, error
                   border: '1px solid rgba(245, 158, 11, 0.2)',
                   marginBottom: '16px'
                 }}>
-                  <div style={{ fontSize: '12px', fontWeight: '700', color: '#92400e', marginBottom: '6px' }}>
+                  <div style={{ fontSize: '12px', fontWeight: '700', color: 'var(--amber-800)', marginBottom: '6px' }}>
                     {t('autoBilling.testRunWarnings')}
                   </div>
                   <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '11px', color: '#78350f', lineHeight: '1.5' }}>
@@ -223,7 +223,7 @@ export default function AutoBillingTestRunModal({ isOpen, running, result, error
                     border: 'none', cursor: 'pointer', width: '100%',
                     display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px',
                     padding: '10px',
-                    background: '#0d6073',
+                    background: 'var(--brand)',
                     color: 'white', borderRadius: '8px',
                     textDecoration: 'none', fontSize: '13px', fontWeight: '700',
                     boxShadow: '0 2px 8px rgba(13, 96, 115, 0.35)'
@@ -241,14 +241,14 @@ export default function AutoBillingTestRunModal({ isOpen, running, result, error
         {!running && (
           <div style={{
             padding: '14px 22px',
-            borderTop: '1px solid #f3f4f6',
+            borderTop: '1px solid var(--gray-100)',
             display: 'flex', justifyContent: 'flex-end', gap: '8px'
           }}>
             <button
               onClick={onClose}
               style={{
                 padding: '8px 18px',
-                background: '#f3f4f6', color: '#374151',
+                background: 'var(--gray-100)', color: 'var(--gray-700)',
                 border: 'none', borderRadius: '8px',
                 fontSize: '13px', fontWeight: '600', cursor: 'pointer'
               }}
@@ -280,17 +280,17 @@ function ResultRow({ icon, label, value, success, warning }: {
     <div style={{
       display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '10px',
       padding: '10px 12px',
-      background: '#f9fafb',
+      background: 'var(--gray-50)',
       borderRadius: '8px',
-      border: '1px solid #f3f4f6'
+      border: '1px solid var(--gray-100)'
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
         {icon}
-        <span style={{ fontSize: '13px', color: '#374151', fontWeight: '500' }}>{label}</span>
+        <span style={{ fontSize: '13px', color: 'var(--gray-700)', fontWeight: '500' }}>{label}</span>
       </div>
       <span style={{
         fontSize: '14px', fontWeight: '700',
-        color: success ? '#059669' : warning ? '#dc2626' : '#1f2937'
+        color: success ? 'var(--emerald-600)' : warning ? 'var(--red-600)' : 'var(--gray-800)'
       }}>
         {value}
       </span>

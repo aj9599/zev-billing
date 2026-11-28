@@ -180,8 +180,8 @@ export default function DeleteCaptcha({ onValidationChange }: DeleteCaptchaProps
     <div style={{
       marginBottom: '16px',
       padding: '20px',
-      background: 'linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%)',
-      border: '2px solid #3b82f6',
+      background: 'linear-gradient(135deg, var(--sky-50) 0%, var(--sky-100) 100%)',
+      border: '2px solid var(--blue-500)',
       borderRadius: '16px',
       boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)'
     }}>
@@ -195,7 +195,7 @@ export default function DeleteCaptcha({ onValidationChange }: DeleteCaptchaProps
           <label style={{ 
             fontWeight: '700', 
             fontSize: '15px', 
-            color: isValid ? '#16a34a' : '#1e40af'
+            color: isValid ? 'var(--green-600)' : 'var(--blue-800)'
           }}>
             {t('captcha.title')}
           </label>
@@ -206,7 +206,7 @@ export default function DeleteCaptcha({ onValidationChange }: DeleteCaptchaProps
           disabled={isValid}
           style={{
             padding: '8px 14px',
-            background: isValid ? '#94a3b8' : 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)',
+            background: isValid ? 'var(--slate-400)' : 'linear-gradient(135deg, var(--blue-500) 0%, var(--blue-600) 100%)',
             color: 'white',
             border: 'none',
             borderRadius: '8px',
@@ -230,7 +230,7 @@ export default function DeleteCaptcha({ onValidationChange }: DeleteCaptchaProps
       <div style={{ marginBottom: '20px', textAlign: 'center' }}>
         <p style={{ 
           fontSize: '14px', 
-          color: '#1e40af', 
+          color: 'var(--blue-800)', 
           marginBottom: '16px', 
           fontWeight: '600'
         }}>
@@ -242,7 +242,7 @@ export default function DeleteCaptcha({ onValidationChange }: DeleteCaptchaProps
           padding: '24px',
           borderRadius: '12px',
           marginBottom: '20px',
-          border: '2px solid #e2e8f0',
+          border: '2px solid var(--slate-200)',
           boxShadow: '0 1px 3px rgba(0, 0, 0, 0.1)'
         }}>
           <div style={{
@@ -273,7 +273,7 @@ export default function DeleteCaptcha({ onValidationChange }: DeleteCaptchaProps
                 if (!hasAnswered && !isValid) {
                   e.currentTarget.style.transform = 'translateY(-2px)';
                   e.currentTarget.style.boxShadow = '0 4px 8px rgba(0, 0, 0, 0.15)';
-                  e.currentTarget.style.borderColor = '#3b82f6';
+                  e.currentTarget.style.borderColor = 'var(--blue-500)';
                 }
               }}
               onMouseLeave={(e) => {
@@ -297,13 +297,13 @@ export default function DeleteCaptcha({ onValidationChange }: DeleteCaptchaProps
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <p style={{ fontSize: '12px', color: '#64748b', marginBottom: 0, fontWeight: '500' }}>
+        <p style={{ fontSize: '12px', color: 'var(--slate-500)', marginBottom: 0, fontWeight: '500' }}>
           {t('captcha.mathFooter')}
         </p>
         {isValid && (
           <span style={{ 
             fontSize: '13px', 
-            color: '#22c55e', 
+            color: 'var(--green-500)', 
             fontWeight: '700',
             display: 'flex',
             alignItems: 'center',
@@ -315,7 +315,7 @@ export default function DeleteCaptcha({ onValidationChange }: DeleteCaptchaProps
         {hasAnswered && !isValid && (
           <span style={{ 
             fontSize: '13px', 
-            color: '#ef4444', 
+            color: 'var(--red-500)', 
             fontWeight: '700',
             display: 'flex',
             alignItems: 'center',

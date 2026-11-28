@@ -127,7 +127,7 @@ export default function FloorSection({ floor, isLast, isMobile }: FloorSectionPr
         {floor.apartments.length === 0 && (
           <span style={{
             fontSize: isMobile ? '9px' : '10px',
-            color: '#94a3b8',
+            color: 'var(--slate-400)',
             fontStyle: 'italic'
           }}>
             ---

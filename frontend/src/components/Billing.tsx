@@ -34,18 +34,18 @@ export default function Billing() {
       <div style={{ padding: '40px 20px' }}>
         {/* Header skeleton */}
         <div style={{ marginBottom: '28px' }}>
-          <div style={{ height: '36px', width: '260px', backgroundColor: '#f3f4f6', borderRadius: '8px', marginBottom: '10px', animation: 'bl-shimmer 1.5s ease-in-out infinite' }} />
-          <div style={{ height: '16px', width: '200px', backgroundColor: '#f3f4f6', borderRadius: '6px', animation: 'bl-shimmer 1.5s ease-in-out infinite' }} />
+          <div style={{ height: '36px', width: '260px', backgroundColor: 'var(--gray-100)', borderRadius: '8px', marginBottom: '10px', animation: 'bl-shimmer 1.5s ease-in-out infinite' }} />
+          <div style={{ height: '16px', width: '200px', backgroundColor: 'var(--gray-100)', borderRadius: '6px', animation: 'bl-shimmer 1.5s ease-in-out infinite' }} />
         </div>
         {/* Cards skeleton */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '14px', marginBottom: '24px' }}>
           {[1, 2, 3, 4].map(i => (
-            <div key={i} style={{ height: '80px', backgroundColor: '#f3f4f6', borderRadius: '12px', animation: 'bl-shimmer 1.5s ease-in-out infinite', animationDelay: `${i * 0.1}s` }} />
+            <div key={i} style={{ height: '80px', backgroundColor: 'var(--gray-100)', borderRadius: '12px', animation: 'bl-shimmer 1.5s ease-in-out infinite', animationDelay: `${i * 0.1}s` }} />
           ))}
         </div>
         {/* Table skeleton */}
         {[1, 2, 3].map(i => (
-          <div key={i} style={{ height: '60px', backgroundColor: '#f3f4f6', borderRadius: '10px', marginBottom: '10px', animation: 'bl-shimmer 1.5s ease-in-out infinite', animationDelay: `${i * 0.12}s` }} />
+          <div key={i} style={{ height: '60px', backgroundColor: 'var(--gray-100)', borderRadius: '10px', marginBottom: '10px', animation: 'bl-shimmer 1.5s ease-in-out infinite', animationDelay: `${i * 0.12}s` }} />
         ))}
         <style>{`@keyframes bl-shimmer { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }`}</style>
       </div>
@@ -66,10 +66,10 @@ export default function Billing() {
         }}>
           <div>
             <h1 className="page-title">
-              <FileText size={isMobile ? 24 : 36} style={{ color: '#0d6073' }} aria-hidden="true" />
+              <FileText size={isMobile ? 24 : 36} style={{ color: 'var(--brand)' }} aria-hidden="true" />
               {t('billing.title')}
             </h1>
-            <p style={{ color: '#6b7280', fontSize: isMobile ? '14px' : '16px', margin: 0 }}>
+            <p style={{ color: 'var(--gray-500)', fontSize: isMobile ? '14px' : '16px', margin: 0 }}>
               {t('billing.subtitle')}
             </p>
           </div>
@@ -88,8 +88,8 @@ export default function Billing() {
                 gap: '8px',
                 padding: isMobile ? '8px 14px' : '10px 18px',
                 backgroundColor: 'white',
-                color: '#0d6073',
-                border: '1px solid #e5e7eb',
+                color: 'var(--brand)',
+                border: '1px solid var(--gray-200)',
                 borderRadius: '10px',
                 fontSize: '14px',
                 fontWeight: '500',
@@ -110,8 +110,8 @@ export default function Billing() {
                 gap: '8px',
                 padding: isMobile ? '8px 14px' : '10px 18px',
                 backgroundColor: 'white',
-                color: '#a855f7',
-                border: '1px solid #e5e7eb',
+                color: 'var(--purple-500)',
+                border: '1px solid var(--gray-200)',
                 borderRadius: '10px',
                 fontSize: '14px',
                 fontWeight: '500',
@@ -133,7 +133,7 @@ export default function Billing() {
                 alignItems: 'center',
                 gap: '8px',
                 padding: isMobile ? '8px 14px' : '10px 18px',
-                backgroundColor: '#0d6073',
+                backgroundColor: 'var(--brand)',
                 color: 'white',
                 border: 'none',
                 borderRadius: '10px',
@@ -163,7 +163,7 @@ export default function Billing() {
                 left: '14px',
                 top: '50%',
                 transform: 'translateY(-50%)',
-                color: '#9ca3af'
+                color: 'var(--gray-400)'
               }}
               aria-hidden="true"
             />
@@ -177,15 +177,15 @@ export default function Billing() {
               style={{
                 width: '100%',
                 padding: '10px 14px 10px 42px',
-                border: '1px solid #e5e7eb',
+                border: '1px solid var(--gray-200)',
                 borderRadius: '10px',
                 fontSize: '14px',
                 transition: 'border-color 0.2s, box-shadow 0.2s',
                 outline: 'none',
                 backgroundColor: 'white'
               }}
-              onFocus={(e) => { e.target.style.borderColor = '#0d6073'; e.target.style.boxShadow = '0 0 0 3px rgba(13, 96, 115,0.1)'; }}
-              onBlur={(e) => { e.target.style.borderColor = '#e5e7eb'; e.target.style.boxShadow = 'none'; }}
+              onFocus={(e) => { e.target.style.borderColor = 'var(--brand)'; e.target.style.boxShadow = '0 0 0 3px rgba(13, 96, 115,0.1)'; }}
+              onBlur={(e) => { e.target.style.borderColor = 'var(--gray-200)'; e.target.style.boxShadow = 'none'; }}
             />
           </div>
         </div>
@@ -257,8 +257,8 @@ export default function Billing() {
           }
 
           .bl-btn-instructions:hover {
-            border-color: #0d6073 !important;
-            color: #0a4c5a !important;
+            border-color: var(--brand) !important;
+            color: var(--brand-strong) !important;
             box-shadow: 0 2px 8px rgba(13, 96, 115, 0.15) !important;
           }
 

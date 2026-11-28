@@ -35,8 +35,8 @@ export default function SharedMeterBuildingGroup({
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          border: '1px solid #e5e7eb',
-          borderBottom: isExpanded ? '1px solid #f3f4f6' : '1px solid #e5e7eb',
+          border: '1px solid var(--gray-200)',
+          borderBottom: isExpanded ? '1px solid var(--gray-100)' : '1px solid var(--gray-200)',
           transition: 'all 0.2s',
           boxShadow: '0 1px 3px rgba(0,0,0,0.06)'
         }}
@@ -45,16 +45,16 @@ export default function SharedMeterBuildingGroup({
           <div style={{
             width: '36px', height: '36px', borderRadius: '10px',
             backgroundColor: '#0d607315',
-            color: '#0d6073',
+            color: 'var(--brand)',
             display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
           }}>
             <BuildingIcon size={18} />
           </div>
           <div>
-            <h2 style={{ fontSize: '16px', fontWeight: '700', margin: 0, color: '#1f2937' }}>
+            <h2 style={{ fontSize: '16px', fontWeight: '700', margin: 0, color: 'var(--gray-800)' }}>
               {building.name}
             </h2>
-            <p style={{ fontSize: '13px', color: '#9ca3af', margin: '2px 0 0 0' }}>
+            <p style={{ fontSize: '13px', color: 'var(--gray-400)', margin: '2px 0 0 0' }}>
               {configs.length} {configs.length === 1 ? t('sharedMeters.config') : t('sharedMeters.configs')}
             </p>
           </div>
@@ -68,7 +68,7 @@ export default function SharedMeterBuildingGroup({
             className="sm-btn-add"
             style={{
               padding: '7px 14px',
-              background: '#0d6073',
+              background: 'var(--brand)',
               color: 'white',
               border: 'none',
               borderRadius: '8px',
@@ -85,7 +85,7 @@ export default function SharedMeterBuildingGroup({
             <Plus size={14} />
             {t('common.add')}
           </button>
-          <div style={{ color: '#9ca3af', transition: 'transform 0.2s' }}>
+          <div style={{ color: 'var(--gray-400)', transition: 'transform 0.2s' }}>
             {isExpanded ? <ChevronDown size={20} /> : <ChevronRight size={20} />}
           </div>
         </div>
@@ -96,7 +96,7 @@ export default function SharedMeterBuildingGroup({
         <div style={{
           backgroundColor: 'white',
           borderRadius: '0 0 14px 14px',
-          border: '1px solid #e5e7eb',
+          border: '1px solid var(--gray-200)',
           borderTop: 'none',
           padding: '16px 20px',
           boxShadow: '0 1px 3px rgba(0,0,0,0.06)'
@@ -113,10 +113,10 @@ export default function SharedMeterBuildingGroup({
                     textAlign: 'left',
                     fontWeight: '600',
                     fontSize: '11px',
-                    color: '#6b7280',
+                    color: 'var(--gray-500)',
                     textTransform: 'uppercase',
                     letterSpacing: '0.5px',
-                    borderBottom: '1px solid #f3f4f6'
+                    borderBottom: '1px solid var(--gray-100)'
                   }}>
                     {t('sharedMeters.meterName')}
                   </th>
@@ -125,10 +125,10 @@ export default function SharedMeterBuildingGroup({
                     textAlign: 'left',
                     fontWeight: '600',
                     fontSize: '11px',
-                    color: '#6b7280',
+                    color: 'var(--gray-500)',
                     textTransform: 'uppercase',
                     letterSpacing: '0.5px',
-                    borderBottom: '1px solid #f3f4f6'
+                    borderBottom: '1px solid var(--gray-100)'
                   }}>
                     {t('sharedMeters.splitType.label')}
                   </th>
@@ -137,10 +137,10 @@ export default function SharedMeterBuildingGroup({
                     textAlign: 'right',
                     fontWeight: '600',
                     fontSize: '11px',
-                    color: '#6b7280',
+                    color: 'var(--gray-500)',
                     textTransform: 'uppercase',
                     letterSpacing: '0.5px',
-                    borderBottom: '1px solid #f3f4f6'
+                    borderBottom: '1px solid var(--gray-100)'
                   }}>
                     {t('sharedMeters.unitPrice')}
                   </th>
@@ -149,10 +149,10 @@ export default function SharedMeterBuildingGroup({
                     textAlign: 'right',
                     fontWeight: '600',
                     fontSize: '11px',
-                    color: '#6b7280',
+                    color: 'var(--gray-500)',
                     textTransform: 'uppercase',
                     letterSpacing: '0.5px',
-                    borderBottom: '1px solid #f3f4f6'
+                    borderBottom: '1px solid var(--gray-100)'
                   }}>
                     {t('common.actions')}
                   </th>

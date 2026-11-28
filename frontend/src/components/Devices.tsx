@@ -144,9 +144,9 @@ const emptyForm = (): FormState => ({
   guarantee_by: '18:00',
 });
 
-const card: React.CSSProperties = { backgroundColor: 'white', borderRadius: '12px', padding: '16px', border: '1px solid #e5e7eb' };
-const label: React.CSSProperties = { display: 'block', fontSize: '12px', fontWeight: 600, color: '#6b7280', marginBottom: '4px' };
-const input: React.CSSProperties = { width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '14px', boxSizing: 'border-box' };
+const card: React.CSSProperties = { backgroundColor: 'white', borderRadius: '12px', padding: '16px', border: '1px solid var(--gray-200)' };
+const label: React.CSSProperties = { display: 'block', fontSize: '12px', fontWeight: 600, color: 'var(--gray-500)', marginBottom: '4px' };
+const input: React.CSSProperties = { width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--gray-300)', fontSize: '14px', boxSizing: 'border-box' };
 
 export default function Devices() {
   const { t } = useTranslation();
@@ -494,7 +494,7 @@ export default function Devices() {
             const setWindow = (patch: Partial<ScheduleWindow>) =>
               setWindows(windows.map((x, i) => (i === idx ? { ...x, ...patch } : x)));
             return (
-              <div key={idx} style={{ border: '1px solid #e5e7eb', borderRadius: '10px', padding: '12px', background: '#fafafa' }}>
+              <div key={idx} style={{ border: '1px solid var(--gray-200)', borderRadius: '10px', padding: '12px', background: '#fafafa' }}>
                 <div style={{ display: 'flex', alignItems: 'flex-end', gap: '12px' }}>
                   <div style={{ flex: 1 }}>
                     <label style={label}>{t('devices.from')}</label>
@@ -506,7 +506,7 @@ export default function Devices() {
                   </div>
                   {windows.length > 1 && (
                     <button onClick={() => setWindows(windows.filter((_, i) => i !== idx))}
-                      title={t('common.delete')} style={{ ...iconBtn, color: '#dc2626', height: '37px' }}><Trash2 size={15} /></button>
+                      title={t('common.delete')} style={{ ...iconBtn, color: 'var(--red-600)', height: '37px' }}><Trash2 size={15} /></button>
                   )}
                 </div>
                 <div style={{ display: 'flex', gap: '6px', marginTop: '10px', flexWrap: 'wrap' }}>
@@ -514,7 +514,7 @@ export default function Devices() {
                     const on = wnd.days.includes(day);
                     return (
                       <button key={day} onClick={() => setWindow({ days: on ? wnd.days.filter((x) => x !== day) : [...wnd.days, day] })}
-                        style={{ padding: '5px 10px', borderRadius: '8px', border: '1px solid #d1d5db', background: on ? '#10b981' : 'white', color: on ? 'white' : '#6b7280', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}>
+                        style={{ padding: '5px 10px', borderRadius: '8px', border: '1px solid var(--gray-300)', background: on ? 'var(--emerald-500)' : 'white', color: on ? 'white' : 'var(--gray-500)', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}>
                         {t(`devices.day.${day}`)}
                       </button>
                     );
@@ -524,7 +524,7 @@ export default function Devices() {
             );
           })}
           <button onClick={() => setWindows([...windows, newWindow()])}
-            style={{ ...btn('#10b981', false), display: 'inline-flex', alignItems: 'center', gap: '6px', alignSelf: 'flex-start' }}>
+            style={{ ...btn('var(--emerald-500)', false), display: 'inline-flex', alignItems: 'center', gap: '6px', alignSelf: 'flex-start' }}>
             <Plus size={13} /> {t('devices.addWindow')}
           </button>
         </div>
@@ -549,7 +549,7 @@ export default function Devices() {
   }
 
   if (loading) {
-    return <div style={{ padding: '40px', color: '#6b7280' }}>{t('common.loading')}</div>;
+    return <div style={{ padding: '40px', color: 'var(--gray-500)' }}>{t('common.loading')}</div>;
   }
 
   const onlineCount = devices.filter((d) => status[d.id]?.online).length;
@@ -576,10 +576,10 @@ export default function Devices() {
   // one coloured section of the setup-instructions modal
   const infoBox = (bg: string, border: string, Icon: React.ComponentType<any>, title: string, text: string) => (
     <div style={{ background: bg, border: `1px solid ${border}`, borderRadius: '12px', padding: '14px', marginBottom: '12px' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 700, fontSize: '14px', color: '#111827', marginBottom: '6px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 700, fontSize: '14px', color: 'var(--gray-900)', marginBottom: '6px' }}>
         <Icon size={16} color="#0d6073" /> {title}
       </div>
-      <p style={{ margin: 0, fontSize: '13px', color: '#4b5563', lineHeight: 1.5, whiteSpace: 'pre-line' }}>{text}</p>
+      <p style={{ margin: 0, fontSize: '13px', color: 'var(--gray-600)', lineHeight: 1.5, whiteSpace: 'pre-line' }}>{text}</p>
     </div>
   );
 
@@ -594,15 +594,15 @@ export default function Devices() {
       <div className="app-fade-in" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: isMobile ? '20px' : '28px', gap: '15px', flexWrap: 'wrap' }}>
         <div>
           <h1 className="page-title">
-            <Power size={isMobile ? 24 : 32} style={{ color: '#0d6073' }} /> {t('devices.title')}
+            <Power size={isMobile ? 24 : 32} style={{ color: 'var(--brand)' }} /> {t('devices.title')}
           </h1>
-          <p style={{ color: '#6b7280', fontSize: isMobile ? '13px' : '15px', margin: 0 }}>{t('devices.subtitle')}</p>
+          <p style={{ color: 'var(--gray-500)', fontSize: isMobile ? '13px' : '15px', margin: 0 }}>{t('devices.subtitle')}</p>
         </div>
         <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
-          <button onClick={() => setShowInstructions(true)} style={{ display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: 'white', color: '#0d6073', border: '1px solid #e5e7eb', borderRadius: '10px', padding: '10px 16px', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}>
+          <button onClick={() => setShowInstructions(true)} style={{ display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: 'white', color: 'var(--brand)', border: '1px solid var(--gray-200)', borderRadius: '10px', padding: '10px 16px', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}>
             <HelpCircle size={16} /> {!isMobile && t('devices.setupInstructions')}
           </button>
-          <button onClick={openCreate} style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: '#0d6073', color: 'white', border: 'none', borderRadius: '10px', padding: '10px 16px', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}>
+          <button onClick={openCreate} style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: 'var(--brand)', color: 'white', border: 'none', borderRadius: '10px', padding: '10px 16px', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}>
             <Plus size={16} /> {t('devices.add')}
           </button>
         </div>
@@ -617,7 +617,7 @@ export default function Devices() {
       </div>
 
       {message && (
-        <div style={{ backgroundColor: '#fef2f2', color: '#dc2626', padding: '10px 14px', borderRadius: '8px', margin: '12px 0', fontSize: '14px' }} onClick={() => setMessage('')}>
+        <div style={{ backgroundColor: 'var(--red-50)', color: 'var(--red-600)', padding: '10px 14px', borderRadius: '8px', margin: '12px 0', fontSize: '14px' }} onClick={() => setMessage('')}>
           {message}
         </div>
       )}
@@ -626,13 +626,13 @@ export default function Devices() {
       {buildings.length > 0 && (
         <div className="app-fade-in" style={{ marginBottom: '8px', animationDelay: '0.08s' }}>
           <div style={{ position: 'relative', maxWidth: '400px', marginBottom: '14px' }}>
-            <Search size={18} style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: '#9ca3af' }} />
+            <Search size={18} style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)', color: 'var(--gray-400)' }} />
             <input
               type="text"
               placeholder={t('dashboard.searchBuildings')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              style={{ width: '100%', padding: '10px 14px 10px 42px', border: '1px solid #e5e7eb', borderRadius: '12px', fontSize: '14px', outline: 'none', boxSizing: 'border-box' }}
+              style={{ width: '100%', padding: '10px 14px 10px 42px', border: '1px solid var(--gray-200)', borderRadius: '12px', fontSize: '14px', outline: 'none', boxSizing: 'border-box' }}
             />
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
@@ -656,12 +656,12 @@ export default function Devices() {
       )}
 
       {devices.length === 0 ? (
-        <div className="app-fade-in" style={{ ...card, textAlign: 'center', padding: '48px', color: '#9ca3af', marginTop: '16px', animationDelay: '0.1s' }}>
+        <div className="app-fade-in" style={{ ...card, textAlign: 'center', padding: '48px', color: 'var(--gray-400)', marginTop: '16px', animationDelay: '0.1s' }}>
           <Power size={40} style={{ opacity: 0.4 }} />
           <p style={{ marginTop: '12px' }}>{t('devices.empty')}</p>
         </div>
       ) : filteredDevices.length === 0 ? (
-        <div className="app-fade-in" style={{ ...card, textAlign: 'center', padding: '40px', color: '#9ca3af', marginTop: '16px' }}>
+        <div className="app-fade-in" style={{ ...card, textAlign: 'center', padding: '40px', color: 'var(--gray-400)', marginTop: '16px' }}>
           <Power size={36} style={{ opacity: 0.4 }} />
           <p style={{ marginTop: '12px' }}>{t('devices.emptyBuilding')}</p>
         </div>
@@ -682,8 +682,8 @@ export default function Devices() {
             return (
               <div key={d.id} style={{
                 position: 'relative', borderRadius: '16px', overflow: 'hidden',
-                background: isOn ? 'linear-gradient(150deg,#ecfdf5 0%,#ffffff 55%)' : '#ffffff',
-                border: `1px solid ${isOn ? '#a7f3d0' : '#e5e7eb'}`,
+                background: isOn ? 'linear-gradient(150deg,var(--emerald-50) 0%,#ffffff 55%)' : '#ffffff',
+                border: `1px solid ${isOn ? '#a7f3d0' : 'var(--gray-200)'}`,
                 boxShadow: isOn ? '0 8px 24px rgba(16,185,129,0.16)' : '0 1px 3px rgba(0,0,0,0.06)',
                 transition: 'all .3s ease',
               }}>
@@ -694,22 +694,22 @@ export default function Devices() {
                     <div style={{
                       width: '46px', height: '46px', borderRadius: '13px', flexShrink: 0,
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      background: isOn ? '#10b981' : offline ? '#fee2e2' : '#f1f5f9',
-                      color: isOn ? '#fff' : offline ? '#dc2626' : '#64748b',
+                      background: isOn ? 'var(--emerald-500)' : offline ? 'var(--red-100)' : '#f1f5f9',
+                      color: isOn ? '#fff' : offline ? 'var(--red-600)' : 'var(--slate-500)',
                       animation: isOn ? 'dev-pulse 2.2s ease-in-out infinite' : 'none',
                     }}>
                       <Power size={22} />
                     </div>
                     <div style={{ minWidth: 0, flex: 1 }}>
                       <div style={{ fontWeight: 700, fontSize: '16px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{d.name}</div>
-                      <div style={{ fontSize: '12px', color: '#9ca3af', marginTop: '2px', textTransform: 'capitalize' }}>{buildingName(d.building_id)} · {d.driver}</div>
+                      <div style={{ fontSize: '12px', color: 'var(--gray-400)', marginTop: '2px', textTransform: 'capitalize' }}>{buildingName(d.building_id)} · {d.driver}</div>
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '5px' }}>
                       {/* DEVICE: actual switch state read from the hardware */}
                       <span title={t('devices.deviceTooltip')} style={{
                         padding: '4px 10px', borderRadius: '20px', fontSize: '12px', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '6px', whiteSpace: 'nowrap',
-                        background: isOn ? '#10b98115' : offline ? '#ef444415' : '#f3f4f6',
-                        color: isOn ? '#059669' : offline ? '#dc2626' : '#6b7280',
+                        background: isOn ? '#10b98115' : offline ? '#ef444415' : 'var(--gray-100)',
+                        color: isOn ? 'var(--emerald-600)' : offline ? 'var(--red-600)' : 'var(--gray-500)',
                       }}>
                         <Plug size={12} />
                         {t('devices.deviceShort')}: {t(`devices.state.${state}`)}
@@ -732,32 +732,32 @@ export default function Devices() {
                   {/* live grid power */}
                   <div style={{ marginTop: '16px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-                      <span style={{ fontSize: '12px', color: '#6b7280', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
+                      <span style={{ fontSize: '12px', color: 'var(--gray-500)', display: 'inline-flex', alignItems: 'center', gap: '5px' }}>
                         <Zap size={13} color="#f59e0b" /> {t('devices.gridLabel')}
                         {s?.has_signal && (
-                          <span style={{ fontSize: '10px', fontWeight: 700, padding: '1px 5px', borderRadius: '6px', backgroundColor: s.surplus_live ? '#10b98115' : '#f59e0b15', color: s.surplus_live ? '#059669' : '#d97706' }}>
+                          <span style={{ fontSize: '10px', fontWeight: 700, padding: '1px 5px', borderRadius: '6px', backgroundColor: s.surplus_live ? '#10b98115' : '#f59e0b15', color: s.surplus_live ? 'var(--emerald-600)' : 'var(--amber-600)' }}>
                             {s.surplus_live ? t('devices.live') : t('devices.estimated')}
                           </span>
                         )}
                       </span>
-                      <span title={t('devices.gridHint')} style={{ fontSize: '16px', fontWeight: 800, color: gridW == null ? '#9ca3af' : gridW < 0 ? '#059669' : '#dc2626' }}>
+                      <span title={t('devices.gridHint')} style={{ fontSize: '16px', fontWeight: 800, color: gridW == null ? 'var(--gray-400)' : gridW < 0 ? 'var(--emerald-600)' : 'var(--red-600)' }}>
                         {gridW != null ? formatPower(gridW) : t('devices.noSignal')}
                       </span>
                     </div>
-                    <div style={{ marginTop: '6px', fontSize: '11px', color: '#9ca3af' }}>
+                    <div style={{ marginTop: '6px', fontSize: '11px', color: 'var(--gray-400)' }}>
                       {t('devices.onThresholdShort')} {formatPower(threshold)}
                     </div>
                   </div>
 
                   {/* device power metering (PM models) */}
                   {s?.power_w != null && (
-                    <div style={{ marginTop: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', fontSize: '12px', color: '#475569' }}>
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#6b7280' }}>
+                    <div style={{ marginTop: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', fontSize: '12px', color: 'var(--slate-600)' }}>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: 'var(--gray-500)' }}>
                         <Activity size={13} color="#6366f1" /> {t('devices.devicePower')}
                       </span>
                       <span style={{ fontWeight: 700 }}>
                         {formatPower(s.power_w)}
-                        {s.energy_wh != null && <span style={{ fontWeight: 500, color: '#9ca3af' }}> · {(s.energy_wh / 1000).toFixed(2)} kWh</span>}
+                        {s.energy_wh != null && <span style={{ fontWeight: 500, color: 'var(--gray-400)' }}> · {(s.energy_wh / 1000).toFixed(2)} kWh</span>}
                       </span>
                     </div>
                   )}
@@ -766,9 +766,9 @@ export default function Devices() {
                   {parseSchedule(d).length > 0 && (
                     <div style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
                       {parseSchedule(d).map((wnd, i) => (
-                        <div key={i} style={{ fontSize: '12px', color: '#64748b', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                        <div key={i} style={{ fontSize: '12px', color: 'var(--slate-500)', display: 'flex', alignItems: 'center', gap: '6px' }}>
                           <Clock size={12} color="#94a3b8" />
-                          <span><strong style={{ color: '#475569' }}>{formatDays(wnd.days)}</strong> · {wnd.from}–{wnd.to}</span>
+                          <span><strong style={{ color: 'var(--slate-600)' }}>{formatDays(wnd.days)}</strong> · {wnd.from}–{wnd.to}</span>
                         </div>
                       ))}
                     </div>
@@ -776,17 +776,17 @@ export default function Devices() {
 
                   {/* runtime guarantee */}
                   {d.guarantee_hours > 0 && d.guarantee_by && (
-                    <div style={{ marginTop: '8px', fontSize: '12px', color: '#64748b', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <div style={{ marginTop: '8px', fontSize: '12px', color: 'var(--slate-500)', display: 'flex', alignItems: 'center', gap: '6px' }}>
                       <Target size={12} color="#94a3b8" />
                       <span>
-                        <strong style={{ color: '#475569' }}>≥{formatGuarantee(d.guarantee_hours)}</strong> {t('devices.by')} {d.guarantee_by}
+                        <strong style={{ color: 'var(--slate-600)' }}>≥{formatGuarantee(d.guarantee_hours)}</strong> {t('devices.by')} {d.guarantee_by}
                         {s && ` · ${t('devices.todayShort')} ${Math.floor((s.runtime_today_min || 0) / 60)}h ${(s.runtime_today_min || 0) % 60}m`}
                       </span>
                     </div>
                   )}
 
                   {s?.last_error && (
-                    <div style={{ fontSize: '12px', color: '#dc2626', marginTop: '10px' }}>{s.last_error}</div>
+                    <div style={{ fontSize: '12px', color: 'var(--red-600)', marginTop: '10px' }}>{s.last_error}</div>
                   )}
 
                   {/* segmented mode control */}
@@ -797,7 +797,7 @@ export default function Devices() {
                         <button key={m} onClick={() => control(d, m)} style={{
                           flex: 1, padding: '8px 0', border: 'none', borderRadius: '8px', cursor: 'pointer', fontSize: '13px', fontWeight: 700,
                           background: active ? '#ffffff' : 'transparent',
-                          color: active ? modeColor[m] : '#94a3b8',
+                          color: active ? modeColor[m] : 'var(--slate-400)',
                           boxShadow: active ? '0 1px 3px rgba(0,0,0,0.12)' : 'none',
                           transition: 'all .15s',
                         }}>{t(`devices.${m}`)}</button>
@@ -808,16 +808,16 @@ export default function Devices() {
                   {/* footer */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '12px' }}>
                     <button onClick={() => openSchedule(d)} title={t('devices.editSchedule')}
-                      style={{ ...iconBtn, color: parseSchedule(d).length > 0 ? '#0ea5e9' : '#6b7280', borderColor: parseSchedule(d).length > 0 ? '#bae6fd' : '#e5e7eb' }}>
+                      style={{ ...iconBtn, color: parseSchedule(d).length > 0 ? 'var(--sky-500)' : 'var(--gray-500)', borderColor: parseSchedule(d).length > 0 ? '#bae6fd' : 'var(--gray-200)' }}>
                       <Clock size={15} />
                     </button>
                     <button onClick={() => openGuarantee(d)} title={t('devices.editGuarantee')}
-                      style={{ ...iconBtn, color: d.guarantee_hours > 0 ? '#8b5cf6' : '#6b7280', borderColor: d.guarantee_hours > 0 ? '#ddd6fe' : '#e5e7eb' }}>
+                      style={{ ...iconBtn, color: d.guarantee_hours > 0 ? 'var(--violet-500)' : 'var(--gray-500)', borderColor: d.guarantee_hours > 0 ? '#ddd6fe' : 'var(--gray-200)' }}>
                       <Target size={15} />
                     </button>
                     <div style={{ flex: 1 }} />
                     <button onClick={() => openEdit(d)} title={t('common.edit')} style={iconBtn}><Edit2 size={15} /></button>
-                    <button onClick={() => remove(d)} title={t('common.delete')} style={{ ...iconBtn, color: '#dc2626' }}><Trash2 size={15} /></button>
+                    <button onClick={() => remove(d)} title={t('common.delete')} style={{ ...iconBtn, color: 'var(--red-600)' }}><Trash2 size={15} /></button>
                   </div>
                 </div>
               </div>
@@ -828,7 +828,7 @@ export default function Devices() {
 
       {showModal && (
         <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.4)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '24px', zIndex: 50, overflowY: 'auto' }}>
-          <div style={{ backgroundColor: '#f9fafb', borderRadius: '16px', width: '100%', maxWidth: '560px', padding: '20px' }}>
+          <div style={{ backgroundColor: 'var(--gray-50)', borderRadius: '16px', width: '100%', maxWidth: '560px', padding: '20px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
               <h2 style={{ fontSize: '18px', fontWeight: 700, margin: 0 }}>{form.id ? t('devices.edit') : t('devices.add')}</h2>
               <button onClick={() => setShowModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}><X size={20} /></button>
@@ -861,10 +861,10 @@ export default function Devices() {
 
               {/* Connection */}
               <div style={card}>
-                <div style={{ fontSize: '12px', fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', marginBottom: '12px' }}>{t('devices.connection')}</div>
+                <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--gray-500)', textTransform: 'uppercase', marginBottom: '12px' }}>{t('devices.connection')}</div>
                 {form.driver === 'e3dc' ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                    <p style={{ fontSize: '12px', color: '#9ca3af', margin: 0 }}>
+                    <p style={{ fontSize: '12px', color: 'var(--gray-400)', margin: 0 }}>
                       {t('devices.e3dcInfo')}
                     </p>
                     <div>
@@ -897,12 +897,12 @@ export default function Devices() {
                     </div>
 
                     {/* Dynamic (PV-following) charging */}
-                    <div style={{ borderTop: '1px solid #e5e7eb', paddingTop: '12px', marginTop: '4px' }}>
+                    <div style={{ borderTop: '1px solid var(--gray-200)', paddingTop: '12px', marginTop: '4px' }}>
                       <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', marginBottom: '8px' }}>
                         <input type="checkbox" checked={form.e3dc_dynamic} onChange={(e) => setForm({ ...form, e3dc_dynamic: e.target.checked })} />
-                        <span style={{ fontSize: '13px', fontWeight: 600, color: '#374151' }}>{t('devices.e3dcDynamic')}</span>
+                        <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--gray-700)' }}>{t('devices.e3dcDynamic')}</span>
                       </label>
-                      <p style={{ fontSize: '12px', color: '#9ca3af', margin: '0 0 10px 0' }}>{t('devices.e3dcDynamicHint')}</p>
+                      <p style={{ fontSize: '12px', color: 'var(--gray-400)', margin: '0 0 10px 0' }}>{t('devices.e3dcDynamicHint')}</p>
                       {form.e3dc_dynamic && (
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
                           <div>
@@ -985,11 +985,11 @@ export default function Devices() {
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                               <label style={label}>{t('devices.stages')}</label>
                               {form.shelly_stages.map((st, idx) => (
-                                <div key={idx} style={{ border: '1px solid #e5e7eb', borderRadius: '10px', padding: '10px', background: '#fafafa' }}>
+                                <div key={idx} style={{ border: '1px solid var(--gray-200)', borderRadius: '10px', padding: '10px', background: '#fafafa' }}>
                                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
-                                    <strong style={{ fontSize: '13px', color: '#475569' }}>{t('devices.stage')} {idx + 1}</strong>
+                                    <strong style={{ fontSize: '13px', color: 'var(--slate-600)' }}>{t('devices.stage')} {idx + 1}</strong>
                                     {form.shelly_stages.length > 1 && (
-                                      <button type="button" onClick={() => setForm({ ...form, shelly_stages: form.shelly_stages.filter((_, i) => i !== idx) })} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#dc2626' }}><X size={15} /></button>
+                                      <button type="button" onClick={() => setForm({ ...form, shelly_stages: form.shelly_stages.filter((_, i) => i !== idx) })} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--red-600)' }}><X size={15} /></button>
                                     )}
                                   </div>
                                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '10px' }}>
@@ -1009,8 +1009,8 @@ export default function Devices() {
                                   </div>
                                 </div>
                               ))}
-                              <button type="button" onClick={() => setForm({ ...form, shelly_stages: [...form.shelly_stages, newStage()] })} style={{ ...btn('#10b981', false), alignSelf: 'flex-start' }}>+ {t('devices.addStage')}</button>
-                              <p style={{ fontSize: '12px', color: '#9ca3af', margin: 0 }}>{t('devices.stagesHint')}</p>
+                              <button type="button" onClick={() => setForm({ ...form, shelly_stages: [...form.shelly_stages, newStage()] })} style={{ ...btn('var(--emerald-500)', false), alignSelf: 'flex-start' }}>+ {t('devices.addStage')}</button>
+                              <p style={{ fontSize: '12px', color: 'var(--gray-400)', margin: 0 }}>{t('devices.stagesHint')}</p>
                             </div>
                           )}
                         </>
@@ -1050,10 +1050,10 @@ export default function Devices() {
 
                     {/* Auto-discovery: load switchable outputs from the Miniserver */}
                     <div>
-                      <button onClick={discoverLoxone} disabled={discovering} style={{ ...btn('#10b981', false), display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                      <button onClick={discoverLoxone} disabled={discovering} style={{ ...btn('var(--emerald-500)', false), display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                         <Search size={13} /> {discovering ? t('devices.discovering') : t('devices.discover')}
                       </button>
-                      {discoverError && <span style={{ marginLeft: '10px', fontSize: '13px', color: '#dc2626' }}>{discoverError}</span>}
+                      {discoverError && <span style={{ marginLeft: '10px', fontSize: '13px', color: 'var(--red-600)' }}>{discoverError}</span>}
                     </div>
 
                     {loxoneControls.length > 0 && (
@@ -1080,10 +1080,10 @@ export default function Devices() {
                 )}
                 {form.id && (
                   <div style={{ marginTop: '12px', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <button onClick={runTest} disabled={testing} style={{ ...btn('#6b7280', false), display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                    <button onClick={runTest} disabled={testing} style={{ ...btn('var(--gray-500)', false), display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                       <RefreshCw size={13} /> {testing ? t('devices.testing') : t('devices.test')}
                     </button>
-                    {testResult && <span style={{ fontSize: '13px', color: '#374151' }}>{testResult}</span>}
+                    {testResult && <span style={{ fontSize: '13px', color: 'var(--gray-700)' }}>{testResult}</span>}
                   </div>
                 )}
               </div>
@@ -1092,14 +1092,14 @@ export default function Devices() {
                   on/off thresholds and runtime timers — it's driven by the
                   min/max current set above — so only Priority is shown for it. */}
               <div style={card}>
-                <div style={{ fontSize: '12px', fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', marginBottom: '12px' }}>{t('devices.controlSection')}</div>
+                <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--gray-500)', textTransform: 'uppercase', marginBottom: '12px' }}>{t('devices.controlSection')}</div>
                 {form.driver === 'e3dc' && form.e3dc_dynamic ? (
                   <>
                     <div style={{ maxWidth: '50%' }}>
                       <label style={label}>{t('devices.priority')}</label>
                       <input type="number" style={input} value={form.priority} onChange={(e) => setForm({ ...form, priority: Number(e.target.value) })} />
                     </div>
-                    <p style={{ fontSize: '12px', color: '#9ca3af', marginTop: '8px', marginBottom: 0 }}>{t('devices.e3dcDynamicControlHint')}</p>
+                    <p style={{ fontSize: '12px', color: 'var(--gray-400)', marginTop: '8px', marginBottom: 0 }}>{t('devices.e3dcDynamicControlHint')}</p>
                   </>
                 ) : (
                   <>
@@ -1125,7 +1125,7 @@ export default function Devices() {
                         <input type="number" style={input} value={form.priority} onChange={(e) => setForm({ ...form, priority: Number(e.target.value) })} />
                       </div>
                     </div>
-                    <p style={{ fontSize: '12px', color: '#9ca3af', marginTop: '8px', marginBottom: 0 }}>{t('devices.thresholdHint')}</p>
+                    <p style={{ fontSize: '12px', color: 'var(--gray-400)', marginTop: '8px', marginBottom: 0 }}>{t('devices.thresholdHint')}</p>
                   </>
                 )}
               </div>
@@ -1142,14 +1142,14 @@ export default function Devices() {
                   )}
 
                   <div style={card}>
-                    <div style={{ fontSize: '12px', fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', marginBottom: '12px' }}>{t('devices.guaranteeSection')}</div>
+                    <div style={{ fontSize: '12px', fontWeight: 700, color: 'var(--gray-500)', textTransform: 'uppercase', marginBottom: '12px' }}>{t('devices.guaranteeSection')}</div>
                     <GuaranteeFields
                       hours={form.guarantee_hours}
                       by={form.guarantee_by}
                       onHours={(h) => setForm({ ...form, guarantee_hours: h })}
                       onBy={(v) => setForm({ ...form, guarantee_by: v })}
                     />
-                    <p style={{ fontSize: '12px', color: '#9ca3af', marginTop: '8px', marginBottom: 0 }}>{t('devices.guaranteeHint')}</p>
+                    <p style={{ fontSize: '12px', color: 'var(--gray-400)', marginTop: '8px', marginBottom: 0 }}>{t('devices.guaranteeHint')}</p>
                   </div>
                 </>
               )}
@@ -1161,8 +1161,8 @@ export default function Devices() {
             </div>
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '18px' }}>
-              <button onClick={() => setShowModal(false)} style={{ ...btn('#9ca3af', false) }}>{t('common.cancel')}</button>
-              <button onClick={save} style={{ ...btn('#10b981', false) }}>{t('common.save')}</button>
+              <button onClick={() => setShowModal(false)} style={{ ...btn('var(--gray-400)', false) }}>{t('common.cancel')}</button>
+              <button onClick={save} style={{ ...btn('var(--emerald-500)', false) }}>{t('common.save')}</button>
             </div>
           </div>
         </div>
@@ -1171,18 +1171,18 @@ export default function Devices() {
       {/* Dedicated schedule modal — edits only the schedule */}
       {schedDevice && (
         <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.4)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '24px', zIndex: 50, overflowY: 'auto' }}>
-          <div style={{ backgroundColor: '#f9fafb', borderRadius: '16px', width: '100%', maxWidth: '480px', padding: '20px' }}>
+          <div style={{ backgroundColor: 'var(--gray-50)', borderRadius: '16px', width: '100%', maxWidth: '480px', padding: '20px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
               <h2 style={{ fontSize: '18px', fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <Clock size={18} color="#0ea5e9" /> {t('devices.scheduleFor').replace('{name}', schedDevice.name)}
               </h2>
               <button onClick={() => setSchedDevice(null)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}><X size={20} /></button>
             </div>
-            <p style={{ fontSize: '12px', color: '#9ca3af', margin: '0 0 14px' }}>{t('devices.scheduleHint')}</p>
+            <p style={{ fontSize: '12px', color: 'var(--gray-400)', margin: '0 0 14px' }}>{t('devices.scheduleHint')}</p>
             {renderScheduleEditor(schedEnabled, schedWindows, setSchedEnabled, setSchedWindows)}
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '18px' }}>
-              <button onClick={() => setSchedDevice(null)} style={{ ...btn('#9ca3af', false) }}>{t('common.cancel')}</button>
-              <button onClick={saveSchedule} style={{ ...btn('#10b981', false) }}>{t('common.save')}</button>
+              <button onClick={() => setSchedDevice(null)} style={{ ...btn('var(--gray-400)', false) }}>{t('common.cancel')}</button>
+              <button onClick={saveSchedule} style={{ ...btn('var(--emerald-500)', false) }}>{t('common.save')}</button>
             </div>
           </div>
         </div>
@@ -1191,14 +1191,14 @@ export default function Devices() {
       {/* Dedicated runtime-guarantee modal */}
       {guarDevice && (
         <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.4)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '24px', zIndex: 50, overflowY: 'auto' }}>
-          <div style={{ backgroundColor: '#f9fafb', borderRadius: '16px', width: '100%', maxWidth: '520px', padding: '20px' }}>
+          <div style={{ backgroundColor: 'var(--gray-50)', borderRadius: '16px', width: '100%', maxWidth: '520px', padding: '20px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
               <h2 style={{ fontSize: '18px', fontWeight: 700, margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <Target size={18} color="#8b5cf6" /> {t('devices.guaranteeFor').replace('{name}', guarDevice.name)}
               </h2>
               <button onClick={() => setGuarDevice(null)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}><X size={20} /></button>
             </div>
-            <p style={{ fontSize: '12px', color: '#9ca3af', margin: '0 0 14px' }}>{t('devices.guaranteeHint')}</p>
+            <p style={{ fontSize: '12px', color: 'var(--gray-400)', margin: '0 0 14px' }}>{t('devices.guaranteeHint')}</p>
             <div style={card}>
               <GuaranteeFields
                 hours={guarHours}
@@ -1208,8 +1208,8 @@ export default function Devices() {
               />
             </div>
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', marginTop: '18px' }}>
-              <button onClick={() => setGuarDevice(null)} style={{ ...btn('#9ca3af', false) }}>{t('common.cancel')}</button>
-              <button onClick={saveGuarantee} style={{ ...btn('#10b981', false) }}>{t('common.save')}</button>
+              <button onClick={() => setGuarDevice(null)} style={{ ...btn('var(--gray-400)', false) }}>{t('common.cancel')}</button>
+              <button onClick={saveGuarantee} style={{ ...btn('var(--emerald-500)', false) }}>{t('common.save')}</button>
             </div>
           </div>
         </div>
@@ -1225,7 +1225,7 @@ export default function Devices() {
               </h2>
               <button onClick={() => setShowInstructions(false)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}><X size={22} /></button>
             </div>
-            <p style={{ fontSize: '14px', color: '#6b7280', marginTop: 0, marginBottom: '16px' }}>{t('devices.instructions.intro')}</p>
+            <p style={{ fontSize: '14px', color: 'var(--gray-500)', marginTop: 0, marginBottom: '16px' }}>{t('devices.instructions.intro')}</p>
 
             {infoBox('#ecfdf5', '#a7f3d0', Plug, t('devices.instructions.shellyTitle'), t('devices.instructions.shellyText'))}
             {infoBox('#ecfdf5', '#a7f3d0', Wifi, t('devices.instructions.loxoneTitle'), t('devices.instructions.loxoneText'))}
@@ -1233,7 +1233,7 @@ export default function Devices() {
             {infoBox('#f3f4f6', '#e5e7eb', Clock, t('devices.instructions.scheduleTitle'), t('devices.instructions.scheduleText'))}
             {infoBox('#f3f4f6', '#e5e7eb', Target, t('devices.instructions.guaranteeTitle'), t('devices.instructions.guaranteeText'))}
 
-            <button onClick={() => setShowInstructions(false)} style={{ width: '100%', marginTop: '6px', padding: '12px', backgroundColor: '#0d6073', color: 'white', border: 'none', borderRadius: '10px', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}>{t('common.close')}</button>
+            <button onClick={() => setShowInstructions(false)} style={{ width: '100%', marginTop: '6px', padding: '12px', backgroundColor: 'var(--brand)', color: 'white', border: 'none', borderRadius: '10px', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}>{t('common.close')}</button>
           </div>
         </div>
       )}
@@ -1247,7 +1247,7 @@ const btn = (color: string, active: boolean): React.CSSProperties => ({
 });
 
 const iconBtn: React.CSSProperties = {
-  padding: '7px', borderRadius: '8px', border: '1px solid #e5e7eb', background: 'white', color: '#6b7280', cursor: 'pointer',
+  padding: '7px', borderRadius: '8px', border: '1px solid var(--gray-200)', background: 'white', color: 'var(--gray-500)', cursor: 'pointer',
   display: 'inline-flex', alignItems: 'center',
 };
 
@@ -1316,9 +1316,9 @@ function StatCard({ icon: Icon, label, value, color, sublabel }: {
     <div style={{ backgroundColor: 'white', padding: '16px', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.08)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <div>
-          <div style={{ fontSize: '12px', color: '#6b7280', fontWeight: 500, marginBottom: '4px' }}>{label}</div>
-          <div style={{ fontSize: '24px', fontWeight: 800, color: '#1f2937', lineHeight: 1.1 }}>{value}</div>
-          {sublabel && <div style={{ fontSize: '11px', color: '#9ca3af', marginTop: '4px' }}>{sublabel}</div>}
+          <div style={{ fontSize: '12px', color: 'var(--gray-500)', fontWeight: 500, marginBottom: '4px' }}>{label}</div>
+          <div style={{ fontSize: '24px', fontWeight: 800, color: 'var(--gray-800)', lineHeight: 1.1 }}>{value}</div>
+          {sublabel && <div style={{ fontSize: '11px', color: 'var(--gray-400)', marginTop: '4px' }}>{sublabel}</div>}
         </div>
         <div style={{ width: '40px', height: '40px', borderRadius: '10px', backgroundColor: color + '15', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
           <Icon size={20} color={color} />

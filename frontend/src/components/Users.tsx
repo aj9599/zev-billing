@@ -235,8 +235,8 @@ export default function Users() {
         }
 
         .u-btn-secondary:hover {
-          background-color: #f9fafb !important;
-          border-color: #0d6073 !important;
+          background-color: var(--gray-50) !important;
+          border-color: var(--brand) !important;
         }
 
         .desktop-table {
@@ -292,10 +292,10 @@ function StatsCard({ icon: Icon, label, value, color }: {
     }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <div>
-          <div style={{ fontSize: '12px', color: '#6b7280', fontWeight: '500', marginBottom: '4px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--gray-500)', fontWeight: '500', marginBottom: '4px' }}>
             {label}
           </div>
-          <div style={{ fontSize: '24px', fontWeight: '800', color: '#1f2937', lineHeight: 1.1 }}>
+          <div style={{ fontSize: '24px', fontWeight: '800', color: 'var(--gray-800)', lineHeight: 1.1 }}>
             {value}
           </div>
         </div>

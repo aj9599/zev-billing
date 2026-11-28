@@ -59,7 +59,7 @@ export default function BuildingFormModal({
       <div
         className="modal-content"
         style={{
-          backgroundColor: '#f9fafb',
+          backgroundColor: 'var(--gray-50)',
           borderRadius: '16px',
           padding: 0,
           width: '95%',
@@ -85,7 +85,7 @@ export default function BuildingFormModal({
               width: '36px',
               height: '36px',
               borderRadius: '10px',
-              background: '#0d6073',
+              background: 'var(--brand)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center'
@@ -95,7 +95,7 @@ export default function BuildingFormModal({
             <h2 style={{
               fontSize: isMobile ? '18px' : '20px',
               fontWeight: '700',
-              color: '#1f2937',
+              color: 'var(--gray-800)',
               margin: 0
             }}>
               {editingBuilding ? t('buildings.editBuilding') : t('buildings.addBuilding')}
@@ -108,15 +108,15 @@ export default function BuildingFormModal({
               height: '32px',
               borderRadius: '8px',
               border: 'none',
-              backgroundColor: '#f3f4f6',
+              backgroundColor: 'var(--gray-100)',
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               transition: 'background-color 0.2s'
             }}
-            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#e5e7eb'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#f3f4f6'; }}
+            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--gray-200)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'var(--gray-100)'; }}
           >
             <X size={18} color="#6b7280" />
           </button>
@@ -138,8 +138,8 @@ export default function BuildingFormModal({
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 style={inputStyle(isMobile)}
-                onFocus={(e) => { e.currentTarget.style.borderColor = '#0d6073'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(13, 96, 115,0.1)'; }}
-                onBlur={(e) => { e.currentTarget.style.borderColor = '#e5e7eb'; e.currentTarget.style.boxShadow = 'none'; }}
+                onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(13, 96, 115,0.1)'; }}
+                onBlur={(e) => { e.currentTarget.style.borderColor = 'var(--gray-200)'; e.currentTarget.style.boxShadow = 'none'; }}
               />
             </div>
 
@@ -149,7 +149,7 @@ export default function BuildingFormModal({
               padding: '14px 16px',
               backgroundColor: 'white',
               borderRadius: '10px',
-              border: '1px solid #e5e7eb'
+              border: '1px solid var(--gray-200)'
             }}>
               <label style={{
                 display: 'flex',
@@ -161,8 +161,8 @@ export default function BuildingFormModal({
                   width: '20px',
                   height: '20px',
                   borderRadius: '6px',
-                  border: `2px solid ${formData.is_group ? '#0d6073' : '#d1d5db'}`,
-                  backgroundColor: formData.is_group ? '#0d6073' : 'transparent',
+                  border: `2px solid ${formData.is_group ? 'var(--brand)' : 'var(--gray-300)'}`,
+                  backgroundColor: formData.is_group ? 'var(--brand)' : 'transparent',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -181,7 +181,7 @@ export default function BuildingFormModal({
                   onChange={(e) => setFormData({ ...formData, is_group: e.target.checked })}
                   style={{ display: 'none' }}
                 />
-                <span style={{ fontWeight: '600', fontSize: '14px', color: '#1f2937' }}>
+                <span style={{ fontWeight: '600', fontSize: '14px', color: 'var(--gray-800)' }}>
                   {t('buildings.isComplex')}
                 </span>
               </label>
@@ -194,13 +194,13 @@ export default function BuildingFormModal({
                 padding: '16px',
                 backgroundColor: 'white',
                 borderRadius: '10px',
-                border: '1px solid #e5e7eb'
+                border: '1px solid var(--gray-200)'
               }}>
                 <label style={{ ...labelStyle, marginBottom: '12px' }}>
                   {t('buildings.selectBuildings')}
                 </label>
                 {availableBuildings.length === 0 ? (
-                  <p style={{ color: '#9ca3af', fontSize: '14px', margin: 0 }}>
+                  <p style={{ color: 'var(--gray-400)', fontSize: '14px', margin: 0 }}>
                     {t('buildings.noAvailableBuildings')}
                   </p>
                 ) : (
@@ -223,15 +223,15 @@ export default function BuildingFormModal({
                           borderRadius: '8px',
                           transition: 'background-color 0.15s'
                         }}
-                        onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#f9fafb'; }}
+                        onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--gray-50)'; }}
                         onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; }}
                       >
                         <div style={{
                           width: '18px',
                           height: '18px',
                           borderRadius: '5px',
-                          border: `2px solid ${(formData.group_buildings || []).includes(b.id) ? '#0d6073' : '#d1d5db'}`,
-                          backgroundColor: (formData.group_buildings || []).includes(b.id) ? '#0d6073' : 'transparent',
+                          border: `2px solid ${(formData.group_buildings || []).includes(b.id) ? 'var(--brand)' : 'var(--gray-300)'}`,
+                          backgroundColor: (formData.group_buildings || []).includes(b.id) ? 'var(--brand)' : 'transparent',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
@@ -250,7 +250,7 @@ export default function BuildingFormModal({
                           onChange={() => toggleGroupBuilding(b.id)}
                           style={{ display: 'none' }}
                         />
-                        <span style={{ fontSize: '14px', color: '#374151' }}>{b.name}</span>
+                        <span style={{ fontSize: '14px', color: 'var(--gray-700)' }}>{b.name}</span>
                       </label>
                     ))}
                   </div>
@@ -266,7 +266,7 @@ export default function BuildingFormModal({
                   padding: '16px',
                   backgroundColor: 'white',
                   borderRadius: '10px',
-                  border: '1px solid #e5e7eb'
+                  border: '1px solid var(--gray-200)'
                 }}>
                   <label style={{ ...labelStyle, marginBottom: '12px' }}>
                     {t('common.address')}
@@ -279,8 +279,8 @@ export default function BuildingFormModal({
                     }
                     placeholder={t('users.street')}
                     style={{ ...inputStyle(isMobile), marginBottom: '8px' }}
-                    onFocus={(e) => { e.currentTarget.style.borderColor = '#0d6073'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(13, 96, 115,0.1)'; }}
-                    onBlur={(e) => { e.currentTarget.style.borderColor = '#e5e7eb'; e.currentTarget.style.boxShadow = 'none'; }}
+                    onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(13, 96, 115,0.1)'; }}
+                    onBlur={(e) => { e.currentTarget.style.borderColor = 'var(--gray-200)'; e.currentTarget.style.boxShadow = 'none'; }}
                   />
                   <div style={{
                     display: 'grid',
@@ -295,8 +295,8 @@ export default function BuildingFormModal({
                       }
                       placeholder={t('users.zip')}
                       style={inputStyle(isMobile)}
-                      onFocus={(e) => { e.currentTarget.style.borderColor = '#0d6073'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(13, 96, 115,0.1)'; }}
-                      onBlur={(e) => { e.currentTarget.style.borderColor = '#e5e7eb'; e.currentTarget.style.boxShadow = 'none'; }}
+                      onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(13, 96, 115,0.1)'; }}
+                      onBlur={(e) => { e.currentTarget.style.borderColor = 'var(--gray-200)'; e.currentTarget.style.boxShadow = 'none'; }}
                     />
                     <input
                       type="text"
@@ -306,8 +306,8 @@ export default function BuildingFormModal({
                       }
                       placeholder={t('users.city')}
                       style={inputStyle(isMobile)}
-                      onFocus={(e) => { e.currentTarget.style.borderColor = '#0d6073'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(13, 96, 115,0.1)'; }}
-                      onBlur={(e) => { e.currentTarget.style.borderColor = '#e5e7eb'; e.currentTarget.style.boxShadow = 'none'; }}
+                      onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(13, 96, 115,0.1)'; }}
+                      onBlur={(e) => { e.currentTarget.style.borderColor = 'var(--gray-200)'; e.currentTarget.style.boxShadow = 'none'; }}
                     />
                   </div>
                 </div>
@@ -318,7 +318,7 @@ export default function BuildingFormModal({
                   padding: '14px 16px',
                   backgroundColor: 'white',
                   borderRadius: '10px',
-                  border: '1px solid #e5e7eb'
+                  border: '1px solid var(--gray-200)'
                 }}>
                   <label style={{
                     display: 'flex',
@@ -330,8 +330,8 @@ export default function BuildingFormModal({
                       width: '20px',
                       height: '20px',
                       borderRadius: '6px',
-                      border: `2px solid ${formData.has_apartments ? '#0d6073' : '#d1d5db'}`,
-                      backgroundColor: formData.has_apartments ? '#0d6073' : 'transparent',
+                      border: `2px solid ${formData.has_apartments ? 'var(--brand)' : 'var(--gray-300)'}`,
+                      backgroundColor: formData.has_apartments ? 'var(--brand)' : 'transparent',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -357,11 +357,11 @@ export default function BuildingFormModal({
                       style={{ display: 'none' }}
                     />
                     <div>
-                      <div style={{ fontWeight: '600', fontSize: '14px', color: '#1f2937' }}>
+                      <div style={{ fontWeight: '600', fontSize: '14px', color: 'var(--gray-800)' }}>
                         <Home size={14} style={{ marginRight: '6px', verticalAlign: '-2px' }} />
                         {t('buildings.apartmentConfig.enable')}
                       </div>
-                      <div style={{ fontSize: '12px', color: '#6b7280', marginTop: '2px' }}>
+                      <div style={{ fontSize: '12px', color: 'var(--gray-500)', marginTop: '2px' }}>
                         {t('buildings.apartmentConfig.enableDescription')}
                       </div>
                     </div>
@@ -369,7 +369,7 @@ export default function BuildingFormModal({
                   {!formData.has_apartments && (
                     <p style={{
                       fontSize: '11px',
-                      color: '#9ca3af',
+                      color: 'var(--gray-400)',
                       marginTop: '8px',
                       marginLeft: '30px',
                       fontStyle: 'italic',
@@ -397,7 +397,7 @@ export default function BuildingFormModal({
               padding: '16px',
               backgroundColor: 'white',
               borderRadius: '10px',
-              border: '1px solid #e5e7eb'
+              border: '1px solid var(--gray-200)'
             }}>
               <label style={{ ...labelStyle, display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '10px' }}>
                 <FileText size={14} color="#6b7280" />
@@ -413,8 +413,8 @@ export default function BuildingFormModal({
                   resize: 'vertical',
                   minHeight: '80px'
                 }}
-                onFocus={(e) => { e.currentTarget.style.borderColor = '#0d6073'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(13, 96, 115,0.1)'; }}
-                onBlur={(e) => { e.currentTarget.style.borderColor = '#e5e7eb'; e.currentTarget.style.boxShadow = 'none'; }}
+                onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--brand)'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(13, 96, 115,0.1)'; }}
+                onBlur={(e) => { e.currentTarget.style.borderColor = 'var(--gray-200)'; e.currentTarget.style.boxShadow = 'none'; }}
               />
             </div>
           </form>
@@ -435,7 +435,7 @@ export default function BuildingFormModal({
             style={{
               flex: 1,
               padding: '12px 24px',
-              background: '#0d6073',
+              background: 'var(--brand)',
               color: 'white',
               border: 'none',
               borderRadius: '10px',
@@ -457,16 +457,16 @@ export default function BuildingFormModal({
               flex: isMobile ? 1 : 'none',
               padding: '12px 24px',
               backgroundColor: 'white',
-              color: '#6b7280',
-              border: '1px solid #e5e7eb',
+              color: 'var(--gray-500)',
+              border: '1px solid var(--gray-200)',
               borderRadius: '10px',
               fontSize: '14px',
               fontWeight: '600',
               cursor: 'pointer',
               transition: 'all 0.2s'
             }}
-            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#f9fafb'; e.currentTarget.style.borderColor = '#d1d5db'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'white'; e.currentTarget.style.borderColor = '#e5e7eb'; }}
+            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--gray-50)'; e.currentTarget.style.borderColor = 'var(--gray-300)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'white'; e.currentTarget.style.borderColor = 'var(--gray-200)'; }}
           >
             {t('common.cancel')}
           </button>
@@ -483,7 +483,7 @@ const labelStyle: React.CSSProperties = {
   marginBottom: '8px',
   fontWeight: '600',
   fontSize: '13px',
-  color: '#374151',
+  color: 'var(--gray-700)',
   letterSpacing: '0.01em'
 };
 

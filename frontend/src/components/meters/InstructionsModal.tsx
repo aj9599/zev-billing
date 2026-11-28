@@ -48,14 +48,14 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                     </button>
                 </div>
 
-                <div style={{ lineHeight: '1.8', color: '#374151' }}>
+                <div style={{ lineHeight: '1.8', color: 'var(--gray-700)' }}>
                     {/* Loxone WebSocket API Section */}
                     <h3 style={{
                         fontSize: '18px',
                         fontWeight: '600',
                         marginTop: '20px',
                         marginBottom: '10px',
-                        color: '#1f2937',
+                        color: 'var(--gray-800)',
                         display: 'flex',
                         alignItems: 'center',
                         gap: '8px'
@@ -64,11 +64,11 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                         {t('meters.instructions.loxoneTitle')}
                     </h3>
                     <div style={{
-                        backgroundColor: '#d1fae5',
+                        backgroundColor: 'var(--emerald-100)',
                         padding: '16px',
                         borderRadius: '8px',
                         marginBottom: '16px',
-                        border: '2px solid #10b981'
+                        border: '2px solid var(--emerald-500)'
                     }}>
                         <p style={{
                             display: 'flex',
@@ -159,9 +159,9 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                             padding: '12px',
                             borderRadius: '6px',
                             marginBottom: '12px',
-                            border: '1px solid #22c55e'
+                            border: '1px solid var(--green-500)'
                         }}>
-                            <strong style={{ color: '#15803d' }}>{t('meters.instructions.loxoneModeMeterBlockTitle')}</strong>
+                            <strong style={{ color: 'var(--green-700)' }}>{t('meters.instructions.loxoneModeMeterBlockTitle')}</strong>
                             <p style={{ marginTop: '8px', marginBottom: '8px', fontSize: '13px' }}>
                                 {t('meters.instructions.loxoneModeMeterBlockDesc')}
                             </p>
@@ -178,9 +178,9 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                             padding: '12px',
                             borderRadius: '6px',
                             marginBottom: '12px',
-                            border: '1px solid #3b82f6'
+                            border: '1px solid var(--blue-500)'
                         }}>
-                            <strong style={{ color: '#1e40af' }}>{t('meters.instructions.loxoneModeVirtualOutputTitle')}</strong>
+                            <strong style={{ color: 'var(--blue-800)' }}>{t('meters.instructions.loxoneModeVirtualOutputTitle')}</strong>
                             <p style={{ marginTop: '8px', marginBottom: '8px', fontSize: '13px' }}>
                                 {t('meters.instructions.loxoneModeVirtualOutputDesc')}
                             </p>
@@ -199,23 +199,23 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                             marginTop: '10px',
                             fontFamily: 'monospace',
                             fontSize: '12px',
-                            border: '1px solid #e5e7eb'
+                            border: '1px solid var(--gray-200)'
                         }}>
                             <strong>{t('meters.instructions.loxoneModeExample')}</strong><br /><br />
-                            <strong style={{ color: '#15803d' }}>Meter Block:</strong><br />
+                            <strong style={{ color: 'var(--green-700)' }}>Meter Block:</strong><br />
                             {t('meters.instructions.loxoneModeMeterBlockExample')}<br /><br />
-                            <strong style={{ color: '#1e40af' }}>Virtual Output:</strong><br />
+                            <strong style={{ color: 'var(--blue-800)' }}>Virtual Output:</strong><br />
                             {t('meters.instructions.loxoneModeVirtualOutputExample')}
                         </div>
 
                         <div style={{
-                            backgroundColor: '#fef3c7',
+                            backgroundColor: 'var(--amber-100)',
                             padding: '10px',
                             borderRadius: '6px',
                             marginTop: '10px',
                             fontSize: '12px',
-                            color: '#92400e',
-                            border: '1px solid #f59e0b'
+                            color: 'var(--amber-800)',
+                            border: '1px solid var(--amber-500)'
                         }}>
                             ℹ️ <strong>{t('meters.instructions.loxoneModeNote')}</strong>
                         </div>
@@ -227,7 +227,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                         fontWeight: '600',
                         marginTop: '20px',
                         marginBottom: '10px',
-                        color: '#1f2937',
+                        color: 'var(--gray-800)',
                         display: 'flex',
                         alignItems: 'center',
                         gap: '8px'
@@ -236,11 +236,11 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                         {t('meters.instructions.smartmeTitle')}
                     </h3>
                     <div style={{
-                        backgroundColor: '#e0f2fe',
+                        backgroundColor: 'var(--sky-100)',
                         padding: '16px',
                         borderRadius: '8px',
                         marginBottom: '16px',
-                        border: '2px solid #0ea5e9'
+                        border: '2px solid var(--sky-500)'
                     }}>
                         <p style={{
                             display: 'flex',
@@ -279,7 +279,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                             marginBottom: '12px'
                         }}>
                             <div style={{ marginBottom: '12px' }}>
-                                <strong style={{ color: '#0ea5e9' }}>1. API Key Authentication (Recommended)</strong>
+                                <strong style={{ color: 'var(--sky-500)' }}>1. API Key Authentication (Recommended)</strong>
                                 <p style={{ marginTop: '4px', fontSize: '13px' }}>
                                     {t('meters.instructions.smartmeApiKeyDesc')}
                                 </p>
@@ -291,7 +291,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                             </div>
 
                             <div style={{ marginBottom: '12px' }}>
-                                <strong style={{ color: '#0ea5e9' }}>2. Basic Authentication</strong>
+                                <strong style={{ color: 'var(--sky-500)' }}>2. Basic Authentication</strong>
                                 <p style={{ marginTop: '4px', fontSize: '13px' }}>
                                     {t('meters.instructions.smartmeBasicDesc')}
                                 </p>
@@ -302,7 +302,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                             </div>
 
                             <div>
-                                <strong style={{ color: '#0ea5e9' }}>3. OAuth 2.0 Authentication</strong>
+                                <strong style={{ color: 'var(--sky-500)' }}>3. OAuth 2.0 Authentication</strong>
                                 <p style={{ marginTop: '4px', fontSize: '13px' }}>
                                     {t('meters.instructions.smartmeOAuthDesc')}
                                 </p>
@@ -343,7 +343,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                                     {t('meters.instructions.smartmeStep3Desc')}
                                 </p>
                                 <div style={{
-                                    backgroundColor: '#f0f9ff',
+                                    backgroundColor: 'var(--sky-50)',
                                     padding: '10px',
                                     borderRadius: '6px',
                                     marginTop: '6px',
@@ -391,7 +391,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                                 <li>{t('meters.instructions.smartmeApiKeySetup5')}</li>
                             </ol>
                             <div style={{
-                                backgroundColor: '#f0f9ff',
+                                backgroundColor: 'var(--sky-50)',
                                 padding: '10px',
                                 borderRadius: '6px',
                                 marginTop: '10px',
@@ -431,12 +431,12 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                         </div>
 
                         <div style={{
-                            backgroundColor: '#fef3c7',
+                            backgroundColor: 'var(--amber-100)',
                             padding: '12px',
                             borderRadius: '6px',
                             marginTop: '12px',
                             fontSize: '13px',
-                            border: '1px solid #f59e0b'
+                            border: '1px solid var(--amber-500)'
                         }}>
                             <strong>⚠️ {t('meters.instructions.smartmeImportantNotes')}</strong>
                             <ul style={{ marginLeft: '20px', marginTop: '8px', marginBottom: '0' }}>
@@ -478,7 +478,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                         fontWeight: '600',
                         marginTop: '20px',
                         marginBottom: '10px',
-                        color: '#1f2937',
+                        color: 'var(--gray-800)',
                         display: 'flex',
                         alignItems: 'center',
                         gap: '8px'
@@ -491,7 +491,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                         padding: '16px',
                         borderRadius: '8px',
                         marginBottom: '16px',
-                        border: '2px solid #8b5cf6'
+                        border: '2px solid var(--violet-500)'
                     }}>
                         <p style={{
                             display: 'flex',
@@ -593,7 +593,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                         fontWeight: '600',
                         marginTop: '20px',
                         marginBottom: '10px',
-                        color: '#1f2937',
+                        color: 'var(--gray-800)',
                         display: 'flex',
                         alignItems: 'center',
                         gap: '8px'
@@ -602,11 +602,11 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                         {t('meters.instructions.udpTitle')}
                     </h3>
                     <div style={{
-                        backgroundColor: '#fef3c7',
+                        backgroundColor: 'var(--amber-100)',
                         padding: '16px',
                         borderRadius: '8px',
                         marginBottom: '16px',
-                        border: '2px solid #f59e0b'
+                        border: '2px solid var(--amber-500)'
                     }}>
                         <p style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                             <AlertCircle size={16} color="#f59e0b" />
@@ -645,7 +645,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                         fontWeight: '600',
                         marginTop: '20px',
                         marginBottom: '10px',
-                        color: '#1f2937',
+                        color: 'var(--gray-800)',
                         display: 'flex',
                         alignItems: 'center',
                         gap: '8px'
@@ -654,11 +654,11 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                         {t('meters.instructions.modbusTitle')}
                     </h3>
                     <div style={{
-                        backgroundColor: '#e0f2fe',
+                        backgroundColor: 'var(--sky-100)',
                         padding: '16px',
                         borderRadius: '8px',
                         marginBottom: '16px',
-                        border: '2px solid #0284c7'
+                        border: '2px solid var(--sky-600)'
                     }}>
                         <p style={{
                             display: 'flex',
@@ -769,37 +769,37 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                         }}>
                             <table style={{ width: '100%', fontSize: '12px', borderCollapse: 'collapse' }}>
                                 <thead>
-                                    <tr style={{ backgroundColor: '#f0f9ff' }}>
-                                        <th style={{ padding: '8px', textAlign: 'left', borderBottom: '2px solid #0284c7' }}>
+                                    <tr style={{ backgroundColor: 'var(--sky-50)' }}>
+                                        <th style={{ padding: '8px', textAlign: 'left', borderBottom: '2px solid var(--sky-600)' }}>
                                             {t('meters.instructions.modbusManualTerm')}
                                         </th>
-                                        <th style={{ padding: '8px', textAlign: 'left', borderBottom: '2px solid #0284c7' }}>
+                                        <th style={{ padding: '8px', textAlign: 'left', borderBottom: '2px solid var(--sky-600)' }}>
                                             {t('meters.instructions.modbusSystemField')}
                                         </th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr>
-                                        <td style={{ padding: '8px', borderBottom: '1px solid #e5e7eb' }}>
+                                        <td style={{ padding: '8px', borderBottom: '1px solid var(--gray-200)' }}>
                                             <strong>{t('meters.instructions.modbusIoAddress')}</strong>
                                         </td>
-                                        <td style={{ padding: '8px', borderBottom: '1px solid #e5e7eb' }}>
+                                        <td style={{ padding: '8px', borderBottom: '1px solid var(--gray-200)' }}>
                                             {t('meters.instructions.modbusRegisterAddress')}
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td style={{ padding: '8px', borderBottom: '1px solid #e5e7eb' }}>
+                                        <td style={{ padding: '8px', borderBottom: '1px solid var(--gray-200)' }}>
                                             <strong>{t('meters.instructions.modbusBefehl')}</strong>
                                         </td>
-                                        <td style={{ padding: '8px', borderBottom: '1px solid #e5e7eb' }}>
+                                        <td style={{ padding: '8px', borderBottom: '1px solid var(--gray-200)' }}>
                                             {t('meters.instructions.modbusFunctionCode')}
                                         </td>
                                     </tr>
                                     <tr>
-                                        <td style={{ padding: '8px', borderBottom: '1px solid #e5e7eb' }}>
+                                        <td style={{ padding: '8px', borderBottom: '1px solid var(--gray-200)' }}>
                                             <strong>{t('meters.instructions.modbusDatentyp')}</strong>
                                         </td>
-                                        <td style={{ padding: '8px', borderBottom: '1px solid #e5e7eb' }}>
+                                        <td style={{ padding: '8px', borderBottom: '1px solid var(--gray-200)' }}>
                                             {t('meters.instructions.modbusDataType')}
                                         </td>
                                     </tr>
@@ -857,12 +857,12 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                         </div>
 
                         <div style={{
-                            backgroundColor: '#fef3c7',
+                            backgroundColor: 'var(--amber-100)',
                             padding: '12px',
                             borderRadius: '6px',
                             marginTop: '12px',
                             fontSize: '13px',
-                            border: '1px solid #f59e0b'
+                            border: '1px solid var(--amber-500)'
                         }}>
                             <strong>{t('meters.instructions.modbusImportantNotes')}</strong>
                             <ul style={{ marginLeft: '20px', marginTop: '8px', marginBottom: '0' }}>
@@ -881,7 +881,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                         fontWeight: '600',
                         marginTop: '20px',
                         marginBottom: '10px',
-                        color: '#1f2937',
+                        color: 'var(--gray-800)',
                         display: 'flex',
                         alignItems: 'center',
                         gap: '8px'
@@ -890,11 +890,11 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                         {t('meters.instructions.testingTitle')}
                     </h3>
                     <div style={{
-                        backgroundColor: '#dbeafe',
+                        backgroundColor: 'var(--blue-100)',
                         padding: '16px',
                         borderRadius: '8px',
                         marginBottom: '16px',
-                        border: '1px solid #3b82f6'
+                        border: '1px solid var(--blue-500)'
                     }}>
                         <p><strong>{t('meters.instructions.testingIntro')}</strong></p>
                         <ul style={{ marginLeft: '20px', marginTop: '10px' }}>
@@ -911,7 +911,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                         fontWeight: '600',
                         marginTop: '20px',
                         marginBottom: '10px',
-                        color: '#1f2937',
+                        color: 'var(--gray-800)',
                         display: 'flex',
                         alignItems: 'center',
                         gap: '8px'
@@ -920,10 +920,10 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
                         {t('meters.instructions.troubleshootingTitle')}
                     </h3>
                     <div style={{
-                        backgroundColor: '#fef3c7',
+                        backgroundColor: 'var(--amber-100)',
                         padding: '16px',
                         borderRadius: '8px',
-                        border: '1px solid #f59e0b'
+                        border: '1px solid var(--amber-500)'
                     }}>
                         <ul style={{ marginLeft: '20px' }}>
                             <li>
