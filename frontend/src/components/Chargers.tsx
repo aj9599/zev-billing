@@ -308,7 +308,7 @@ export default function Chargers() {
         {/* Cards skeleton */}
         <div style={{
           display: 'grid',
-          gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fill, minmax(380px, 1fr))',
+          gridTemplateColumns: isMobile ? '1fr' : 'repeat(auto-fill, minmax(min(380px, 100%), 1fr))',
           gap: '20px'
         }}>
           {[1, 2, 3].map(i => (
@@ -351,7 +351,7 @@ export default function Chargers() {
       {/* Stats Row */}
       <div style={{
         display: 'grid',
-        gridTemplateColumns: isMobile ? '1fr' : `repeat(${statsCards.length}, 1fr)`,
+        gridTemplateColumns: isMobile ? 'repeat(auto-fit, minmax(140px, 1fr))' : `repeat(${statsCards.length}, 1fr)`,
         gap: '16px',
         marginBottom: '24px'
       }}>
@@ -497,7 +497,7 @@ export default function Chargers() {
             </div>
             <div className="chargers-grid" style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(380px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(min(380px, 100%), 1fr))',
               gridAutoRows: '1fr',
               gap: '20px'
             }}
@@ -675,29 +675,12 @@ export default function Chargers() {
             padding: 16px !important;
           }
 
-          .button-group-header {
-            width: 100%;
-            justify-content: stretch !important;
-          }
-
-          .button-group-header button {
-            flex: 1;
-            justify-content: center;
-          }
-
           .form-row {
             grid-template-columns: 1fr !important;
           }
         }
 
         @media (max-width: 480px) {
-          .button-group-header {
-            flex-direction: column;
-          }
-
-          .button-group-header button {
-            width: 100%;
-          }
         }
       `}</style>
     </div>

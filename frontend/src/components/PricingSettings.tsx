@@ -1180,14 +1180,6 @@ export default function PricingSettings() {
         }
 
         @media (max-width: 768px) {
-          .button-group-header {
-            width: 100%;
-          }
-
-          .button-group-header button {
-            flex: 1;
-            justify-content: center;
-          }
 
           .form-row {
             grid-template-columns: 1fr !important;
@@ -1195,13 +1187,6 @@ export default function PricingSettings() {
         }
 
         @media (max-width: 480px) {
-          .button-group-header {
-            flex-direction: column;
-          }
-
-          .button-group-header button {
-            width: 100%;
-          }
         }
       `}</style>
     </div>

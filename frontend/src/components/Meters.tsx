@@ -423,7 +423,7 @@ export default function Meters() {
                         <div
                             style={{
                                 display: 'grid',
-                                gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
+                                gridTemplateColumns: 'repeat(auto-fill, minmax(min(320px, 100%), 1fr))',
                                 gridAutoRows: '1fr',
                                 gap: '16px'
                             }}
@@ -601,7 +601,7 @@ export default function Meters() {
 
                 @media (max-width: 480px) {
                     .m-stats-grid {
-                        grid-template-columns: 1fr !important;
+                        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
                     }
                 }
 

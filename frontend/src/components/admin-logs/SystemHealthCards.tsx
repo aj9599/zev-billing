@@ -19,7 +19,7 @@ export const SystemHealthCards = ({ systemHealth }: SystemHealthCardsProps) => {
       </h2>
       <div className="debug-grid" style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(280px, 100%), 1fr))',
         gap: '20px',
         width: '100%'
       }}>

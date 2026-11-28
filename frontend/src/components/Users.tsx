@@ -265,7 +265,7 @@ export default function Users() {
 
         @media (max-width: 480px) {
           .u-stats-grid {
-            grid-template-columns: 1fr !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
           }
         }
 

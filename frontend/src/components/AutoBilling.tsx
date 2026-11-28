@@ -154,7 +154,7 @@ export default function AutoBilling() {
           marginBottom: '30px'
         }} />
         {/* Shimmer cards */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(380px, 1fr))', gap: '20px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(380px, 100%), 1fr))', gap: '20px' }}>
           {[1, 2, 3].map(i => (
             <div key={i} style={{
               height: '240px', borderRadius: '14px',
@@ -249,7 +249,7 @@ export default function AutoBilling() {
           ) : (
             <div className="app-fade-in" style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(380px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(min(380px, 100%), 1fr))',
               gap: '20px',
               animationDelay: '0.05s'
             }}>

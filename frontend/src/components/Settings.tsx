@@ -84,7 +84,7 @@ export default function Settings() {
 
       <div className="settings-grid" style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(460px, 1fr))',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(460px, 100%), 1fr))',
         gap: '20px'
       }}>
         {/* Password Change Card */}
