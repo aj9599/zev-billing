@@ -24,6 +24,7 @@ interface SeriesDef {
 const INK = 'var(--ink)';
 const INK2 = 'var(--ink-2)';
 const TICK = '#6b7280';
+const EPS = 1e-6;
 const GRID = '#eef0f3';
 const AXIS = '#d1d5db';
 
@@ -73,8 +74,15 @@ export default function BuildingEnergyChart({ building, period }: Props) {
 
   const data = useMemo(() => {
     const base: Point[] = daily ? toDaily(energy.points, consumers.map(c => c.key)) : energy.points;
-    // Negative copies for the surplus below the zero line.
-    return base.map((p): Point => ({ ...p, chgN: -p.chg, expN: -p.exp }));
+    // Plot copies ("~key"); the surplus goes below the zero line. A value of
+    // exactly 0 would make the sign stack drop that series to the baseline,
+    // which draws a spike through the areas, so it becomes a hair above 0.
+    const keys = ['direct', 'dis', 'grid', ...consumers.map(c => c.key)];
+    return base.map((p): Point => {
+      const q: Point = { ...p, '~chg': -(p.chg || EPS), '~exp': -(p.exp || EPS) };
+      for (const k of keys) q['~' + k] = (p[k] as number | undefined) || EPS;
+      return q;
+    });
   }, [energy, daily, consumers]);
 
   const sum = useMemo(() => totals(energy.points), [energy]);
@@ -187,7 +195,7 @@ export default function BuildingEnergyChart({ building, period }: Props) {
     }
     return (
       <Area key={dataKey} type="linear" dataKey={dataKey} stackId={stackId} name={s.name}
-        stroke="#fff" strokeWidth={1.25} fill={fill} fillOpacity={(s as SeriesDef).hatch ? 1 : 0.9}
+        stroke="none" fill={fill} fillOpacity={(s as SeriesDef).hatch ? 1 : 0.9}
         dot={false} activeDot={false} isAnimationActive={false} />
     );
   };
@@ -250,14 +258,14 @@ export default function BuildingEnergyChart({ building, period }: Props) {
                   tickFormatter={hhmm} tick={{ fontSize: 12, fill: TICK }} axisLine={{ stroke: AXIS }} tickLine={false} />
               )}
               <YAxis domain={yAxis.domain} ticks={yAxis.ticks} allowDataOverflow tick={{ fontSize: 12, fill: TICK }} axisLine={false} tickLine={false} width={48}
-                tickFormatter={(v: number) => fmtNum(Math.abs(v), Math.abs(v) < 10 && v % 1 !== 0 ? 1 : 0)} />
+                tickFormatter={(v: number) => (v < 0 ? '−' : '') + fmtNum(Math.abs(v), Math.abs(v) < 10 && v % 1 !== 0 ? 1 : 0)} />
               <ReferenceLine y={0} stroke={AXIS} />
               <Tooltip content={renderTooltip} cursor={daily ? { fill: 'rgba(17,24,39,0.04)' } : { stroke: '#9ca3af', strokeWidth: 1 }} />
 
-              {view === 'balance' && balancePos.map(s => stackShape(s, 'bal', s.key))}
-              {view === 'balance' && balanceNeg.map(s => stackShape(s, 'bal', s.key === 'chg' ? 'chgN' : 'expN', true))}
+              {view === 'balance' && balancePos.map(s => stackShape(s, 'bal', '~' + s.key))}
+              {view === 'balance' && balanceNeg.map(s => stackShape(s, 'bal', '~' + s.key, true))}
 
-              {view === 'consumers' && visibleConsumers.map(c => stackShape(c, 'con', c.key))}
+              {view === 'consumers' && visibleConsumers.map(c => stackShape(c, 'con', '~' + c.key))}
               {view === 'consumers' && energy.hasSolar && !daily && (
                 <Line type="linear" dataKey="pv" name={t('dashboard.chart.solarProduction')} stroke={BALANCE_COLORS.solar}
                   strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} isAnimationActive={false} />
