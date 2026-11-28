@@ -56,11 +56,11 @@ export default function ForcePasswordChange({ onDone, onLogout }: ForcePasswordC
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
           <ShieldAlert size={24} color="#f59e0b" />
-          <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 700, color: '#1f2937' }}>
+          <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 700, color: 'var(--gray-800)' }}>
             {t('forceChange.title')}
           </h2>
         </div>
-        <p style={{ fontSize: '14px', color: '#6b7280', marginBottom: '20px' }}>
+        <p style={{ fontSize: '14px', color: 'var(--gray-500)', marginBottom: '20px' }}>
           {t('forceChange.subtitle')}
         </p>
 
@@ -79,21 +79,21 @@ export default function ForcePasswordChange({ onDone, onLogout }: ForcePasswordC
           />
 
           {error && (
-            <div role="alert" style={{ fontSize: '13px', color: '#b91c1c', backgroundColor: '#fee2e2', padding: '10px 12px', borderRadius: '6px' }}>
+            <div role="alert" style={{ fontSize: '13px', color: 'var(--red-700)', backgroundColor: 'var(--red-100)', padding: '10px 12px', borderRadius: '6px' }}>
               {error}
             </div>
           )}
 
           <button type="submit" disabled={saving} style={{
             marginTop: '4px', padding: '12px', borderRadius: '8px', border: 'none',
-            backgroundColor: saving ? '#9ca3af' : '#0d6073', color: 'white', fontSize: '15px',
+            backgroundColor: saving ? 'var(--gray-400)' : 'var(--brand)', color: 'white', fontSize: '15px',
             fontWeight: 600, cursor: saving ? 'not-allowed' : 'pointer'
           }}>
             {saving ? t('forceChange.saving') : t('forceChange.submit')}
           </button>
           <button type="button" onClick={onLogout} style={{
             padding: '8px', borderRadius: '8px', border: 'none', background: 'transparent',
-            color: '#6b7280', fontSize: '13px', cursor: 'pointer'
+            color: 'var(--gray-500)', fontSize: '13px', cursor: 'pointer'
           }}>
             {t('nav.logout')}
           </button>
@@ -104,5 +104,5 @@ export default function ForcePasswordChange({ onDone, onLogout }: ForcePasswordC
 }
 
 const inputStyle: React.CSSProperties = {
-  padding: '12px 14px', borderRadius: '8px', border: '1px solid #d1d5db', fontSize: '15px', width: '100%'
+  padding: '12px 14px', borderRadius: '8px', border: '1px solid var(--gray-300)', fontSize: '15px', width: '100%'
 };

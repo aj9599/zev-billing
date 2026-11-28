@@ -51,13 +51,13 @@ export const AdminLogsHeader = ({
           display: 'flex',
           alignItems: 'center',
           gap: '12px',
-          color: '#0d6073'
+          color: 'var(--brand)'
         }}>
           <Activity size={36} />
           {t('logs.title')}
         </h1>
         <p className="logs-subtitle" style={{ 
-          color: '#6b7280', 
+          color: 'var(--gray-500)', 
           fontSize: '16px',
           display: 'flex',
           alignItems: 'center',
@@ -70,8 +70,8 @@ export const AdminLogsHeader = ({
             alignItems: 'center',
             gap: '6px',
             padding: '4px 12px',
-            backgroundColor: isLive ? '#d1fae5' : '#fee2e2',
-            color: isLive ? '#065f46' : '#991b1b',
+            backgroundColor: isLive ? 'var(--emerald-100)' : 'var(--red-100)',
+            color: isLive ? 'var(--emerald-800)' : 'var(--red-800)',
             borderRadius: '12px',
             fontSize: '12px',
             fontWeight: '600'
@@ -80,7 +80,7 @@ export const AdminLogsHeader = ({
               width: '6px',
               height: '6px',
               borderRadius: '50%',
-              backgroundColor: isLive ? '#10b981' : '#dc3545',
+              backgroundColor: isLive ? 'var(--emerald-500)' : '#dc3545',
               animation: isLive ? 'pulse 2s infinite' : 'none'
             }}></span>
             {isLive ? 'LIVE' : 'OFFLINE'}
@@ -103,7 +103,7 @@ export const AdminLogsHeader = ({
             justifyContent: 'center',
             gap: '8px',
             padding: '12px 20px',
-            backgroundColor: backing ? '#9ca3af' : '#0d6073',
+            backgroundColor: backing ? 'var(--gray-400)' : 'var(--brand)',
             color: 'white',
             border: 'none',
             borderRadius: '10px',
@@ -139,7 +139,7 @@ export const AdminLogsHeader = ({
             justifyContent: 'center',
             gap: '8px',
             padding: '12px 20px',
-            backgroundColor: restoring ? '#9ca3af' : '#f59e0b',
+            backgroundColor: restoring ? 'var(--gray-400)' : 'var(--amber-500)',
             color: 'white',
             border: 'none',
             borderRadius: '10px',
@@ -182,7 +182,7 @@ export const AdminLogsHeader = ({
             justifyContent: 'center',
             gap: '8px',
             padding: '12px 20px',
-            backgroundColor: checkingUpdates ? '#9ca3af' : '#10b981',
+            backgroundColor: checkingUpdates ? 'var(--gray-400)' : 'var(--emerald-500)',
             color: 'white',
             border: 'none',
             borderRadius: '10px',
@@ -218,7 +218,7 @@ export const AdminLogsHeader = ({
             justifyContent: 'center',
             gap: '8px',
             padding: '12px 20px',
-            backgroundColor: updating ? '#9ca3af' : (!updateInfo || !updateInfo.updates_available) ? '#6b7280' : '#ec4899',
+            backgroundColor: updating ? 'var(--gray-400)' : (!updateInfo || !updateInfo.updates_available) ? 'var(--gray-500)' : '#ec4899',
             color: 'white',
             border: 'none',
             borderRadius: '10px',
@@ -257,7 +257,7 @@ export const AdminLogsHeader = ({
             justifyContent: 'center',
             gap: '8px',
             padding: '12px 20px',
-            backgroundColor: factoryResetting ? '#9ca3af' : '#dc2626',
+            backgroundColor: factoryResetting ? 'var(--gray-400)' : 'var(--red-600)',
             color: 'white',
             border: 'none',
             borderRadius: '10px',
@@ -294,7 +294,7 @@ export const AdminLogsHeader = ({
             justifyContent: 'center',
             gap: '8px',
             padding: '12px 20px',
-            backgroundColor: rebooting ? '#9ca3af' : '#ef4444',
+            backgroundColor: rebooting ? 'var(--gray-400)' : 'var(--red-500)',
             color: 'white',
             border: 'none',
             borderRadius: '10px',

@@ -63,8 +63,8 @@ export default function EnergyFlowDiagram({
               width: isMobile ? '80px' : '100px',
               height: isMobile ? '80px' : '100px',
               borderRadius: '50%',
-              backgroundColor: '#fef3c7',
-              border: '4px solid #f59e0b',
+              backgroundColor: 'var(--amber-100)',
+              border: '4px solid var(--amber-500)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -84,7 +84,7 @@ export default function EnergyFlowDiagram({
               <span style={{
                 fontSize: isMobile ? '12px' : '14px',
                 fontWeight: '600',
-                color: '#6b7280',
+                color: 'var(--gray-500)',
                 marginBottom: '4px'
               }}>
                 {t('buildings.energyFlow.solar')}
@@ -92,7 +92,7 @@ export default function EnergyFlowDiagram({
               <span style={{
                 fontSize: isMobile ? '20px' : '24px',
                 fontWeight: '800',
-                color: '#f59e0b'
+                color: 'var(--amber-500)'
               }}>
                 {isSolarProducing ? solarProduction.toFixed(3) : solarConsumption.toFixed(3)} kW
               </span>
@@ -100,7 +100,7 @@ export default function EnergyFlowDiagram({
                 {isSolarProducing && (
                   <span style={{
                     fontSize: isMobile ? '11px' : '12px',
-                    color: '#22c55e',
+                    color: 'var(--green-500)',
                     fontWeight: '600'
                   }}>
                     {t('buildings.energyFlow.production')}
@@ -109,7 +109,7 @@ export default function EnergyFlowDiagram({
                 {isSolarConsuming && (
                   <span style={{
                     fontSize: isMobile ? '11px' : '12px',
-                    color: '#ef4444',
+                    color: 'var(--red-500)',
                     fontWeight: '600'
                   }}>
                     {t('buildings.energyFlow.productiontogrid')}
@@ -137,7 +137,7 @@ export default function EnergyFlowDiagram({
                 <span style={{
                   fontSize: '11px',
                   fontWeight: '600',
-                  color: '#22c55e'
+                  color: 'var(--green-500)'
                 }}>
                   {solarToHouse.toFixed(2)} kW
                 </span>
@@ -152,7 +152,7 @@ export default function EnergyFlowDiagram({
                 <span style={{
                   fontSize: '11px',
                   fontWeight: '600',
-                  color: '#ef4444'
+                  color: 'var(--red-500)'
                 }}>
                   {solarConsumption.toFixed(2)} kW
                 </span>
@@ -182,8 +182,8 @@ export default function EnergyFlowDiagram({
           width: isMobile ? '100px' : '120px',
           height: isMobile ? '100px' : '120px',
           borderRadius: '50%',
-          backgroundColor: '#dbeafe',
-          border: '4px solid #3b82f6',
+          backgroundColor: 'var(--blue-100)',
+          border: '4px solid var(--blue-500)',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -204,7 +204,7 @@ export default function EnergyFlowDiagram({
           <span style={{
             fontSize: isMobile ? '12px' : '14px',
             fontWeight: '600',
-            color: '#6b7280',
+            color: 'var(--gray-500)',
             marginBottom: '4px'
           }}>
             {t('buildings.energyFlow.consumption')}
@@ -212,7 +212,7 @@ export default function EnergyFlowDiagram({
           <span style={{
             fontSize: isMobile ? '24px' : '28px',
             fontWeight: '800',
-            color: '#3b82f6'
+            color: 'var(--blue-500)'
           }}>
             {actualHouseConsumption.toFixed(3)} kW
           </span>
@@ -225,13 +225,13 @@ export default function EnergyFlowDiagram({
             {solarCoverage > 0 && (
               <div style={{
                 padding: '4px 12px',
-                backgroundColor: '#ecfdf5',
+                backgroundColor: 'var(--emerald-50)',
                 borderRadius: '12px',
-                border: '1px solid #22c55e'
+                border: '1px solid var(--green-500)'
               }}>
                 <span style={{
                   fontSize: isMobile ? '11px' : '12px',
-                  color: '#22c55e',
+                  color: 'var(--green-500)',
                   fontWeight: '700'
                 }}>
                   {t('buildings.energyFlow.solarCoverage')}: {solarCoverage.toFixed(1)}%
@@ -260,11 +260,11 @@ export default function EnergyFlowDiagram({
             <span style={{
               fontSize: '11px',
               fontWeight: '600',
-              color: '#22c55e'
+              color: 'var(--green-500)'
             }}>
               {Math.abs(gridPower).toFixed(2)} kW
             </span>
-            <span style={{ fontSize: '10px', color: '#22c55e' }}>
+            <span style={{ fontSize: '10px', color: 'var(--green-500)' }}>
               {t('buildings.energyFlow.feedIn')}
             </span>
           </>
@@ -278,11 +278,11 @@ export default function EnergyFlowDiagram({
             <span style={{
               fontSize: '11px',
               fontWeight: '600',
-              color: '#ef4444'
+              color: 'var(--red-500)'
             }}>
               {gridPower.toFixed(2)} kW
             </span>
-            <span style={{ fontSize: '10px', color: '#ef4444' }}>
+            <span style={{ fontSize: '10px', color: 'var(--red-500)' }}>
               {t('buildings.energyFlow.gridPower')}
             </span>
           </>
@@ -308,8 +308,8 @@ export default function EnergyFlowDiagram({
           width: isMobile ? '80px' : '100px',
           height: isMobile ? '80px' : '100px',
           borderRadius: '50%',
-          backgroundColor: isExporting ? '#ecfdf5' : '#fee2e2',
-          border: `4px solid ${isExporting ? '#22c55e' : '#ef4444'}`,
+          backgroundColor: isExporting ? 'var(--emerald-50)' : 'var(--red-100)',
+          border: `4px solid ${isExporting ? 'var(--green-500)' : 'var(--red-500)'}`,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -329,7 +329,7 @@ export default function EnergyFlowDiagram({
           <span style={{
             fontSize: isMobile ? '12px' : '14px',
             fontWeight: '600',
-            color: '#6b7280',
+            color: 'var(--gray-500)',
             marginBottom: '4px'
           }}>
             {t('buildings.energyFlow.grid')}
@@ -337,14 +337,14 @@ export default function EnergyFlowDiagram({
           <span style={{
             fontSize: isMobile ? '20px' : '24px',
             fontWeight: '800',
-            color: isExporting ? '#22c55e' : '#ef4444'
+            color: isExporting ? 'var(--green-500)' : 'var(--red-500)'
           }}>
             {Math.abs(gridPower).toFixed(3)} kW
           </span>
           <div style={{ minHeight: '20px', marginTop: '4px' }}>
             <span style={{
               fontSize: isMobile ? '11px' : '12px',
-              color: isExporting ? '#22c55e' : '#ef4444',
+              color: isExporting ? 'var(--green-500)' : 'var(--red-500)',
               fontWeight: '600'
             }}>
               {isExporting ? t('buildings.energyFlow.selling') : t('buildings.energyFlow.buying')}
@@ -372,7 +372,7 @@ export default function EnergyFlowDiagram({
             padding: '6px 12px',
             backgroundColor: 'rgba(34, 197, 94, 0.1)',
             borderRadius: '20px',
-            border: '2px dashed #22c55e'
+            border: '2px dashed var(--green-500)'
           }}>
             <Sun size={16} color="#f59e0b" />
             <ArrowRight size={20} color="#22c55e" strokeWidth={3} />
@@ -380,7 +380,7 @@ export default function EnergyFlowDiagram({
             <span style={{
               fontSize: '11px',
               fontWeight: '600',
-              color: '#22c55e',
+              color: 'var(--green-500)',
               marginLeft: '4px'
             }}>
               {solarToGrid.toFixed(2)} kW

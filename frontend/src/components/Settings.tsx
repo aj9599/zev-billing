@@ -53,10 +53,10 @@ export default function Settings() {
       {/* Header */}
       <div className="settings-header app-fade-in" style={{ marginBottom: '30px' }}>
         <h1 className="page-title">
-          <SettingsIcon size={36} style={{ color: '#0d6073' }} />
+          <SettingsIcon size={36} style={{ color: 'var(--brand)' }} />
           {t('settings.title')}
         </h1>
-        <p style={{ color: '#6b7280', fontSize: '16px', margin: 0 }}>
+        <p style={{ color: 'var(--gray-500)', fontSize: '16px', margin: 0 }}>
           {t('settings.subtitle')}
         </p>
       </div>
@@ -68,7 +68,7 @@ export default function Settings() {
           marginBottom: '24px',
           borderRadius: '12px',
           backgroundColor: messageType === 'success' ? 'rgba(16, 185, 129, 0.08)' : 'rgba(239, 68, 68, 0.08)',
-          color: messageType === 'success' ? '#059669' : '#dc2626',
+          color: messageType === 'success' ? 'var(--emerald-600)' : 'var(--red-600)',
           border: `1px solid ${messageType === 'success' ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.2)'}`,
           display: 'flex',
           alignItems: 'center',
@@ -91,7 +91,7 @@ export default function Settings() {
         <div className="settings-card" style={{
           backgroundColor: 'white',
           borderRadius: '14px',
-          border: '1px solid #e5e7eb',
+          border: '1px solid var(--gray-200)',
           boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
           overflow: 'hidden',
           animation: 'st-fadeSlideIn 0.4s ease-out both'
@@ -99,7 +99,7 @@ export default function Settings() {
           {/* Card Header */}
           <div style={{
             padding: '20px 24px',
-            borderBottom: '1px solid #f3f4f6',
+            borderBottom: '1px solid var(--gray-100)',
             display: 'flex',
             alignItems: 'center',
             gap: '12px'
@@ -108,7 +108,7 @@ export default function Settings() {
               width: '40px',
               height: '40px',
               borderRadius: '10px',
-              background: '#0d6073',
+              background: 'var(--brand)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -123,11 +123,11 @@ export default function Settings() {
                 fontWeight: '700',
                 margin: 0,
                 marginBottom: '2px',
-                color: '#1f2937'
+                color: 'var(--gray-800)'
               }}>
                 {t('settings.changePassword')}
               </h2>
-              <p style={{ fontSize: '13px', color: '#9ca3af', margin: 0 }}>
+              <p style={{ fontSize: '13px', color: 'var(--gray-400)', margin: 0 }}>
                 {t('settings.updateYourPassword')}
               </p>
             </div>
@@ -144,7 +144,7 @@ export default function Settings() {
                   gap: '6px',
                   marginBottom: '8px',
                   fontWeight: '600',
-                  color: '#374151',
+                  color: 'var(--gray-700)',
                   fontSize: '13px',
                   textTransform: 'uppercase',
                   letterSpacing: '0.5px'
@@ -160,7 +160,7 @@ export default function Settings() {
                   style={{
                     width: '100%',
                     padding: '10px 12px',
-                    border: '1px solid #e5e7eb',
+                    border: '1px solid var(--gray-200)',
                     borderRadius: '8px',
                     fontSize: '14px',
                     transition: 'border-color 0.2s',
@@ -169,11 +169,11 @@ export default function Settings() {
                   }}
                   placeholder={t('settings.enterCurrentPassword')}
                   onFocus={(e) => {
-                    e.currentTarget.style.borderColor = '#0d6073';
+                    e.currentTarget.style.borderColor = 'var(--brand)';
                     e.currentTarget.style.boxShadow = '0 0 0 3px rgba(13, 96, 115, 0.1)';
                   }}
                   onBlur={(e) => {
-                    e.currentTarget.style.borderColor = '#e5e7eb';
+                    e.currentTarget.style.borderColor = 'var(--gray-200)';
                     e.currentTarget.style.boxShadow = 'none';
                   }}
                 />
@@ -187,7 +187,7 @@ export default function Settings() {
                   gap: '6px',
                   marginBottom: '8px',
                   fontWeight: '600',
-                  color: '#374151',
+                  color: 'var(--gray-700)',
                   fontSize: '13px',
                   textTransform: 'uppercase',
                   letterSpacing: '0.5px'
@@ -203,7 +203,7 @@ export default function Settings() {
                   style={{
                     width: '100%',
                     padding: '10px 12px',
-                    border: '1px solid #e5e7eb',
+                    border: '1px solid var(--gray-200)',
                     borderRadius: '8px',
                     fontSize: '14px',
                     transition: 'border-color 0.2s',
@@ -212,17 +212,17 @@ export default function Settings() {
                   }}
                   placeholder={t('settings.enterNewPassword')}
                   onFocus={(e) => {
-                    e.currentTarget.style.borderColor = '#0d6073';
+                    e.currentTarget.style.borderColor = 'var(--brand)';
                     e.currentTarget.style.boxShadow = '0 0 0 3px rgba(13, 96, 115, 0.1)';
                   }}
                   onBlur={(e) => {
-                    e.currentTarget.style.borderColor = '#e5e7eb';
+                    e.currentTarget.style.borderColor = 'var(--gray-200)';
                     e.currentTarget.style.boxShadow = 'none';
                   }}
                 />
                 <p style={{
                   fontSize: '11px',
-                  color: '#9ca3af',
+                  color: 'var(--gray-400)',
                   marginTop: '6px',
                   display: 'flex',
                   alignItems: 'center',
@@ -242,7 +242,7 @@ export default function Settings() {
                   gap: '6px',
                   marginBottom: '8px',
                   fontWeight: '600',
-                  color: '#374151',
+                  color: 'var(--gray-700)',
                   fontSize: '13px',
                   textTransform: 'uppercase',
                   letterSpacing: '0.5px'
@@ -258,7 +258,7 @@ export default function Settings() {
                   style={{
                     width: '100%',
                     padding: '10px 12px',
-                    border: '1px solid #e5e7eb',
+                    border: '1px solid var(--gray-200)',
                     borderRadius: '8px',
                     fontSize: '14px',
                     transition: 'border-color 0.2s',
@@ -267,11 +267,11 @@ export default function Settings() {
                   }}
                   placeholder={t('settings.confirmNewPassword')}
                   onFocus={(e) => {
-                    e.currentTarget.style.borderColor = '#0d6073';
+                    e.currentTarget.style.borderColor = 'var(--brand)';
                     e.currentTarget.style.boxShadow = '0 0 0 3px rgba(13, 96, 115, 0.1)';
                   }}
                   onBlur={(e) => {
-                    e.currentTarget.style.borderColor = '#e5e7eb';
+                    e.currentTarget.style.borderColor = 'var(--gray-200)';
                     e.currentTarget.style.boxShadow = 'none';
                   }}
                 />
@@ -284,7 +284,7 @@ export default function Settings() {
                 style={{
                   width: '100%',
                   padding: '12px',
-                  background: '#0d6073',
+                  background: 'var(--brand)',
                   color: 'white',
                   border: 'none',
                   borderRadius: '10px',
@@ -309,7 +309,7 @@ export default function Settings() {
         <div className="settings-card" style={{
           backgroundColor: 'white',
           borderRadius: '14px',
-          border: '1px solid #e5e7eb',
+          border: '1px solid var(--gray-200)',
           boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
           overflow: 'hidden',
           animation: 'st-fadeSlideIn 0.4s ease-out 0.1s both'
@@ -317,7 +317,7 @@ export default function Settings() {
           {/* Card Header */}
           <div style={{
             padding: '20px 24px',
-            borderBottom: '1px solid #f3f4f6',
+            borderBottom: '1px solid var(--gray-100)',
             display: 'flex',
             alignItems: 'center',
             gap: '12px'
@@ -326,7 +326,7 @@ export default function Settings() {
               width: '40px',
               height: '40px',
               borderRadius: '10px',
-              background: '#0d6073',
+              background: 'var(--brand)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -341,11 +341,11 @@ export default function Settings() {
                 fontWeight: '700',
                 margin: 0,
                 marginBottom: '2px',
-                color: '#1f2937'
+                color: 'var(--gray-800)'
               }}>
                 {t('settings.securityTips')}
               </h2>
-              <p style={{ fontSize: '13px', color: '#9ca3af', margin: 0 }}>
+              <p style={{ fontSize: '13px', color: 'var(--gray-400)', margin: 0 }}>
                 {t('settings.keepAccountSecure')}
               </p>
             </div>
@@ -362,9 +362,9 @@ export default function Settings() {
                     className="st-tip-row"
                     style={{
                       padding: '14px 16px',
-                      backgroundColor: '#f9fafb',
+                      backgroundColor: 'var(--gray-50)',
                       borderRadius: '10px',
-                      border: '1px solid #f3f4f6',
+                      border: '1px solid var(--gray-100)',
                       display: 'flex',
                       alignItems: 'center',
                       gap: '14px',
@@ -389,12 +389,12 @@ export default function Settings() {
                         fontSize: '14px',
                         fontWeight: '700',
                         marginBottom: '2px',
-                        color: '#1f2937',
+                        color: 'var(--gray-800)',
                         margin: 0
                       }}>
                         {tip.title}
                       </h3>
-                      <p style={{ fontSize: '12px', color: '#6b7280', lineHeight: '1.5', margin: 0 }}>
+                      <p style={{ fontSize: '12px', color: 'var(--gray-500)', lineHeight: '1.5', margin: 0 }}>
                         {tip.desc}
                       </p>
                     </div>
@@ -421,7 +421,7 @@ export default function Settings() {
           box-shadow: 0 4px 12px rgba(13, 96, 115, 0.45) !important;
         }
         .st-tip-row:hover {
-          background-color: #f3f4f6 !important;
+          background-color: var(--gray-100) !important;
           transform: translateX(4px);
         }
 

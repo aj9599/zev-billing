@@ -58,21 +58,21 @@ export default function InstructionsModal({ onClose, isMobile }: InstructionsMod
 
         <div style={{
           lineHeight: '1.8',
-          color: '#374151',
+          color: 'var(--gray-700)',
           fontSize: isMobile ? '14px' : '16px'
         }}>
           <div style={{
-            backgroundColor: '#dbeafe',
+            backgroundColor: 'var(--blue-100)',
             padding: '16px',
             borderRadius: '8px',
             marginBottom: '16px',
-            border: '2px solid #3b82f6'
+            border: '2px solid var(--blue-500)'
           }}>
             <h3 style={{
               fontSize: isMobile ? '16px' : '18px',
               fontWeight: '600',
               marginBottom: '10px',
-              color: '#1f2937',
+              color: 'var(--gray-800)',
               display: 'flex',
               alignItems: 'center',
               gap: '8px'
@@ -96,7 +96,7 @@ export default function InstructionsModal({ onClose, isMobile }: InstructionsMod
               fontSize: isMobile ? '16px' : '18px',
               fontWeight: '600',
               marginBottom: '10px',
-              color: '#1f2937',
+              color: 'var(--gray-800)',
               display: 'flex',
               alignItems: 'center',
               gap: '8px'
@@ -110,17 +110,17 @@ export default function InstructionsModal({ onClose, isMobile }: InstructionsMod
           </div>
 
           <div style={{
-            backgroundColor: '#fef3c7',
+            backgroundColor: 'var(--amber-100)',
             padding: '16px',
             borderRadius: '8px',
             marginBottom: '16px',
-            border: '2px solid #f59e0b'
+            border: '2px solid var(--amber-500)'
           }}>
             <h3 style={{
               fontSize: isMobile ? '16px' : '18px',
               fontWeight: '600',
               marginBottom: '10px',
-              color: '#1f2937',
+              color: 'var(--gray-800)',
               display: 'flex',
               alignItems: 'center',
               gap: '8px'
@@ -134,17 +134,17 @@ export default function InstructionsModal({ onClose, isMobile }: InstructionsMod
           </div>
 
           <div style={{
-            backgroundColor: '#ecfdf5',
+            backgroundColor: 'var(--emerald-50)',
             padding: '16px',
             borderRadius: '8px',
             marginBottom: '16px',
-            border: '2px solid #22c55e'
+            border: '2px solid var(--green-500)'
           }}>
             <h3 style={{
               fontSize: isMobile ? '16px' : '18px',
               fontWeight: '600',
               marginBottom: '10px',
-              color: '#1f2937',
+              color: 'var(--gray-800)',
               display: 'flex',
               alignItems: 'center',
               gap: '8px'
@@ -162,7 +162,7 @@ export default function InstructionsModal({ onClose, isMobile }: InstructionsMod
             fontWeight: '600',
             marginTop: '20px',
             marginBottom: '10px',
-            color: '#1f2937'
+            color: 'var(--gray-800)'
           }}>
             {t('buildings.instructions.howToUse')}
           </h3>
@@ -179,17 +179,17 @@ export default function InstructionsModal({ onClose, isMobile }: InstructionsMod
           </ul>
 
           <div style={{
-            backgroundColor: '#fef3c7',
+            backgroundColor: 'var(--amber-100)',
             padding: '16px',
             borderRadius: '8px',
             marginTop: '16px',
-            border: '1px solid #f59e0b'
+            border: '1px solid var(--amber-500)'
           }}>
             <h3 style={{
               fontSize: isMobile ? '14px' : '16px',
               fontWeight: '600',
               marginBottom: '8px',
-              color: '#1f2937'
+              color: 'var(--gray-800)'
             }}>
               {t('buildings.instructions.tips')}
             </h3>

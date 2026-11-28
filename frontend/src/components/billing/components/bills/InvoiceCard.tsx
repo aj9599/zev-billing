@@ -51,11 +51,11 @@ export default function InvoiceCard({
     <article
       aria-label={`Invoice ${invoice.invoice_number}`}
       style={{
-        backgroundColor: isArchived ? '#f9fafb' : 'white',
+        backgroundColor: isArchived ? 'var(--gray-50)' : 'white',
         borderRadius: '12px',
         padding: '16px',
         marginBottom: '10px',
-        border: '1px solid #e5e7eb',
+        border: '1px solid var(--gray-200)',
         boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
         width: '100%',
         boxSizing: 'border-box'
@@ -65,7 +65,7 @@ export default function InvoiceCard({
         <div style={{
           fontSize: '12px',
           fontFamily: 'monospace',
-          color: '#9ca3af',
+          color: 'var(--gray-400)',
           marginBottom: '4px'
         }}>
           {invoice.invoice_number}
@@ -75,12 +75,12 @@ export default function InvoiceCard({
           fontSize: '16px',
           fontWeight: '600',
           marginBottom: '8px',
-          color: '#1f2937'
+          color: 'var(--gray-800)'
         }}>
           {userName}
           {isArchived && (
             <span style={{
-              color: '#9ca3af',
+              color: 'var(--gray-400)',
               fontSize: '11px',
               marginLeft: '6px'
             }}>
@@ -91,7 +91,7 @@ export default function InvoiceCard({
 
         <div style={{
           fontSize: '13px',
-          color: '#6b7280',
+          color: 'var(--gray-500)',
           marginBottom: '4px'
         }}>
           <time dateTime={invoice.period_start}>
@@ -106,7 +106,7 @@ export default function InvoiceCard({
         <div style={{
           fontSize: '18px',
           fontWeight: '700',
-          color: '#1f2937',
+          color: 'var(--gray-800)',
           marginBottom: '8px'
         }}>
           {invoice.currency} {invoice.total_amount.toFixed(2)}
@@ -138,7 +138,7 @@ export default function InvoiceCard({
           </span>
         </div>
 
-        <div style={{ fontSize: '12px', color: '#9ca3af' }}>
+        <div style={{ fontSize: '12px', color: 'var(--gray-400)' }}>
           {t('billing.generated')}: <time dateTime={invoice.generated_at}>
             {formatDate(invoice.generated_at)}
           </time>
@@ -153,9 +153,9 @@ export default function InvoiceCard({
           marginBottom: '8px',
           padding: '9px',
           borderRadius: '8px',
-          border: isPaid ? '1px solid rgba(16,185,129,0.3)' : '1px solid #e5e7eb',
+          border: isPaid ? '1px solid rgba(16,185,129,0.3)' : '1px solid var(--gray-200)',
           backgroundColor: isPaid ? 'rgba(16,185,129,0.1)' : 'white',
-          color: isPaid ? '#059669' : '#6b7280',
+          color: isPaid ? 'var(--emerald-600)' : 'var(--gray-500)',
           fontSize: '12px',
           fontWeight: 600,
           cursor: savingPayment ? 'not-allowed' : 'pointer',
@@ -173,7 +173,7 @@ export default function InvoiceCard({
         display: 'grid',
         gridTemplateColumns: '1fr 1fr 1fr',
         gap: '8px',
-        borderTop: '1px solid #f3f4f6',
+        borderTop: '1px solid var(--gray-100)',
         paddingTop: '12px'
       }}>
         <button
@@ -181,7 +181,7 @@ export default function InvoiceCard({
           title={t('billing.viewBtn')}
           style={{
             padding: '10px',
-            background: '#0d6073',
+            background: 'var(--brand)',
             color: 'white',
             border: 'none',
             borderRadius: '8px',
@@ -206,7 +206,7 @@ export default function InvoiceCard({
           style={{
             padding: '10px',
             backgroundColor: 'rgba(16,185,129,0.1)',
-            color: '#059669',
+            color: 'var(--emerald-600)',
             border: '1px solid rgba(16,185,129,0.2)',
             borderRadius: '8px',
             fontSize: '12px',
@@ -229,7 +229,7 @@ export default function InvoiceCard({
           style={{
             padding: '10px',
             backgroundColor: 'rgba(239,68,68,0.08)',
-            color: '#ef4444',
+            color: 'var(--red-500)',
             border: '1px solid rgba(239,68,68,0.15)',
             borderRadius: '8px',
             fontSize: '12px',

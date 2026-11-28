@@ -32,12 +32,12 @@ export default function EnergyStatsGrid({
           : (charging > 0 ? 'repeat(3, 1fr)' : 'repeat(2, 1fr)')),
       gap: isMobile ? '12px' : '16px',
       paddingTop: isMobile ? '16px' : '24px',
-      borderTop: '2px solid #f3f4f6'
+      borderTop: '2px solid var(--gray-100)'
     }}>
       <div style={{
         textAlign: 'center',
         padding: isMobile ? '12px' : '16px',
-        backgroundColor: '#f9fafb',
+        backgroundColor: 'var(--gray-50)',
         borderRadius: '12px'
       }}>
         <div style={{
@@ -50,7 +50,7 @@ export default function EnergyStatsGrid({
           <Zap size={16} color="#f59e0b" />
           <span style={{
             fontSize: isMobile ? '11px' : '13px',
-            color: '#6b7280',
+            color: 'var(--gray-500)',
             fontWeight: '600'
           }}>
             {t('buildings.metersCount')}
@@ -59,7 +59,7 @@ export default function EnergyStatsGrid({
         <span style={{
           fontSize: isMobile ? '20px' : '24px',
           fontWeight: '800',
-          color: '#1f2937'
+          color: 'var(--gray-800)'
         }}>
           {metersCount}
         </span>
@@ -68,7 +68,7 @@ export default function EnergyStatsGrid({
       <div style={{
         textAlign: 'center',
         padding: isMobile ? '12px' : '16px',
-        backgroundColor: '#f9fafb',
+        backgroundColor: 'var(--gray-50)',
         borderRadius: '12px'
       }}>
         <div style={{
@@ -81,7 +81,7 @@ export default function EnergyStatsGrid({
           <Activity size={16} color="#3b82f6" />
           <span style={{
             fontSize: isMobile ? '11px' : '13px',
-            color: '#6b7280',
+            color: 'var(--gray-500)',
             fontWeight: '600'
           }}>
             {t('buildings.chargersCount')}
@@ -90,7 +90,7 @@ export default function EnergyStatsGrid({
         <span style={{
           fontSize: isMobile ? '20px' : '24px',
           fontWeight: '800',
-          color: '#1f2937'
+          color: 'var(--gray-800)'
         }}>
           {chargersCount}
         </span>
@@ -100,7 +100,7 @@ export default function EnergyStatsGrid({
         <div style={{
           textAlign: 'center',
           padding: isMobile ? '12px' : '16px',
-          backgroundColor: '#dbeafe',
+          backgroundColor: 'var(--blue-100)',
           borderRadius: '12px'
         }}>
           <div style={{
@@ -113,7 +113,7 @@ export default function EnergyStatsGrid({
             <Home size={16} color="#1e40af" />
             <span style={{
               fontSize: isMobile ? '11px' : '13px',
-              color: '#1e40af',
+              color: 'var(--blue-800)',
               fontWeight: '600'
             }}>
               {t('buildings.apartmentsCount')}
@@ -122,7 +122,7 @@ export default function EnergyStatsGrid({
           <span style={{
             fontSize: isMobile ? '20px' : '24px',
             fontWeight: '800',
-            color: '#1e40af'
+            color: 'var(--blue-800)'
           }}>
             {getTotalApartments(building)}
           </span>
@@ -133,7 +133,7 @@ export default function EnergyStatsGrid({
         <div style={{
           textAlign: 'center',
           padding: isMobile ? '12px' : '16px',
-          backgroundColor: '#f0fdf4',
+          backgroundColor: 'var(--green-50)',
           borderRadius: '12px'
         }}>
           <div style={{
@@ -146,7 +146,7 @@ export default function EnergyStatsGrid({
             <Zap size={16} color="#22c55e" />
             <span style={{
               fontSize: isMobile ? '11px' : '13px',
-              color: '#22c55e',
+              color: 'var(--green-500)',
               fontWeight: '600'
             }}>
               {t('buildings.charging')}
@@ -155,7 +155,7 @@ export default function EnergyStatsGrid({
           <span style={{
             fontSize: isMobile ? '20px' : '24px',
             fontWeight: '800',
-            color: '#22c55e'
+            color: 'var(--green-500)'
           }}>
             {charging.toFixed(2)} kW
           </span>
@@ -163,7 +163,7 @@ export default function EnergyStatsGrid({
             <div style={{ marginTop: '8px' }}>
               <span style={{
                 fontSize: '11px',
-                color: '#6b7280',
+                color: 'var(--gray-500)',
                 display: 'block'
               }}>
                 {activeCharger.name}

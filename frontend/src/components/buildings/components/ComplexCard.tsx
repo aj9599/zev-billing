@@ -53,7 +53,7 @@ export default function ComplexCard({
           borderRadius: '12px',
           padding: isMobile ? '14px 16px' : '16px 24px',
           boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
-          borderLeft: '4px solid #0d6073',
+          borderLeft: '4px solid var(--brand)',
           position: 'relative',
           cursor: 'pointer',
           transition: 'all 0.2s ease',
@@ -90,7 +90,7 @@ export default function ComplexCard({
               fontSize: isMobile ? '15px' : '16px',
               fontWeight: '600',
               margin: 0,
-              color: '#0d6073',
+              color: 'var(--brand)',
               whiteSpace: 'nowrap',
               overflow: 'hidden',
               textOverflow: 'ellipsis'
@@ -99,7 +99,7 @@ export default function ComplexCard({
             </h3>
             <p style={{
               fontSize: '12px',
-              color: '#9ca3af',
+              color: 'var(--gray-400)',
               margin: '2px 0 0 0'
             }}>
               {buildingsInComplex.length} {t('buildings.buildingsInComplex')}
@@ -119,7 +119,7 @@ export default function ComplexCard({
               borderRadius: '8px',
               border: 'none',
               backgroundColor: 'rgba(59, 130, 246, 0.08)',
-              color: '#3b82f6',
+              color: 'var(--blue-500)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -147,7 +147,7 @@ export default function ComplexCard({
               borderRadius: '8px',
               border: 'none',
               backgroundColor: 'rgba(239, 68, 68, 0.08)',
-              color: '#ef4444',
+              color: 'var(--red-500)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',

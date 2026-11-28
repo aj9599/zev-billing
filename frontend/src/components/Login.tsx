@@ -158,12 +158,12 @@ export default function Login({ onLogin }: LoginProps) {
         .login-field input { width: 100%; font: inherit; font-size: 16px; padding: 12px 14px; border: 1.5px solid #d9e2e5; border-radius: 10px;
           background: #fff; color: #14232a; outline: none; min-height: 48px; -webkit-appearance: none; appearance: none; }
         .login-pw input { padding-right: 96px; }
-        .login-field input:focus { border-color: #0d6073; box-shadow: 0 0 0 4px rgba(13, 96, 115, 0.12); }
+        .login-field input:focus { border-color: var(--brand); box-shadow: 0 0 0 4px rgba(13, 96, 115, 0.12); }
         .login-pw button { position: absolute; right: 6px; top: 6px; height: 36px; min-height: 36px; border: 0; background: none; color: #5b6b72;
           font-size: 13px; font-weight: 600; padding: 0 10px; border-radius: 8px; cursor: pointer; }
         .login-btn { width: 100%; min-height: 50px; border: 0; border-radius: 10px; background: ${PETROL}; color: #fff; font-size: 16px; font-weight: 700;
           cursor: pointer; transition: background 0.15s; margin-top: 4px; }
-        .login-btn:hover:not(:disabled) { background: #0d6073; }
+        .login-btn:hover:not(:disabled) { background: var(--brand); }
         .login-btn:disabled { background: #6b8f97; cursor: not-allowed; }
         .login-btn:focus-visible, .login-pw button:focus-visible, .login-lang button:focus-visible { outline: 3px solid ${ICE}; outline-offset: 2px; }
         .login-err { margin: 0 0 16px; padding: 10px 12px; border-radius: 10px; background: #fdeceb; color: #9b1c1c; font-size: 14px; border: 1px solid #f6c9c6; }
@@ -171,7 +171,7 @@ export default function Login({ onLogin }: LoginProps) {
         .login-lang { position: absolute; top: 20px; right: 24px; display: flex; gap: 4px; }
         .login-lang button { border: 1px solid #d9e2e5; background: #fff; border-radius: 8px; font-size: 12px; font-weight: 600; padding: 6px 10px;
           min-height: 32px; color: #5b6b72; cursor: pointer; }
-        .login-lang button[aria-pressed="true"] { color: ${PETROL}; border-color: #0d6073; }
+        .login-lang button[aria-pressed="true"] { color: ${PETROL}; border-color: var(--brand); }
         @keyframes loginFlow { to { stroke-dashoffset: -24; } }
         .login-flow { stroke-dasharray: 6 6; animation: loginFlow 1.6s linear infinite; }
         @media (prefers-reduced-motion: reduce) { .login-flow { animation: none; } }

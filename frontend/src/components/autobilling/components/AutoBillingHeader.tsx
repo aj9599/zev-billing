@@ -26,10 +26,10 @@ export default function AutoBillingHeader({
     >
       <div style={{ flex: 1 }}>
         <h1 className="page-title">
-          <Calendar size={36} style={{ color: '#0d6073' }} />
+          <Calendar size={36} style={{ color: 'var(--brand)' }} />
           {t('autoBilling.title')}
         </h1>
-        <p style={{ color: '#6b7280', fontSize: '16px', margin: 0 }}>
+        <p style={{ color: 'var(--gray-500)', fontSize: '16px', margin: 0 }}>
           {t('autoBilling.subtitle')}
         </p>
       </div>
@@ -43,8 +43,8 @@ export default function AutoBillingHeader({
             gap: '8px',
             padding: '10px 18px',
             backgroundColor: 'white',
-            color: '#0d6073',
-            border: '1px solid #e5e7eb',
+            color: 'var(--brand)',
+            border: '1px solid var(--gray-200)',
             borderRadius: '10px',
             fontSize: '14px',
             fontWeight: '600',
@@ -63,7 +63,7 @@ export default function AutoBillingHeader({
             alignItems: 'center',
             gap: '8px',
             padding: '10px 18px',
-            background: '#0d6073',
+            background: 'var(--brand)',
             color: 'white',
             border: 'none',
             borderRadius: '10px',
@@ -81,7 +81,7 @@ export default function AutoBillingHeader({
 
       <style>{`
         .ab-btn-instructions:hover {
-          border-color: #0d6073;
+          border-color: var(--brand);
           background-color: #0d607308 !important;
         }
         .ab-btn-create:hover {

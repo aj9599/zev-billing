@@ -57,7 +57,7 @@ export const FactoryResetModal = ({
           <div style={{
             padding: '12px',
             borderRadius: '12px',
-            backgroundColor: '#dc2626',
+            backgroundColor: 'var(--red-600)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center'
@@ -68,7 +68,7 @@ export const FactoryResetModal = ({
             fontSize: '24px',
             fontWeight: '700',
             margin: 0,
-            color: '#1f2937'
+            color: 'var(--gray-800)'
           }}>
             {t('logs.factoryResetTitle')}
           </h2>
@@ -76,14 +76,14 @@ export const FactoryResetModal = ({
 
         <div style={{
           padding: '16px',
-          backgroundColor: '#fee2e2',
-          border: '2px solid #dc2626',
+          backgroundColor: 'var(--red-100)',
+          border: '2px solid var(--red-600)',
           borderRadius: '12px',
           marginBottom: '24px'
         }}>
           <p style={{
             fontSize: '14px',
-            color: '#991b1b',
+            color: 'var(--red-800)',
             marginBottom: '12px',
             fontWeight: '600'
           }}>
@@ -104,14 +104,14 @@ export const FactoryResetModal = ({
 
         <div style={{
           padding: '16px',
-          backgroundColor: '#dbeafe',
-          border: '2px solid #3b82f6',
+          backgroundColor: 'var(--blue-100)',
+          border: '2px solid var(--blue-500)',
           borderRadius: '12px',
           marginBottom: '24px'
         }}>
           <p style={{
             fontSize: '13px',
-            color: '#1e40af',
+            color: 'var(--blue-800)',
             marginBottom: 0,
             fontWeight: '500'
           }}>
@@ -132,8 +132,8 @@ export const FactoryResetModal = ({
             disabled={factoryResetting}
             style={{
               padding: '12px 24px',
-              backgroundColor: '#f3f4f6',
-              color: '#4b5563',
+              backgroundColor: 'var(--gray-100)',
+              color: 'var(--gray-600)',
               border: 'none',
               borderRadius: '10px',
               fontSize: '14px',
@@ -149,7 +149,7 @@ export const FactoryResetModal = ({
             disabled={factoryResetting || !factoryCaptchaValid}
             style={{
               padding: '12px 24px',
-              backgroundColor: (factoryResetting || !factoryCaptchaValid) ? '#9ca3af' : '#dc2626',
+              backgroundColor: (factoryResetting || !factoryCaptchaValid) ? 'var(--gray-400)' : 'var(--red-600)',
               color: 'white',
               border: 'none',
               borderRadius: '10px',

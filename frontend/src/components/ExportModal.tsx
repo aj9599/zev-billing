@@ -117,7 +117,7 @@ export default function ExportModal({ type, items, buildings, onClose, onExport 
       backdropFilter: 'blur(4px)'
     }}>
       <div className="modal-content" style={{
-        backgroundColor: '#f9fafb',
+        backgroundColor: 'var(--gray-50)',
         borderRadius: '16px',
         padding: 0,
         maxWidth: '640px',
@@ -140,16 +140,16 @@ export default function ExportModal({ type, items, buildings, onClose, onExport 
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <div style={{
               width: '36px', height: '36px', borderRadius: '10px',
-              background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+              background: 'linear-gradient(135deg, var(--emerald-500) 0%, var(--emerald-600) 100%)',
               display: 'flex', alignItems: 'center', justifyContent: 'center'
             }}>
               <Download size={18} color="white" />
             </div>
             <div>
-              <h2 style={{ fontSize: '20px', fontWeight: '700', color: '#1f2937', margin: 0 }}>
+              <h2 style={{ fontSize: '20px', fontWeight: '700', color: 'var(--gray-800)', margin: 0 }}>
                 {t('export.title')}
               </h2>
-              <p style={{ fontSize: '13px', color: '#6b7280', margin: 0 }}>
+              <p style={{ fontSize: '13px', color: 'var(--gray-500)', margin: 0 }}>
                 {t('export.subtitle').replace('{type}', typeLabel)}
               </p>
             </div>
@@ -158,12 +158,12 @@ export default function ExportModal({ type, items, buildings, onClose, onExport 
             onClick={onClose}
             style={{
               width: '32px', height: '32px', borderRadius: '8px', border: 'none',
-              backgroundColor: '#f3f4f6', cursor: 'pointer',
+              backgroundColor: 'var(--gray-100)', cursor: 'pointer',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               transition: 'background-color 0.2s'
             }}
-            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#e5e7eb'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#f3f4f6'; }}
+            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--gray-200)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'var(--gray-100)'; }}
           >
             <X size={18} color="#6b7280" />
           </button>
@@ -174,11 +174,11 @@ export default function ExportModal({ type, items, buildings, onClose, onExport 
           {/* Building Filter */}
           <div style={{
             marginBottom: '16px', padding: '16px',
-            backgroundColor: 'white', borderRadius: '10px', border: '1px solid #e5e7eb'
+            backgroundColor: 'white', borderRadius: '10px', border: '1px solid var(--gray-200)'
           }}>
             <label style={{
               display: 'flex', alignItems: 'center', gap: '8px',
-              marginBottom: '10px', fontWeight: '600', fontSize: '13px', color: '#374151'
+              marginBottom: '10px', fontWeight: '600', fontSize: '13px', color: 'var(--gray-700)'
             }}>
               <Filter size={14} color="#0d6073" />
               {t('users.building')}
@@ -206,14 +206,14 @@ export default function ExportModal({ type, items, buildings, onClose, onExport 
           {/* Multi-Select Item List */}
           <div style={{
             marginBottom: '16px', padding: '16px',
-            backgroundColor: 'white', borderRadius: '10px', border: '1px solid #e5e7eb'
+            backgroundColor: 'white', borderRadius: '10px', border: '1px solid var(--gray-200)'
           }}>
             <div style={{
               display: 'flex', justifyContent: 'space-between', alignItems: 'center',
               marginBottom: '12px'
             }}>
               <label style={{
-                fontWeight: '600', fontSize: '13px', color: '#374151'
+                fontWeight: '600', fontSize: '13px', color: 'var(--gray-700)'
               }}>
                 {typeLabel}
               </label>
@@ -241,12 +241,12 @@ export default function ExportModal({ type, items, buildings, onClose, onExport 
 
             <div style={{
               maxHeight: '240px', overflowY: 'auto', borderRadius: '8px',
-              border: '1px solid #e5e7eb', backgroundColor: '#fafafa'
+              border: '1px solid var(--gray-200)', backgroundColor: '#fafafa'
             }}>
               {selectedItemIds.size === 0 && (
                 <div style={{
-                  padding: '10px 14px', fontSize: '13px', color: '#10b981', fontWeight: '500',
-                  backgroundColor: '#f0fdf4', borderBottom: '1px solid #e5e7eb',
+                  padding: '10px 14px', fontSize: '13px', color: 'var(--emerald-500)', fontWeight: '500',
+                  backgroundColor: 'var(--green-50)', borderBottom: '1px solid var(--gray-200)',
                   display: 'flex', alignItems: 'center', gap: '6px'
                 }}>
                   <Check size={14} />
@@ -265,21 +265,21 @@ export default function ExportModal({ type, items, buildings, onClose, onExport 
                       onClick={() => selectBuilding(parseInt(buildingId))}
                       style={{
                         padding: '8px 14px',
-                        backgroundColor: '#f3f4f6',
-                        borderBottom: '1px solid #e5e7eb',
+                        backgroundColor: 'var(--gray-100)',
+                        borderBottom: '1px solid var(--gray-200)',
                         display: 'flex',
                         alignItems: 'center',
                         gap: '10px',
                         cursor: 'pointer',
                         transition: 'background-color 0.15s'
                       }}
-                      onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#e5e7eb'; }}
-                      onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#f3f4f6'; }}
+                      onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--gray-200)'; }}
+                      onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'var(--gray-100)'; }}
                     >
                       <div style={{
                         width: '18px', height: '18px', borderRadius: '4px',
-                        border: `2px solid ${allSelected ? '#0d6073' : someSelected ? '#0d607380' : '#d1d5db'}`,
-                        backgroundColor: allSelected ? '#0d6073' : someSelected ? '#0d607340' : 'transparent',
+                        border: `2px solid ${allSelected ? 'var(--brand)' : someSelected ? '#0d607380' : 'var(--gray-300)'}`,
+                        backgroundColor: allSelected ? 'var(--brand)' : someSelected ? '#0d607340' : 'transparent',
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                         transition: 'all 0.2s', flexShrink: 0
                       }}>
@@ -289,10 +289,10 @@ export default function ExportModal({ type, items, buildings, onClose, onExport 
                           </svg>
                         )}
                       </div>
-                      <span style={{ fontSize: '12px', fontWeight: '700', color: '#374151', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                      <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--gray-700)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                         {building?.name || t('common.unknownBuilding')}
                       </span>
-                      <span style={{ fontSize: '11px', color: '#9ca3af', fontWeight: '500' }}>
+                      <span style={{ fontSize: '11px', color: 'var(--gray-400)', fontWeight: '500' }}>
                         ({buildingItems.length})
                       </span>
                     </div>
@@ -306,7 +306,7 @@ export default function ExportModal({ type, items, buildings, onClose, onExport 
                           onClick={() => toggleItem(item.id)}
                           style={{
                             padding: '8px 14px 8px 28px',
-                            borderBottom: '1px solid #f3f4f6',
+                            borderBottom: '1px solid var(--gray-100)',
                             display: 'flex',
                             alignItems: 'center',
                             gap: '10px',
@@ -314,13 +314,13 @@ export default function ExportModal({ type, items, buildings, onClose, onExport 
                             transition: 'background-color 0.15s',
                             backgroundColor: isSelected ? '#f0f0ff' : 'transparent'
                           }}
-                          onMouseEnter={(e) => { if (!isSelected) e.currentTarget.style.backgroundColor = '#f9fafb'; }}
+                          onMouseEnter={(e) => { if (!isSelected) e.currentTarget.style.backgroundColor = 'var(--gray-50)'; }}
                           onMouseLeave={(e) => { if (!isSelected) e.currentTarget.style.backgroundColor = 'transparent'; else e.currentTarget.style.backgroundColor = '#f0f0ff'; }}
                         >
                           <div style={{
                             width: '18px', height: '18px', borderRadius: '5px',
-                            border: `2px solid ${isSelected ? '#0d6073' : '#d1d5db'}`,
-                            backgroundColor: isSelected ? '#0d6073' : 'transparent',
+                            border: `2px solid ${isSelected ? 'var(--brand)' : 'var(--gray-300)'}`,
+                            backgroundColor: isSelected ? 'var(--brand)' : 'transparent',
                             display: 'flex', alignItems: 'center', justifyContent: 'center',
                             transition: 'all 0.2s', flexShrink: 0
                           }}>
@@ -330,7 +330,7 @@ export default function ExportModal({ type, items, buildings, onClose, onExport 
                               </svg>
                             )}
                           </div>
-                          <span style={{ fontSize: '13px', color: '#374151' }}>{item.name}</span>
+                          <span style={{ fontSize: '13px', color: 'var(--gray-700)' }}>{item.name}</span>
                         </div>
                       );
                     })}
@@ -339,7 +339,7 @@ export default function ExportModal({ type, items, buildings, onClose, onExport 
               })}
 
               {filteredItems.length === 0 && (
-                <div style={{ padding: '20px', textAlign: 'center', color: '#9ca3af', fontSize: '13px' }}>
+                <div style={{ padding: '20px', textAlign: 'center', color: 'var(--gray-400)', fontSize: '13px' }}>
                   {t('export.noItems') || 'No items found'}
                 </div>
               )}
@@ -347,9 +347,9 @@ export default function ExportModal({ type, items, buildings, onClose, onExport 
 
             {/* Selection summary */}
             <div style={{
-              fontSize: '12px', color: '#10b981', marginTop: '10px',
-              padding: '8px 12px', backgroundColor: '#f0fdf4', borderRadius: '8px',
-              border: '1px solid #bbf7d0', display: 'flex', alignItems: 'center', gap: '6px'
+              fontSize: '12px', color: 'var(--emerald-500)', marginTop: '10px',
+              padding: '8px 12px', backgroundColor: 'var(--green-50)', borderRadius: '8px',
+              border: '1px solid var(--green-200)', display: 'flex', alignItems: 'center', gap: '6px'
             }}>
               <Download size={14} />
               {getExportSummary()}
@@ -359,18 +359,18 @@ export default function ExportModal({ type, items, buildings, onClose, onExport 
           {/* Date Range */}
           <div style={{
             padding: '16px',
-            backgroundColor: 'white', borderRadius: '10px', border: '1px solid #e5e7eb'
+            backgroundColor: 'white', borderRadius: '10px', border: '1px solid var(--gray-200)'
           }}>
             <label style={{
               display: 'flex', alignItems: 'center', gap: '6px',
-              marginBottom: '12px', fontWeight: '600', fontSize: '13px', color: '#374151'
+              marginBottom: '12px', fontWeight: '600', fontSize: '13px', color: 'var(--gray-700)'
             }}>
               <Calendar size={14} color="#f59e0b" />
               {t('export.dateRange') || 'Date Range'}
             </label>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
               <div>
-                <label style={{ display: 'block', marginBottom: '4px', fontSize: '12px', color: '#6b7280', fontWeight: '500' }}>
+                <label style={{ display: 'block', marginBottom: '4px', fontSize: '12px', color: 'var(--gray-500)', fontWeight: '500' }}>
                   {t('export.startDate')} *
                 </label>
                 <input
@@ -384,7 +384,7 @@ export default function ExportModal({ type, items, buildings, onClose, onExport 
                 />
               </div>
               <div>
-                <label style={{ display: 'block', marginBottom: '4px', fontSize: '12px', color: '#6b7280', fontWeight: '500' }}>
+                <label style={{ display: 'block', marginBottom: '4px', fontSize: '12px', color: 'var(--gray-500)', fontWeight: '500' }}>
                   {t('export.endDate')} *
                 </label>
                 <input
@@ -413,7 +413,7 @@ export default function ExportModal({ type, items, buildings, onClose, onExport 
             disabled={isExporting}
             style={{
               flex: 1, padding: '12px 24px',
-              background: isExporting ? '#9ca3af' : 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+              background: isExporting ? 'var(--gray-400)' : 'linear-gradient(135deg, var(--emerald-500) 0%, var(--emerald-600) 100%)',
               color: 'white', border: 'none', borderRadius: '10px',
               fontSize: '14px', fontWeight: '600',
               cursor: isExporting ? 'not-allowed' : 'pointer',
@@ -442,12 +442,12 @@ export default function ExportModal({ type, items, buildings, onClose, onExport 
             onClick={onClose}
             style={{
               padding: '12px 24px', backgroundColor: 'white',
-              color: '#6b7280', border: '1px solid #e5e7eb', borderRadius: '10px',
+              color: 'var(--gray-500)', border: '1px solid var(--gray-200)', borderRadius: '10px',
               fontSize: '14px', fontWeight: '600', cursor: 'pointer',
               transition: 'all 0.2s'
             }}
-            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#f9fafb'; e.currentTarget.style.borderColor = '#d1d5db'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'white'; e.currentTarget.style.borderColor = '#e5e7eb'; }}
+            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--gray-50)'; e.currentTarget.style.borderColor = 'var(--gray-300)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'white'; e.currentTarget.style.borderColor = 'var(--gray-200)'; }}
           >
             {t('common.cancel')}
           </button>
@@ -462,10 +462,10 @@ export default function ExportModal({ type, items, buildings, onClose, onExport 
 const inputStyle: React.CSSProperties = {
   width: '100%',
   padding: '10px 12px',
-  border: '1px solid #e5e7eb',
+  border: '1px solid var(--gray-200)',
   borderRadius: '8px',
   fontSize: '14px',
-  color: '#1f2937',
+  color: 'var(--gray-800)',
   backgroundColor: 'white',
   transition: 'border-color 0.2s, box-shadow 0.2s',
   outline: 'none'
@@ -480,7 +480,7 @@ const quickBtnStyle: React.CSSProperties = {
   padding: '4px 10px',
   border: 'none',
   backgroundColor: 'transparent',
-  color: '#0d6073',
+  color: 'var(--brand)',
   fontSize: '12px',
   fontWeight: '600',
   cursor: 'pointer',
@@ -489,11 +489,11 @@ const quickBtnStyle: React.CSSProperties = {
 };
 
 const focusHandler = (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement>) => {
-  e.currentTarget.style.borderColor = '#0d6073';
+  e.currentTarget.style.borderColor = 'var(--brand)';
   e.currentTarget.style.boxShadow = '0 0 0 3px rgba(13, 96, 115,0.1)';
 };
 
 const blurHandler = (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement>) => {
-  e.currentTarget.style.borderColor = '#e5e7eb';
+  e.currentTarget.style.borderColor = 'var(--gray-200)';
   e.currentTarget.style.boxShadow = 'none';
 };

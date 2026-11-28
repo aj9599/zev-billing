@@ -36,10 +36,10 @@ export default function BuildingSelector({
         onClick={() => onSelect(null)}
         style={{
           padding: '8px 18px',
-          background: isSelected(null) ? '#0d6073' : 'white',
-          color: isSelected(null) ? 'white' : '#374151',
+          background: isSelected(null) ? 'var(--brand)' : 'white',
+          color: isSelected(null) ? 'white' : 'var(--gray-700)',
           borderRadius: '20px',
-          border: isSelected(null) ? 'none' : '1px solid #e5e7eb',
+          border: isSelected(null) ? 'none' : '1px solid var(--gray-200)',
           cursor: 'pointer',
           transition: 'all 0.2s',
           fontSize: '13px',
@@ -53,8 +53,8 @@ export default function BuildingSelector({
         <Layers size={14} />
         {t('billing.allBuildings')}
         <span style={{
-          backgroundColor: isSelected(null) ? 'rgba(255,255,255,0.25)' : '#f3f4f6',
-          color: isSelected(null) ? 'white' : '#6b7280',
+          backgroundColor: isSelected(null) ? 'rgba(255,255,255,0.25)' : 'var(--gray-100)',
+          color: isSelected(null) ? 'white' : 'var(--gray-500)',
           padding: '1px 8px',
           borderRadius: '10px',
           fontSize: '11px',
@@ -71,10 +71,10 @@ export default function BuildingSelector({
           onClick={() => onSelect(building.id)}
           style={{
             padding: '8px 18px',
-            background: isSelected(building.id) ? '#0d6073' : 'white',
-            color: isSelected(building.id) ? 'white' : '#374151',
+            background: isSelected(building.id) ? 'var(--brand)' : 'white',
+            color: isSelected(building.id) ? 'white' : 'var(--gray-700)',
             borderRadius: '20px',
-            border: isSelected(building.id) ? 'none' : '1px solid #e5e7eb',
+            border: isSelected(building.id) ? 'none' : '1px solid var(--gray-200)',
             cursor: 'pointer',
             transition: 'all 0.2s',
             fontSize: '13px',

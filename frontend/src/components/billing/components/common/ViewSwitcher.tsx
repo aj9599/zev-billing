@@ -18,7 +18,7 @@ export default function ViewSwitcher({ currentView, onViewChange }: ViewSwitcher
   return (
     <div style={{
       display: 'flex',
-      backgroundColor: '#f3f4f6',
+      backgroundColor: 'var(--gray-100)',
       borderRadius: '10px',
       padding: '3px'
     }}>
@@ -28,8 +28,8 @@ export default function ViewSwitcher({ currentView, onViewChange }: ViewSwitcher
           onClick={() => onViewChange(id)}
           style={{
             padding: '8px 16px',
-            background: currentView === id ? '#0d6073' : 'transparent',
-            color: currentView === id ? 'white' : '#6b7280',
+            background: currentView === id ? 'var(--brand)' : 'transparent',
+            color: currentView === id ? 'white' : 'var(--gray-500)',
             border: 'none',
             borderRadius: '8px',
             cursor: 'pointer',

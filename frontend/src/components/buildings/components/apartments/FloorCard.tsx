@@ -125,10 +125,10 @@ export default function FloorCard({
       }}
       style={{
         padding: isMobile ? '16px' : '20px',
-        backgroundColor: isDragged ? '#e5e7eb' : (isApartmentDrop ? styles.activeBg : styles.bg),
+        backgroundColor: isDragged ? 'var(--gray-200)' : (isApartmentDrop ? styles.activeBg : styles.bg),
         borderRadius: floorType === 'attic' ? '16px 16px 8px 8px' : floorType === 'underground' ? '8px 8px 16px 16px' : '16px',
         border: `2px solid ${
-          isDragged ? '#0d6073' : (
+          isDragged ? 'var(--brand)' : (
             isApartmentDrop ? styles.iconColor : styles.border
           )
         }`,
@@ -183,7 +183,7 @@ export default function FloorCard({
               style={{
                 padding: '8px',
                 border: 'none',
-                background: '#22c55e',
+                background: 'var(--green-500)',
                 borderRadius: '6px',
                 cursor: 'pointer',
                 display: 'flex',
@@ -197,7 +197,7 @@ export default function FloorCard({
               style={{
                 padding: '8px',
                 border: 'none',
-                background: '#ef4444',
+                background: 'var(--red-500)',
                 borderRadius: '6px',
                 cursor: 'pointer',
                 display: 'flex',
@@ -223,7 +223,7 @@ export default function FloorCard({
               <span style={{
                 fontSize: isMobile ? '14px' : '16px',
                 fontWeight: '700',
-                color: '#1f2937',
+                color: 'var(--gray-800)',
                 wordBreak: 'break-word'
               }}>
                 {floor.floor_name}
@@ -268,7 +268,7 @@ export default function FloorCard({
                   style={{
                     padding: '8px 12px',
                     border: 'none',
-                    background: '#f59e0b',
+                    background: 'var(--amber-500)',
                     color: 'white',
                     borderRadius: '6px',
                     cursor: 'pointer',
@@ -336,7 +336,7 @@ export default function FloorCard({
             width: '100%',
             padding: isMobile ? '16px' : '20px',
             textAlign: 'center',
-            color: '#94a3b8',
+            color: 'var(--slate-400)',
             fontSize: '13px',
             fontStyle: 'italic',
             backgroundColor: styles.bg,

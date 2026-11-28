@@ -43,7 +43,7 @@ export default function CustomItemCard({
       className="ci-card"
       style={{
         padding: '14px 16px',
-        border: '1px solid #e5e7eb',
+        border: '1px solid var(--gray-200)',
         borderRadius: '10px',
         backgroundColor: item.is_active ? 'white' : '#fafafa',
         display: 'flex',
@@ -67,7 +67,7 @@ export default function CustomItemCard({
             fontSize: '14px',
             fontWeight: '700',
             margin: 0,
-            color: '#1f2937'
+            color: 'var(--gray-800)'
           }}>
             {item.description}
           </h5>
@@ -75,8 +75,8 @@ export default function CustomItemCard({
             <span style={{
               fontSize: '10px',
               padding: '2px 8px',
-              backgroundColor: '#fef3c7',
-              color: '#92400e',
+              backgroundColor: 'var(--amber-100)',
+              color: 'var(--amber-800)',
               borderRadius: '10px',
               fontWeight: '600'
             }}>
@@ -88,7 +88,7 @@ export default function CustomItemCard({
           display: 'flex',
           gap: '12px',
           fontSize: '12px',
-          color: '#6b7280',
+          color: 'var(--gray-500)',
           flexWrap: 'wrap',
           alignItems: 'center'
         }}>
@@ -106,10 +106,10 @@ export default function CustomItemCard({
             }} />
             {getCategoryLabel(item.category)}
           </span>
-          <span style={{ color: '#d1d5db' }}>|</span>
+          <span style={{ color: 'var(--gray-300)' }}>|</span>
           <span>{getFrequencyLabel(item.frequency)}</span>
-          <span style={{ color: '#d1d5db' }}>|</span>
-          <span style={{ fontWeight: '700', color: '#1f2937', fontSize: '13px' }}>
+          <span style={{ color: 'var(--gray-300)' }}>|</span>
+          <span style={{ fontWeight: '700', color: 'var(--gray-800)', fontSize: '13px' }}>
             CHF {item.amount.toFixed(2)}
           </span>
         </div>
@@ -130,7 +130,7 @@ export default function CustomItemCard({
             justifyContent: 'center',
             transition: 'all 0.2s',
             backgroundColor: 'rgba(13, 96, 115, 0.1)',
-            color: '#0d6073'
+            color: 'var(--brand)'
           }}
         >
           <Edit2 size={14} />
@@ -150,7 +150,7 @@ export default function CustomItemCard({
             justifyContent: 'center',
             transition: 'all 0.2s',
             backgroundColor: 'rgba(239, 68, 68, 0.1)',
-            color: '#ef4444'
+            color: 'var(--red-500)'
           }}
         >
           <Trash2 size={14} />

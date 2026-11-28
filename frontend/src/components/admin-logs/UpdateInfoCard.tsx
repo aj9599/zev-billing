@@ -16,10 +16,10 @@ export const UpdateInfoCard = ({ updateInfo, showUpdateCard, onClose }: UpdateIn
   return (
     <div style={{ 
       marginBottom: '30px',
-      backgroundColor: updateInfo.updates_available ? '#fef3c7' : '#d1fae5',
+      backgroundColor: updateInfo.updates_available ? 'var(--amber-100)' : 'var(--emerald-100)',
       padding: '20px',
       borderRadius: '12px',
-      border: `2px solid ${updateInfo.updates_available ? '#fbbf24' : '#10b981'}`,
+      border: `2px solid ${updateInfo.updates_available ? 'var(--amber-400)' : 'var(--emerald-500)'}`,
       animation: 'fadeIn 0.3s ease-in',
       position: 'relative'
     }}>
@@ -33,7 +33,7 @@ export const UpdateInfoCard = ({ updateInfo, showUpdateCard, onClose }: UpdateIn
             background: 'none',
             border: 'none',
             fontSize: '20px',
-            color: '#9ca3af',
+            color: 'var(--gray-400)',
             cursor: 'pointer',
             padding: '4px 8px',
             lineHeight: '1',
@@ -42,11 +42,11 @@ export const UpdateInfoCard = ({ updateInfo, showUpdateCard, onClose }: UpdateIn
           }}
           onMouseEnter={(e) => {
             e.currentTarget.style.backgroundColor = 'rgba(0,0,0,0.05)';
-            e.currentTarget.style.color = '#4b5563';
+            e.currentTarget.style.color = 'var(--gray-600)';
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.backgroundColor = 'transparent';
-            e.currentTarget.style.color = '#9ca3af';
+            e.currentTarget.style.color = 'var(--gray-400)';
           }}
           title="Dismiss notification"
         >
@@ -56,11 +56,11 @@ export const UpdateInfoCard = ({ updateInfo, showUpdateCard, onClose }: UpdateIn
       
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
         <Info size={24} color={updateInfo.updates_available ? '#f59e0b' : '#10b981'} />
-        <div style={{ fontSize: '18px', fontWeight: '700', color: '#1f2937' }}>
+        <div style={{ fontSize: '18px', fontWeight: '700', color: 'var(--gray-800)' }}>
           {updateInfo.updates_available ? t('logs.updatesAvailable') : t('logs.systemUpToDate')}
         </div>
       </div>
-      <div style={{ fontSize: '14px', color: '#4b5563' }}>
+      <div style={{ fontSize: '14px', color: 'var(--gray-600)' }}>
         <div style={{ marginBottom: '8px' }}>
           <strong>{t('logs.currentVersion')}:</strong> {updateInfo.current_commit}
         </div>

@@ -87,14 +87,14 @@ export default function TenantPortal() {
   // --- Login screen ---
   if (!token || !me) {
     return (
-      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f3f4f6', padding: 16 }}>
+      <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--gray-100)', padding: 16 }}>
         <div style={{ background: 'white', borderRadius: 18, padding: 32, width: '100%', maxWidth: 400, boxShadow: '0 10px 40px rgba(0,0,0,0.12)' }}>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: 20 }}>
-            <div style={{ width: 52, height: 52, borderRadius: 14, background: 'linear-gradient(135deg, #0d6073, #0a4c5a)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
+            <div style={{ width: 52, height: 52, borderRadius: 14, background: 'linear-gradient(135deg, var(--brand), var(--brand-strong))', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
               <KeyRound size={26} color="white" />
             </div>
-            <h1 style={{ fontSize: 20, fontWeight: 800, margin: 0, color: '#1f2937' }}>{t('portal.title')}</h1>
-            <p style={{ fontSize: 13, color: '#6b7280', margin: '4px 0 0' }}>{t('portal.loginHint')}</p>
+            <h1 style={{ fontSize: 20, fontWeight: 800, margin: 0, color: 'var(--gray-800)' }}>{t('portal.title')}</h1>
+            <p style={{ fontSize: 13, color: 'var(--gray-500)', margin: '4px 0 0' }}>{t('portal.loginHint')}</p>
           </div>
           <form onSubmit={(e) => { e.preventDefault(); if (code.trim()) doLogin(code.trim()); }}>
             <input
@@ -102,17 +102,17 @@ export default function TenantPortal() {
               onChange={(e) => setCode(e.target.value)}
               placeholder={t('portal.codePlaceholder')}
               autoFocus
-              style={{ width: '100%', padding: '11px 13px', border: '1px solid #e5e7eb', borderRadius: 10, fontSize: 14, outline: 'none', boxSizing: 'border-box', fontFamily: 'monospace' }}
+              style={{ width: '100%', padding: '11px 13px', border: '1px solid var(--gray-200)', borderRadius: 10, fontSize: 14, outline: 'none', boxSizing: 'border-box', fontFamily: 'monospace' }}
             />
             {error && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginTop: 12, color: '#b91c1c', fontSize: 13 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginTop: 12, color: 'var(--red-700)', fontSize: 13 }}>
                 <AlertTriangle size={15} /> {error}
               </div>
             )}
             <button
               type="submit"
               disabled={busy || !code.trim()}
-              style={{ width: '100%', marginTop: 16, padding: '11px', borderRadius: 10, border: 'none', background: busy ? '#9ca3af' : 'linear-gradient(135deg, #0d6073, #0a4c5a)', color: 'white', fontSize: 14, fontWeight: 600, cursor: busy ? 'not-allowed' : 'pointer' }}
+              style={{ width: '100%', marginTop: 16, padding: '11px', borderRadius: 10, border: 'none', background: busy ? 'var(--gray-400)' : 'linear-gradient(135deg, var(--brand), var(--brand-strong))', color: 'white', fontSize: 14, fontWeight: 600, cursor: busy ? 'not-allowed' : 'pointer' }}
             >
               {busy ? t('portal.signingIn') : t('portal.signIn')}
             </button>
@@ -130,16 +130,16 @@ export default function TenantPortal() {
   ];
 
   return (
-    <div style={{ minHeight: '100vh', background: '#f3f4f6' }}>
+    <div style={{ minHeight: '100vh', background: 'var(--gray-100)' }}>
       {/* Header */}
-      <div style={{ background: 'white', borderBottom: '1px solid #e5e7eb', padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <div style={{ background: 'white', borderBottom: '1px solid var(--gray-200)', padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
-          <h1 style={{ fontSize: 18, fontWeight: 800, margin: 0, color: '#1f2937' }}>{me.name}</h1>
-          <p style={{ fontSize: 12.5, color: '#6b7280', margin: '2px 0 0', display: 'flex', alignItems: 'center', gap: 6 }}>
+          <h1 style={{ fontSize: 18, fontWeight: 800, margin: 0, color: 'var(--gray-800)' }}>{me.name}</h1>
+          <p style={{ fontSize: 12.5, color: 'var(--gray-500)', margin: '2px 0 0', display: 'flex', alignItems: 'center', gap: 6 }}>
             <Building2 size={13} /> {[me.building, me.apartment].filter(Boolean).join(' · ') || t('portal.title')}
           </p>
         </div>
-        <button onClick={logout} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 9, border: '1px solid #e5e7eb', background: 'white', color: '#6b7280', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+        <button onClick={logout} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 9, border: '1px solid var(--gray-200)', background: 'white', color: 'var(--gray-500)', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
           <LogOut size={15} /> {t('portal.logout')}
         </button>
       </div>
@@ -152,7 +152,7 @@ export default function TenantPortal() {
             onClick={() => setTab(key)}
             style={{
               display: 'flex', alignItems: 'center', gap: 7, padding: '9px 15px', borderRadius: '10px 10px 0 0', border: 'none',
-              background: tab === key ? 'white' : 'transparent', color: tab === key ? '#4338ca' : '#6b7280',
+              background: tab === key ? 'white' : 'transparent', color: tab === key ? 'var(--indigo-700)' : 'var(--gray-500)',
               fontSize: 13.5, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap',
               boxShadow: tab === key ? '0 -1px 4px rgba(0,0,0,0.04)' : 'none',
             }}
@@ -171,10 +171,10 @@ export default function TenantPortal() {
               <div key={inv.id} style={cardStyle}>
                 <FileText size={18} color="#0d6073" style={{ flexShrink: 0 }} />
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 14, fontWeight: 700, color: '#1f2937' }}>{inv.invoice_number}</div>
-                  <div style={{ fontSize: 12, color: '#9ca3af' }}>{fmtDate(inv.period_start)} – {fmtDate(inv.period_end)}</div>
+                  <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--gray-800)' }}>{inv.invoice_number}</div>
+                  <div style={{ fontSize: 12, color: 'var(--gray-400)' }}>{fmtDate(inv.period_start)} – {fmtDate(inv.period_end)}</div>
                 </div>
-                <div style={{ fontSize: 15, fontWeight: 700, color: '#1f2937', whiteSpace: 'nowrap' }}>
+                <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--gray-800)', whiteSpace: 'nowrap' }}>
                   {inv.total_amount.toFixed(2)} {inv.currency}
                 </div>
                 {inv.has_pdf && (
@@ -198,7 +198,7 @@ export default function TenantPortal() {
               <div key={i} style={{ ...cardStyle, alignItems: 'flex-start', flexWrap: 'wrap' }}>
                 <Zap size={18} color="#16a34a" style={{ flexShrink: 0, marginTop: 2 }} />
                 <div style={{ flex: 1, minWidth: 140 }}>
-                  <div style={{ fontSize: 13, fontWeight: 700, color: '#1f2937', display: 'flex', alignItems: 'center', gap: 6 }}>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--gray-800)', display: 'flex', alignItems: 'center', gap: 6 }}>
                     <Clock size={12} color="#9ca3af" /> {fmtDateTime(s.start_time)}
                   </div>
                 </div>
@@ -213,7 +213,7 @@ export default function TenantPortal() {
         )}
 
         {(tab === 'consumption' || tab === 'live') && (
-          <div style={{ ...cardStyle, justifyContent: 'center', color: '#9ca3af', padding: '40px 20px' }}>
+          <div style={{ ...cardStyle, justifyContent: 'center', color: 'var(--gray-400)', padding: '40px 20px' }}>
             {t('portal.comingSoon')}
           </div>
         )}
@@ -224,15 +224,15 @@ export default function TenantPortal() {
 
 const cardStyle: React.CSSProperties = {
   display: 'flex', alignItems: 'center', gap: 12, padding: 14,
-  background: 'white', borderRadius: 12, border: '1px solid #e5e7eb',
+  background: 'white', borderRadius: 12, border: '1px solid var(--gray-200)',
 };
 const iconBtnStyle: React.CSSProperties = {
-  width: 32, height: 32, borderRadius: 8, border: '1px solid #e5e7eb', background: 'white',
-  display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#0d6073', flexShrink: 0,
+  width: 32, height: 32, borderRadius: 8, border: '1px solid var(--gray-200)', background: 'white',
+  display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: 'var(--brand)', flexShrink: 0,
 };
 
 function Empty({ text }: { text: string }) {
-  return <div style={{ textAlign: 'center', color: '#9ca3af', padding: '40px 0', fontSize: 14 }}>{text}</div>;
+  return <div style={{ textAlign: 'center', color: 'var(--gray-400)', padding: '40px 0', fontSize: 14 }}>{text}</div>;
 }
 
 function Chip({ icon, bg, color, text }: { icon: React.ReactNode; bg: string; color: string; text: string }) {

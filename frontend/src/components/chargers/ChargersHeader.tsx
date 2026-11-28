@@ -27,10 +27,10 @@ export default function ChargersHeader({
       }}>
         <div>
           <h1 className="page-title">
-            <Car size={isMobile ? 24 : 32} style={{ color: '#0d6073' }} />
+            <Car size={isMobile ? 24 : 32} style={{ color: 'var(--brand)' }} />
             {t('chargers.title')}
           </h1>
-          <p style={{ color: '#9ca3af', fontSize: '14px', margin: 0 }}>
+          <p style={{ color: 'var(--gray-400)', fontSize: '14px', margin: 0 }}>
             {t('chargers.subtitle')}
           </p>
         </div>
@@ -44,8 +44,8 @@ export default function ChargersHeader({
               gap: '8px',
               padding: isMobile ? '8px 14px' : '10px 18px',
               backgroundColor: 'white',
-              color: '#0d6073',
-              border: '1.5px solid #e5e7eb',
+              color: 'var(--brand)',
+              border: '1.5px solid var(--gray-200)',
               borderRadius: '10px',
               fontSize: '14px',
               fontWeight: '600',
@@ -65,8 +65,8 @@ export default function ChargersHeader({
               gap: '8px',
               padding: isMobile ? '8px 14px' : '10px 18px',
               backgroundColor: 'white',
-              color: '#0d6073',
-              border: '1.5px solid #e5e7eb',
+              color: 'var(--brand)',
+              border: '1.5px solid var(--gray-200)',
               borderRadius: '10px',
               fontSize: '14px',
               fontWeight: '600',
@@ -85,7 +85,7 @@ export default function ChargersHeader({
               alignItems: 'center',
               gap: '8px',
               padding: isMobile ? '8px 14px' : '10px 18px',
-              background: '#0d6073',
+              background: 'var(--brand)',
               color: 'white',
               border: 'none',
               borderRadius: '10px',
@@ -107,7 +107,7 @@ export default function ChargersHeader({
           transform: translateY(-1px);
         }
         .ch-btn-instructions:hover {
-          border-color: #0d6073 !important;
+          border-color: var(--brand) !important;
           background-color: #f5f3ff !important;
         }
         .ch-btn-add:hover {

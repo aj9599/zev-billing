@@ -84,7 +84,7 @@ export default function TariffBreakdownModal({ meter, onClose }: TariffBreakdown
             justifyContent: 'center', zIndex: 2000, padding: '15px', backdropFilter: 'blur(4px)'
         }}>
             <div style={{
-                backgroundColor: '#f9fafb', borderRadius: '16px', maxWidth: '760px', width: '100%',
+                backgroundColor: 'var(--gray-50)', borderRadius: '16px', maxWidth: '760px', width: '100%',
                 maxHeight: '90vh', overflow: 'hidden', boxShadow: '0 20px 60px rgba(0,0,0,0.15)',
                 display: 'flex', flexDirection: 'column'
             }}>
@@ -96,21 +96,21 @@ export default function TariffBreakdownModal({ meter, onClose }: TariffBreakdown
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                         <div style={{
                             width: '36px', height: '36px', borderRadius: '10px',
-                            background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                            background: 'linear-gradient(135deg, var(--emerald-500) 0%, var(--emerald-600) 100%)',
                             display: 'flex', alignItems: 'center', justifyContent: 'center'
                         }}>
                             <Sun size={18} color="white" />
                         </div>
                         <div>
-                            <h2 style={{ fontSize: '20px', fontWeight: 700, color: '#1f2937', margin: 0 }}>
+                            <h2 style={{ fontSize: '20px', fontWeight: 700, color: 'var(--gray-800)', margin: 0 }}>
                                 {t('tariff.title') || 'Tariff Breakdown'}
                             </h2>
-                            <p style={{ fontSize: '13px', color: '#6b7280', margin: 0 }}>{meter.name}</p>
+                            <p style={{ fontSize: '13px', color: 'var(--gray-500)', margin: 0 }}>{meter.name}</p>
                         </div>
                     </div>
                     <button onClick={onClose} style={{
                         width: '32px', height: '32px', borderRadius: '8px', border: 'none',
-                        backgroundColor: '#f3f4f6', cursor: 'pointer',
+                        backgroundColor: 'var(--gray-100)', cursor: 'pointer',
                         display: 'flex', alignItems: 'center', justifyContent: 'center'
                     }}>
                         <X size={18} color="#6b7280" />
@@ -122,10 +122,10 @@ export default function TariffBreakdownModal({ meter, onClose }: TariffBreakdown
                     {/* Date range */}
                     <div style={{
                         display: 'flex', gap: '10px', alignItems: 'flex-end', marginBottom: '16px',
-                        padding: '16px', backgroundColor: 'white', borderRadius: '10px', border: '1px solid #e5e7eb'
+                        padding: '16px', backgroundColor: 'white', borderRadius: '10px', border: '1px solid var(--gray-200)'
                     }}>
                         <div style={{ flex: 1 }}>
-                            <label style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px', fontSize: '12px', color: '#6b7280', fontWeight: 500 }}>
+                            <label style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px', fontSize: '12px', color: 'var(--gray-500)', fontWeight: 500 }}>
                                 <Calendar size={13} color="#f59e0b" /> {t('export.startDate') || 'Start Date'}
                             </label>
                             <input type="date" value={dateRange.start_date}
@@ -133,7 +133,7 @@ export default function TariffBreakdownModal({ meter, onClose }: TariffBreakdown
                                 style={inputStyle} />
                         </div>
                         <div style={{ flex: 1 }}>
-                            <label style={{ display: 'block', marginBottom: '4px', fontSize: '12px', color: '#6b7280', fontWeight: 500 }}>
+                            <label style={{ display: 'block', marginBottom: '4px', fontSize: '12px', color: 'var(--gray-500)', fontWeight: 500 }}>
                                 {t('export.endDate') || 'End Date'}
                             </label>
                             <input type="date" value={dateRange.end_date}
@@ -141,7 +141,7 @@ export default function TariffBreakdownModal({ meter, onClose }: TariffBreakdown
                                 style={inputStyle} />
                         </div>
                         <button onClick={load} disabled={loading} style={{
-                            padding: '10px 18px', background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                            padding: '10px 18px', background: 'linear-gradient(135deg, var(--emerald-500) 0%, var(--emerald-600) 100%)',
                             color: 'white', border: 'none', borderRadius: '8px', fontSize: '14px', fontWeight: 600,
                             cursor: loading ? 'not-allowed' : 'pointer', opacity: loading ? 0.7 : 1
                         }}>
@@ -150,13 +150,13 @@ export default function TariffBreakdownModal({ meter, onClose }: TariffBreakdown
                     </div>
 
                     {error && (
-                        <div style={{ padding: '14px', backgroundColor: '#fef2f2', color: '#b91c1c', borderRadius: '8px', fontSize: '13px', marginBottom: '16px' }}>
+                        <div style={{ padding: '14px', backgroundColor: 'var(--red-50)', color: 'var(--red-700)', borderRadius: '8px', fontSize: '13px', marginBottom: '16px' }}>
                             {error}
                         </div>
                     )}
 
                     {meter.meter_type !== 'apartment_meter' && !loading && !error && (
-                        <div style={{ padding: '14px', backgroundColor: '#fffbeb', color: '#92400e', borderRadius: '8px', fontSize: '13px', marginBottom: '16px' }}>
+                        <div style={{ padding: '14px', backgroundColor: 'var(--amber-50)', color: 'var(--amber-800)', borderRadius: '8px', fontSize: '13px', marginBottom: '16px' }}>
                             {t('tariff.apartmentOnly') || 'Tariff split is only available for apartment meters.'}
                         </div>
                     )}
@@ -173,7 +173,7 @@ export default function TariffBreakdownModal({ meter, onClose }: TariffBreakdown
                             {/* Proportion bar */}
                             <div style={{
                                 display: 'flex', height: '24px', borderRadius: '8px', overflow: 'hidden',
-                                marginBottom: '20px', border: '1px solid #e5e7eb', backgroundColor: '#f3f4f6'
+                                marginBottom: '20px', border: '1px solid var(--gray-200)', backgroundColor: 'var(--gray-100)'
                             }}>
                                 {solarPct > 0 && (
                                     <div title={`${t('tariff.solar') || 'Solar'} ${solarPct.toFixed(1)}%`}
@@ -186,10 +186,10 @@ export default function TariffBreakdownModal({ meter, onClose }: TariffBreakdown
                             </div>
 
                             {/* Per-interval table */}
-                            <div style={{ border: '1px solid #e5e7eb', borderRadius: '10px', overflow: 'hidden', backgroundColor: 'white' }}>
+                            <div style={{ border: '1px solid var(--gray-200)', borderRadius: '10px', overflow: 'hidden', backgroundColor: 'white' }}>
                                 <div style={{ maxHeight: '320px', overflowY: 'auto' }}>
                                     <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
-                                        <thead style={{ position: 'sticky', top: 0, backgroundColor: '#f9fafb', zIndex: 1 }}>
+                                        <thead style={{ position: 'sticky', top: 0, backgroundColor: 'var(--gray-50)', zIndex: 1 }}>
                                             <tr>
                                                 <th style={thStyle}>{t('tariff.interval') || 'Interval'}</th>
                                                 <th style={thStyleRight}>{t('tariff.consumption') || 'Consumption'} (kWh)</th>
@@ -199,7 +199,7 @@ export default function TariffBreakdownModal({ meter, onClose }: TariffBreakdown
                                         </thead>
                                         <tbody>
                                             {data.intervals.map((iv, i) => (
-                                                <tr key={i} style={{ borderTop: '1px solid #f3f4f6' }}>
+                                                <tr key={i} style={{ borderTop: '1px solid var(--gray-100)' }}>
                                                     <td style={tdStyle}>{formatTime(iv.reading_time)}</td>
                                                     <td style={tdStyleRight}>{iv.consumption_kwh.toFixed(3)}</td>
                                                     <td style={{ ...tdStyleRight, color: SOLAR_COLOR, fontWeight: 600 }}>{iv.solar_kwh.toFixed(3)}</td>
@@ -214,7 +214,7 @@ export default function TariffBreakdownModal({ meter, onClose }: TariffBreakdown
                     )}
 
                     {data && data.intervals.length === 0 && !loading && meter.meter_type === 'apartment_meter' && !error && (
-                        <div style={{ padding: '40px', textAlign: 'center', color: '#9ca3af', fontSize: '14px' }}>
+                        <div style={{ padding: '40px', textAlign: 'center', color: 'var(--gray-400)', fontSize: '14px' }}>
                             {t('tariff.noData') || 'No consumption data in this period.'}
                         </div>
                     )}
@@ -226,8 +226,8 @@ export default function TariffBreakdownModal({ meter, onClose }: TariffBreakdown
 
 function SummaryCard({ label, value, color, icon }: { label: string; value: string; color: string; icon: React.ReactNode }) {
     return (
-        <div style={{ padding: '14px', backgroundColor: 'white', borderRadius: '10px', border: '1px solid #e5e7eb' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px', fontSize: '12px', color: '#6b7280', fontWeight: 500 }}>
+        <div style={{ padding: '14px', backgroundColor: 'white', borderRadius: '10px', border: '1px solid var(--gray-200)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px', fontSize: '12px', color: 'var(--gray-500)', fontWeight: 500 }}>
                 {icon} {label}
             </div>
             <div style={{ fontSize: '16px', fontWeight: 700, color }}>{value}</div>
@@ -236,14 +236,14 @@ function SummaryCard({ label, value, color, icon }: { label: string; value: stri
 }
 
 const inputStyle: React.CSSProperties = {
-    width: '100%', padding: '9px 12px', border: '1px solid #e5e7eb', borderRadius: '8px',
-    fontSize: '14px', color: '#1f2937', backgroundColor: 'white', outline: 'none'
+    width: '100%', padding: '9px 12px', border: '1px solid var(--gray-200)', borderRadius: '8px',
+    fontSize: '14px', color: 'var(--gray-800)', backgroundColor: 'white', outline: 'none'
 };
 
 const thStyle: React.CSSProperties = {
     textAlign: 'left', padding: '10px 14px', fontSize: '12px', fontWeight: 600,
-    color: '#6b7280', borderBottom: '1px solid #e5e7eb'
+    color: 'var(--gray-500)', borderBottom: '1px solid var(--gray-200)'
 };
 const thStyleRight: React.CSSProperties = { ...thStyle, textAlign: 'right' };
-const tdStyle: React.CSSProperties = { padding: '8px 14px', color: '#374151' };
+const tdStyle: React.CSSProperties = { padding: '8px 14px', color: 'var(--gray-700)' };
 const tdStyleRight: React.CSSProperties = { ...tdStyle, textAlign: 'right' };

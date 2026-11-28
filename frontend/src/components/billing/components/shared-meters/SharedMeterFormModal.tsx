@@ -144,7 +144,7 @@ export default function SharedMeterFormModal({
         {/* Header */}
         <div style={{
           padding: '20px 24px',
-          borderBottom: '1px solid #f3f4f6',
+          borderBottom: '1px solid var(--gray-100)',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -154,7 +154,7 @@ export default function SharedMeterFormModal({
             <div style={{
               width: '36px', height: '36px', borderRadius: '10px',
               backgroundColor: 'rgba(251, 191, 36, 0.1)',
-              color: '#f59e0b',
+              color: 'var(--amber-500)',
               display: 'flex', alignItems: 'center', justifyContent: 'center'
             }}>
               <Zap size={18} />
@@ -163,12 +163,12 @@ export default function SharedMeterFormModal({
               <h2 style={{
                 fontSize: '18px',
                 fontWeight: '700',
-                color: '#1f2937',
+                color: 'var(--gray-800)',
                 margin: 0
               }}>
                 {editingConfig ? t('sharedMeters.editTitle') : t('sharedMeters.createTitle')}
               </h2>
-              <p style={{ fontSize: '13px', color: '#9ca3af', margin: '2px 0 0 0' }}>
+              <p style={{ fontSize: '13px', color: 'var(--gray-400)', margin: '2px 0 0 0' }}>
                 {editingConfig ? t('sharedMeters.editSubtitle') : t('sharedMeters.createSubtitle')}
               </p>
             </div>
@@ -177,12 +177,12 @@ export default function SharedMeterFormModal({
             onClick={onClose}
             style={{
               width: '32px', height: '32px', borderRadius: '8px',
-              border: 'none', backgroundColor: '#f3f4f6', color: '#6b7280',
+              border: 'none', backgroundColor: 'var(--gray-100)', color: 'var(--gray-500)',
               cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
               transition: 'all 0.2s'
             }}
-            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#e5e7eb'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#f3f4f6'; }}
+            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--gray-200)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'var(--gray-100)'; }}
           >
             <X size={16} />
           </button>
@@ -193,14 +193,14 @@ export default function SharedMeterFormModal({
           padding: '24px',
           overflowY: 'auto',
           flex: 1,
-          backgroundColor: '#f9fafb'
+          backgroundColor: 'var(--gray-50)'
         }}>
           <form id="shared-meter-form" onSubmit={handleSubmit}>
             {/* Building Selection */}
             <div style={{
               backgroundColor: 'white',
               borderRadius: '12px',
-              border: '1px solid #e5e7eb',
+              border: '1px solid var(--gray-200)',
               padding: '16px',
               marginBottom: '16px'
             }}>
@@ -209,11 +209,11 @@ export default function SharedMeterFormModal({
                 marginBottom: '8px',
                 fontSize: '13px',
                 fontWeight: '600',
-                color: '#374151',
+                color: 'var(--gray-700)',
                 textTransform: 'uppercase',
                 letterSpacing: '0.5px'
               }}>
-                {t('sharedMeters.building')} <span style={{ color: '#ef4444' }}>*</span>
+                {t('sharedMeters.building')} <span style={{ color: 'var(--red-500)' }}>*</span>
               </label>
               <select
                 value={formData.building_id || ''}
@@ -230,15 +230,15 @@ export default function SharedMeterFormModal({
                 style={{
                   width: '100%',
                   padding: '10px 12px',
-                  border: '1px solid #e5e7eb',
+                  border: '1px solid var(--gray-200)',
                   borderRadius: '8px',
                   fontSize: '14px',
                   backgroundColor: 'white',
                   cursor: 'pointer',
                   transition: 'border-color 0.2s'
                 }}
-                onFocus={(e) => e.target.style.borderColor = '#0d6073'}
-                onBlur={(e) => e.target.style.borderColor = '#e5e7eb'}
+                onFocus={(e) => e.target.style.borderColor = 'var(--brand)'}
+                onBlur={(e) => e.target.style.borderColor = 'var(--gray-200)'}
               >
                 <option value="">{t('sharedMeters.selectBuilding')}</option>
                 {buildings.map(b => (
@@ -251,7 +251,7 @@ export default function SharedMeterFormModal({
             <div style={{
               backgroundColor: 'white',
               borderRadius: '12px',
-              border: '1px solid #e5e7eb',
+              border: '1px solid var(--gray-200)',
               padding: '16px',
               marginBottom: '16px'
             }}>
@@ -260,11 +260,11 @@ export default function SharedMeterFormModal({
                 marginBottom: '8px',
                 fontSize: '13px',
                 fontWeight: '600',
-                color: '#374151',
+                color: 'var(--gray-700)',
                 textTransform: 'uppercase',
                 letterSpacing: '0.5px'
               }}>
-                {t('sharedMeters.meter')} <span style={{ color: '#ef4444' }}>*</span>
+                {t('sharedMeters.meter')} <span style={{ color: 'var(--red-500)' }}>*</span>
               </label>
               <select
                 value={formData.meter_id || ''}
@@ -281,15 +281,15 @@ export default function SharedMeterFormModal({
                 style={{
                   width: '100%',
                   padding: '10px 12px',
-                  border: '1px solid #e5e7eb',
+                  border: '1px solid var(--gray-200)',
                   borderRadius: '8px',
                   fontSize: '14px',
-                  backgroundColor: formData.building_id ? 'white' : '#f3f4f6',
+                  backgroundColor: formData.building_id ? 'white' : 'var(--gray-100)',
                   cursor: formData.building_id ? 'pointer' : 'not-allowed',
                   transition: 'border-color 0.2s'
                 }}
-                onFocus={(e) => formData.building_id && (e.target.style.borderColor = '#0d6073')}
-                onBlur={(e) => e.target.style.borderColor = '#e5e7eb'}
+                onFocus={(e) => formData.building_id && (e.target.style.borderColor = 'var(--brand)')}
+                onBlur={(e) => e.target.style.borderColor = 'var(--gray-200)'}
               >
                 <option value="">{t('sharedMeters.selectMeter')}</option>
                 {buildingMeters.map(m => (
@@ -299,7 +299,7 @@ export default function SharedMeterFormModal({
               {formData.building_id && buildingMeters.length === 0 && (
                 <p style={{
                   fontSize: '12px',
-                  color: '#ef4444',
+                  color: 'var(--red-500)',
                   marginTop: '6px',
                   display: 'flex',
                   alignItems: 'center',
@@ -315,7 +315,7 @@ export default function SharedMeterFormModal({
             <div style={{
               backgroundColor: 'white',
               borderRadius: '12px',
-              border: '1px solid #e5e7eb',
+              border: '1px solid var(--gray-200)',
               padding: '16px',
               marginBottom: '16px'
             }}>
@@ -324,11 +324,11 @@ export default function SharedMeterFormModal({
                 marginBottom: '10px',
                 fontSize: '13px',
                 fontWeight: '600',
-                color: '#374151',
+                color: 'var(--gray-700)',
                 textTransform: 'uppercase',
                 letterSpacing: '0.5px'
               }}>
-                {t('sharedMeters.splitType.label')} <span style={{ color: '#ef4444' }}>*</span>
+                {t('sharedMeters.splitType.label')} <span style={{ color: 'var(--red-500)' }}>*</span>
               </label>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 {(['equal', 'custom'] as const).map(type => (
@@ -339,7 +339,7 @@ export default function SharedMeterFormModal({
                       alignItems: 'start',
                       gap: '10px',
                       padding: '12px',
-                      border: `1px solid ${formData.split_type === type ? '#0d6073' : '#e5e7eb'}`,
+                      border: `1px solid ${formData.split_type === type ? 'var(--brand)' : 'var(--gray-200)'}`,
                       borderRadius: '10px',
                       cursor: 'pointer',
                       backgroundColor: formData.split_type === type ? '#0d607308' : 'white',
@@ -352,20 +352,20 @@ export default function SharedMeterFormModal({
                       value={type}
                       checked={formData.split_type === type}
                       onChange={(e) => setFormData({ ...formData, split_type: e.target.value as any })}
-                      style={{ marginTop: '2px', cursor: 'pointer', accentColor: '#0d6073' }}
+                      style={{ marginTop: '2px', cursor: 'pointer', accentColor: 'var(--brand)' }}
                     />
                     <div style={{ flex: 1 }}>
                       <strong style={{
                         fontSize: '13px',
                         display: 'block',
                         marginBottom: '2px',
-                        color: '#1f2937'
+                        color: 'var(--gray-800)'
                       }}>
                         {getSplitTypeLabel(type)}
                       </strong>
                       <p style={{
                         fontSize: '12px',
-                        color: '#9ca3af',
+                        color: 'var(--gray-400)',
                         margin: 0,
                         lineHeight: '1.4'
                       }}>
@@ -390,7 +390,7 @@ export default function SharedMeterFormModal({
             <div style={{
               backgroundColor: 'white',
               borderRadius: '12px',
-              border: '1px solid #e5e7eb',
+              border: '1px solid var(--gray-200)',
               padding: '16px',
               marginBottom: '16px'
             }}>
@@ -399,11 +399,11 @@ export default function SharedMeterFormModal({
                 marginBottom: '10px',
                 fontSize: '13px',
                 fontWeight: '600',
-                color: '#374151',
+                color: 'var(--gray-700)',
                 textTransform: 'uppercase',
                 letterSpacing: '0.5px'
               }}>
-                {t('sharedMeters.pricingMode.label')} <span style={{ color: '#ef4444' }}>*</span>
+                {t('sharedMeters.pricingMode.label')} <span style={{ color: 'var(--red-500)' }}>*</span>
               </label>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                 {(['single', 'solar_grid_custom', 'solar_grid_pricing'] as const).map(mode => (
@@ -414,7 +414,7 @@ export default function SharedMeterFormModal({
                       alignItems: 'start',
                       gap: '10px',
                       padding: '12px',
-                      border: `1px solid ${formData.pricing_mode === mode ? '#0d6073' : '#e5e7eb'}`,
+                      border: `1px solid ${formData.pricing_mode === mode ? 'var(--brand)' : 'var(--gray-200)'}`,
                       borderRadius: '10px',
                       cursor: 'pointer',
                       backgroundColor: formData.pricing_mode === mode ? '#0d607308' : 'white',
@@ -427,13 +427,13 @@ export default function SharedMeterFormModal({
                       value={mode}
                       checked={formData.pricing_mode === mode}
                       onChange={(e) => setFormData({ ...formData, pricing_mode: e.target.value as any })}
-                      style={{ marginTop: '2px', cursor: 'pointer', accentColor: '#0d6073' }}
+                      style={{ marginTop: '2px', cursor: 'pointer', accentColor: 'var(--brand)' }}
                     />
                     <div style={{ flex: 1 }}>
-                      <strong style={{ fontSize: '13px', display: 'block', marginBottom: '2px', color: '#1f2937' }}>
+                      <strong style={{ fontSize: '13px', display: 'block', marginBottom: '2px', color: 'var(--gray-800)' }}>
                         {t(`sharedMeters.pricingMode.${mode}`)}
                       </strong>
-                      <p style={{ fontSize: '12px', color: '#9ca3af', margin: 0, lineHeight: '1.4' }}>
+                      <p style={{ fontSize: '12px', color: 'var(--gray-400)', margin: 0, lineHeight: '1.4' }}>
                         {t(`sharedMeters.pricingModeDesc.${mode}`)}
                       </p>
                     </div>
@@ -447,7 +447,7 @@ export default function SharedMeterFormModal({
               <div style={{
                 backgroundColor: 'white',
                 borderRadius: '12px',
-                border: '1px solid #e5e7eb',
+                border: '1px solid var(--gray-200)',
                 padding: '16px'
               }}>
                 <label style={{
@@ -455,11 +455,11 @@ export default function SharedMeterFormModal({
                   marginBottom: '8px',
                   fontSize: '13px',
                   fontWeight: '600',
-                  color: '#374151',
+                  color: 'var(--gray-700)',
                   textTransform: 'uppercase',
                   letterSpacing: '0.5px'
                 }}>
-                  {t('sharedMeters.unitPrice')} (CHF/kWh) <span style={{ color: '#ef4444' }}>*</span>
+                  {t('sharedMeters.unitPrice')} (CHF/kWh) <span style={{ color: 'var(--red-500)' }}>*</span>
                 </label>
                 <input
                   type="number"
@@ -471,13 +471,13 @@ export default function SharedMeterFormModal({
                   style={{
                     width: '100%',
                     padding: '10px 12px',
-                    border: '1px solid #e5e7eb',
+                    border: '1px solid var(--gray-200)',
                     borderRadius: '8px',
                     fontSize: '14px',
                     transition: 'border-color 0.2s'
                   }}
-                  onFocus={(e) => e.target.style.borderColor = '#0d6073'}
-                  onBlur={(e) => e.target.style.borderColor = '#e5e7eb'}
+                  onFocus={(e) => e.target.style.borderColor = 'var(--brand)'}
+                  onBlur={(e) => e.target.style.borderColor = 'var(--gray-200)'}
                 />
               </div>
             )}
@@ -486,7 +486,7 @@ export default function SharedMeterFormModal({
               <div style={{
                 backgroundColor: 'white',
                 borderRadius: '12px',
-                border: '1px solid #e5e7eb',
+                border: '1px solid var(--gray-200)',
                 padding: '16px',
                 display: 'flex',
                 gap: '12px'
@@ -497,11 +497,11 @@ export default function SharedMeterFormModal({
                     marginBottom: '8px',
                     fontSize: '13px',
                     fontWeight: '600',
-                    color: '#374151',
+                    color: 'var(--gray-700)',
                     textTransform: 'uppercase',
                     letterSpacing: '0.5px'
                   }}>
-                    {t('sharedMeters.solarPrice')} (CHF/kWh) <span style={{ color: '#ef4444' }}>*</span>
+                    {t('sharedMeters.solarPrice')} (CHF/kWh) <span style={{ color: 'var(--red-500)' }}>*</span>
                   </label>
                   <input
                     type="number"
@@ -513,13 +513,13 @@ export default function SharedMeterFormModal({
                     style={{
                       width: '100%',
                       padding: '10px 12px',
-                      border: '1px solid #e5e7eb',
+                      border: '1px solid var(--gray-200)',
                       borderRadius: '8px',
                       fontSize: '14px',
                       transition: 'border-color 0.2s'
                     }}
-                    onFocus={(e) => e.target.style.borderColor = '#0d6073'}
-                    onBlur={(e) => e.target.style.borderColor = '#e5e7eb'}
+                    onFocus={(e) => e.target.style.borderColor = 'var(--brand)'}
+                    onBlur={(e) => e.target.style.borderColor = 'var(--gray-200)'}
                   />
                 </div>
                 <div style={{ flex: 1 }}>
@@ -528,11 +528,11 @@ export default function SharedMeterFormModal({
                     marginBottom: '8px',
                     fontSize: '13px',
                     fontWeight: '600',
-                    color: '#374151',
+                    color: 'var(--gray-700)',
                     textTransform: 'uppercase',
                     letterSpacing: '0.5px'
                   }}>
-                    {t('sharedMeters.gridPrice')} (CHF/kWh) <span style={{ color: '#ef4444' }}>*</span>
+                    {t('sharedMeters.gridPrice')} (CHF/kWh) <span style={{ color: 'var(--red-500)' }}>*</span>
                   </label>
                   <input
                     type="number"
@@ -544,13 +544,13 @@ export default function SharedMeterFormModal({
                     style={{
                       width: '100%',
                       padding: '10px 12px',
-                      border: '1px solid #e5e7eb',
+                      border: '1px solid var(--gray-200)',
                       borderRadius: '8px',
                       fontSize: '14px',
                       transition: 'border-color 0.2s'
                     }}
-                    onFocus={(e) => e.target.style.borderColor = '#0d6073'}
-                    onBlur={(e) => e.target.style.borderColor = '#e5e7eb'}
+                    onFocus={(e) => e.target.style.borderColor = 'var(--brand)'}
+                    onBlur={(e) => e.target.style.borderColor = 'var(--gray-200)'}
                   />
                 </div>
               </div>
@@ -558,12 +558,12 @@ export default function SharedMeterFormModal({
 
             {formData.pricing_mode === 'solar_grid_pricing' && (
               <div style={{
-                backgroundColor: '#eff6ff',
+                backgroundColor: 'var(--blue-50)',
                 borderRadius: '12px',
-                border: '1px solid #bfdbfe',
+                border: '1px solid var(--blue-200)',
                 padding: '14px 16px',
                 fontSize: '13px',
-                color: '#1e40af',
+                color: 'var(--blue-800)',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '8px'
@@ -578,7 +578,7 @@ export default function SharedMeterFormModal({
         {/* Footer */}
         <div style={{
           padding: '16px 24px',
-          borderTop: '1px solid #f3f4f6',
+          borderTop: '1px solid var(--gray-100)',
           display: 'flex',
           gap: '10px',
           flexShrink: 0,
@@ -592,8 +592,8 @@ export default function SharedMeterFormModal({
               flex: 1,
               padding: '10px',
               backgroundColor: 'white',
-              color: '#374151',
-              border: '1px solid #e5e7eb',
+              color: 'var(--gray-700)',
+              border: '1px solid var(--gray-200)',
               borderRadius: '10px',
               fontSize: '14px',
               fontWeight: '600',
@@ -601,7 +601,7 @@ export default function SharedMeterFormModal({
               transition: 'all 0.2s',
               opacity: saving ? 0.6 : 1
             }}
-            onMouseEnter={(e) => !saving && (e.currentTarget.style.backgroundColor = '#f9fafb')}
+            onMouseEnter={(e) => !saving && (e.currentTarget.style.backgroundColor = 'var(--gray-50)')}
             onMouseLeave={(e) => !saving && (e.currentTarget.style.backgroundColor = 'white')}
           >
             {t('common.cancel')}
@@ -613,7 +613,7 @@ export default function SharedMeterFormModal({
             style={{
               flex: 1,
               padding: '10px',
-              background: isFormValid ? '#0d6073' : '#d1d5db',
+              background: isFormValid ? 'var(--brand)' : 'var(--gray-300)',
               color: 'white',
               border: 'none',
               borderRadius: '10px',

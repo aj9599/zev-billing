@@ -89,17 +89,17 @@ export default function EmailSettings() {
       {/* Header */}
       <div className="app-fade-in" style={{ marginBottom: '24px' }}>
         <h1 className="page-title">
-          <Mail size={32} style={{ color: '#0d6073' }} />
+          <Mail size={32} style={{ color: 'var(--brand)' }} />
           {t('emailSettings.title')}
         </h1>
-        <p style={{ color: '#6b7280', fontSize: '15px', margin: 0 }}>{t('emailSettings.subtitle')}</p>
+        <p style={{ color: 'var(--gray-500)', fontSize: '15px', margin: 0 }}>{t('emailSettings.subtitle')}</p>
       </div>
 
       {/* Email Notifications Card */}
       <div className="app-fade-in" style={{
         backgroundColor: 'white',
         borderRadius: '14px',
-        border: '1px solid #e5e7eb',
+        border: '1px solid var(--gray-200)',
         boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
         overflow: 'hidden',
         animationDelay: '0.05s'
@@ -107,22 +107,22 @@ export default function EmailSettings() {
         {/* Card Header */}
         <div style={{
           padding: '20px 24px',
-          borderBottom: '1px solid #f3f4f6',
+          borderBottom: '1px solid var(--gray-100)',
           display: 'flex', alignItems: 'center', gap: '12px'
         }}>
           <div style={{
             width: '40px', height: '40px', borderRadius: '10px',
-            background: '#0d6073',
+            background: 'var(--brand)',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             boxShadow: '0 2px 8px rgba(13, 96, 115, 0.3)', flexShrink: 0
           }}>
             <Mail size={20} color="white" />
           </div>
           <div style={{ flex: 1 }}>
-            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, marginBottom: '2px', color: '#1f2937' }}>
+            <h2 style={{ fontSize: '18px', fontWeight: '700', margin: 0, marginBottom: '2px', color: 'var(--gray-800)' }}>
               {t('settings.emailAlerts')}
             </h2>
-            <p style={{ fontSize: '13px', color: '#9ca3af', margin: 0 }}>
+            <p style={{ fontSize: '13px', color: 'var(--gray-400)', margin: 0 }}>
               {t('settings.emailAlertsDesc')}
             </p>
           </div>
@@ -135,7 +135,7 @@ export default function EmailSettings() {
             <div style={{
               padding: '10px 14px', marginBottom: '20px', borderRadius: '8px',
               backgroundColor: emailMessageType === 'success' ? 'rgba(16, 185, 129, 0.08)' : 'rgba(239, 68, 68, 0.08)',
-              color: emailMessageType === 'success' ? '#059669' : '#dc2626',
+              color: emailMessageType === 'success' ? 'var(--emerald-600)' : 'var(--red-600)',
               border: `1px solid ${emailMessageType === 'success' ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.2)'}`,
               fontSize: '13px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '8px'
             }}>
@@ -147,92 +147,92 @@ export default function EmailSettings() {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: '24px' }}>
             {/* Left Column: SMTP Config */}
             <div>
-              <h3 style={{ fontSize: '14px', fontWeight: '700', color: '#374151', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '6px', margin: '0 0 16px 0' }}>
+              <h3 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--gray-700)', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '6px', margin: '0 0 16px 0' }}>
                 <Server size={14} /> {t('settings.smtpConfig')}
               </h3>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 100px', gap: '12px', marginBottom: '12px' }}>
                 <div>
-                  <label style={{ display: 'block', marginBottom: '4px', fontWeight: '600', color: '#374151', fontSize: '12px' }}>
+                  <label style={{ display: 'block', marginBottom: '4px', fontWeight: '600', color: 'var(--gray-700)', fontSize: '12px' }}>
                     {t('settings.smtpHost')}
                   </label>
                   <input
                     type="text" value={emailForm.smtp_host}
                     onChange={(e) => setEmailForm({ ...emailForm, smtp_host: e.target.value })}
                     placeholder={t('settings.smtpHostPlaceholder')}
-                    style={{ width: '100%', padding: '8px 10px', border: '1px solid #e5e7eb', borderRadius: '8px', fontSize: '13px', outline: 'none' }}
+                    style={{ width: '100%', padding: '8px 10px', border: '1px solid var(--gray-200)', borderRadius: '8px', fontSize: '13px', outline: 'none' }}
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', marginBottom: '4px', fontWeight: '600', color: '#374151', fontSize: '12px' }}>
+                  <label style={{ display: 'block', marginBottom: '4px', fontWeight: '600', color: 'var(--gray-700)', fontSize: '12px' }}>
                     {t('settings.smtpPort')}
                   </label>
                   <input
                     type="number" value={emailForm.smtp_port}
                     onChange={(e) => setEmailForm({ ...emailForm, smtp_port: parseInt(e.target.value) || 587 })}
-                    style={{ width: '100%', padding: '8px 10px', border: '1px solid #e5e7eb', borderRadius: '8px', fontSize: '13px', outline: 'none' }}
+                    style={{ width: '100%', padding: '8px 10px', border: '1px solid var(--gray-200)', borderRadius: '8px', fontSize: '13px', outline: 'none' }}
                   />
                 </div>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
                 <div>
-                  <label style={{ display: 'block', marginBottom: '4px', fontWeight: '600', color: '#374151', fontSize: '12px' }}>
+                  <label style={{ display: 'block', marginBottom: '4px', fontWeight: '600', color: 'var(--gray-700)', fontSize: '12px' }}>
                     {t('settings.smtpUser')}
                   </label>
                   <input
                     type="text" value={emailForm.smtp_user}
                     onChange={(e) => setEmailForm({ ...emailForm, smtp_user: e.target.value })}
                     placeholder={t('settings.smtpUserPlaceholder')}
-                    style={{ width: '100%', padding: '8px 10px', border: '1px solid #e5e7eb', borderRadius: '8px', fontSize: '13px', outline: 'none' }}
+                    style={{ width: '100%', padding: '8px 10px', border: '1px solid var(--gray-200)', borderRadius: '8px', fontSize: '13px', outline: 'none' }}
                   />
                 </div>
                 <div>
-                  <label style={{ display: 'block', marginBottom: '4px', fontWeight: '600', color: '#374151', fontSize: '12px' }}>
+                  <label style={{ display: 'block', marginBottom: '4px', fontWeight: '600', color: 'var(--gray-700)', fontSize: '12px' }}>
                     {t('settings.smtpPassword')}
                   </label>
                   <input
                     type="password" value={emailForm.smtp_password}
                     onChange={(e) => setEmailForm({ ...emailForm, smtp_password: e.target.value })}
                     placeholder={t('settings.smtpPasswordPlaceholder')}
-                    style={{ width: '100%', padding: '8px 10px', border: '1px solid #e5e7eb', borderRadius: '8px', fontSize: '13px', outline: 'none' }}
+                    style={{ width: '100%', padding: '8px 10px', border: '1px solid var(--gray-200)', borderRadius: '8px', fontSize: '13px', outline: 'none' }}
                   />
                 </div>
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
                 <div>
-                  <label style={{ display: 'block', marginBottom: '4px', fontWeight: '600', color: '#374151', fontSize: '12px' }}>
+                  <label style={{ display: 'block', marginBottom: '4px', fontWeight: '600', color: 'var(--gray-700)', fontSize: '12px' }}>
                     {t('settings.smtpFrom')}
                   </label>
                   <input
                     type="email" value={emailForm.smtp_from}
                     onChange={(e) => setEmailForm({ ...emailForm, smtp_from: e.target.value })}
                     placeholder={t('settings.smtpFromPlaceholder')}
-                    style={{ width: '100%', padding: '8px 10px', border: '1px solid #e5e7eb', borderRadius: '8px', fontSize: '13px', outline: 'none' }}
+                    style={{ width: '100%', padding: '8px 10px', border: '1px solid var(--gray-200)', borderRadius: '8px', fontSize: '13px', outline: 'none' }}
                   />
-                  <div style={{ marginTop: '4px', fontSize: '11px', color: '#9ca3af', lineHeight: '1.45' }}>
+                  <div style={{ marginTop: '4px', fontSize: '11px', color: 'var(--gray-400)', lineHeight: '1.45' }}>
                     {t('settings.smtpFromHelp')}
                   </div>
                 </div>
                 <div>
-                  <label style={{ display: 'block', marginBottom: '4px', fontWeight: '600', color: '#374151', fontSize: '12px' }}>
+                  <label style={{ display: 'block', marginBottom: '4px', fontWeight: '600', color: 'var(--gray-700)', fontSize: '12px' }}>
                     {t('settings.alertRecipient')}
                   </label>
                   <input
                     type="email" value={emailForm.alert_recipient}
                     onChange={(e) => setEmailForm({ ...emailForm, alert_recipient: e.target.value })}
                     placeholder={t('settings.alertRecipientPlaceholder')}
-                    style={{ width: '100%', padding: '8px 10px', border: '1px solid #e5e7eb', borderRadius: '8px', fontSize: '13px', outline: 'none' }}
+                    style={{ width: '100%', padding: '8px 10px', border: '1px solid var(--gray-200)', borderRadius: '8px', fontSize: '13px', outline: 'none' }}
                   />
-                  <div style={{ marginTop: '4px', fontSize: '11px', color: '#9ca3af', lineHeight: '1.45' }}>
+                  <div style={{ marginTop: '4px', fontSize: '11px', color: 'var(--gray-400)', lineHeight: '1.45' }}>
                     {t('settings.alertRecipientHelp')}
                   </div>
                 </div>
               </div>
 
               {/* Last sent info */}
-              <div style={{ display: 'flex', gap: '16px', marginTop: '16px', fontSize: '12px', color: '#9ca3af' }}>
+              <div style={{ display: 'flex', gap: '16px', marginTop: '16px', fontSize: '12px', color: 'var(--gray-400)' }}>
                 <span>{t('settings.lastAlertSent')}: {emailForm.last_alert_sent || t('settings.neverSent')}</span>
                 <span>{t('settings.lastHealthReportSent')}: {emailForm.last_health_report_sent || t('settings.neverSent')}</span>
               </div>
@@ -241,56 +241,56 @@ export default function EmailSettings() {
             {/* Right Column: Alert Config */}
             <div>
               {/* Error Alerts Section */}
-              <h3 style={{ fontSize: '14px', fontWeight: '700', color: '#374151', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '6px', margin: '0 0 16px 0' }}>
+              <h3 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--gray-700)', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '6px', margin: '0 0 16px 0' }}>
                 <Send size={14} /> {t('settings.errorAlerts')}
               </h3>
 
               <div style={{
-                padding: '14px 16px', backgroundColor: '#f9fafb', borderRadius: '10px',
-                border: '1px solid #f3f4f6', marginBottom: '16px'
+                padding: '14px 16px', backgroundColor: 'var(--gray-50)', borderRadius: '10px',
+                border: '1px solid var(--gray-100)', marginBottom: '16px'
               }}>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}>
                   <input
                     type="checkbox" checked={emailForm.is_enabled}
                     onChange={(e) => setEmailForm({ ...emailForm, is_enabled: e.target.checked })}
-                    style={{ width: '18px', height: '18px', accentColor: '#0d6073', cursor: 'pointer' }}
+                    style={{ width: '18px', height: '18px', accentColor: 'var(--brand)', cursor: 'pointer' }}
                   />
                   <div>
-                    <div style={{ fontWeight: '600', fontSize: '13px', color: '#1f2937' }}>{t('settings.enableErrorAlerts')}</div>
-                    <div style={{ fontSize: '11px', color: '#6b7280' }}>{t('settings.enableErrorAlertsDesc')}</div>
+                    <div style={{ fontWeight: '600', fontSize: '13px', color: 'var(--gray-800)' }}>{t('settings.enableErrorAlerts')}</div>
+                    <div style={{ fontSize: '11px', color: 'var(--gray-500)' }}>{t('settings.enableErrorAlertsDesc')}</div>
                   </div>
                 </label>
                 {emailForm.is_enabled && (
                   <div style={{ marginTop: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <Clock size={14} color="#6b7280" />
-                    <label style={{ fontSize: '12px', color: '#6b7280' }}>{t('settings.rateLimitMinutes')}:</label>
+                    <label style={{ fontSize: '12px', color: 'var(--gray-500)' }}>{t('settings.rateLimitMinutes')}:</label>
                     <input
                       type="number" value={emailForm.rate_limit_minutes} min={5} max={1440}
                       onChange={(e) => setEmailForm({ ...emailForm, rate_limit_minutes: parseInt(e.target.value) || 60 })}
-                      style={{ width: '70px', padding: '4px 8px', border: '1px solid #e5e7eb', borderRadius: '6px', fontSize: '13px', outline: 'none' }}
+                      style={{ width: '70px', padding: '4px 8px', border: '1px solid var(--gray-200)', borderRadius: '6px', fontSize: '13px', outline: 'none' }}
                     />
                   </div>
                 )}
               </div>
 
               {/* Health Reports Section */}
-              <h3 style={{ fontSize: '14px', fontWeight: '700', color: '#374151', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '6px', margin: '0 0 16px 0' }}>
+              <h3 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--gray-700)', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '6px', margin: '0 0 16px 0' }}>
                 <Heart size={14} /> {t('settings.healthReports')}
               </h3>
 
               <div style={{
-                padding: '14px 16px', backgroundColor: '#f9fafb', borderRadius: '10px',
-                border: '1px solid #f3f4f6', marginBottom: '16px'
+                padding: '14px 16px', backgroundColor: 'var(--gray-50)', borderRadius: '10px',
+                border: '1px solid var(--gray-100)', marginBottom: '16px'
               }}>
                 <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}>
                   <input
                     type="checkbox" checked={emailForm.health_report_enabled}
                     onChange={(e) => setEmailForm({ ...emailForm, health_report_enabled: e.target.checked })}
-                    style={{ width: '18px', height: '18px', accentColor: '#0d6073', cursor: 'pointer' }}
+                    style={{ width: '18px', height: '18px', accentColor: 'var(--brand)', cursor: 'pointer' }}
                   />
                   <div>
-                    <div style={{ fontWeight: '600', fontSize: '13px', color: '#1f2937' }}>{t('settings.enableHealthReports')}</div>
-                    <div style={{ fontSize: '11px', color: '#6b7280' }}>{t('settings.enableHealthReportsDesc')}</div>
+                    <div style={{ fontWeight: '600', fontSize: '13px', color: 'var(--gray-800)' }}>{t('settings.enableHealthReports')}</div>
+                    <div style={{ fontSize: '11px', color: 'var(--gray-500)' }}>{t('settings.enableHealthReportsDesc')}</div>
                   </div>
                 </label>
 
@@ -298,11 +298,11 @@ export default function EmailSettings() {
                   <div style={{ marginTop: '12px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                       <Calendar size={14} color="#6b7280" />
-                      <label style={{ fontSize: '12px', color: '#6b7280' }}>{t('settings.healthFrequency')}:</label>
+                      <label style={{ fontSize: '12px', color: 'var(--gray-500)' }}>{t('settings.healthFrequency')}:</label>
                       <select
                         value={emailForm.health_report_frequency}
                         onChange={(e) => setEmailForm({ ...emailForm, health_report_frequency: e.target.value, health_report_day: e.target.value === 'monthly' ? 1 : e.target.value === 'custom' ? 7 : 1 })}
-                        style={{ padding: '4px 8px', border: '1px solid #e5e7eb', borderRadius: '6px', fontSize: '13px', outline: 'none' }}
+                        style={{ padding: '4px 8px', border: '1px solid var(--gray-200)', borderRadius: '6px', fontSize: '13px', outline: 'none' }}
                       >
                         <option value="weekly">{t('settings.healthFrequencyWeekly')}</option>
                         <option value="monthly">{t('settings.healthFrequencyMonthly')}</option>
@@ -311,7 +311,7 @@ export default function EmailSettings() {
                     </div>
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                      <label style={{ fontSize: '12px', color: '#6b7280', marginLeft: '22px' }}>
+                      <label style={{ fontSize: '12px', color: 'var(--gray-500)', marginLeft: '22px' }}>
                         {emailForm.health_report_frequency === 'weekly' ? t('settings.healthDayOfWeek') :
                          emailForm.health_report_frequency === 'monthly' ? t('settings.healthDayOfMonth') :
                          t('settings.healthIntervalDays')}:
@@ -320,7 +320,7 @@ export default function EmailSettings() {
                         <select
                           value={emailForm.health_report_day}
                           onChange={(e) => setEmailForm({ ...emailForm, health_report_day: parseInt(e.target.value) })}
-                          style={{ padding: '4px 8px', border: '1px solid #e5e7eb', borderRadius: '6px', fontSize: '13px', outline: 'none' }}
+                          style={{ padding: '4px 8px', border: '1px solid var(--gray-200)', borderRadius: '6px', fontSize: '13px', outline: 'none' }}
                         >
                           {dayNames.map((name, idx) => (
                             <option key={idx} value={idx}>{name}</option>
@@ -332,18 +332,18 @@ export default function EmailSettings() {
                           min={emailForm.health_report_frequency === 'monthly' ? 1 : 1}
                           max={emailForm.health_report_frequency === 'monthly' ? 28 : 365}
                           onChange={(e) => setEmailForm({ ...emailForm, health_report_day: parseInt(e.target.value) || 1 })}
-                          style={{ width: '60px', padding: '4px 8px', border: '1px solid #e5e7eb', borderRadius: '6px', fontSize: '13px', outline: 'none' }}
+                          style={{ width: '60px', padding: '4px 8px', border: '1px solid var(--gray-200)', borderRadius: '6px', fontSize: '13px', outline: 'none' }}
                         />
                       )}
                     </div>
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <Clock size={14} color="#6b7280" />
-                      <label style={{ fontSize: '12px', color: '#6b7280' }}>{t('settings.healthHour')}:</label>
+                      <label style={{ fontSize: '12px', color: 'var(--gray-500)' }}>{t('settings.healthHour')}:</label>
                       <select
                         value={emailForm.health_report_hour}
                         onChange={(e) => setEmailForm({ ...emailForm, health_report_hour: parseInt(e.target.value) })}
-                        style={{ padding: '4px 8px', border: '1px solid #e5e7eb', borderRadius: '6px', fontSize: '13px', outline: 'none' }}
+                        style={{ padding: '4px 8px', border: '1px solid var(--gray-200)', borderRadius: '6px', fontSize: '13px', outline: 'none' }}
                       >
                         {Array.from({ length: 24 }, (_, i) => (
                           <option key={i} value={i}>{String(i).padStart(2, '0')}:00</option>
@@ -357,28 +357,28 @@ export default function EmailSettings() {
           </div>
 
           {/* Invoice Email Template Section */}
-          <div style={{ marginTop: '24px', borderTop: '1px solid #f3f4f6', paddingTop: '20px' }}>
-            <h3 style={{ fontSize: '14px', fontWeight: '700', color: '#374151', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <div style={{ marginTop: '24px', borderTop: '1px solid var(--gray-100)', paddingTop: '20px' }}>
+            <h3 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--gray-700)', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
               <FileText size={14} /> {t('settings.invoiceEmail')}
             </h3>
-            <p style={{ fontSize: '12px', color: '#9ca3af', margin: '0 0 16px 0', lineHeight: '1.5' }}>
+            <p style={{ fontSize: '12px', color: 'var(--gray-400)', margin: '0 0 16px 0', lineHeight: '1.5' }}>
               {t('settings.invoiceEmailDesc')}
             </p>
 
             <div style={{ marginBottom: '12px' }}>
-              <label style={{ display: 'block', marginBottom: '4px', fontWeight: '600', color: '#374151', fontSize: '12px' }}>
+              <label style={{ display: 'block', marginBottom: '4px', fontWeight: '600', color: 'var(--gray-700)', fontSize: '12px' }}>
                 {t('settings.invoiceEmailSubject')}
               </label>
               <input
                 type="text" value={emailForm.invoice_email_subject || ''}
                 onChange={(e) => setEmailForm({ ...emailForm, invoice_email_subject: e.target.value })}
                 placeholder={t('settings.invoiceEmailSubjectPlaceholder')}
-                style={{ width: '100%', padding: '8px 10px', border: '1px solid #e5e7eb', borderRadius: '8px', fontSize: '13px', outline: 'none' }}
+                style={{ width: '100%', padding: '8px 10px', border: '1px solid var(--gray-200)', borderRadius: '8px', fontSize: '13px', outline: 'none' }}
               />
             </div>
 
             <div>
-              <label style={{ display: 'block', marginBottom: '4px', fontWeight: '600', color: '#374151', fontSize: '12px' }}>
+              <label style={{ display: 'block', marginBottom: '4px', fontWeight: '600', color: 'var(--gray-700)', fontSize: '12px' }}>
                 {t('settings.invoiceEmailBody')}
               </label>
               <textarea
@@ -386,26 +386,26 @@ export default function EmailSettings() {
                 onChange={(e) => setEmailForm({ ...emailForm, invoice_email_body: e.target.value })}
                 placeholder={t('settings.invoiceEmailBodyPlaceholder')}
                 rows={8}
-                style={{ width: '100%', padding: '10px', border: '1px solid #e5e7eb', borderRadius: '8px', fontSize: '13px', outline: 'none', fontFamily: 'inherit', resize: 'vertical' }}
+                style={{ width: '100%', padding: '10px', border: '1px solid var(--gray-200)', borderRadius: '8px', fontSize: '13px', outline: 'none', fontFamily: 'inherit', resize: 'vertical' }}
               />
-              <div style={{ marginTop: '6px', fontSize: '11px', color: '#9ca3af', lineHeight: '1.5' }}>
+              <div style={{ marginTop: '6px', fontSize: '11px', color: 'var(--gray-400)', lineHeight: '1.5' }}>
                 {t('settings.invoiceEmailPlaceholders')}
-                <code style={{ background: '#f3f4f6', padding: '1px 4px', borderRadius: '4px', margin: '0 2px' }}>{'{greeting}'}</code>
-                <code style={{ background: '#f3f4f6', padding: '1px 4px', borderRadius: '4px', margin: '0 2px' }}>{'{invoice_number}'}</code>
-                <code style={{ background: '#f3f4f6', padding: '1px 4px', borderRadius: '4px', margin: '0 2px' }}>{'{period_start}'}</code>
-                <code style={{ background: '#f3f4f6', padding: '1px 4px', borderRadius: '4px', margin: '0 2px' }}>{'{period_end}'}</code>
+                <code style={{ background: 'var(--gray-100)', padding: '1px 4px', borderRadius: '4px', margin: '0 2px' }}>{'{greeting}'}</code>
+                <code style={{ background: 'var(--gray-100)', padding: '1px 4px', borderRadius: '4px', margin: '0 2px' }}>{'{invoice_number}'}</code>
+                <code style={{ background: 'var(--gray-100)', padding: '1px 4px', borderRadius: '4px', margin: '0 2px' }}>{'{period_start}'}</code>
+                <code style={{ background: 'var(--gray-100)', padding: '1px 4px', borderRadius: '4px', margin: '0 2px' }}>{'{period_end}'}</code>
               </div>
             </div>
           </div>
 
           {/* Action Buttons */}
-          <div style={{ display: 'flex', gap: '10px', marginTop: '20px', flexWrap: 'wrap', borderTop: '1px solid #f3f4f6', paddingTop: '20px' }}>
+          <div style={{ display: 'flex', gap: '10px', marginTop: '20px', flexWrap: 'wrap', borderTop: '1px solid var(--gray-100)', paddingTop: '20px' }}>
             <button
               onClick={handleSaveEmailSettings}
               disabled={emailLoading}
               style={{
                 padding: '10px 20px',
-                background: '#0d6073',
+                background: 'var(--brand)',
                 color: 'white', border: 'none', borderRadius: '8px',
                 fontSize: '13px', fontWeight: '700', cursor: emailLoading ? 'not-allowed' : 'pointer',
                 opacity: emailLoading ? 0.6 : 1, boxShadow: '0 2px 8px rgba(13, 96, 115, 0.35)',
@@ -419,8 +419,8 @@ export default function EmailSettings() {
               disabled={emailTestLoading || !emailForm.smtp_host}
               style={{
                 padding: '10px 20px',
-                background: 'white', color: '#0d6073',
-                border: '1px solid #0d6073', borderRadius: '8px',
+                background: 'white', color: 'var(--brand)',
+                border: '1px solid var(--brand)', borderRadius: '8px',
                 fontSize: '13px', fontWeight: '600', cursor: (emailTestLoading || !emailForm.smtp_host) ? 'not-allowed' : 'pointer',
                 opacity: (emailTestLoading || !emailForm.smtp_host) ? 0.5 : 1,
                 display: 'flex', alignItems: 'center', gap: '6px', transition: 'all 0.2s'
@@ -434,8 +434,8 @@ export default function EmailSettings() {
               disabled={emailHealthTestLoading || !emailForm.smtp_host}
               style={{
                 padding: '10px 20px',
-                background: 'white', color: '#10b981',
-                border: '1px solid #10b981', borderRadius: '8px',
+                background: 'white', color: 'var(--emerald-500)',
+                border: '1px solid var(--emerald-500)', borderRadius: '8px',
                 fontSize: '13px', fontWeight: '600', cursor: (emailHealthTestLoading || !emailForm.smtp_host) ? 'not-allowed' : 'pointer',
                 opacity: (emailHealthTestLoading || !emailForm.smtp_host) ? 0.5 : 1,
                 display: 'flex', alignItems: 'center', gap: '6px', transition: 'all 0.2s'

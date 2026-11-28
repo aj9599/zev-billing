@@ -127,19 +127,19 @@ export default function ZaptecAssignModal({ charger, onClose, t }: Props) {
         backgroundColor: 'white', borderRadius: 16, width: '100%', maxWidth: 560, maxHeight: '90vh',
         overflowY: 'auto', boxShadow: '0 20px 50px rgba(0,0,0,0.25)'
       }} onClick={(e) => e.stopPropagation()}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '18px 20px', borderBottom: '1px solid #f3f4f6' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '18px 20px', borderBottom: '1px solid var(--gray-100)' }}>
           <UserCheck size={20} color="#7c3aed" />
           <div style={{ flex: 1 }}>
-            <div style={{ fontWeight: 700, fontSize: 16, color: '#111827' }}>{t('chargers.assign.title')}</div>
-            <div style={{ fontSize: 12, color: '#6b7280' }}>{charger.name}</div>
+            <div style={{ fontWeight: 700, fontSize: 16, color: 'var(--gray-900)' }}>{t('chargers.assign.title')}</div>
+            <div style={{ fontSize: 12, color: 'var(--gray-500)' }}>{charger.name}</div>
           </div>
-          <button onClick={onClose} style={{ border: 'none', background: 'none', cursor: 'pointer', color: '#6b7280' }}>
+          <button onClick={onClose} style={{ border: 'none', background: 'none', cursor: 'pointer', color: 'var(--gray-500)' }}>
             <X size={20} />
           </button>
         </div>
 
         <div style={{ padding: 20, display: 'grid', gap: 14 }}>
-          <p style={{ margin: 0, fontSize: 13, color: '#4b5563' }}>{t('chargers.assign.intro')}</p>
+          <p style={{ margin: 0, fontSize: 13, color: 'var(--gray-600)' }}>{t('chargers.assign.intro')}</p>
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
             <label style={labelStyle}>
@@ -160,7 +160,7 @@ export default function ZaptecAssignModal({ charger, onClose, t }: Props) {
             </select>
           </label>
           {options.length === 0 && (
-            <div style={{ fontSize: 12, color: '#b45309', marginTop: -6 }}>{t('chargers.assign.noCards')}</div>
+            <div style={{ fontSize: 12, color: 'var(--amber-700)', marginTop: -6 }}>{t('chargers.assign.noCards')}</div>
           )}
 
           <button onClick={doPreview} disabled={busy || !from || !to} style={btn('#eef2ff', '#4338ca')}>
@@ -168,32 +168,32 @@ export default function ZaptecAssignModal({ charger, onClose, t }: Props) {
           </button>
 
           {preview && (
-            <div style={{ padding: 14, borderRadius: 10, backgroundColor: '#f9fafb', border: '1px solid #e5e7eb', fontSize: 13 }}>
+            <div style={{ padding: 14, borderRadius: 10, backgroundColor: 'var(--gray-50)', border: '1px solid var(--gray-200)', fontSize: 13 }}>
               {preview.rows === 0 ? (
-                <span style={{ color: '#6b7280' }}>{t('chargers.assign.nothing')}</span>
+                <span style={{ color: 'var(--gray-500)' }}>{t('chargers.assign.nothing')}</span>
               ) : (
                 <>
-                  <div style={{ fontWeight: 700, color: '#111827', marginBottom: 4 }}>
+                  <div style={{ fontWeight: 700, color: 'var(--gray-900)', marginBottom: 4 }}>
                     {t('chargers.assign.found')
                       .replace('{sessions}', String(preview.sessions))
                       .replace('{kwh}', preview.kwh.toFixed(2))}
                   </div>
                   {preview.first && (
-                    <div style={{ color: '#6b7280' }}>
+                    <div style={{ color: 'var(--gray-500)' }}>
                       {t('chargers.assign.span').replace('{first}', preview.first).replace('{last}', preview.last || '')}
                     </div>
                   )}
-                  <div style={{ color: '#9ca3af', fontSize: 12, marginTop: 4 }}>
+                  <div style={{ color: 'var(--gray-400)', fontSize: 12, marginTop: 4 }}>
                     {t('chargers.assign.rowsHint').replace('{rows}', String(preview.rows))}
                   </div>
                   {!confirming ? (
                     <button onClick={() => setConfirming(true)} disabled={busy || !token}
-                      style={{ ...btn('#7c3aed', 'white'), marginTop: 12, width: '100%' }}>
+                      style={{ ...btn('var(--violet-600)', 'white'), marginTop: 12, width: '100%' }}>
                       <UserCheck size={15} /> {token ? t('chargers.assign.assignTo').replace('{user}', labelFor(token)) : t('chargers.assign.chooseUser')}
                     </button>
                   ) : (
-                    <div style={{ marginTop: 12, padding: 12, borderRadius: 10, backgroundColor: '#fef3c7', border: '1px solid #fde68a' }}>
-                      <div style={{ display: 'flex', gap: 8, color: '#92400e', fontSize: 13 }}>
+                    <div style={{ marginTop: 12, padding: 12, borderRadius: 10, backgroundColor: 'var(--amber-100)', border: '1px solid var(--amber-200)' }}>
+                      <div style={{ display: 'flex', gap: 8, color: 'var(--amber-800)', fontSize: 13 }}>
                         <AlertTriangle size={16} style={{ flexShrink: 0 }} />
                         <span>{t('chargers.assign.confirm')
                           .replace('{sessions}', String(preview.sessions))
@@ -202,10 +202,10 @@ export default function ZaptecAssignModal({ charger, onClose, t }: Props) {
                           .replace('{user}', labelFor(token))}</span>
                       </div>
                       <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
-                        <button onClick={() => setConfirming(false)} disabled={busy} style={{ ...btn('white', '#374151'), flex: 1, border: '1px solid #d1d5db' }}>
+                        <button onClick={() => setConfirming(false)} disabled={busy} style={{ ...btn('white', 'var(--gray-700)'), flex: 1, border: '1px solid var(--gray-300)' }}>
                           {t('common.cancel')}
                         </button>
-                        <button onClick={doAssign} disabled={busy} style={{ ...btn('#7c3aed', 'white'), flex: 1 }}>
+                        <button onClick={doAssign} disabled={busy} style={{ ...btn('var(--violet-600)', 'white'), flex: 1 }}>
                           {t('chargers.assign.confirmButton')}
                         </button>
                       </div>
@@ -216,7 +216,7 @@ export default function ZaptecAssignModal({ charger, onClose, t }: Props) {
             </div>
           )}
 
-          {error && <div style={{ color: '#b91c1c', fontSize: 13 }}>{error}</div>}
+          {error && <div style={{ color: 'var(--red-700)', fontSize: 13 }}>{error}</div>}
           {done && (
             <div style={{ display: 'flex', gap: 8, color: '#047857', fontSize: 13 }}>
               <CheckCircle size={16} style={{ flexShrink: 0 }} /> {done}
@@ -225,25 +225,25 @@ export default function ZaptecAssignModal({ charger, onClose, t }: Props) {
 
           {batches.length > 0 && (
             <div>
-              <div style={{ fontWeight: 700, fontSize: 13, color: '#374151', margin: '6px 0 8px' }}>{t('chargers.assign.history')}</div>
+              <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--gray-700)', margin: '6px 0 8px' }}>{t('chargers.assign.history')}</div>
               <div style={{ display: 'grid', gap: 8 }}>
                 {batches.map((b) => (
                   <div key={b.id} style={{
                     display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 10,
-                    border: '1px solid #e5e7eb', opacity: b.undone_at ? 0.55 : 1, fontSize: 12
+                    border: '1px solid var(--gray-200)', opacity: b.undone_at ? 0.55 : 1, fontSize: 12
                   }}>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontWeight: 600, color: '#111827' }}>
+                      <div style={{ fontWeight: 600, color: 'var(--gray-900)' }}>
                         {fmtDay(b.from)} – {fmtDay(b.to)} → {labelFor(b.token)}
                       </div>
-                      <div style={{ color: '#6b7280' }}>
+                      <div style={{ color: 'var(--gray-500)' }}>
                         {b.sessions} {t('chargers.assign.charges')} · {b.kwh.toFixed(2)} kWh · {b.created_at.slice(0, 16)}
                         {b.undone_at && ` · ${t('chargers.assign.undoneLabel')}`}
                       </div>
                     </div>
                     {!b.undone_at && (
                       <button onClick={() => doUndo(b)} disabled={busy} title={t('chargers.assign.undo')}
-                        style={{ ...btn('#fef2f2', '#b91c1c'), padding: '6px 10px' }}>
+                        style={{ ...btn('var(--red-50)', 'var(--red-700)'), padding: '6px 10px' }}>
                         <RotateCcw size={14} /> {t('chargers.assign.undo')}
                       </button>
                     )}
@@ -261,12 +261,12 @@ export default function ZaptecAssignModal({ charger, onClose, t }: Props) {
 }
 
 const labelStyle: React.CSSProperties = {
-  display: 'grid', gap: 4, fontSize: 12, fontWeight: 600, color: '#374151'
+  display: 'grid', gap: 4, fontSize: 12, fontWeight: 600, color: 'var(--gray-700)'
 };
 
 const inputStyle: React.CSSProperties = {
-  width: '100%', padding: '8px 10px', border: '1px solid #e5e7eb',
-  borderRadius: 8, fontSize: 13, color: '#1f2937', backgroundColor: 'white', outline: 'none'
+  width: '100%', padding: '8px 10px', border: '1px solid var(--gray-200)',
+  borderRadius: 8, fontSize: 13, color: 'var(--gray-800)', backgroundColor: 'white', outline: 'none'
 };
 
 const btn = (bg: string, fg: string): React.CSSProperties => ({

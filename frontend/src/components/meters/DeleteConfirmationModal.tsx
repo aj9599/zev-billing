@@ -81,14 +81,14 @@ const DeleteConfirmationModal = memo(({
                         <h2 style={{
                             fontSize: '20px',
                             fontWeight: '700',
-                            color: '#1f2937',
+                            color: 'var(--gray-800)',
                             margin: 0
                         }}>
                             {t('meters.deleteConfirmTitle') || 'Confirm Deletion'}
                         </h2>
                         <p style={{
                             fontSize: '14px',
-                            color: '#6b7280',
+                            color: 'var(--gray-500)',
                             margin: '4px 0 0 0'
                         }}>
                             {t('meters.deleteWarning') || 'This action cannot be undone'}
@@ -99,8 +99,8 @@ const DeleteConfirmationModal = memo(({
                 {deletionImpact && (
                     <div style={{ marginBottom: '24px' }}>
                         <div style={{
-                            backgroundColor: '#fef3c7',
-                            border: '2px solid #f59e0b',
+                            backgroundColor: 'var(--amber-100)',
+                            border: '2px solid var(--amber-500)',
                             borderRadius: '12px',
                             padding: '16px',
                             marginBottom: '16px'
@@ -108,7 +108,7 @@ const DeleteConfirmationModal = memo(({
                             <p style={{
                                 fontSize: '14px',
                                 fontWeight: '600',
-                                color: '#92400e',
+                                color: 'var(--amber-800)',
                                 marginBottom: '12px'
                             }}>
                                 {t('meters.deleteImpactTitle') || 'The following will be permanently deleted:'}
@@ -116,7 +116,7 @@ const DeleteConfirmationModal = memo(({
                             <ul style={{
                                 margin: 0,
                                 paddingLeft: '20px',
-                                color: '#92400e'
+                                color: 'var(--amber-800)'
                             }}>
                                 <li style={{ marginBottom: '8px' }}>
                                     <strong>{deletionImpact.meter_name}</strong>{' '}
@@ -144,8 +144,8 @@ const DeleteConfirmationModal = memo(({
                         </div>
 
                         <div style={{
-                            backgroundColor: '#fee2e2',
-                            border: '2px solid #ef4444',
+                            backgroundColor: 'var(--red-100)',
+                            border: '2px solid var(--red-500)',
                             borderRadius: '12px',
                             padding: '16px',
                             marginBottom: '16px'
@@ -153,7 +153,7 @@ const DeleteConfirmationModal = memo(({
                             <p style={{
                                 fontSize: '13px',
                                 fontWeight: '600',
-                                color: '#991b1b',
+                                color: 'var(--red-800)',
                                 margin: 0
                             }}>
                                 ⚠️ {t('meters.dataLossWarning') || 'Warning: All historical data for this meter will be permanently lost. This cannot be recovered.'}
@@ -168,19 +168,19 @@ const DeleteConfirmationModal = memo(({
                                 marginBottom: '8px',
                                 fontWeight: '600',
                                 fontSize: '14px',
-                                color: '#374151'
+                                color: 'var(--gray-700)'
                             }}>
                                 {t('meters.typeToConfirm') || 'Type the meter name to confirm:'}
                             </label>
                             <div style={{
                                 padding: '8px 12px',
-                                backgroundColor: '#f3f4f6',
+                                backgroundColor: 'var(--gray-100)',
                                 borderRadius: '6px',
                                 marginBottom: '8px',
                                 fontFamily: 'monospace',
                                 fontSize: '14px',
                                 fontWeight: '600',
-                                color: '#1f2937'
+                                color: 'var(--gray-800)'
                             }}>
                                 {deletionImpact.meter_name}
                             </div>
@@ -192,7 +192,7 @@ const DeleteConfirmationModal = memo(({
                                 style={{
                                     width: '100%',
                                     padding: '12px',
-                                    border: '2px solid #e5e7eb',
+                                    border: '2px solid var(--gray-200)',
                                     borderRadius: '8px',
                                     fontSize: '14px',
                                     fontFamily: 'inherit'
@@ -205,7 +205,7 @@ const DeleteConfirmationModal = memo(({
                             alignItems: 'center',
                             gap: '12px',
                             padding: '12px',
-                            backgroundColor: '#f9fafb',
+                            backgroundColor: 'var(--gray-50)',
                             borderRadius: '8px',
                             cursor: 'pointer',
                             marginBottom: '16px'
@@ -223,7 +223,7 @@ const DeleteConfirmationModal = memo(({
                             <span style={{
                                 fontSize: '14px',
                                 fontWeight: '500',
-                                color: '#374151'
+                                color: 'var(--gray-700)'
                             }}>
                                 {t('meters.understandDataLoss') || 'I understand that this will permanently delete all data and cannot be undone'}
                             </span>
@@ -237,8 +237,8 @@ const DeleteConfirmationModal = memo(({
                         style={{
                             flex: 1,
                             padding: '12px',
-                            backgroundColor: '#f3f4f6',
-                            color: '#374151',
+                            backgroundColor: 'var(--gray-100)',
+                            color: 'var(--gray-700)',
                             border: 'none',
                             borderRadius: '8px',
                             fontSize: '14px',
@@ -262,7 +262,7 @@ const DeleteConfirmationModal = memo(({
                                 !deleteUnderstandChecked ||
                                 deleteConfirmationText !== deletionImpact?.meter_name ||
                                 !captchaValid
-                            ) ? '#fca5a5' : '#ef4444',
+                            ) ? '#fca5a5' : 'var(--red-500)',
                             color: 'white',
                             border: 'none',
                             borderRadius: '8px',

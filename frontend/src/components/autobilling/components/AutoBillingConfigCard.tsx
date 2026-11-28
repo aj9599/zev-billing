@@ -63,7 +63,7 @@ export default function AutoBillingConfigCard({
         borderRadius: '14px',
         boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
         padding: '0',
-        border: '1px solid #e5e7eb',
+        border: '1px solid var(--gray-200)',
         transition: 'all 0.3s',
         overflow: 'hidden',
         animation: `ab-fadeSlideIn 0.4s ease-out ${index * 0.08}s both`
@@ -73,8 +73,8 @@ export default function AutoBillingConfigCard({
       <div style={{
         height: '3px',
         background: config.is_active
-          ? '#0d6073'
-          : '#e5e7eb'
+          ? 'var(--brand)'
+          : 'var(--gray-200)'
       }} />
 
       {/* Header */}
@@ -82,14 +82,14 @@ export default function AutoBillingConfigCard({
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '14px' }}>
           <div style={{ flex: 1 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
-              <h3 style={{ fontSize: '17px', fontWeight: '700', margin: 0, color: '#1f2937' }}>
+              <h3 style={{ fontSize: '17px', fontWeight: '700', margin: 0, color: 'var(--gray-800)' }}>
                 {config.name}
               </h3>
               {config.is_vzev && (
                 <span style={{
                   display: 'inline-block',
                   padding: '2px 8px',
-                  background: '#0d6073',
+                  background: 'var(--brand)',
                   color: 'white',
                   borderRadius: '10px',
                   fontSize: '10px',
@@ -101,7 +101,7 @@ export default function AutoBillingConfigCard({
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
               <Clock size={14} color="#9ca3af" />
-              <span style={{ fontSize: '13px', color: '#6b7280' }}>
+              <span style={{ fontSize: '13px', color: 'var(--gray-500)' }}>
                 {getFrequencyLabel(config.frequency)} · {t('autoBilling.day')} {config.generation_day}
               </span>
             </div>
@@ -112,7 +112,7 @@ export default function AutoBillingConfigCard({
             style={{
               padding: '6px 10px',
               backgroundColor: config.is_active ? 'rgba(16, 185, 129, 0.1)' : 'rgba(156, 163, 175, 0.1)',
-              color: config.is_active ? '#059669' : '#9ca3af',
+              color: config.is_active ? 'var(--emerald-600)' : 'var(--gray-400)',
               border: 'none',
               borderRadius: '8px',
               cursor: 'pointer',
@@ -144,15 +144,15 @@ export default function AutoBillingConfigCard({
             alignItems: 'center',
             gap: '10px',
             padding: '10px 12px',
-            backgroundColor: '#f9fafb',
+            backgroundColor: 'var(--gray-50)',
             borderRadius: '8px'
           }}>
             <Building size={15} color="#0d6073" style={{ flexShrink: 0 }} />
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: '11px', fontWeight: '600', color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
+              <div style={{ fontSize: '11px', fontWeight: '600', color: 'var(--gray-400)', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
                 {config.building_ids.length} {config.building_ids.length === 1 ? t('autoBilling.building') : t('autoBilling.buildings')}
               </div>
-              <div style={{ fontSize: '13px', color: '#374151', fontWeight: '500', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              <div style={{ fontSize: '13px', color: 'var(--gray-700)', fontWeight: '500', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 {getBuildingNames(config.building_ids) || t('autoBilling.noBuildings')}
               </div>
             </div>
@@ -162,15 +162,15 @@ export default function AutoBillingConfigCard({
             alignItems: 'center',
             gap: '10px',
             padding: '10px 12px',
-            backgroundColor: '#f9fafb',
+            backgroundColor: 'var(--gray-50)',
             borderRadius: '8px'
           }}>
             <Users size={15} color="#0d6073" style={{ flexShrink: 0 }} />
             <div style={{ flex: 1 }}>
-              <div style={{ fontSize: '11px', fontWeight: '600', color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
+              <div style={{ fontSize: '11px', fontWeight: '600', color: 'var(--gray-400)', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
                 {t('autoBilling.users')}
               </div>
-              <div style={{ fontSize: '13px', color: '#374151', fontWeight: '500' }}>
+              <div style={{ fontSize: '13px', color: 'var(--gray-700)', fontWeight: '500' }}>
                 {getApartmentCount(config.apartments)}
               </div>
             </div>
@@ -188,18 +188,18 @@ export default function AutoBillingConfigCard({
           gap: '12px'
         }}>
           <div>
-            <div style={{ fontSize: '11px', color: '#9ca3af', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.3px', marginBottom: '2px' }}>
+            <div style={{ fontSize: '11px', color: 'var(--gray-400)', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.3px', marginBottom: '2px' }}>
               {t('autoBilling.lastRun')}
             </div>
-            <div style={{ fontSize: '13px', fontWeight: '600', color: '#374151' }}>
+            <div style={{ fontSize: '13px', fontWeight: '600', color: 'var(--gray-700)' }}>
               {formatDate(config.last_run)}
             </div>
           </div>
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: '11px', color: '#9ca3af', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.3px', marginBottom: '2px' }}>
+            <div style={{ fontSize: '11px', color: 'var(--gray-400)', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.3px', marginBottom: '2px' }}>
               {t('autoBilling.nextRun')}
             </div>
-            <div style={{ fontSize: '13px', fontWeight: '700', color: '#059669' }}>
+            <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--emerald-600)' }}>
               {formatDate(config.next_run)}
             </div>
           </div>
@@ -218,7 +218,7 @@ export default function AutoBillingConfigCard({
             marginBottom: '8px',
             background: testRunInProgress
               ? 'rgba(245, 158, 11, 0.6)'
-              : 'linear-gradient(135deg, #f59e0b 0%, #ea580c 100%)',
+              : 'linear-gradient(135deg, var(--amber-500) 0%, #ea580c 100%)',
             color: 'white',
             border: 'none',
             borderRadius: '8px',
@@ -252,7 +252,7 @@ export default function AutoBillingConfigCard({
               flex: 1,
               padding: '8px',
               backgroundColor: 'rgba(13, 96, 115, 0.1)',
-              color: '#0d6073',
+              color: 'var(--brand)',
               border: 'none',
               borderRadius: '8px',
               fontSize: '13px',
@@ -275,7 +275,7 @@ export default function AutoBillingConfigCard({
               flex: 1,
               padding: '8px',
               backgroundColor: 'rgba(168, 85, 247, 0.1)',
-              color: '#a855f7',
+              color: 'var(--purple-500)',
               border: 'none',
               borderRadius: '8px',
               fontSize: '13px',
@@ -298,7 +298,7 @@ export default function AutoBillingConfigCard({
               flex: 1,
               padding: '8px',
               backgroundColor: 'rgba(239, 68, 68, 0.1)',
-              color: '#ef4444',
+              color: 'var(--red-500)',
               border: 'none',
               borderRadius: '8px',
               fontSize: '13px',

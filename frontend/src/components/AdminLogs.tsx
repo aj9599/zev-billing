@@ -197,7 +197,7 @@ export default function AdminLogs() {
       </div>
 
       <div className="app-fade-in" style={{ marginBottom: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', animationDelay: '0.25s' }}>
-        <h2 style={{ fontSize: '20px', fontWeight: '700', color: '#1f2937', margin: 0 }}>
+        <h2 style={{ fontSize: '20px', fontWeight: '700', color: 'var(--gray-800)', margin: 0 }}>
           {t('logs.activityLog')}
         </h2>
         <div style={{ display: 'flex', gap: '8px' }}>
@@ -210,9 +210,9 @@ export default function AdminLogs() {
                 onClick={() => setLogMode(mode)}
                 style={{
                   padding: '8px 16px',
-                  backgroundColor: isActive ? '#3b82f6' : 'white',
-                  color: isActive ? 'white' : '#6b7280',
-                  border: isActive ? '2px solid #3b82f6' : '2px solid #e5e7eb',
+                  backgroundColor: isActive ? 'var(--blue-500)' : 'white',
+                  color: isActive ? 'white' : 'var(--gray-500)',
+                  border: isActive ? '2px solid var(--blue-500)' : '2px solid var(--gray-200)',
                   borderRadius: '8px',
                   fontSize: '13px',
                   fontWeight: '600',
@@ -249,10 +249,10 @@ export default function AdminLogs() {
                 alignItems: 'center',
                 gap: '4px',
                 padding: '6px 12px',
-                border: isActive ? `2px solid ${opt.color}` : '2px solid #e5e7eb',
+                border: isActive ? `2px solid ${opt.color}` : '2px solid var(--gray-200)',
                 borderRadius: '20px',
                 backgroundColor: isActive ? opt.color + '14' : 'white',
-                color: isActive ? opt.color : '#6b7280',
+                color: isActive ? opt.color : 'var(--gray-500)',
                 fontSize: '13px',
                 fontWeight: isActive ? '600' : '400',
                 cursor: 'pointer',
@@ -264,8 +264,8 @@ export default function AdminLogs() {
               <span>{opt.label}</span>
               <span style={{
                 fontSize: '11px',
-                backgroundColor: isActive ? opt.color + '22' : '#f3f4f6',
-                color: isActive ? opt.color : '#9ca3af',
+                backgroundColor: isActive ? opt.color + '22' : 'var(--gray-100)',
+                color: isActive ? opt.color : 'var(--gray-400)',
                 padding: '0 5px',
                 borderRadius: '10px',
                 fontWeight: '600',

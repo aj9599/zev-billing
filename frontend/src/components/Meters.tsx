@@ -352,14 +352,14 @@ export default function Meters() {
                             fontSize: '14px',
                             outline: 'none',
                             backgroundColor: 'transparent',
-                            color: '#1f2937'
+                            color: 'var(--gray-800)'
                         }}
                     />
                     {searchQuery && (
                         <button
                             onClick={() => setSearchQuery('')}
                             style={{
-                                background: 'none', border: 'none', color: '#9ca3af',
+                                background: 'none', border: 'none', color: 'var(--gray-400)',
                                 cursor: 'pointer', fontSize: '18px', padding: '0 4px', lineHeight: 1
                             }}
                         >
@@ -399,7 +399,7 @@ export default function Meters() {
                             fontSize: isMobile ? '14px' : '15px',
                             fontWeight: '700',
                             marginBottom: '12px',
-                            color: '#374151',
+                            color: 'var(--gray-700)',
                             display: 'flex',
                             alignItems: 'center',
                             gap: '8px',
@@ -411,9 +411,9 @@ export default function Meters() {
                                 fontSize: '11px',
                                 fontWeight: '600',
                                 padding: '2px 8px',
-                                backgroundColor: '#f3f4f6',
+                                backgroundColor: 'var(--gray-100)',
                                 borderRadius: '10px',
-                                color: '#6b7280',
+                                color: 'var(--gray-500)',
                                 textTransform: 'none',
                                 letterSpacing: '0'
                             }}>
@@ -454,7 +454,7 @@ export default function Meters() {
                                             <div style={{
                                                 position: 'absolute', top: '6px', left: '50%', transform: 'translateX(-50%)',
                                                 width: '36px', height: '5px', borderRadius: '3px',
-                                                backgroundColor: '#e5e7eb', zIndex: 5
+                                                backgroundColor: 'var(--gray-200)', zIndex: 5
                                             }} />
                                         )}
                                         <MeterCard
@@ -488,7 +488,7 @@ export default function Meters() {
                     borderRadius: '12px',
                     padding: '60px 20px',
                     textAlign: 'center',
-                    color: '#9ca3af',
+                    color: 'var(--gray-400)',
                     boxShadow: '0 1px 3px rgba(0,0,0,0.08)'
                 }}>
                     <Zap size={32} color="#d1d5db" style={{ marginBottom: '12px' }} />
@@ -588,8 +588,8 @@ export default function Meters() {
                 }
 
                 .m-btn-secondary:hover {
-                    background-color: #f9fafb !important;
-                    border-color: #0d6073 !important;
+                    background-color: var(--gray-50) !important;
+                    border-color: var(--brand) !important;
                 }
 
                 @media (max-width: 768px) {
@@ -628,10 +628,10 @@ function StatsCard({ icon: Icon, label, value, color }: {
         }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
                 <div>
-                    <div style={{ fontSize: '12px', color: '#6b7280', fontWeight: '500', marginBottom: '4px' }}>
+                    <div style={{ fontSize: '12px', color: 'var(--gray-500)', fontWeight: '500', marginBottom: '4px' }}>
                         {label}
                     </div>
-                    <div style={{ fontSize: '24px', fontWeight: '800', color: '#1f2937', lineHeight: 1.1 }}>
+                    <div style={{ fontSize: '24px', fontWeight: '800', color: 'var(--gray-800)', lineHeight: 1.1 }}>
                         {value}
                     </div>
                 </div>

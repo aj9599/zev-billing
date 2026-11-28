@@ -157,7 +157,7 @@ export default function ChargerCard({
                     borderRadius: '20px',
                     padding: '20px',
                     boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
-                    border: isCharging ? `2px solid ${accentColor}` : '1px solid #e5e7eb',
+                    border: isCharging ? `2px solid ${accentColor}` : '1px solid var(--gray-200)',
                     position: 'relative',
                     transition: 'all 0.2s ease',
                     // Fill the grid cell so every charger card is the same height.
@@ -188,13 +188,13 @@ export default function ChargerCard({
                 <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '12px' }}>
                     <div style={{ flex: 1, minWidth: 0, paddingRight: '8px' }}>
                         <h3 style={{
-                            fontSize: '17px', fontWeight: '600', color: '#1f2937',
+                            fontSize: '17px', fontWeight: '600', color: 'var(--gray-800)',
                             margin: '0 0 2px 0', lineHeight: '1.3',
                             overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'
                         }}>
                             {charger.name}
                         </h3>
-                        <p style={{ fontSize: '12px', color: '#9ca3af', margin: 0 }}>
+                        <p style={{ fontSize: '12px', color: 'var(--gray-400)', margin: 0 }}>
                             {chargerPreset.label}
                         </p>
                     </div>
@@ -213,7 +213,7 @@ export default function ChargerCard({
                         {charger.connection_type === 'zaptec_api' && onSyncHistory && (
                             <button onClick={onSyncHistory} title={t('chargers.syncZaptecHistory')} style={{
                                 width: '28px', height: '28px', borderRadius: '8px', border: 'none',
-                                backgroundColor: 'rgba(168,85,247,0.08)', color: '#a855f7',
+                                backgroundColor: 'rgba(168,85,247,0.08)', color: 'var(--purple-500)',
                                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                                 cursor: 'pointer', transition: 'all 0.15s', flexShrink: 0
                             }}
@@ -226,7 +226,7 @@ export default function ChargerCard({
                         {charger.connection_type === 'zaptec_api' && onShowHistory && (
                             <button onClick={onShowHistory} title={t('chargers.assign.title')} style={{
                                 width: '28px', height: '28px', borderRadius: '8px', border: 'none',
-                                backgroundColor: 'rgba(124,58,237,0.08)', color: '#7c3aed',
+                                backgroundColor: 'rgba(124,58,237,0.08)', color: 'var(--violet-600)',
                                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                                 cursor: 'pointer', transition: 'all 0.15s', flexShrink: 0
                             }}
@@ -239,7 +239,7 @@ export default function ChargerCard({
                         {charger.connection_type === 'e3dc_api' && onShowHistory && (
                             <button onClick={onShowHistory} title={t('chargers.chargingHistory')} style={{
                                 width: '28px', height: '28px', borderRadius: '8px', border: 'none',
-                                backgroundColor: 'rgba(245,158,11,0.1)', color: '#d97706',
+                                backgroundColor: 'rgba(245,158,11,0.1)', color: 'var(--amber-600)',
                                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                                 cursor: 'pointer', transition: 'all 0.15s', flexShrink: 0
                             }}
@@ -251,7 +251,7 @@ export default function ChargerCard({
                         )}
                         <button onClick={onEdit} title={t('common.edit')} style={{
                             width: '28px', height: '28px', borderRadius: '8px', border: 'none',
-                            backgroundColor: 'rgba(59,130,246,0.08)', color: '#3b82f6',
+                            backgroundColor: 'rgba(59,130,246,0.08)', color: 'var(--blue-500)',
                             display: 'flex', alignItems: 'center', justifyContent: 'center',
                             cursor: 'pointer', transition: 'all 0.15s', flexShrink: 0
                         }}
@@ -262,7 +262,7 @@ export default function ChargerCard({
                         </button>
                         <button onClick={onDelete} title={t('common.delete')} style={{
                             width: '28px', height: '28px', borderRadius: '8px', border: 'none',
-                            backgroundColor: 'rgba(239,68,68,0.08)', color: '#ef4444',
+                            backgroundColor: 'rgba(239,68,68,0.08)', color: 'var(--red-500)',
                             display: 'flex', alignItems: 'center', justifyContent: 'center',
                             cursor: 'pointer', transition: 'all 0.15s', flexShrink: 0
                         }}
@@ -275,14 +275,14 @@ export default function ChargerCard({
                 </div>
 
                 {/* Status text */}
-                <p style={{ fontSize: '13px', color: '#6b7280', margin: '0 0 14px 0' }}>
+                <p style={{ fontSize: '13px', color: 'var(--gray-500)', margin: '0 0 14px 0' }}>
                     {statusText}
                 </p>
 
                 {/* Main content: Gauge + Energy */}
                 <div style={{
                     display: 'flex', alignItems: 'center', gap: '16px',
-                    padding: '16px', backgroundColor: '#f9fafb',
+                    padding: '16px', backgroundColor: 'var(--gray-50)',
                     borderRadius: '14px', border: '1px solid #f0f0f0'
                 }}>
                     {/* Compact Power Gauge */}
@@ -326,12 +326,12 @@ export default function ChargerCard({
                             <div>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '5px', marginBottom: '2px' }}>
                                     <Battery size={13} color="#0284c7" />
-                                    <span style={{ fontSize: '11px', color: '#0369a1', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
+                                    <span style={{ fontSize: '11px', color: 'var(--sky-700)', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
                                         {t('chargers.energy.total')}
                                     </span>
                                 </div>
-                                <span style={{ fontSize: '19px', fontWeight: '700', color: '#1f2937' }}>
-                                    {totalEnergy.toFixed(3)} <span style={{ fontSize: '13px', fontWeight: '600', color: '#9ca3af' }}>kWh</span>
+                                <span style={{ fontSize: '19px', fontWeight: '700', color: 'var(--gray-800)' }}>
+                                    {totalEnergy.toFixed(3)} <span style={{ fontSize: '13px', fontWeight: '600', color: 'var(--gray-400)' }}>kWh</span>
                                 </span>
                             </div>
                         )}
@@ -340,12 +340,12 @@ export default function ChargerCard({
                             <div>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '5px', marginBottom: '2px' }}>
                                     <TrendingUp size={13} color={isCharging ? '#16a34a' : '#64748b'} />
-                                    <span style={{ fontSize: '11px', color: isCharging ? '#15803d' : '#64748b', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
+                                    <span style={{ fontSize: '11px', color: isCharging ? 'var(--green-700)' : 'var(--slate-500)', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
                                         {isCharging ? t('chargers.energy.currentSession') : t('chargers.energy.lastSession')}
                                     </span>
                                 </div>
-                                <span style={{ fontSize: '16px', fontWeight: '700', color: isCharging ? '#16a34a' : '#374151' }}>
-                                    {displaySessionEnergy.toFixed(3)} <span style={{ fontSize: '12px', fontWeight: '600', color: '#9ca3af' }}>kWh</span>
+                                <span style={{ fontSize: '16px', fontWeight: '700', color: isCharging ? 'var(--green-600)' : 'var(--gray-700)' }}>
+                                    {displaySessionEnergy.toFixed(3)} <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--gray-400)' }}>kWh</span>
                                 </span>
                             </div>
                         )}
@@ -355,7 +355,7 @@ export default function ChargerCard({
                                 <span style={{
                                     display: 'flex', alignItems: 'center', gap: '4px',
                                     padding: '3px 8px', borderRadius: '7px',
-                                    backgroundColor: 'rgba(245,158,11,0.12)', color: '#b45309',
+                                    backgroundColor: 'rgba(245,158,11,0.12)', color: 'var(--amber-700)',
                                     fontSize: '11px', fontWeight: '700'
                                 }}>
                                     <Sun size={12} color="#f59e0b" />
@@ -364,7 +364,7 @@ export default function ChargerCard({
                                 <span style={{
                                     display: 'flex', alignItems: 'center', gap: '4px',
                                     padding: '3px 8px', borderRadius: '7px',
-                                    backgroundColor: 'rgba(100,116,139,0.12)', color: '#475569',
+                                    backgroundColor: 'rgba(100,116,139,0.12)', color: 'var(--slate-600)',
                                     fontSize: '11px', fontWeight: '700'
                                 }}>
                                     <Zap size={12} color="#64748b" />
@@ -376,11 +376,11 @@ export default function ChargerCard({
                         {rfid && (
                             <div style={{ display: 'flex', alignItems: 'center', gap: '5px', minWidth: 0 }}>
                                 <CreditCard size={13} color="#7c3aed" style={{ flexShrink: 0 }} />
-                                <span style={{ fontSize: '11px', color: '#7c3aed', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.3px', flexShrink: 0 }}>
+                                <span style={{ fontSize: '11px', color: 'var(--violet-600)', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.3px', flexShrink: 0 }}>
                                     {t('chargers.rfidTag')}:
                                 </span>
                                 <span style={{
-                                    fontSize: '12px', fontWeight: '700', color: '#5b21b6',
+                                    fontSize: '12px', fontWeight: '700', color: 'var(--violet-800)',
                                     fontFamily: 'monospace', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'
                                 }} title={rfid}>
                                     {rfid}
@@ -391,11 +391,11 @@ export default function ChargerCard({
                         {releaseUser && (
                             <div style={{ display: 'flex', alignItems: 'center', gap: '5px', minWidth: 0 }}>
                                 <UserCheck size={13} color="#7c3aed" style={{ flexShrink: 0 }} />
-                                <span style={{ fontSize: '11px', color: '#7c3aed', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.3px', flexShrink: 0 }}>
+                                <span style={{ fontSize: '11px', color: 'var(--violet-600)', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.3px', flexShrink: 0 }}>
                                     {t('chargers.release.activeUser')}:
                                 </span>
                                 <span style={{
-                                    fontSize: '12px', fontWeight: '700', color: '#5b21b6',
+                                    fontSize: '12px', fontWeight: '700', color: 'var(--violet-800)',
                                     overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap'
                                 }} title={release?.token}>
                                     {releaseUser}
@@ -408,7 +408,7 @@ export default function ChargerCard({
                                 display: 'flex', alignItems: 'center', gap: '6px',
                                 padding: '6px 10px', backgroundColor: 'rgba(251,191,36,0.1)',
                                 borderRadius: '8px', border: '1px solid rgba(251,191,36,0.25)',
-                                fontSize: '11px', fontWeight: '600', color: '#d97706'
+                                fontSize: '11px', fontWeight: '600', color: 'var(--amber-600)'
                             }}>
                                 <Lock size={12} /> {t('chargers.release.waiting')}
                             </div>
@@ -418,7 +418,7 @@ export default function ChargerCard({
                             <div style={{
                                 padding: '6px 10px', backgroundColor: 'rgba(251,191,36,0.1)',
                                 borderRadius: '8px', border: '1px solid rgba(251,191,36,0.25)',
-                                fontSize: '11px', fontWeight: '600', color: '#d97706'
+                                fontSize: '11px', fontWeight: '600', color: 'var(--amber-600)'
                             }}>
                                 {t('chargers.status.scanRFID')}
                             </div>
@@ -429,15 +429,15 @@ export default function ChargerCard({
                 {/* Footer: Connection + Details button (pinned to bottom for equal-height cards) */}
                 <div style={{
                     display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                    marginTop: 'auto', paddingTop: '12px', borderTop: '1px solid #f3f4f6'
+                    marginTop: 'auto', paddingTop: '12px', borderTop: '1px solid var(--gray-100)'
                 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                         {isOnline ? <Wifi size={14} color="#22c55e" /> : <WifiOff size={14} color="#ef4444" />}
-                        <span style={{ fontSize: '12px', fontWeight: '500', color: isOnline ? '#22c55e' : '#ef4444' }}>
+                        <span style={{ fontSize: '12px', fontWeight: '500', color: isOnline ? 'var(--green-500)' : 'var(--red-500)' }}>
                             {isOnline ? t('chargers.status.online') : t('chargers.status.offline')}
                         </span>
-                        <span style={{ fontSize: '11px', color: '#d1d5db' }}>|</span>
-                        <span style={{ fontSize: '11px', color: '#9ca3af' }}>
+                        <span style={{ fontSize: '11px', color: 'var(--gray-300)' }}>|</span>
+                        <span style={{ fontSize: '11px', color: 'var(--gray-400)' }}>
                             {charger.connection_type === 'loxone_api' ? 'Loxone' :
                                 charger.connection_type === 'zaptec_api' ? 'Zaptec' :
                                     charger.connection_type === 'udp' ? 'UDP' : charger.connection_type}
@@ -449,19 +449,19 @@ export default function ChargerCard({
                         style={{
                             display: 'flex', alignItems: 'center', gap: '5px',
                             padding: '5px 12px', borderRadius: '8px',
-                            border: '1px solid #e5e7eb', backgroundColor: 'white',
-                            fontSize: '12px', fontWeight: '500', color: '#6b7280',
+                            border: '1px solid var(--gray-200)', backgroundColor: 'white',
+                            fontSize: '12px', fontWeight: '500', color: 'var(--gray-500)',
                             cursor: 'pointer', transition: 'all 0.15s'
                         }}
                         onMouseEnter={(e) => {
-                            e.currentTarget.style.backgroundColor = '#f9fafb';
-                            e.currentTarget.style.borderColor = '#d1d5db';
-                            e.currentTarget.style.color = '#374151';
+                            e.currentTarget.style.backgroundColor = 'var(--gray-50)';
+                            e.currentTarget.style.borderColor = 'var(--gray-300)';
+                            e.currentTarget.style.color = 'var(--gray-700)';
                         }}
                         onMouseLeave={(e) => {
                             e.currentTarget.style.backgroundColor = 'white';
-                            e.currentTarget.style.borderColor = '#e5e7eb';
-                            e.currentTarget.style.color = '#6b7280';
+                            e.currentTarget.style.borderColor = 'var(--gray-200)';
+                            e.currentTarget.style.color = 'var(--gray-500)';
                         }}
                     >
                         <Info size={13} />

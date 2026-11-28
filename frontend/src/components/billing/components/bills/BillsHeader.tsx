@@ -50,8 +50,8 @@ export default function BillsHeader({ onCreateBill }: BillsHeaderProps) {
       disabled={downloading !== ''}
       style={{
         display: 'flex', alignItems: 'center', gap: '6px',
-        padding: '8px 12px', background: 'white', color: '#374151',
-        border: '1px solid #e5e7eb', borderRadius: '10px',
+        padding: '8px 12px', background: 'white', color: 'var(--gray-700)',
+        border: '1px solid var(--gray-200)', borderRadius: '10px',
         fontSize: '13px', fontWeight: 600,
         cursor: downloading !== '' ? 'not-allowed' : 'pointer',
       }}
@@ -71,10 +71,10 @@ export default function BillsHeader({ onCreateBill }: BillsHeaderProps) {
       flexWrap: 'wrap'
     }}>
       <div>
-        <h2 style={{ fontSize: '20px', fontWeight: '700', margin: 0, marginBottom: '4px', color: '#1f2937' }}>
+        <h2 style={{ fontSize: '20px', fontWeight: '700', margin: 0, marginBottom: '4px', color: 'var(--gray-800)' }}>
           {t('billing.invoices')}
         </h2>
-        <p style={{ fontSize: '13px', color: '#9ca3af', margin: 0 }}>
+        <p style={{ fontSize: '13px', color: 'var(--gray-400)', margin: 0 }}>
           {t('billing.subtitle')}
         </p>
       </div>
@@ -84,7 +84,7 @@ export default function BillsHeader({ onCreateBill }: BillsHeaderProps) {
           value={year}
           onChange={(e) => setYear(Number(e.target.value))}
           title={t('billing.reportYear')}
-          style={{ padding: '8px 10px', borderRadius: '10px', border: '1px solid #e5e7eb', fontSize: '13px', backgroundColor: 'white', cursor: 'pointer' }}
+          style={{ padding: '8px 10px', borderRadius: '10px', border: '1px solid var(--gray-200)', fontSize: '13px', backgroundColor: 'white', cursor: 'pointer' }}
         >
           {years.map((y) => <option key={y} value={y}>{y}</option>)}
         </select>
@@ -96,7 +96,7 @@ export default function BillsHeader({ onCreateBill }: BillsHeaderProps) {
           onClick={onCreateBill}
           style={{
             display: 'flex', alignItems: 'center', gap: '8px',
-            padding: '10px 18px', background: '#0d6073', color: 'white',
+            padding: '10px 18px', background: 'var(--brand)', color: 'white',
             border: 'none', borderRadius: '10px', fontSize: '14px', fontWeight: '600',
             cursor: 'pointer', transition: 'all 0.2s', boxShadow: '0 2px 8px rgba(13, 96, 115, 0.35)'
           }}

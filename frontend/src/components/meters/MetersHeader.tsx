@@ -31,10 +31,10 @@ export default function MetersHeader({
         }}>
             <div>
                 <h1 className="page-title">
-                    <Zap size={isMobile ? 24 : 32} style={{ color: '#0d6073' }} />
+                    <Zap size={isMobile ? 24 : 32} style={{ color: 'var(--brand)' }} />
                     {t('meters.title')}
                 </h1>
-                <p style={{ color: '#6b7280', fontSize: isMobile ? '13px' : '15px', margin: 0 }}>
+                <p style={{ color: 'var(--gray-500)', fontSize: isMobile ? '13px' : '15px', margin: 0 }}>
                     {showArchived ? (t('meters.archivedSubtitle') || t('meters.subtitle')) : t('meters.subtitle')}
                 </p>
             </div>
@@ -48,9 +48,9 @@ export default function MetersHeader({
                         alignItems: 'center',
                         gap: '8px',
                         padding: isMobile ? '8px 14px' : '8px 16px',
-                        backgroundColor: showArchived ? '#6b7280' : 'white',
-                        color: showArchived ? 'white' : '#0d6073',
-                        border: showArchived ? 'none' : '1px solid #e5e7eb',
+                        backgroundColor: showArchived ? 'var(--gray-500)' : 'white',
+                        color: showArchived ? 'white' : 'var(--brand)',
+                        border: showArchived ? 'none' : '1px solid var(--gray-200)',
                         borderRadius: '8px',
                         fontSize: '13px',
                         fontWeight: '600',
@@ -71,8 +71,8 @@ export default function MetersHeader({
                         gap: '8px',
                         padding: isMobile ? '8px 14px' : '8px 16px',
                         backgroundColor: 'white',
-                        color: '#0d6073',
-                        border: '1px solid #e5e7eb',
+                        color: 'var(--brand)',
+                        border: '1px solid var(--gray-200)',
                         borderRadius: '8px',
                         fontSize: '13px',
                         fontWeight: '600',
@@ -93,8 +93,8 @@ export default function MetersHeader({
                         gap: '8px',
                         padding: isMobile ? '8px 14px' : '8px 16px',
                         backgroundColor: 'white',
-                        color: '#0d6073',
-                        border: '1px solid #e5e7eb',
+                        color: 'var(--brand)',
+                        border: '1px solid var(--gray-200)',
                         borderRadius: '8px',
                         fontSize: '13px',
                         fontWeight: '600',
@@ -114,7 +114,7 @@ export default function MetersHeader({
                         alignItems: 'center',
                         gap: '8px',
                         padding: isMobile ? '8px 14px' : '8px 16px',
-                        background: '#0d6073',
+                        background: 'var(--brand)',
                         color: 'white',
                         border: 'none',
                         borderRadius: '8px',

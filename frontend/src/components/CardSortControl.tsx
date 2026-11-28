@@ -20,18 +20,18 @@ export default function CardSortControl({ value, onChange, typeLabel, isMobile }
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <ArrowUpDown size={15} color="#6b7280" />
-                <span style={{ fontSize: '13px', color: '#6b7280', fontWeight: 600 }}>{t('sort.label')}</span>
+                <span style={{ fontSize: '13px', color: 'var(--gray-500)', fontWeight: 600 }}>{t('sort.label')}</span>
             </div>
             <select
                 value={value}
                 onChange={(e) => onChange(e.target.value as CardSortMode)}
                 style={{
                     padding: isMobile ? '8px 10px' : '7px 10px',
-                    border: '1px solid #e5e7eb',
+                    border: '1px solid var(--gray-200)',
                     borderRadius: '8px',
                     fontSize: isMobile ? '15px' : '13px',
                     fontWeight: 600,
-                    color: '#374151',
+                    color: 'var(--gray-700)',
                     backgroundColor: 'white',
                     cursor: 'pointer',
                     outline: 'none'
@@ -48,7 +48,7 @@ export default function CardSortControl({ value, onChange, typeLabel, isMobile }
                     alignItems: 'center',
                     gap: '4px',
                     fontSize: '12px',
-                    color: '#9ca3af'
+                    color: 'var(--gray-400)'
                 }}>
                     <GripVertical size={13} /> {t('sort.dragHint')}
                 </span>

@@ -86,8 +86,8 @@ function FloorDropZone({
         height: isHovered ? '8px' : '4px',
         margin: '2px 0',
         borderRadius: '4px',
-        backgroundColor: isHovered ? '#0d6073' : 'transparent',
-        border: `2px dashed ${isHovered ? '#0d6073' : '#0d607350'}`,
+        backgroundColor: isHovered ? 'var(--brand)' : 'transparent',
+        border: `2px dashed ${isHovered ? 'var(--brand)' : '#0d607350'}`,
         transition: 'all 0.15s ease',
         position: 'relative'
       }}
@@ -98,7 +98,7 @@ function FloorDropZone({
           left: '50%',
           top: '50%',
           transform: 'translate(-50%, -50%)',
-          backgroundColor: '#0d6073',
+          backgroundColor: 'var(--brand)',
           color: 'white',
           padding: '2px 10px',
           borderRadius: '10px',
@@ -143,7 +143,7 @@ export default function BuildingLayout({
         backgroundColor: 'white',
         borderRadius: '16px',
         border: `3px dashed ${
-          dragType === dragTypes.PALETTE_FLOOR ? '#22c55e' : '#e5e7eb'
+          dragType === dragTypes.PALETTE_FLOOR ? 'var(--green-500)' : 'var(--gray-200)'
         }`,
         padding: isMobile ? '16px' : '24px',
         minHeight: isMobile ? '300px' : '500px',
@@ -160,14 +160,14 @@ export default function BuildingLayout({
         gap: '12px',
         marginBottom: isMobile ? '16px' : '24px',
         paddingBottom: '16px',
-        borderBottom: '2px solid #f3f4f6',
+        borderBottom: '2px solid var(--gray-100)',
         flexWrap: 'wrap'
       }}>
         <Building size={20} color="#0d6073" />
         <h3 style={{
           fontSize: isMobile ? '16px' : '20px',
           fontWeight: '700',
-          color: '#1f2937',
+          color: 'var(--gray-800)',
           margin: 0
         }}>
           {t('buildings.apartmentConfig.buildingLayout')}
@@ -179,10 +179,10 @@ export default function BuildingLayout({
             marginLeft: 'auto',
             fontSize: '12px'
           }}>
-            <span style={{ color: '#3b82f6', fontWeight: '700' }}>
+            <span style={{ color: 'var(--blue-500)', fontWeight: '700' }}>
               {floors.length} {t('buildings.apartmentConfig.floorsLabel')}
             </span>
-            <span style={{ color: '#f59e0b', fontWeight: '700' }}>
+            <span style={{ color: 'var(--amber-500)', fontWeight: '700' }}>
               {floors.reduce((sum, f) => sum + f.apartments.length, 0)}{' '}
               {t('buildings.apartmentConfig.apartmentsLabel')}
             </span>
@@ -202,7 +202,7 @@ export default function BuildingLayout({
           <Building size={isMobile ? 48 : 64} color="#cbd5e1" />
           <p style={{
             fontSize: isMobile ? '14px' : '16px',
-            color: '#64748b',
+            color: 'var(--slate-500)',
             textAlign: 'center',
             padding: '0 20px'
           }}>
@@ -210,7 +210,7 @@ export default function BuildingLayout({
           </p>
           <p style={{
             fontSize: isMobile ? '12px' : '14px',
-            color: '#94a3b8',
+            color: 'var(--slate-400)',
             textAlign: 'center',
             padding: '0 20px'
           }}>

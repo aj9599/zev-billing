@@ -51,22 +51,22 @@ export default function LoxoneDiscovery({ host, username, password, category, on
 
     return (
         <div style={{
-            backgroundColor: '#f0fdf4',
+            backgroundColor: 'var(--green-50)',
             padding: '14px',
             borderRadius: '10px',
             marginBottom: '14px',
-            border: '1px solid #bbf7d0'
+            border: '1px solid var(--green-200)'
         }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
                 <Search size={16} color="#10b981" />
-                <strong style={{ fontSize: '14px', color: '#065f46' }}>{t('loxone.discoverTitle')}</strong>
+                <strong style={{ fontSize: '14px', color: 'var(--emerald-800)' }}>{t('loxone.discoverTitle')}</strong>
             </div>
-            <p style={{ fontSize: '12px', color: '#065f46', margin: '0 0 10px 0' }}>
+            <p style={{ fontSize: '12px', color: 'var(--emerald-800)', margin: '0 0 10px 0' }}>
                 {t('loxone.discoverHint')}
             </p>
             <div style={{ display: 'flex', flexDirection: isMobile ? 'column' : 'row', gap: '8px', alignItems: isMobile ? 'stretch' : 'flex-end' }}>
                 <div style={{ flex: 1 }}>
-                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: '#065f46', marginBottom: '4px' }}>
+                    <label style={{ display: 'block', fontSize: '12px', fontWeight: 600, color: 'var(--emerald-800)', marginBottom: '4px' }}>
                         {t('loxone.discoverHost')}
                     </label>
                     <input
@@ -77,7 +77,7 @@ export default function LoxoneDiscovery({ host, username, password, category, on
                         style={{
                             width: '100%',
                             padding: '9px 11px',
-                            border: '1px solid #bbf7d0',
+                            border: '1px solid var(--green-200)',
                             borderRadius: '8px',
                             fontSize: '14px',
                             boxSizing: 'border-box'
@@ -90,7 +90,7 @@ export default function LoxoneDiscovery({ host, username, password, category, on
                     disabled={busy}
                     style={{
                         padding: '10px 16px',
-                        backgroundColor: busy ? '#9ca3af' : '#10b981',
+                        backgroundColor: busy ? 'var(--gray-400)' : 'var(--emerald-500)',
                         color: 'white',
                         border: 'none',
                         borderRadius: '8px',
@@ -106,9 +106,9 @@ export default function LoxoneDiscovery({ host, username, password, category, on
                     <Search size={14} /> {busy ? t('loxone.discovering') : t('loxone.discover')}
                 </button>
             </div>
-            {error && <p style={{ fontSize: '12px', color: '#dc2626', margin: '8px 0 0 0' }}>{error}</p>}
+            {error && <p style={{ fontSize: '12px', color: 'var(--red-600)', margin: '8px 0 0 0' }}>{error}</p>}
             {!error && count !== null && count > 0 && (
-                <p style={{ fontSize: '12px', color: '#065f46', margin: '8px 0 0 0' }}>
+                <p style={{ fontSize: '12px', color: 'var(--emerald-800)', margin: '8px 0 0 0' }}>
                     {t('loxone.discoverFound').replace('{count}', String(count))}
                 </p>
             )}

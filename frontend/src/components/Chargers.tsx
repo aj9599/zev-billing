@@ -300,8 +300,8 @@ export default function Chargers() {
               animation: 'ch-shimmer 1.5s ease-in-out infinite',
               animationDelay: `${i * 0.15}s`
             }}>
-              <div style={{ width: '60%', height: '14px', backgroundColor: '#f3f4f6', borderRadius: '6px', marginBottom: '10px' }} />
-              <div style={{ width: '40%', height: '28px', backgroundColor: '#f3f4f6', borderRadius: '6px' }} />
+              <div style={{ width: '60%', height: '14px', backgroundColor: 'var(--gray-100)', borderRadius: '6px', marginBottom: '10px' }} />
+              <div style={{ width: '40%', height: '28px', backgroundColor: 'var(--gray-100)', borderRadius: '6px' }} />
             </div>
           ))}
         </div>
@@ -320,9 +320,9 @@ export default function Chargers() {
               animation: 'ch-shimmer 1.5s ease-in-out infinite',
               animationDelay: `${i * 0.2}s`
             }}>
-              <div style={{ width: '50%', height: '18px', backgroundColor: '#f3f4f6', borderRadius: '6px', marginBottom: '8px' }} />
-              <div style={{ width: '30%', height: '12px', backgroundColor: '#f3f4f6', borderRadius: '6px', marginBottom: '16px' }} />
-              <div style={{ height: '100px', backgroundColor: '#f9fafb', borderRadius: '14px' }} />
+              <div style={{ width: '50%', height: '18px', backgroundColor: 'var(--gray-100)', borderRadius: '6px', marginBottom: '8px' }} />
+              <div style={{ width: '30%', height: '12px', backgroundColor: 'var(--gray-100)', borderRadius: '6px', marginBottom: '16px' }} />
+              <div style={{ height: '100px', backgroundColor: 'var(--gray-50)', borderRadius: '14px' }} />
             </div>
           ))}
         </div>
@@ -381,10 +381,10 @@ export default function Chargers() {
               {stat.icon}
             </div>
             <div>
-              <div style={{ fontSize: '12px', color: '#9ca3af', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
+              <div style={{ fontSize: '12px', color: 'var(--gray-400)', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
                 {stat.label}
               </div>
-              <div style={{ fontSize: '24px', fontWeight: '700', color: '#1f2937' }}>
+              <div style={{ fontSize: '24px', fontWeight: '700', color: 'var(--gray-800)' }}>
                 {stat.value}
               </div>
             </div>
@@ -410,7 +410,7 @@ export default function Chargers() {
                   left: '14px',
                   top: '50%',
                   transform: 'translateY(-50%)',
-                  color: '#9ca3af'
+                  color: 'var(--gray-400)'
                 }}
               />
               <input
@@ -421,18 +421,18 @@ export default function Chargers() {
                 style={{
                   width: '100%',
                   padding: '10px 14px 10px 42px',
-                  border: '1px solid #e5e7eb',
+                  border: '1px solid var(--gray-200)',
                   borderRadius: '12px',
                   fontSize: '14px',
                   outline: 'none',
                   transition: 'border-color 0.2s, box-shadow 0.2s'
                 }}
                 onFocus={(e) => {
-                  e.target.style.borderColor = '#0d6073';
+                  e.target.style.borderColor = 'var(--brand)';
                   e.target.style.boxShadow = '0 0 0 3px rgba(13, 96, 115,0.1)';
                 }}
                 onBlur={(e) => {
-                  e.target.style.borderColor = '#e5e7eb';
+                  e.target.style.borderColor = 'var(--gray-200)';
                   e.target.style.boxShadow = 'none';
                 }}
               />
@@ -477,7 +477,7 @@ export default function Chargers() {
               <h2 style={{
                 fontSize: '15px',
                 fontWeight: '700',
-                color: '#6b7280',
+                color: 'var(--gray-500)',
                 margin: 0,
                 textTransform: 'uppercase',
                 letterSpacing: '0.5px'
@@ -485,8 +485,8 @@ export default function Chargers() {
                 {building?.name || t('common.unknownBuilding')}
               </h2>
               <span style={{
-                backgroundColor: '#f3f4f6',
-                color: '#9ca3af',
+                backgroundColor: 'var(--gray-100)',
+                color: 'var(--gray-400)',
                 fontSize: '12px',
                 fontWeight: '600',
                 padding: '2px 10px',
@@ -529,7 +529,7 @@ export default function Chargers() {
                     <div style={{
                       position: 'absolute', top: '6px', left: '50%', transform: 'translateX(-50%)',
                       width: '36px', height: '5px', borderRadius: '3px',
-                      backgroundColor: '#e5e7eb', zIndex: 5
+                      backgroundColor: 'var(--gray-200)', zIndex: 5
                     }} />
                   )}
                   <ChargerCard
@@ -561,11 +561,11 @@ export default function Chargers() {
           borderRadius: '16px',
           padding: '60px 20px',
           textAlign: 'center',
-          color: '#9ca3af',
+          color: 'var(--gray-400)',
           boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
           animation: 'ch-fadeSlideIn 0.4s ease-out'
         }}>
-          <Car size={48} style={{ color: '#e5e7eb', marginBottom: '12px' }} />
+          <Car size={48} style={{ color: 'var(--gray-200)', marginBottom: '12px' }} />
           <p style={{ fontSize: '16px', fontWeight: '500' }}>
             {t('chargers.noChargers')}
           </p>

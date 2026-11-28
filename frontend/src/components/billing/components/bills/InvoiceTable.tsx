@@ -63,7 +63,7 @@ export default function InvoiceTable({
     <div style={{
       backgroundColor: 'white',
       borderRadius: '12px',
-      border: '1px solid #e5e7eb',
+      border: '1px solid var(--gray-200)',
       overflow: 'hidden',
       width: '100%',
       boxShadow: '0 1px 3px rgba(0,0,0,0.06)'
@@ -74,52 +74,52 @@ export default function InvoiceTable({
         style={{ width: '100%', borderCollapse: 'collapse' }}
       >
         <thead>
-          <tr style={{ backgroundColor: '#f9fafb' }}>
+          <tr style={{ backgroundColor: 'var(--gray-50)' }}>
             <th scope="col" style={{
               padding: '12px 16px', textAlign: 'left', fontWeight: '600',
-              fontSize: '12px', color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.5px'
+              fontSize: '12px', color: 'var(--gray-500)', textTransform: 'uppercase', letterSpacing: '0.5px'
             }}>
               {t('billing.invoiceNumber')}
             </th>
             <th scope="col" style={{
               padding: '12px 16px', textAlign: 'left', fontWeight: '600',
-              fontSize: '12px', color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.5px'
+              fontSize: '12px', color: 'var(--gray-500)', textTransform: 'uppercase', letterSpacing: '0.5px'
             }}>
               {t('billing.user')}
             </th>
             <th scope="col" style={{
               padding: '12px 16px', textAlign: 'left', fontWeight: '600',
-              fontSize: '12px', color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.5px'
+              fontSize: '12px', color: 'var(--gray-500)', textTransform: 'uppercase', letterSpacing: '0.5px'
             }}>
               {t('billing.period')}
             </th>
             <th scope="col" style={{
               padding: '12px 16px', textAlign: 'left', fontWeight: '600',
-              fontSize: '12px', color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.5px'
+              fontSize: '12px', color: 'var(--gray-500)', textTransform: 'uppercase', letterSpacing: '0.5px'
             }}>
               {t('billing.amount')}
             </th>
             <th scope="col" style={{
               padding: '12px 16px', textAlign: 'left', fontWeight: '600',
-              fontSize: '12px', color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.5px'
+              fontSize: '12px', color: 'var(--gray-500)', textTransform: 'uppercase', letterSpacing: '0.5px'
             }}>
               {t('common.status')}
             </th>
             <th scope="col" style={{
               padding: '12px 16px', textAlign: 'left', fontWeight: '600',
-              fontSize: '12px', color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.5px'
+              fontSize: '12px', color: 'var(--gray-500)', textTransform: 'uppercase', letterSpacing: '0.5px'
             }}>
               {t('billing.payment')}
             </th>
             <th scope="col" style={{
               padding: '12px 16px', textAlign: 'left', fontWeight: '600',
-              fontSize: '12px', color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.5px'
+              fontSize: '12px', color: 'var(--gray-500)', textTransform: 'uppercase', letterSpacing: '0.5px'
             }}>
               {t('billing.generated')}
             </th>
             <th scope="col" style={{
               padding: '12px 16px', textAlign: 'right', fontWeight: '600',
-              fontSize: '12px', color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.5px'
+              fontSize: '12px', color: 'var(--gray-500)', textTransform: 'uppercase', letterSpacing: '0.5px'
             }}>
               {t('common.actions')}
             </th>
@@ -136,26 +136,26 @@ export default function InvoiceTable({
               <tr
                 key={invoice.id}
                 style={{
-                  borderTop: idx > 0 ? '1px solid #f3f4f6' : 'none',
-                  backgroundColor: isArchived ? '#f9fafb' : 'white',
+                  borderTop: idx > 0 ? '1px solid var(--gray-100)' : 'none',
+                  backgroundColor: isArchived ? 'var(--gray-50)' : 'white',
                   transition: 'background-color 0.15s'
                 }}
-                onMouseEnter={(e) => { if (!isArchived) e.currentTarget.style.backgroundColor = '#f9fafb'; }}
+                onMouseEnter={(e) => { if (!isArchived) e.currentTarget.style.backgroundColor = 'var(--gray-50)'; }}
                 onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = isArchived ? '#f9fafb' : 'white'; }}
               >
                 <td style={{
                   padding: '14px 16px',
                   fontFamily: 'monospace',
                   fontSize: '13px',
-                  color: '#6b7280'
+                  color: 'var(--gray-500)'
                 }}>
                   {invoice.invoice_number}
                 </td>
-                <td style={{ padding: '14px 16px', fontWeight: '500', color: '#1f2937' }}>
+                <td style={{ padding: '14px 16px', fontWeight: '500', color: 'var(--gray-800)' }}>
                   {userName}
                   {isArchived && (
                     <span style={{
-                      color: '#9ca3af',
+                      color: 'var(--gray-400)',
                       fontSize: '11px',
                       marginLeft: '6px'
                     }}>
@@ -163,7 +163,7 @@ export default function InvoiceTable({
                     </span>
                   )}
                 </td>
-                <td style={{ padding: '14px 16px', fontSize: '13px', color: '#6b7280' }}>
+                <td style={{ padding: '14px 16px', fontSize: '13px', color: 'var(--gray-500)' }}>
                   <time dateTime={invoice.period_start}>
                     {formatDate(invoice.period_start)}
                   </time>
@@ -172,7 +172,7 @@ export default function InvoiceTable({
                     {formatDate(invoice.period_end)}
                   </time>
                 </td>
-                <td style={{ padding: '14px 16px', fontWeight: '700', fontSize: '14px', color: '#1f2937' }}>
+                <td style={{ padding: '14px 16px', fontWeight: '700', fontSize: '14px', color: 'var(--gray-800)' }}>
                   {invoice.currency} {invoice.total_amount.toFixed(2)}
                 </td>
                 <td style={{ padding: '14px 16px' }}>
@@ -193,7 +193,7 @@ export default function InvoiceTable({
                 <td style={{
                   padding: '14px 16px',
                   fontSize: '13px',
-                  color: '#9ca3af'
+                  color: 'var(--gray-400)'
                 }}>
                   <time dateTime={invoice.generated_at}>
                     {formatDate(invoice.generated_at)}
@@ -206,7 +206,7 @@ export default function InvoiceTable({
                       title={t('billing.view')}
                       style={{
                         width: '32px', height: '32px', borderRadius: '8px', border: 'none',
-                        backgroundColor: 'rgba(13, 96, 115,0.08)', color: '#0d6073',
+                        backgroundColor: 'rgba(13, 96, 115,0.08)', color: 'var(--brand)',
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                         cursor: 'pointer', transition: 'all 0.15s'
                       }}
@@ -220,7 +220,7 @@ export default function InvoiceTable({
                       title={t('billing.downloadPdf')}
                       style={{
                         width: '32px', height: '32px', borderRadius: '8px', border: 'none',
-                        backgroundColor: 'rgba(16,185,129,0.08)', color: '#10b981',
+                        backgroundColor: 'rgba(16,185,129,0.08)', color: 'var(--emerald-500)',
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                         cursor: 'pointer', transition: 'all 0.15s'
                       }}
@@ -234,7 +234,7 @@ export default function InvoiceTable({
                       title={t('common.delete')}
                       style={{
                         width: '32px', height: '32px', borderRadius: '8px', border: 'none',
-                        backgroundColor: 'rgba(239,68,68,0.08)', color: '#ef4444',
+                        backgroundColor: 'rgba(239,68,68,0.08)', color: 'var(--red-500)',
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                         cursor: 'pointer', transition: 'all 0.15s'
                       }}

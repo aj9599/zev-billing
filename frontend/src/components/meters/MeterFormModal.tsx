@@ -80,11 +80,11 @@ interface MeterFormModalProps {
 
 // Focus/blur handlers for themed inputs
 const focusHandler = (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    e.target.style.borderColor = '#0d6073';
+    e.target.style.borderColor = 'var(--brand)';
     e.target.style.boxShadow = '0 0 0 3px rgba(13, 96, 115,0.1)';
 };
 const blurHandler = (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    e.target.style.borderColor = '#e5e7eb';
+    e.target.style.borderColor = 'var(--gray-200)';
     e.target.style.boxShadow = 'none';
 };
 
@@ -105,7 +105,7 @@ const labelStyle: React.CSSProperties = {
     marginBottom: '6px',
     fontWeight: '600',
     fontSize: '13px',
-    color: '#374151'
+    color: 'var(--gray-700)'
 };
 
 // Format a signed power value (W) for the virtual-meter live preview:
@@ -127,7 +127,7 @@ function signedPowerColor(w: number, online: boolean): string {
 
 const helpTextStyle: React.CSSProperties = {
     fontSize: '11px',
-    color: '#9ca3af',
+    color: 'var(--gray-400)',
     marginTop: '4px',
     lineHeight: '1.4'
 };
@@ -142,8 +142,8 @@ function CustomCheckbox({ checked, onChange, label }: { checked: boolean; onChan
                     width: '20px',
                     height: '20px',
                     borderRadius: '6px',
-                    border: checked ? '2px solid #0d6073' : '2px solid #d1d5db',
-                    backgroundColor: checked ? '#0d6073' : 'white',
+                    border: checked ? '2px solid var(--brand)' : '2px solid var(--gray-300)',
+                    backgroundColor: checked ? 'var(--brand)' : 'white',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -154,7 +154,7 @@ function CustomCheckbox({ checked, onChange, label }: { checked: boolean; onChan
             >
                 {checked && <Check size={14} color="white" strokeWidth={3} />}
             </div>
-            <span style={{ fontWeight: '500', fontSize: '14px', color: '#374151' }}>{label}</span>
+            <span style={{ fontWeight: '500', fontSize: '14px', color: 'var(--gray-700)' }}>{label}</span>
         </label>
     );
 }
@@ -328,7 +328,7 @@ export default function MeterFormModal({
                 {/* Header */}
                 <div style={{
                     padding: isMobile ? '16px 20px' : '20px 28px',
-                    borderBottom: '1px solid #f3f4f6',
+                    borderBottom: '1px solid var(--gray-100)',
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
@@ -339,7 +339,7 @@ export default function MeterFormModal({
                             width: '40px',
                             height: '40px',
                             borderRadius: '12px',
-                            background: '#0d6073',
+                            background: 'var(--brand)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -351,12 +351,12 @@ export default function MeterFormModal({
                             <h2 style={{
                                 fontSize: isMobile ? '18px' : '20px',
                                 fontWeight: '700',
-                                color: '#1f2937',
+                                color: 'var(--gray-800)',
                                 margin: 0
                             }}>
                                 {editingMeter ? t('meters.editMeter') : t('meters.addMeter')}
                             </h2>
-                            <p style={{ fontSize: '12px', color: '#9ca3af', margin: 0 }}>
+                            <p style={{ fontSize: '12px', color: 'var(--gray-400)', margin: 0 }}>
                                 {editingMeter ? formData.name || '' : t('meters.subtitle')}
                             </p>
                         </div>
@@ -368,7 +368,7 @@ export default function MeterFormModal({
                                 border: 'none',
                                 background: 'none',
                                 cursor: 'pointer',
-                                color: '#0d6073',
+                                color: 'var(--brand)',
                                 borderRadius: '8px',
                                 transition: 'background-color 0.2s'
                             }}
@@ -392,16 +392,16 @@ export default function MeterFormModal({
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
-                            color: '#9ca3af',
+                            color: 'var(--gray-400)',
                             transition: 'all 0.2s'
                         }}
                         onMouseEnter={(e) => {
-                            e.currentTarget.style.backgroundColor = '#f3f4f6';
-                            e.currentTarget.style.color = '#374151';
+                            e.currentTarget.style.backgroundColor = 'var(--gray-100)';
+                            e.currentTarget.style.color = 'var(--gray-700)';
                         }}
                         onMouseLeave={(e) => {
                             e.currentTarget.style.backgroundColor = 'transparent';
-                            e.currentTarget.style.color = '#9ca3af';
+                            e.currentTarget.style.color = 'var(--gray-400)';
                         }}
                     >
                         <X size={20} />
@@ -413,7 +413,7 @@ export default function MeterFormModal({
                     flex: 1,
                     overflowY: 'auto',
                     padding: isMobile ? '16px 20px' : '24px 28px',
-                    backgroundColor: '#f9fafb'
+                    backgroundColor: 'var(--gray-50)'
                 }}>
                     <form id="meter-form" onSubmit={onSubmit}>
                         {/* Basic Info Section */}
@@ -421,13 +421,13 @@ export default function MeterFormModal({
                             backgroundColor: 'white',
                             borderRadius: '12px',
                             padding: isMobile ? '16px' : '20px',
-                            border: '1px solid #e5e7eb',
+                            border: '1px solid var(--gray-200)',
                             marginBottom: '16px'
                         }}>
                             <h3 style={{
                                 fontSize: '14px',
                                 fontWeight: '700',
-                                color: '#374151',
+                                color: 'var(--gray-700)',
                                 marginBottom: '16px',
                                 textTransform: 'uppercase',
                                 letterSpacing: '0.5px'
@@ -504,13 +504,13 @@ export default function MeterFormModal({
                                 backgroundColor: 'white',
                                 borderRadius: '12px',
                                 padding: isMobile ? '16px' : '20px',
-                                border: '1px solid #e5e7eb',
+                                border: '1px solid var(--gray-200)',
                                 marginBottom: '16px'
                             }}>
                                 <h3 style={{
                                     fontSize: '14px',
                                     fontWeight: '700',
-                                    color: '#374151',
+                                    color: 'var(--gray-700)',
                                     marginBottom: '16px',
                                     textTransform: 'uppercase',
                                     letterSpacing: '0.5px'
@@ -585,8 +585,8 @@ export default function MeterFormModal({
                                                     {linkedUser ? (
                                                         <div style={{
                                                             padding: '12px',
-                                                            backgroundColor: '#f0f9ff',
-                                                            border: '2px solid #0d6073',
+                                                            backgroundColor: 'var(--sky-50)',
+                                                            border: '2px solid var(--brand)',
                                                             borderRadius: '10px',
                                                             display: 'flex',
                                                             alignItems: 'center',
@@ -596,7 +596,7 @@ export default function MeterFormModal({
                                                                 width: '36px',
                                                                 height: '36px',
                                                                 borderRadius: '50%',
-                                                                background: '#0d6073',
+                                                                background: 'var(--brand)',
                                                                 color: 'white',
                                                                 display: 'flex',
                                                                 alignItems: 'center',
@@ -608,16 +608,16 @@ export default function MeterFormModal({
                                                                 {linkedUser.first_name.charAt(0)}{linkedUser.last_name.charAt(0)}
                                                             </div>
                                                             <div style={{ flex: 1 }}>
-                                                                <div style={{ fontWeight: '600', color: '#1f2937', fontSize: '14px' }}>
+                                                                <div style={{ fontWeight: '600', color: 'var(--gray-800)', fontSize: '14px' }}>
                                                                     {linkedUser.first_name} {linkedUser.last_name}
                                                                 </div>
-                                                                <div style={{ fontSize: '12px', color: '#6b7280' }}>
+                                                                <div style={{ fontSize: '12px', color: 'var(--gray-500)' }}>
                                                                     {linkedUser.email}
                                                                 </div>
                                                             </div>
                                                             <div style={{
                                                                 padding: '4px 10px',
-                                                                backgroundColor: '#10b981',
+                                                                backgroundColor: 'var(--emerald-500)',
                                                                 color: 'white',
                                                                 borderRadius: '12px',
                                                                 fontSize: '11px',
@@ -629,10 +629,10 @@ export default function MeterFormModal({
                                                     ) : (
                                                         <div style={{
                                                             padding: '12px',
-                                                            backgroundColor: '#fffbeb',
-                                                            border: '1px solid #f59e0b',
+                                                            backgroundColor: 'var(--amber-50)',
+                                                            border: '1px solid var(--amber-500)',
                                                             borderRadius: '10px',
-                                                            color: '#92400e',
+                                                            color: 'var(--amber-800)',
                                                             fontSize: '13px',
                                                             display: 'flex',
                                                             alignItems: 'center',
@@ -651,9 +651,9 @@ export default function MeterFormModal({
                                             {!formData.apartment_unit && hasApartments && (
                                                 <div style={{
                                                     padding: '12px',
-                                                    backgroundColor: '#f3f4f6',
+                                                    backgroundColor: 'var(--gray-100)',
                                                     borderRadius: '10px',
-                                                    color: '#6b7280',
+                                                    color: 'var(--gray-500)',
                                                     fontSize: '13px',
                                                     display: 'flex',
                                                     alignItems: 'center',
@@ -674,13 +674,13 @@ export default function MeterFormModal({
                             backgroundColor: 'white',
                             borderRadius: '12px',
                             padding: isMobile ? '16px' : '20px',
-                            border: '1px solid #e5e7eb',
+                            border: '1px solid var(--gray-200)',
                             marginBottom: '16px'
                         }}>
                             <h3 style={{
                                 fontSize: '14px',
                                 fontWeight: '700',
-                                color: '#374151',
+                                color: 'var(--gray-700)',
                                 marginBottom: '16px',
                                 textTransform: 'uppercase',
                                 letterSpacing: '0.5px'
@@ -717,13 +717,13 @@ export default function MeterFormModal({
                             backgroundColor: 'white',
                             borderRadius: '12px',
                             padding: isMobile ? '16px' : '20px',
-                            border: '1px solid #e5e7eb',
+                            border: '1px solid var(--gray-200)',
                             marginBottom: '16px'
                         }}>
                             <h3 style={{
                                 fontSize: '14px',
                                 fontWeight: '700',
-                                color: '#374151',
+                                color: 'var(--gray-700)',
                                 marginBottom: '16px',
                                 textTransform: 'uppercase',
                                 letterSpacing: '0.5px'
@@ -735,17 +735,17 @@ export default function MeterFormModal({
                             {formData.connection_type === 'loxone_api' && (
                                 <>
                                     <div style={{
-                                        backgroundColor: '#f0fdf4',
+                                        backgroundColor: 'var(--green-50)',
                                         padding: '12px 14px',
                                         borderRadius: '10px',
                                         marginBottom: '16px',
-                                        border: '1px solid #bbf7d0',
+                                        border: '1px solid var(--green-200)',
                                         display: 'flex',
                                         alignItems: 'center',
                                         gap: '10px'
                                     }}>
                                         <Wifi size={18} color="#10b981" />
-                                        <p style={{ fontSize: '13px', color: '#065f46', margin: 0, fontWeight: '500' }}>
+                                        <p style={{ fontSize: '13px', color: 'var(--emerald-800)', margin: 0, fontWeight: '500' }}>
                                             {t('meters.loxoneApiDescription')}
                                         </p>
                                     </div>
@@ -803,13 +803,13 @@ export default function MeterFormModal({
                                                 {t('meters.loxoneMacAddressHelp')}
                                             </p>
                                             <div style={{
-                                                backgroundColor: '#fffbeb',
+                                                backgroundColor: 'var(--amber-50)',
                                                 padding: '12px',
                                                 borderRadius: '8px',
                                                 marginTop: '8px',
-                                                border: '1px solid #fde68a'
+                                                border: '1px solid var(--amber-200)'
                                             }}>
-                                                <p style={{ fontSize: '12px', color: '#92400e', margin: 0 }}>
+                                                <p style={{ fontSize: '12px', color: 'var(--amber-800)', margin: 0 }}>
                                                     <strong>ℹ️ {t('meters.loxoneCloudDnsTitle')}</strong><br />
                                                     {t('meters.loxoneCloudDnsDescription')}
                                                     <br /><br />
@@ -1040,12 +1040,12 @@ export default function MeterFormModal({
 
                                     {/* Setup Guide */}
                                     <div style={{
-                                        backgroundColor: '#f9fafb',
+                                        backgroundColor: 'var(--gray-50)',
                                         padding: '14px',
                                         borderRadius: '10px',
                                         fontFamily: 'monospace',
                                         fontSize: '12px',
-                                        border: '1px solid #e5e7eb',
+                                        border: '1px solid var(--gray-200)',
                                         lineHeight: '1.6'
                                     }}>
                                         <strong>{t('meters.loxoneSetupGuide')}</strong><br />
@@ -1054,11 +1054,11 @@ export default function MeterFormModal({
                                         {t('meters.loxoneSetupStep3')}<br />
                                         {t('meters.loxoneSetupStep4')}<br /><br />
                                         <div style={{
-                                            backgroundColor: '#f0fdf4',
+                                            backgroundColor: 'var(--green-50)',
                                             padding: '10px',
                                             borderRadius: '8px',
                                             fontSize: '11px',
-                                            color: '#065f46'
+                                            color: 'var(--emerald-800)'
                                         }}>
                                             <strong>{t('meters.loxoneFeatures')}</strong><br />
                                             {t('meters.loxoneFeature1')}<br />
@@ -1074,17 +1074,17 @@ export default function MeterFormModal({
                             {formData.connection_type === 'smartme' && (
                                 <>
                                     <div style={{
-                                        backgroundColor: '#eff6ff',
+                                        backgroundColor: 'var(--blue-50)',
                                         padding: '12px 14px',
                                         borderRadius: '10px',
                                         marginBottom: '16px',
-                                        border: '1px solid #bfdbfe',
+                                        border: '1px solid var(--blue-200)',
                                         display: 'flex',
                                         alignItems: 'center',
                                         gap: '10px'
                                     }}>
                                         <Cloud size={18} color="#3b82f6" />
-                                        <p style={{ fontSize: '13px', color: '#1e40af', margin: 0, fontWeight: '500' }}>
+                                        <p style={{ fontSize: '13px', color: 'var(--blue-800)', margin: 0, fontWeight: '500' }}>
                                             {t('meters.smartmeApiDescription')}
                                         </p>
                                     </div>
@@ -1324,7 +1324,7 @@ export default function MeterFormModal({
                                             style={{
                                                 width: '100%',
                                                 padding: '12px',
-                                                background: isTestingConnection ? '#6b7280' : 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
+                                                background: isTestingConnection ? 'var(--gray-500)' : 'linear-gradient(135deg, var(--emerald-500) 0%, var(--emerald-600) 100%)',
                                                 color: 'white',
                                                 border: 'none',
                                                 borderRadius: '10px',
@@ -1365,12 +1365,12 @@ export default function MeterFormModal({
 
                                     {/* Setup Guide */}
                                     <div style={{
-                                        backgroundColor: '#f9fafb',
+                                        backgroundColor: 'var(--gray-50)',
                                         padding: '14px',
                                         borderRadius: '10px',
                                         fontFamily: 'monospace',
                                         fontSize: '12px',
-                                        border: '1px solid #e5e7eb',
+                                        border: '1px solid var(--gray-200)',
                                         lineHeight: '1.6'
                                     }}>
                                         <strong>{t('meters.smartmeSetupGuide')}</strong><br />
@@ -1379,11 +1379,11 @@ export default function MeterFormModal({
                                         {t('meters.smartmeSetupStep3')}<br />
                                         {t('meters.smartmeSetupStep4')}<br /><br />
                                         <div style={{
-                                            backgroundColor: '#eff6ff',
+                                            backgroundColor: 'var(--blue-50)',
                                             padding: '10px',
                                             borderRadius: '8px',
                                             fontSize: '11px',
-                                            color: '#1e40af'
+                                            color: 'var(--blue-800)'
                                         }}>
                                             <strong>{t('meters.smartmeFeatures')}</strong><br />
                                             {t('meters.smartmeFeature1')}<br />
@@ -1431,7 +1431,7 @@ export default function MeterFormModal({
                                                     fontSize: '13px',
                                                     fontWeight: 600,
                                                     color: mode === m ? 'white' : '#9d174d',
-                                                    backgroundColor: mode === m ? '#db2777' : 'transparent'
+                                                    backgroundColor: mode === m ? 'var(--pink-600)' : 'transparent'
                                                 }}
                                             >
                                                 {label}
@@ -1450,7 +1450,7 @@ export default function MeterFormModal({
                                                     {tab('power', t('meters.virtualModePower'))}
                                                     {tab('energy', t('meters.virtualModeEnergy'))}
                                                 </div>
-                                                <p style={{ fontSize: '12px', color: '#6b7280', margin: '8px 2px 0' }}>
+                                                <p style={{ fontSize: '12px', color: 'var(--gray-500)', margin: '8px 2px 0' }}>
                                                     {mode === 'power' ? t('meters.virtualModePowerHint') : t('meters.virtualModeEnergyHint')}
                                                 </p>
                                             </div>
@@ -1475,10 +1475,10 @@ export default function MeterFormModal({
                                                 {sources.length === 0 && (
                                                     <div style={{
                                                         padding: '12px',
-                                                        backgroundColor: '#fffbeb',
-                                                        border: '1px solid #fde68a',
+                                                        backgroundColor: 'var(--amber-50)',
+                                                        border: '1px solid var(--amber-200)',
                                                         borderRadius: '10px',
-                                                        color: '#92400e',
+                                                        color: 'var(--amber-800)',
                                                         fontSize: '13px',
                                                         marginBottom: '12px',
                                                         display: 'flex',
@@ -1517,7 +1517,7 @@ export default function MeterFormModal({
                                                                 fontSize: '20px',
                                                                 fontWeight: 700,
                                                                 color: 'white',
-                                                                backgroundColor: src.op === '-' ? '#ef4444' : '#10b981'
+                                                                backgroundColor: src.op === '-' ? 'var(--red-500)' : 'var(--emerald-500)'
                                                             }}
                                                         >
                                                             {src.op === '-' ? '−' : '+'}
@@ -1592,7 +1592,7 @@ export default function MeterFormModal({
                                                                 borderRadius: '8px',
                                                                 border: 'none',
                                                                 cursor: 'pointer',
-                                                                color: '#ef4444',
+                                                                color: 'var(--red-500)',
                                                                 backgroundColor: 'rgba(239,68,68,0.1)',
                                                                 display: 'flex',
                                                                 alignItems: 'center',
@@ -1613,7 +1613,7 @@ export default function MeterFormModal({
                                                         marginTop: '4px',
                                                         marginBottom: '14px',
                                                         backgroundColor: 'white',
-                                                        color: '#db2777',
+                                                        color: 'var(--pink-600)',
                                                         border: '1px dashed #f9a8d4',
                                                         borderRadius: '8px',
                                                         fontSize: '14px',
@@ -1684,7 +1684,7 @@ export default function MeterFormModal({
                                                                         <span style={{
                                                                             fontSize: '16px',
                                                                             fontWeight: 700,
-                                                                            color: tm.op === '-' ? '#ef4444' : '#10b981',
+                                                                            color: tm.op === '-' ? 'var(--red-500)' : 'var(--emerald-500)',
                                                                             visibility: (i === 0 && tm.op === '+') ? 'hidden' : 'visible',
                                                                             width: i === 0 && tm.op === '+' ? 0 : 'auto'
                                                                         }}>
@@ -1700,7 +1700,7 @@ export default function MeterFormModal({
                                                                             borderRadius: '8px',
                                                                             fontSize: '13px',
                                                                             fontWeight: 600,
-                                                                            color: '#1f2937'
+                                                                            color: 'var(--gray-800)'
                                                                         }}>
                                                                             {tm.name}
                                                                             <span style={{ fontSize: '10px', fontWeight: 600, color: '#9d174d' }}>{tm.channel}</span>
@@ -1715,14 +1715,14 @@ export default function MeterFormModal({
                                                                     <span style={{ fontSize: '24px', fontWeight: 800, color: signedPowerColor(liveNet, true) }}>
                                                                         {fmtSignedW(liveNet)}
                                                                     </span>
-                                                                    <span style={{ fontSize: '12px', fontWeight: 600, color: '#6b7280' }}>
+                                                                    <span style={{ fontSize: '12px', fontWeight: 600, color: 'var(--gray-500)' }}>
                                                                         {liveNet < 0 ? t('meters.virtualChannelExport') : t('meters.virtualChannelImport')}
                                                                     </span>
                                                                 </div>
                                                             )}
                                                             {/* Cumulative energy result from latest readings */}
                                                             <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', flexWrap: 'wrap' }}>
-                                                                <span style={{ fontSize: '16px', fontWeight: 700, color: '#db2777' }}>
+                                                                <span style={{ fontSize: '16px', fontWeight: 700, color: 'var(--pink-600)' }}>
                                                                     = {(mode === 'power' ? sum : Math.max(0, sum)).toFixed(3)} kWh
                                                                 </span>
                                                             </div>
@@ -1734,12 +1734,12 @@ export default function MeterFormModal({
                                                 })()}
 
                                                 <div style={{
-                                                    backgroundColor: '#f9fafb',
+                                                    backgroundColor: 'var(--gray-50)',
                                                     padding: '12px 14px',
                                                     borderRadius: '10px',
                                                     fontSize: '12px',
-                                                    color: '#6b7280',
-                                                    border: '1px solid #e5e7eb',
+                                                    color: 'var(--gray-500)',
+                                                    border: '1px solid var(--gray-200)',
                                                     lineHeight: '1.6'
                                                 }}>
                                                     <strong>{t('meters.virtualHowItWorks')}</strong><br />
@@ -1765,7 +1765,7 @@ export default function MeterFormModal({
                                         gap: '10px'
                                     }}>
                                         <Rss size={18} color="#8b5cf6" />
-                                        <p style={{ fontSize: '13px', color: '#5b21b6', margin: 0, fontWeight: '500' }}>
+                                        <p style={{ fontSize: '13px', color: 'var(--violet-800)', margin: 0, fontWeight: '500' }}>
                                             {t('meters.mqttProtocolDescription')}
                                         </p>
                                     </div>
@@ -1906,13 +1906,13 @@ export default function MeterFormModal({
                                     </div>
 
                                     <div style={{
-                                        backgroundColor: '#eff6ff',
+                                        backgroundColor: 'var(--blue-50)',
                                         padding: '10px 14px',
                                         borderRadius: '8px',
                                         marginBottom: '14px',
                                         fontSize: '12px',
-                                        color: '#1e40af',
-                                        border: '1px solid #bfdbfe'
+                                        color: 'var(--blue-800)',
+                                        border: '1px solid var(--blue-200)'
                                     }}>
                                         ℹ️ <strong>{t('meters.mqttAuthInfo')}</strong> {t('meters.mqttAuthDescription')}
                                     </div>
@@ -1943,12 +1943,12 @@ export default function MeterFormModal({
 
                                     {/* Supported Formats */}
                                     <div style={{
-                                        backgroundColor: '#f9fafb',
+                                        backgroundColor: 'var(--gray-50)',
                                         padding: '14px',
                                         borderRadius: '10px',
                                         fontFamily: 'monospace',
                                         fontSize: '12px',
-                                        border: '1px solid #e5e7eb',
+                                        border: '1px solid var(--gray-200)',
                                         lineHeight: '1.6'
                                     }}>
                                         <strong>{t('meters.mqttSupportedFormats')}</strong><br /><br />
@@ -1974,17 +1974,17 @@ export default function MeterFormModal({
                             {formData.connection_type === 'udp' && (
                                 <>
                                     <div style={{
-                                        backgroundColor: '#fffbeb',
+                                        backgroundColor: 'var(--amber-50)',
                                         padding: '12px 14px',
                                         borderRadius: '10px',
                                         marginBottom: '16px',
-                                        border: '1px solid #fde68a',
+                                        border: '1px solid var(--amber-200)',
                                         display: 'flex',
                                         alignItems: 'center',
                                         gap: '10px'
                                     }}>
                                         <AlertCircle size={18} color="#f59e0b" />
-                                        <p style={{ fontSize: '13px', color: '#92400e', margin: 0, fontWeight: '500' }}>
+                                        <p style={{ fontSize: '13px', color: 'var(--amber-800)', margin: 0, fontWeight: '500' }}>
                                             {editingMeter ? t('chargers.existingUuidKeys') : t('meters.udpDeprecatedWarning')}
                                         </p>
                                     </div>
@@ -2041,18 +2041,18 @@ export default function MeterFormModal({
                                     </div>
 
                                     <div style={{
-                                        backgroundColor: '#f9fafb',
+                                        backgroundColor: 'var(--gray-50)',
                                         padding: '14px',
                                         borderRadius: '10px',
                                         fontFamily: 'monospace',
                                         fontSize: '12px',
-                                        border: '1px solid #e5e7eb',
+                                        border: '1px solid var(--gray-200)',
                                         lineHeight: '1.6'
                                     }}>
                                         <strong>{t('meters.loxoneConfiguration')}</strong><br />
                                         {t('meters.udpVirtualOutput')} {connectionConfig.listen_port || 8888}<br />
                                         {t('meters.udpCommand')} {"{\""}
-                                        <span style={{ color: '#0d6073', fontWeight: 'bold' }}>
+                                        <span style={{ color: 'var(--brand)', fontWeight: 'bold' }}>
                                             {connectionConfig.data_key || 'YOUR_UUID_power_kwh'}
                                         </span>
                                         {"\": <v>}"}
@@ -2064,13 +2064,13 @@ export default function MeterFormModal({
                             {formData.connection_type === 'modbus_tcp' && (
                                 <>
                                     <div style={{
-                                        backgroundColor: '#eff6ff',
+                                        backgroundColor: 'var(--blue-50)',
                                         padding: '12px 14px',
                                         borderRadius: '10px',
                                         marginBottom: '16px',
-                                        border: '1px solid #bfdbfe'
+                                        border: '1px solid var(--blue-200)'
                                     }}>
-                                        <p style={{ fontSize: '13px', color: '#1e40af', margin: 0 }}>
+                                        <p style={{ fontSize: '13px', color: 'var(--blue-800)', margin: 0 }}>
                                             <strong>{t('meters.modbusConfigTitle')}</strong><br />
                                             {t('meters.modbusConfigDescription')}
                                         </p>
@@ -2203,13 +2203,13 @@ export default function MeterFormModal({
 
                                     {/* Import Energy */}
                                     <div style={{
-                                        backgroundColor: '#f0fdf4',
+                                        backgroundColor: 'var(--green-50)',
                                         padding: '14px',
                                         borderRadius: '10px',
                                         marginBottom: '14px',
-                                        border: '1px solid #bbf7d0'
+                                        border: '1px solid var(--green-200)'
                                     }}>
-                                        <strong style={{ color: '#15803d', fontSize: '13px' }}>{t('meters.modbusImportEnergy')}</strong>
+                                        <strong style={{ color: 'var(--green-700)', fontSize: '13px' }}>{t('meters.modbusImportEnergy')}</strong>
                                         <div style={{ marginTop: '12px' }}>
                                             <label style={labelStyle}>
                                                 {t('meters.modbusRegisterAddress')} *
@@ -2224,19 +2224,19 @@ export default function MeterFormModal({
                                                 })}
                                                 placeholder="0"
                                                 onFocus={(e) => {
-                                                    e.target.style.borderColor = '#22c55e';
+                                                    e.target.style.borderColor = 'var(--green-500)';
                                                     e.target.style.boxShadow = '0 0 0 3px rgba(34,197,94,0.1)';
                                                 }}
                                                 onBlur={(e) => {
-                                                    e.target.style.borderColor = '#bbf7d0';
+                                                    e.target.style.borderColor = 'var(--green-200)';
                                                     e.target.style.boxShadow = 'none';
                                                 }}
                                                 style={{
                                                     ...inputStyle(isMobile),
-                                                    borderColor: '#bbf7d0'
+                                                    borderColor: 'var(--green-200)'
                                                 }}
                                             />
-                                            <p style={{ fontSize: '11px', color: '#15803d', marginTop: '4px' }}>
+                                            <p style={{ fontSize: '11px', color: 'var(--green-700)', marginTop: '4px' }}>
                                                 {t('meters.modbusRegisterAddressHelp')}
                                             </p>
                                         </div>
@@ -2245,11 +2245,11 @@ export default function MeterFormModal({
                                     {/* Export Energy */}
                                     {(formData.meter_type === 'total_meter' || formData.meter_type === 'solar_meter') && (
                                         <div style={{
-                                            backgroundColor: '#fffbeb',
+                                            backgroundColor: 'var(--amber-50)',
                                             padding: '14px',
                                             borderRadius: '10px',
                                             marginBottom: '14px',
-                                            border: '1px solid #fde68a'
+                                            border: '1px solid var(--amber-200)'
                                         }}>
                                             <CustomCheckbox
                                                 checked={connectionConfig.has_export_register === true}
@@ -2275,19 +2275,19 @@ export default function MeterFormModal({
                                                         })}
                                                         placeholder="0"
                                                         onFocus={(e) => {
-                                                            e.target.style.borderColor = '#f59e0b';
+                                                            e.target.style.borderColor = 'var(--amber-500)';
                                                             e.target.style.boxShadow = '0 0 0 3px rgba(245,158,11,0.1)';
                                                         }}
                                                         onBlur={(e) => {
-                                                            e.target.style.borderColor = '#fde68a';
+                                                            e.target.style.borderColor = 'var(--amber-200)';
                                                             e.target.style.boxShadow = 'none';
                                                         }}
                                                         style={{
                                                             ...inputStyle(isMobile),
-                                                            borderColor: '#fde68a'
+                                                            borderColor: 'var(--amber-200)'
                                                         }}
                                                     />
-                                                    <p style={{ fontSize: '11px', color: '#92400e', marginTop: '4px' }}>
+                                                    <p style={{ fontSize: '11px', color: 'var(--amber-800)', marginTop: '4px' }}>
                                                         {t('meters.modbusExportAddressHelp')}
                                                     </p>
                                                 </div>
@@ -2297,12 +2297,12 @@ export default function MeterFormModal({
 
                                     {/* Summary */}
                                     <div style={{
-                                        backgroundColor: '#f9fafb',
+                                        backgroundColor: 'var(--gray-50)',
                                         padding: '14px',
                                         borderRadius: '10px',
                                         fontFamily: 'monospace',
                                         fontSize: '12px',
-                                        border: '1px solid #e5e7eb',
+                                        border: '1px solid var(--gray-200)',
                                         lineHeight: '1.6'
                                     }}>
                                         <strong>{t('meters.modbusSummary')}:</strong><br />
@@ -2319,17 +2319,17 @@ export default function MeterFormModal({
                             {formData.connection_type === 'kostal' && (
                                 <>
                                     <div style={{
-                                        backgroundColor: '#eff6ff',
+                                        backgroundColor: 'var(--blue-50)',
                                         padding: '12px 14px',
                                         borderRadius: '10px',
                                         marginBottom: '16px',
-                                        border: '1px solid #bfdbfe',
+                                        border: '1px solid var(--blue-200)',
                                         display: 'flex',
                                         alignItems: 'center',
                                         gap: '10px'
                                     }}>
                                         <Cable size={18} color="#3b82f6" />
-                                        <p style={{ fontSize: '13px', color: '#1e40af', margin: 0, fontWeight: '500' }}>
+                                        <p style={{ fontSize: '13px', color: 'var(--blue-800)', margin: 0, fontWeight: '500' }}>
                                             {t('meters.kostalDescription')}
                                         </p>
                                     </div>
@@ -2384,13 +2384,13 @@ export default function MeterFormModal({
                                     </div>
 
                                     <div style={{
-                                        backgroundColor: '#f9fafb',
+                                        backgroundColor: 'var(--gray-50)',
                                         padding: '14px',
                                         borderRadius: '10px',
                                         fontSize: '12px',
-                                        border: '1px solid #e5e7eb',
+                                        border: '1px solid var(--gray-200)',
                                         lineHeight: '1.6',
-                                        color: '#6b7280'
+                                        color: 'var(--gray-500)'
                                     }}>
                                         <strong>{t('meters.kostalReadsTitle')}</strong><br />
                                         {t('meters.kostalReadsBody')}
@@ -2401,7 +2401,7 @@ export default function MeterFormModal({
                             {/* ===== E3/DC Hauskraftwerk Configuration ===== */}
                             {formData.connection_type === 'e3dc' && (
                                 <>
-                                    <p style={{ fontSize: '13px', color: '#6b7280', marginBottom: '14px', lineHeight: 1.5 }}>
+                                    <p style={{ fontSize: '13px', color: 'var(--gray-500)', marginBottom: '14px', lineHeight: 1.5 }}>
                                         {t('meters.e3dcIntro')}
                                     </p>
 
@@ -2543,13 +2543,13 @@ export default function MeterFormModal({
                             backgroundColor: 'white',
                             borderRadius: '12px',
                             padding: isMobile ? '16px' : '20px',
-                            border: '1px solid #e5e7eb',
+                            border: '1px solid var(--gray-200)',
                             marginBottom: '16px'
                         }}>
                             <h3 style={{
                                 fontSize: '14px',
                                 fontWeight: '700',
-                                color: '#374151',
+                                color: 'var(--gray-700)',
                                 marginBottom: '16px',
                                 textTransform: 'uppercase',
                                 letterSpacing: '0.5px'
@@ -2577,8 +2577,8 @@ export default function MeterFormModal({
                                     marginBottom: '14px',
                                     padding: '14px',
                                     borderRadius: '10px',
-                                    border: `1px solid ${formData.is_mid_certified !== false ? '#bbf7d0' : '#fde68a'}`,
-                                    backgroundColor: formData.is_mid_certified !== false ? '#f0fdf4' : '#fffbeb'
+                                    border: `1px solid ${formData.is_mid_certified !== false ? 'var(--green-200)' : 'var(--amber-200)'}`,
+                                    backgroundColor: formData.is_mid_certified !== false ? 'var(--green-50)' : 'var(--amber-50)'
                                 }}>
                                     <CustomCheckbox
                                         checked={formData.is_mid_certified !== false}
@@ -2623,7 +2623,7 @@ export default function MeterFormModal({
                 {/* Footer */}
                 <div style={{
                     padding: isMobile ? '16px 20px' : '16px 28px',
-                    borderTop: '1px solid #f3f4f6',
+                    borderTop: '1px solid var(--gray-100)',
                     display: 'flex',
                     gap: '12px',
                     flexShrink: 0,
@@ -2636,8 +2636,8 @@ export default function MeterFormModal({
                             flex: 1,
                             padding: '12px',
                             backgroundColor: 'white',
-                            color: '#374151',
-                            border: '1px solid #e5e7eb',
+                            color: 'var(--gray-700)',
+                            border: '1px solid var(--gray-200)',
                             borderRadius: '10px',
                             fontSize: '14px',
                             fontWeight: '600',
@@ -2645,12 +2645,12 @@ export default function MeterFormModal({
                             transition: 'all 0.2s'
                         }}
                         onMouseEnter={(e) => {
-                            e.currentTarget.style.backgroundColor = '#f9fafb';
-                            e.currentTarget.style.borderColor = '#d1d5db';
+                            e.currentTarget.style.backgroundColor = 'var(--gray-50)';
+                            e.currentTarget.style.borderColor = 'var(--gray-300)';
                         }}
                         onMouseLeave={(e) => {
                             e.currentTarget.style.backgroundColor = 'white';
-                            e.currentTarget.style.borderColor = '#e5e7eb';
+                            e.currentTarget.style.borderColor = 'var(--gray-200)';
                         }}
                     >
                         {t('common.cancel')}
@@ -2661,7 +2661,7 @@ export default function MeterFormModal({
                         style={{
                             flex: 1,
                             padding: '12px',
-                            background: '#0d6073',
+                            background: 'var(--brand)',
                             color: 'white',
                             border: 'none',
                             borderRadius: '10px',

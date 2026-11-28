@@ -118,16 +118,16 @@ export default function CustomItems({ onSave, selectedBuildingId }: CustomItemsP
         <div style={{
           textAlign: 'center',
           padding: '80px 20px',
-          color: '#6b7280',
+          color: 'var(--gray-500)',
           backgroundColor: '#f8f9fa',
           borderRadius: '12px',
-          border: '2px dashed #d1d5db'
+          border: '2px dashed var(--gray-300)'
         }}>
           <div style={{
             width: '80px',
             height: '80px',
             margin: '0 auto 20px',
-            backgroundColor: '#0d6073',
+            backgroundColor: 'var(--brand)',
             borderRadius: '50%',
             display: 'flex',
             alignItems: 'center',
@@ -135,7 +135,7 @@ export default function CustomItems({ onSave, selectedBuildingId }: CustomItemsP
           }}>
             <DollarSign size={40} color="white" />
           </div>
-          <p style={{ fontSize: '18px', fontWeight: '600', marginBottom: '8px', color: '#1f2937' }}>
+          <p style={{ fontSize: '18px', fontWeight: '600', marginBottom: '8px', color: 'var(--gray-800)' }}>
             {t('customItems.noItems')}
           </p>
           <p style={{ fontSize: '14px', marginTop: '5px', marginBottom: '20px' }}>
@@ -145,7 +145,7 @@ export default function CustomItems({ onSave, selectedBuildingId }: CustomItemsP
             onClick={() => setShowModal(true)}
             style={{
               padding: '12px 24px',
-              backgroundColor: '#0d6073',
+              backgroundColor: 'var(--brand)',
               color: 'white',
               border: 'none',
               borderRadius: '8px',

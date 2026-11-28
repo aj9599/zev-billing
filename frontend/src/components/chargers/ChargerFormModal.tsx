@@ -21,11 +21,11 @@ interface ChargerFormModalProps {
 
 // Focus/blur handlers for themed inputs
 const focusHandler = (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    e.target.style.borderColor = '#0d6073';
+    e.target.style.borderColor = 'var(--brand)';
     e.target.style.boxShadow = '0 0 0 3px rgba(13, 96, 115,0.1)';
 };
 const blurHandler = (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    e.target.style.borderColor = '#e5e7eb';
+    e.target.style.borderColor = 'var(--gray-200)';
     e.target.style.boxShadow = 'none';
 };
 
@@ -46,12 +46,12 @@ const labelStyle: React.CSSProperties = {
     marginBottom: '6px',
     fontWeight: '600',
     fontSize: '13px',
-    color: '#374151'
+    color: 'var(--gray-700)'
 };
 
 const helpTextStyle: React.CSSProperties = {
     fontSize: '11px',
-    color: '#9ca3af',
+    color: 'var(--gray-400)',
     marginTop: '4px',
     lineHeight: '1.4'
 };
@@ -61,7 +61,7 @@ const smallLabelStyle: React.CSSProperties = {
     marginBottom: '4px',
     fontSize: '12px',
     fontWeight: '600',
-    color: '#374151'
+    color: 'var(--gray-700)'
 };
 
 // Custom checkbox component
@@ -74,8 +74,8 @@ function CustomCheckbox({ checked, onChange, label }: { checked: boolean; onChan
                     width: '20px',
                     height: '20px',
                     borderRadius: '6px',
-                    border: checked ? '2px solid #0d6073' : '2px solid #d1d5db',
-                    backgroundColor: checked ? '#0d6073' : 'white',
+                    border: checked ? '2px solid var(--brand)' : '2px solid var(--gray-300)',
+                    backgroundColor: checked ? 'var(--brand)' : 'white',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -86,7 +86,7 @@ function CustomCheckbox({ checked, onChange, label }: { checked: boolean; onChan
             >
                 {checked && <Check size={14} color="white" strokeWidth={3} />}
             </div>
-            <span style={{ fontWeight: '500', fontSize: '14px', color: '#374151' }}>{label}</span>
+            <span style={{ fontWeight: '500', fontSize: '14px', color: 'var(--gray-700)' }}>{label}</span>
         </label>
     );
 }
@@ -167,7 +167,7 @@ export default function ChargerFormModal({
         {/* Header */}
         <div style={{
           padding: isMobile ? '16px 20px' : '20px 28px',
-          borderBottom: '1px solid #f3f4f6',
+          borderBottom: '1px solid var(--gray-100)',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -178,7 +178,7 @@ export default function ChargerFormModal({
               width: '40px',
               height: '40px',
               borderRadius: '12px',
-              background: '#0d6073',
+              background: 'var(--brand)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -190,12 +190,12 @@ export default function ChargerFormModal({
               <h2 style={{
                 fontSize: isMobile ? '18px' : '20px',
                 fontWeight: '700',
-                color: '#1f2937',
+                color: 'var(--gray-800)',
                 margin: 0
               }}>
                 {editingCharger ? t('chargers.editCharger') : t('chargers.addCharger')}
               </h2>
-              <p style={{ fontSize: '12px', color: '#9ca3af', margin: 0 }}>
+              <p style={{ fontSize: '12px', color: 'var(--gray-400)', margin: 0 }}>
                 {editingCharger ? formData.name || '' : t('chargers.subtitle')}
               </p>
             </div>
@@ -207,7 +207,7 @@ export default function ChargerFormModal({
                 border: 'none',
                 background: 'none',
                 cursor: 'pointer',
-                color: '#0d6073',
+                color: 'var(--brand)',
                 borderRadius: '8px',
                 transition: 'background-color 0.2s'
               }}
@@ -231,16 +231,16 @@ export default function ChargerFormModal({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#9ca3af',
+              color: 'var(--gray-400)',
               transition: 'all 0.2s'
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = '#f3f4f6';
-              e.currentTarget.style.color = '#374151';
+              e.currentTarget.style.backgroundColor = 'var(--gray-100)';
+              e.currentTarget.style.color = 'var(--gray-700)';
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.backgroundColor = 'transparent';
-              e.currentTarget.style.color = '#9ca3af';
+              e.currentTarget.style.color = 'var(--gray-400)';
             }}
           >
             <X size={20} />
@@ -252,7 +252,7 @@ export default function ChargerFormModal({
           flex: 1,
           overflowY: 'auto',
           padding: isMobile ? '16px 20px' : '24px 28px',
-          backgroundColor: '#f9fafb'
+          backgroundColor: 'var(--gray-50)'
         }}>
           <form id="charger-form" onSubmit={onSubmit}>
             {/* Basic Info Section */}
@@ -260,13 +260,13 @@ export default function ChargerFormModal({
               backgroundColor: 'white',
               borderRadius: '12px',
               padding: isMobile ? '16px' : '20px',
-              border: '1px solid #e5e7eb',
+              border: '1px solid var(--gray-200)',
               marginBottom: '16px'
             }}>
               <h3 style={{
                 fontSize: '14px',
                 fontWeight: '700',
-                color: '#374151',
+                color: 'var(--gray-700)',
                 marginBottom: '16px',
                 textTransform: 'uppercase',
                 letterSpacing: '0.5px'
@@ -340,7 +340,7 @@ export default function ChargerFormModal({
                   <option value="solar_split">{t('chargers.billingSolarSplit')}</option>
                   <option value="pvision_mode">{t('chargers.billingPVisionMode')}</option>
                 </select>
-                <p style={{ fontSize: '12px', color: '#6b7280', margin: '6px 2px 0' }}>
+                <p style={{ fontSize: '12px', color: 'var(--gray-500)', margin: '6px 2px 0' }}>
                   {(formData.billing_method || 'mode_based') === 'pvision_mode'
                     ? t('chargers.billingPVisionModeHint')
                     : (formData.billing_method || 'mode_based') === 'solar_split'
@@ -363,7 +363,7 @@ export default function ChargerFormModal({
                       <option value="soft">{t('chargers.pvisionModeSoft')}</option>
                       <option value="full">{t('chargers.pvisionModeFull')}</option>
                     </select>
-                    <p style={{ fontSize: '12px', color: '#6b7280', margin: '6px 2px 0' }}>{t('chargers.pvisionFallbackHint')}</p>
+                    <p style={{ fontSize: '12px', color: 'var(--gray-500)', margin: '6px 2px 0' }}>{t('chargers.pvisionFallbackHint')}</p>
                   </div>
                 )}
               </div>
@@ -394,13 +394,13 @@ export default function ChargerFormModal({
               backgroundColor: 'white',
               borderRadius: '12px',
               padding: isMobile ? '16px' : '20px',
-              border: '1px solid #e5e7eb',
+              border: '1px solid var(--gray-200)',
               marginBottom: '16px'
             }}>
               <h3 style={{
                 fontSize: '14px',
                 fontWeight: '700',
-                color: '#374151',
+                color: 'var(--gray-700)',
                 marginBottom: '16px',
                 textTransform: 'uppercase',
                 letterSpacing: '0.5px'
@@ -412,17 +412,17 @@ export default function ChargerFormModal({
               {(isSingleBlockMode || isMultiUuidMode) && (
                 <>
                   <div style={{
-                    backgroundColor: '#f0fdf4',
+                    backgroundColor: 'var(--green-50)',
                     padding: '12px 14px',
                     borderRadius: '10px',
                     marginBottom: '16px',
-                    border: '1px solid #bbf7d0',
+                    border: '1px solid var(--green-200)',
                     display: 'flex',
                     alignItems: 'center',
                     gap: '10px'
                   }}>
                     <Wifi size={18} color="#10b981" />
-                    <p style={{ fontSize: '13px', color: '#065f46', margin: 0, fontWeight: '500' }}>
+                    <p style={{ fontSize: '13px', color: 'var(--emerald-800)', margin: 0, fontWeight: '500' }}>
                       {isSingleBlockMode ? t('chargers.singleBlockMode') : t('chargers.loxoneApiDescription')}
                     </p>
                   </div>
@@ -500,13 +500,13 @@ export default function ChargerFormModal({
                       />
                       <p style={helpTextStyle}>{t('meters.loxoneMacAddressHelp')}</p>
                       <div style={{
-                        backgroundColor: '#fffbeb',
+                        backgroundColor: 'var(--amber-50)',
                         padding: '12px',
                         borderRadius: '8px',
                         marginTop: '8px',
-                        border: '1px solid #fde68a'
+                        border: '1px solid var(--amber-200)'
                       }}>
-                        <p style={{ fontSize: '12px', color: '#92400e', margin: 0 }}>
+                        <p style={{ fontSize: '12px', color: 'var(--amber-800)', margin: 0 }}>
                           <strong style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
                             <AlertTriangle size={14} style={{ display: 'inline' }} />
                             {t('meters.loxoneCloudDnsTitle')}
@@ -725,17 +725,17 @@ export default function ChargerFormModal({
               {formData.connection_type === 'udp' && (
                 <>
                   <div style={{
-                    backgroundColor: '#fffbeb',
+                    backgroundColor: 'var(--amber-50)',
                     padding: '12px 14px',
                     borderRadius: '10px',
                     marginBottom: '16px',
-                    border: '1px solid #fde68a',
+                    border: '1px solid var(--amber-200)',
                     display: 'flex',
                     alignItems: 'center',
                     gap: '10px'
                   }}>
                     <AlertCircle size={18} color="#f59e0b" />
-                    <p style={{ fontSize: '13px', color: '#92400e', margin: 0, fontWeight: '500' }}>
+                    <p style={{ fontSize: '13px', color: 'var(--amber-800)', margin: 0, fontWeight: '500' }}>
                       {editingCharger ? t('chargers.existingUuidKeys') : t('chargers.udpDeprecatedWarning')}
                     </p>
                   </div>
@@ -794,17 +794,17 @@ export default function ChargerFormModal({
               {formData.connection_type === 'zaptec_api' && (
                 <>
                   <div style={{
-                    backgroundColor: '#f0fdf4',
+                    backgroundColor: 'var(--green-50)',
                     padding: '12px 14px',
                     borderRadius: '10px',
                     marginBottom: '16px',
-                    border: '1px solid #bbf7d0',
+                    border: '1px solid var(--green-200)',
                     display: 'flex',
                     alignItems: 'center',
                     gap: '10px'
                   }}>
                     <Wifi size={18} color="#10b981" />
-                    <p style={{ fontSize: '13px', color: '#065f46', margin: 0, fontWeight: '500' }}>
+                    <p style={{ fontSize: '13px', color: 'var(--emerald-800)', margin: 0, fontWeight: '500' }}>
                       {t('chargers.zaptecCloudApi')}
                     </p>
                   </div>
@@ -869,8 +869,8 @@ export default function ChargerFormModal({
                     marginTop: '8px',
                     padding: '12px 14px',
                     borderRadius: '10px',
-                    border: '1px solid #e5e7eb',
-                    backgroundColor: '#f9fafb'
+                    border: '1px solid var(--gray-200)',
+                    backgroundColor: 'var(--gray-50)'
                   }}>
                     <label style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 600, cursor: 'pointer' }}>
                       <input
@@ -885,7 +885,7 @@ export default function ChargerFormModal({
                       />
                       {t('chargers.release.required')}
                     </label>
-                    <p style={{ fontSize: '12px', color: '#6b7280', margin: '6px 0 0 0' }}>
+                    <p style={{ fontSize: '12px', color: 'var(--gray-500)', margin: '6px 0 0 0' }}>
                       {t('chargers.release.requiredHelp')}
                     </p>
 
@@ -915,7 +915,7 @@ export default function ChargerFormModal({
                             style={inputStyle(isMobile, true)}
                           />
                         </div>
-                        <p style={{ fontSize: '12px', color: '#6b7280', margin: 0 }}>{t('chargers.release.tokenHelp')}</p>
+                        <p style={{ fontSize: '12px', color: 'var(--gray-500)', margin: 0 }}>{t('chargers.release.tokenHelp')}</p>
                         <div>
                           <label style={labelStyle}>{t('chargers.release.reminder')}</label>
                           <input
@@ -936,7 +936,7 @@ export default function ChargerFormModal({
                           />
                           {t('chargers.release.enforce')}
                         </label>
-                        <p style={{ fontSize: '12px', color: '#6b7280', margin: 0 }}>{t('chargers.release.enforceHelp')}</p>
+                        <p style={{ fontSize: '12px', color: 'var(--gray-500)', margin: 0 }}>{t('chargers.release.enforceHelp')}</p>
                         {connectionConfig.zaptec_release_enforce && (
                           <div>
                             <label style={labelStyle}>{t('chargers.release.restoreA')}</label>
@@ -963,7 +963,7 @@ export default function ChargerFormModal({
                             style={inputStyle(isMobile, true)}
                           />
                         </div>
-                        <p style={{ fontSize: '12px', color: '#6b7280', margin: 0, wordBreak: 'break-all' }}>
+                        <p style={{ fontSize: '12px', color: 'var(--gray-500)', margin: 0, wordBreak: 'break-all' }}>
                           {t('chargers.release.urlHelp')}<br />
                           <code>{window.location.origin}/api/webhook/charger-release?charger_id={editingCharger?.id ?? 'ID'}&amp;key={connectionConfig.zaptec_release_key || 'KEY'}</code>
                         </p>
@@ -977,17 +977,17 @@ export default function ChargerFormModal({
               {formData.connection_type === 'e3dc_api' && (
                 <>
                   <div style={{
-                    backgroundColor: '#f0fdf4',
+                    backgroundColor: 'var(--green-50)',
                     padding: '12px 14px',
                     borderRadius: '10px',
                     marginBottom: '16px',
-                    border: '1px solid #bbf7d0',
+                    border: '1px solid var(--green-200)',
                     display: 'flex',
                     alignItems: 'center',
                     gap: '10px'
                   }}>
                     <Wifi size={18} color="#10b981" />
-                    <p style={{ fontSize: '13px', color: '#065f46', margin: 0, fontWeight: '500' }}>
+                    <p style={{ fontSize: '13px', color: 'var(--emerald-800)', margin: 0, fontWeight: '500' }}>
                       {t('chargers.e3dcInfo')}
                     </p>
                   </div>
@@ -1250,11 +1250,11 @@ export default function ChargerFormModal({
                   <div style={{
                     marginTop: '16px',
                     padding: '16px',
-                    backgroundColor: '#f9fafb',
+                    backgroundColor: 'var(--gray-50)',
                     borderRadius: '10px',
-                    border: '1px solid #e5e7eb'
+                    border: '1px solid var(--gray-200)'
                   }}>
-                    <h4 style={{ fontSize: '13px', fontWeight: '700', marginBottom: '10px', color: '#374151', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
+                    <h4 style={{ fontSize: '13px', fontWeight: '700', marginBottom: '10px', color: 'var(--gray-700)', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
                       {t('chargers.stateValueMappings')}
                     </h4>
                     <p style={{ ...helpTextStyle, marginBottom: '12px' }}>
@@ -1304,11 +1304,11 @@ export default function ChargerFormModal({
                   <div style={{
                     marginTop: '12px',
                     padding: '16px',
-                    backgroundColor: '#f9fafb',
+                    backgroundColor: 'var(--gray-50)',
                     borderRadius: '10px',
-                    border: '1px solid #e5e7eb'
+                    border: '1px solid var(--gray-200)'
                   }}>
-                    <h4 style={{ fontSize: '13px', fontWeight: '700', marginBottom: '10px', color: '#374151', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
+                    <h4 style={{ fontSize: '13px', fontWeight: '700', marginBottom: '10px', color: 'var(--gray-700)', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
                       {t('chargers.modeValueMappings')}
                     </h4>
                     <p style={{ ...helpTextStyle, marginBottom: '12px' }}>
@@ -1346,13 +1346,13 @@ export default function ChargerFormModal({
               backgroundColor: 'white',
               borderRadius: '12px',
               padding: isMobile ? '16px' : '20px',
-              border: '1px solid #e5e7eb',
+              border: '1px solid var(--gray-200)',
               marginBottom: '16px'
             }}>
               <h3 style={{
                 fontSize: '14px',
                 fontWeight: '700',
-                color: '#374151',
+                color: 'var(--gray-700)',
                 marginBottom: '16px',
                 textTransform: 'uppercase',
                 letterSpacing: '0.5px'
@@ -1391,7 +1391,7 @@ export default function ChargerFormModal({
         {/* Footer */}
         <div style={{
           padding: isMobile ? '16px 20px' : '16px 28px',
-          borderTop: '1px solid #f3f4f6',
+          borderTop: '1px solid var(--gray-100)',
           display: 'flex',
           gap: '12px',
           flexShrink: 0,
@@ -1404,8 +1404,8 @@ export default function ChargerFormModal({
               flex: 1,
               padding: '12px',
               backgroundColor: 'white',
-              color: '#374151',
-              border: '1px solid #e5e7eb',
+              color: 'var(--gray-700)',
+              border: '1px solid var(--gray-200)',
               borderRadius: '10px',
               fontSize: '14px',
               fontWeight: '600',
@@ -1413,12 +1413,12 @@ export default function ChargerFormModal({
               transition: 'all 0.2s'
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = '#f9fafb';
-              e.currentTarget.style.borderColor = '#d1d5db';
+              e.currentTarget.style.backgroundColor = 'var(--gray-50)';
+              e.currentTarget.style.borderColor = 'var(--gray-300)';
             }}
             onMouseLeave={(e) => {
               e.currentTarget.style.backgroundColor = 'white';
-              e.currentTarget.style.borderColor = '#e5e7eb';
+              e.currentTarget.style.borderColor = 'var(--gray-200)';
             }}
           >
             {t('common.cancel')}
@@ -1429,7 +1429,7 @@ export default function ChargerFormModal({
             style={{
               flex: 1,
               padding: '12px',
-              background: '#0d6073',
+              background: 'var(--brand)',
               color: 'white',
               border: 'none',
               borderRadius: '10px',

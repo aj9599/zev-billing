@@ -57,8 +57,8 @@ export default function EnergySharingInfo({
 
   return (
     <div style={{
-      backgroundColor: '#f0fdf4',
-      border: '2px solid #22c55e',
+      backgroundColor: 'var(--green-50)',
+      border: '2px solid var(--green-500)',
       borderRadius: '12px',
       padding: isMobile ? '12px' : '16px',
       marginBottom: isMobile ? '16px' : '24px'
@@ -73,14 +73,14 @@ export default function EnergySharingInfo({
         <span style={{
           fontSize: isMobile ? '13px' : '14px',
           fontWeight: '700',
-          color: '#15803d'
+          color: 'var(--green-700)'
         }}>
           {t('buildings.energySharing.title')}
         </span>
       </div>
       <div style={{
         fontSize: isMobile ? '12px' : '13px',
-        color: '#166534',
+        color: 'var(--green-800)',
         marginBottom: '8px'
       }}>
         {t('buildings.energySharing.description')}
@@ -100,7 +100,7 @@ export default function EnergySharingInfo({
         }}>
           <div style={{
             fontSize: isMobile ? '11px' : '12px',
-            color: '#166534',
+            color: 'var(--green-800)',
             marginBottom: '4px'
           }}>
             {t('buildings.energySharing.solarFromComplex')}
@@ -108,13 +108,13 @@ export default function EnergySharingInfo({
           <div style={{
             fontSize: isMobile ? '16px' : '18px',
             fontWeight: '800',
-            color: '#22c55e'
+            color: 'var(--green-500)'
           }}>
             {solarPercentage.toFixed(0)}%
           </div>
           <div style={{
             fontSize: isMobile ? '10px' : '11px',
-            color: '#166534'
+            color: 'var(--green-800)'
           }}>
             ({potentialComplexSolar.toFixed(2)} kW)
           </div>
@@ -129,7 +129,7 @@ export default function EnergySharingInfo({
         }}>
           <div style={{
             fontSize: isMobile ? '11px' : '12px',
-            color: '#991b1b',
+            color: 'var(--red-800)',
             marginBottom: '4px'
           }}>
             {t('buildings.energySharing.fromGrid')}
@@ -137,13 +137,13 @@ export default function EnergySharingInfo({
           <div style={{
             fontSize: isMobile ? '16px' : '18px',
             fontWeight: '800',
-            color: '#ef4444'
+            color: 'var(--red-500)'
           }}>
             {gridPercentage.toFixed(0)}%
           </div>
           <div style={{
             fontSize: isMobile ? '10px' : '11px',
-            color: '#991b1b'
+            color: 'var(--red-800)'
           }}>
             ({gridOnly.toFixed(2)} kW)
           </div>
@@ -153,7 +153,7 @@ export default function EnergySharingInfo({
         <div style={{
           marginTop: '8px',
           fontSize: isMobile ? '11px' : '12px',
-          color: '#166534'
+          color: 'var(--green-800)'
         }}>
           <strong>{t('buildings.energySharing.solarSources')}:</strong>{' '}
           {sourceBuildings.map(s => `${s.name} (${s.solar.toFixed(2)} kW)`).join(', ')}

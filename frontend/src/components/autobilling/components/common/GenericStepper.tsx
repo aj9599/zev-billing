@@ -47,7 +47,7 @@ export default function GenericStepper({ currentStep, steps }: GenericStepperPro
                 height: '40px',
                 borderRadius: '50%',
                 backgroundColor: currentStep >= stepNumber
-                  ? (currentStep > stepNumber ? '#28a745' : '#0d6073')
+                  ? (currentStep > stepNumber ? '#28a745' : 'var(--brand)')
                   : '#dee2e6',
                 color: 'white',
                 display: 'flex',
@@ -66,7 +66,7 @@ export default function GenericStepper({ currentStep, steps }: GenericStepperPro
                 fontSize: '11px',
                 textAlign: 'center',
                 fontWeight: currentStep === stepNumber ? '600' : 'normal',
-                color: currentStep === stepNumber ? '#0d6073' : '#6c757d',
+                color: currentStep === stepNumber ? 'var(--brand)' : '#6c757d',
                 lineHeight: '1.3'
               }}>
                 {label}

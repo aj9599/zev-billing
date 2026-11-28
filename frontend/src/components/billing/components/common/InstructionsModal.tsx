@@ -59,7 +59,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
         {/* Header */}
         <div style={{
           padding: '24px 28px 18px',
-          borderBottom: '1px solid #f3f4f6',
+          borderBottom: '1px solid var(--gray-100)',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -68,12 +68,12 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <div style={{
               width: '40px', height: '40px', borderRadius: '12px',
-              background: '#0d6073',
+              background: 'var(--brand)',
               display: 'flex', alignItems: 'center', justifyContent: 'center'
             }}>
               <FileText size={20} color="white" />
             </div>
-            <h2 id="instructions-modal-title" style={{ fontSize: '20px', fontWeight: '700', margin: 0, color: '#1f2937' }}>
+            <h2 id="instructions-modal-title" style={{ fontSize: '20px', fontWeight: '700', margin: 0, color: 'var(--gray-800)' }}>
               {t('billing.instructions.title')}
             </h2>
           </div>
@@ -81,12 +81,12 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
             onClick={onClose}
             style={{
               width: '36px', height: '36px', borderRadius: '10px', border: 'none',
-              backgroundColor: '#f3f4f6', color: '#6b7280',
+              backgroundColor: 'var(--gray-100)', color: 'var(--gray-500)',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               cursor: 'pointer', transition: 'all 0.15s'
             }}
-            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#e5e7eb'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#f3f4f6'; }}
+            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--gray-200)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'var(--gray-100)'; }}
           >
             <X size={18} />
           </button>
@@ -98,8 +98,8 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
           overflowY: 'auto',
           flex: 1,
           lineHeight: '1.7',
-          color: '#374151',
-          backgroundColor: '#f9fafb'
+          color: 'var(--gray-700)',
+          backgroundColor: 'var(--gray-50)'
         }}>
           {/* What is Billing */}
           <div style={{
@@ -110,7 +110,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
             border: '1px solid #0d607320'
           }}>
             <h3 style={{
-              fontSize: '15px', fontWeight: '600', marginBottom: '8px', color: '#1f2937',
+              fontSize: '15px', fontWeight: '600', marginBottom: '8px', color: 'var(--gray-800)',
               display: 'flex', alignItems: 'center', gap: '8px'
             }}>
               <FileText size={16} color="#0d6073" />
@@ -120,8 +120,8 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
           </div>
 
           {/* How Billing Works */}
-          <div style={{ backgroundColor: 'white', padding: '18px', borderRadius: '12px', marginBottom: '14px', border: '1px solid #e5e7eb' }}>
-            <h3 style={{ fontSize: '15px', fontWeight: '600', marginBottom: '10px', color: '#1f2937' }}>
+          <div style={{ backgroundColor: 'white', padding: '18px', borderRadius: '12px', marginBottom: '14px', border: '1px solid var(--gray-200)' }}>
+            <h3 style={{ fontSize: '15px', fontWeight: '600', marginBottom: '10px', color: 'var(--gray-800)' }}>
               {t('billing.instructions.howBillingWorks')}
             </h3>
             <ul style={{ marginLeft: '16px', fontSize: '14px', paddingLeft: '4px' }}>
@@ -133,8 +133,8 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
           </div>
 
           {/* How to Use */}
-          <div style={{ backgroundColor: 'white', padding: '18px', borderRadius: '12px', marginBottom: '14px', border: '1px solid #e5e7eb' }}>
-            <h3 style={{ fontSize: '15px', fontWeight: '600', marginBottom: '10px', color: '#1f2937' }}>
+          <div style={{ backgroundColor: 'white', padding: '18px', borderRadius: '12px', marginBottom: '14px', border: '1px solid var(--gray-200)' }}>
+            <h3 style={{ fontSize: '15px', fontWeight: '600', marginBottom: '10px', color: 'var(--gray-800)' }}>
               {t('billing.instructions.howToUse')}
             </h3>
             <ul style={{ marginLeft: '16px', fontSize: '14px', paddingLeft: '4px' }}>
@@ -153,7 +153,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
             border: '1px solid #f59e0b30'
           }}>
             <h3 style={{
-              fontSize: '15px', fontWeight: '600', marginBottom: '10px', color: '#92400e',
+              fontSize: '15px', fontWeight: '600', marginBottom: '10px', color: 'var(--amber-800)',
               display: 'flex', alignItems: 'center', gap: '8px'
             }}>
               <AlertTriangle size={16} color="#f59e0b" />
@@ -175,7 +175,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
             border: '1px solid #10b98130'
           }}>
             <h3 style={{
-              fontSize: '15px', fontWeight: '600', marginBottom: '10px', color: '#065f46',
+              fontSize: '15px', fontWeight: '600', marginBottom: '10px', color: 'var(--emerald-800)',
               display: 'flex', alignItems: 'center', gap: '8px'
             }}>
               <CheckCircle size={16} color="#10b981" />
@@ -196,7 +196,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
             border: '1px solid #0d607320'
           }}>
             <h3 style={{
-              fontSize: '15px', fontWeight: '600', marginBottom: '10px', color: '#1f2937',
+              fontSize: '15px', fontWeight: '600', marginBottom: '10px', color: 'var(--gray-800)',
               display: 'flex', alignItems: 'center', gap: '8px'
             }}>
               <Lightbulb size={16} color="#0d6073" />
@@ -215,7 +215,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
         {/* Footer */}
         <div style={{
           padding: '16px 28px 20px',
-          borderTop: '1px solid #f3f4f6',
+          borderTop: '1px solid var(--gray-100)',
           flexShrink: 0
         }}>
           <button
@@ -223,7 +223,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
             style={{
               width: '100%',
               padding: '12px',
-              background: '#0d6073',
+              background: 'var(--brand)',
               color: 'white',
               border: 'none',
               borderRadius: '10px',

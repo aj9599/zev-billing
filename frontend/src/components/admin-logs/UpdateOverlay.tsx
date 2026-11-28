@@ -53,7 +53,7 @@ export const UpdateOverlay = ({ show, progress, message, error, onDismissError }
                   border: 'none',
                   cursor: 'pointer',
                   padding: '4px',
-                  color: '#9ca3af'
+                  color: 'var(--gray-400)'
                 }}
               >
                 <X size={20} />
@@ -69,21 +69,21 @@ export const UpdateOverlay = ({ show, progress, message, error, onDismissError }
               backgroundColor: 'rgba(239, 68, 68, 0.1)',
               borderRadius: '50%'
             }}>
-              <AlertTriangle size={40} style={{ color: '#ef4444' }} />
+              <AlertTriangle size={40} style={{ color: 'var(--red-500)' }} />
             </div>
 
             <h2 style={{
               fontSize: '24px',
               fontWeight: '700',
               marginBottom: '12px',
-              color: '#ef4444'
+              color: 'var(--red-500)'
             }}>
               {t('logs.updateFailed')}
             </h2>
 
             <div style={{
-              backgroundColor: '#fef2f2',
-              border: '1px solid #fecaca',
+              backgroundColor: 'var(--red-50)',
+              border: '1px solid var(--red-200)',
               borderRadius: '12px',
               padding: '16px',
               marginBottom: '24px',
@@ -91,7 +91,7 @@ export const UpdateOverlay = ({ show, progress, message, error, onDismissError }
             }}>
               <pre style={{
                 fontSize: '12px',
-                color: '#991b1b',
+                color: 'var(--red-800)',
                 whiteSpace: 'pre-wrap',
                 wordBreak: 'break-word',
                 margin: 0,
@@ -108,7 +108,7 @@ export const UpdateOverlay = ({ show, progress, message, error, onDismissError }
                 onClick={onDismissError}
                 style={{
                   padding: '10px 24px',
-                  backgroundColor: '#ef4444',
+                  backgroundColor: 'var(--red-500)',
                   color: 'white',
                   border: 'none',
                   borderRadius: '8px',
@@ -127,8 +127,8 @@ export const UpdateOverlay = ({ show, progress, message, error, onDismissError }
               width: '80px',
               height: '80px',
               margin: '0 auto 24px',
-              border: '4px solid #e5e7eb',
-              borderTop: '4px solid #0d6073',
+              border: '4px solid var(--gray-200)',
+              borderTop: '4px solid var(--brand)',
               borderRadius: '50%',
               animation: 'spin 1s linear infinite'
             }}></div>
@@ -137,14 +137,14 @@ export const UpdateOverlay = ({ show, progress, message, error, onDismissError }
               fontSize: '24px',
               fontWeight: '700',
               marginBottom: '12px',
-              color: '#1f2937'
+              color: 'var(--gray-800)'
             }}>
               {t('logs.updatingSystem')}
             </h2>
 
             <p style={{
               fontSize: '14px',
-              color: '#6b7280',
+              color: 'var(--gray-500)',
               marginBottom: '32px',
               minHeight: '20px'
             }}>
@@ -154,7 +154,7 @@ export const UpdateOverlay = ({ show, progress, message, error, onDismissError }
             <div style={{
               width: '100%',
               height: '12px',
-              backgroundColor: '#e5e7eb',
+              backgroundColor: 'var(--gray-200)',
               borderRadius: '6px',
               overflow: 'hidden',
               marginBottom: '16px'
@@ -162,7 +162,7 @@ export const UpdateOverlay = ({ show, progress, message, error, onDismissError }
               <div style={{
                 width: `${progress}%`,
                 height: '100%',
-                backgroundColor: '#0d6073',
+                backgroundColor: 'var(--brand)',
                 transition: 'width 0.3s ease',
                 borderRadius: '6px'
               }}></div>
@@ -171,14 +171,14 @@ export const UpdateOverlay = ({ show, progress, message, error, onDismissError }
             <p style={{
               fontSize: '16px',
               fontWeight: '600',
-              color: '#0d6073'
+              color: 'var(--brand)'
             }}>
               {progress}%
             </p>
 
             <p style={{
               fontSize: '12px',
-              color: '#9ca3af',
+              color: 'var(--gray-400)',
               marginTop: '16px'
             }}>
               {t('logs.doNotCloseWindow')}

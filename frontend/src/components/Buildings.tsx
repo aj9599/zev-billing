@@ -144,10 +144,10 @@ export default function Buildings() {
       }}>
         <div>
           <h1 className="page-title">
-            <Building size={isMobile ? 24 : 32} style={{ color: '#0d6073' }} />
+            <Building size={isMobile ? 24 : 32} style={{ color: 'var(--brand)' }} />
             {t('buildings.title')}
           </h1>
-          <p style={{ color: '#6b7280', fontSize: isMobile ? '13px' : '15px', margin: 0 }}>
+          <p style={{ color: 'var(--gray-500)', fontSize: isMobile ? '13px' : '15px', margin: 0 }}>
             {t('buildings.subtitle')}
           </p>
         </div>
@@ -161,8 +161,8 @@ export default function Buildings() {
               gap: '8px',
               padding: isMobile ? '8px 14px' : '8px 16px',
               backgroundColor: 'white',
-              color: '#0d6073',
-              border: '1px solid #e5e7eb',
+              color: 'var(--brand)',
+              border: '1px solid var(--gray-200)',
               borderRadius: '8px',
               fontSize: '13px',
               fontWeight: '600',
@@ -181,7 +181,7 @@ export default function Buildings() {
               alignItems: 'center',
               gap: '8px',
               padding: isMobile ? '8px 14px' : '8px 16px',
-              background: '#0d6073',
+              background: 'var(--brand)',
               color: 'white',
               border: 'none',
               borderRadius: '8px',
@@ -262,11 +262,11 @@ export default function Buildings() {
             fontSize: '14px',
             outline: 'none',
             backgroundColor: 'transparent',
-            color: '#1f2937'
+            color: 'var(--gray-800)'
           }}
         />
         {searchQuery && (
-          <span style={{ fontSize: '12px', color: '#9ca3af', whiteSpace: 'nowrap' }}>
+          <span style={{ fontSize: '12px', color: 'var(--gray-400)', whiteSpace: 'nowrap' }}>
             {filteredComplexes.length + filteredStandalone.length} {t('buildings.results')}
           </span>
         )}
@@ -279,7 +279,7 @@ export default function Buildings() {
             fontSize: isMobile ? '14px' : '15px',
             fontWeight: '700',
             marginBottom: '12px',
-            color: '#374151',
+            color: 'var(--gray-700)',
             display: 'flex',
             alignItems: 'center',
             gap: '8px',
@@ -315,7 +315,7 @@ export default function Buildings() {
               fontSize: isMobile ? '14px' : '15px',
               fontWeight: '700',
               marginBottom: '12px',
-              color: '#374151',
+              color: 'var(--gray-700)',
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
@@ -356,7 +356,7 @@ export default function Buildings() {
                       justifyContent: 'space-between',
                       cursor: 'pointer',
                       userSelect: 'none',
-                      borderBottom: isExpanded ? '1px solid #f3f4f6' : 'none',
+                      borderBottom: isExpanded ? '1px solid var(--gray-100)' : 'none',
                       transition: 'background-color 0.15s ease'
                     }}
                     onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#fafafa'; }}
@@ -374,7 +374,7 @@ export default function Buildings() {
                           fontSize: isMobile ? '15px' : '16px',
                           fontWeight: '600',
                           margin: 0,
-                          color: '#1f2937',
+                          color: 'var(--gray-800)',
                           whiteSpace: 'nowrap',
                           overflow: 'hidden',
                           textOverflow: 'ellipsis'
@@ -384,7 +384,7 @@ export default function Buildings() {
                         {(building.address_street || building.address_city) && (
                           <p style={{
                             fontSize: '12px',
-                            color: '#9ca3af',
+                            color: 'var(--gray-400)',
                             margin: '2px 0 0 0',
                             whiteSpace: 'nowrap',
                             overflow: 'hidden',
@@ -401,8 +401,8 @@ export default function Buildings() {
                         <span style={{
                           fontSize: '11px',
                           padding: '3px 8px',
-                          backgroundColor: '#fef3c7',
-                          color: '#d97706',
+                          backgroundColor: 'var(--amber-100)',
+                          color: 'var(--amber-600)',
                           borderRadius: '6px',
                           fontWeight: '600'
                         }}>
@@ -413,8 +413,8 @@ export default function Buildings() {
                         <span style={{
                           fontSize: '11px',
                           padding: '3px 8px',
-                          backgroundColor: '#dbeafe',
-                          color: '#1e40af',
+                          backgroundColor: 'var(--blue-100)',
+                          color: 'var(--blue-800)',
                           borderRadius: '6px',
                           fontWeight: '600'
                         }}>
@@ -423,7 +423,7 @@ export default function Buildings() {
                       )}
                       <span style={{
                         fontSize: '12px',
-                        color: '#9ca3af',
+                        color: 'var(--gray-400)',
                         display: isMobile ? 'none' : 'flex',
                         alignItems: 'center',
                         gap: '4px'
@@ -433,7 +433,7 @@ export default function Buildings() {
                       {buildingChargers.length > 0 && (
                         <span style={{
                           fontSize: '12px',
-                          color: '#9ca3af',
+                          color: 'var(--gray-400)',
                           display: isMobile ? 'none' : 'flex',
                           alignItems: 'center',
                           gap: '4px'
@@ -472,11 +472,11 @@ export default function Buildings() {
           borderRadius: '12px',
           padding: isMobile ? '40px 20px' : '60px 20px',
           textAlign: 'center',
-          color: '#9ca3af',
+          color: 'var(--gray-400)',
           boxShadow: '0 1px 3px rgba(0,0,0,0.08)'
         }}>
           <Building size={40} color="#d1d5db" style={{ marginBottom: '12px' }} />
-          <p style={{ margin: 0, fontSize: '14px', color: '#6b7280' }}>
+          <p style={{ margin: 0, fontSize: '14px', color: 'var(--gray-500)' }}>
             {searchQuery ? t('buildings.noResults') : t('buildings.noBuildings')}
           </p>
         </div>
@@ -542,12 +542,12 @@ export default function Buildings() {
         }
 
         .b-btn-secondary:hover {
-          background-color: #f9fafb !important;
-          border-color: #0d6073 !important;
+          background-color: var(--gray-50) !important;
+          border-color: var(--brand) !important;
         }
 
         .b-search-input::placeholder {
-          color: #9ca3af;
+          color: var(--gray-400);
         }
 
         @media (max-width: 768px) {
@@ -585,14 +585,14 @@ function StatsCard({ icon: Icon, label, value, color, sublabel }: {
     }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <div>
-          <div style={{ fontSize: '12px', color: '#6b7280', fontWeight: '500', marginBottom: '4px' }}>
+          <div style={{ fontSize: '12px', color: 'var(--gray-500)', fontWeight: '500', marginBottom: '4px' }}>
             {label}
           </div>
-          <div style={{ fontSize: '24px', fontWeight: '800', color: '#1f2937', lineHeight: 1.1 }}>
+          <div style={{ fontSize: '24px', fontWeight: '800', color: 'var(--gray-800)', lineHeight: 1.1 }}>
             {value}
           </div>
           {sublabel && (
-            <div style={{ fontSize: '11px', color: '#9ca3af', marginTop: '4px' }}>
+            <div style={{ fontSize: '11px', color: 'var(--gray-400)', marginTop: '4px' }}>
               {sublabel}
             </div>
           )}

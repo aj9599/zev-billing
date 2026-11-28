@@ -134,7 +134,7 @@ export default function AutoBillingConfigModal({
         {/* Header */}
         <div style={{
           padding: '20px 24px',
-          borderBottom: '1px solid #f3f4f6',
+          borderBottom: '1px solid var(--gray-100)',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -144,7 +144,7 @@ export default function AutoBillingConfigModal({
             <div style={{
               width: '36px', height: '36px', borderRadius: '10px',
               backgroundColor: '#0d607315',
-              color: '#0d6073',
+              color: 'var(--brand)',
               display: 'flex', alignItems: 'center', justifyContent: 'center'
             }}>
               <Calendar size={18} />
@@ -154,11 +154,11 @@ export default function AutoBillingConfigModal({
                 fontSize: '18px',
                 fontWeight: '700',
                 margin: 0,
-                color: '#1f2937'
+                color: 'var(--gray-800)'
               }}>
                 {editingConfig ? t('autoBilling.editConfig') : t('autoBilling.addConfig')}
               </h2>
-              <p style={{ fontSize: '13px', color: '#9ca3af', margin: '2px 0 0 0' }}>
+              <p style={{ fontSize: '13px', color: 'var(--gray-400)', margin: '2px 0 0 0' }}>
                 Step {step} / {TOTAL_STEPS}
               </p>
             </div>
@@ -167,12 +167,12 @@ export default function AutoBillingConfigModal({
             onClick={onClose}
             style={{
               width: '32px', height: '32px', borderRadius: '8px',
-              border: 'none', backgroundColor: '#f3f4f6', color: '#6b7280',
+              border: 'none', backgroundColor: 'var(--gray-100)', color: 'var(--gray-500)',
               cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
               transition: 'all 0.2s'
             }}
-            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#e5e7eb'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#f3f4f6'; }}
+            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--gray-200)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'var(--gray-100)'; }}
           >
             <X size={16} />
           </button>
@@ -186,12 +186,12 @@ export default function AutoBillingConfigModal({
           padding: '30px',
           flex: 1,
           overflowY: 'auto',
-          backgroundColor: '#f9fafb'
+          backgroundColor: 'var(--gray-50)'
         }}>
           <div style={{
             backgroundColor: 'white',
             borderRadius: '12px',
-            border: '1px solid #e5e7eb',
+            border: '1px solid var(--gray-200)',
             padding: '24px'
           }}>
             {step === 1 && (
@@ -309,7 +309,7 @@ export default function AutoBillingConfigModal({
         {/* Footer */}
         <div style={{
           padding: '16px 24px',
-          borderTop: '1px solid #f3f4f6',
+          borderTop: '1px solid var(--gray-100)',
           display: 'flex',
           justifyContent: 'space-between',
           gap: '12px',
@@ -321,15 +321,15 @@ export default function AutoBillingConfigModal({
             style={{
               padding: '10px 20px',
               backgroundColor: 'white',
-              color: '#374151',
-              border: '1px solid #e5e7eb',
+              color: 'var(--gray-700)',
+              border: '1px solid var(--gray-200)',
               borderRadius: '10px',
               cursor: 'pointer',
               fontSize: '14px',
               fontWeight: '600',
               transition: 'all 0.2s'
             }}
-            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f9fafb'}
+            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--gray-50)'}
             onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'white'}
           >
             {t('common.cancel')}
@@ -342,8 +342,8 @@ export default function AutoBillingConfigModal({
                 style={{
                   padding: '10px 20px',
                   backgroundColor: 'white',
-                  color: '#0d6073',
-                  border: '1px solid #0d6073',
+                  color: 'var(--brand)',
+                  border: '1px solid var(--brand)',
                   borderRadius: '10px',
                   cursor: 'pointer',
                   fontSize: '14px',
@@ -365,7 +365,7 @@ export default function AutoBillingConfigModal({
                 disabled={!canProceed}
                 style={{
                   padding: '10px 20px',
-                  background: canProceed ? '#0d6073' : '#d1d5db',
+                  background: canProceed ? 'var(--brand)' : 'var(--gray-300)',
                   color: 'white',
                   border: 'none',
                   borderRadius: '10px',
@@ -388,7 +388,7 @@ export default function AutoBillingConfigModal({
                 disabled={!canProceed}
                 style={{
                   padding: '10px 20px',
-                  background: canProceed ? 'linear-gradient(135deg, #059669, #10b981)' : '#d1d5db',
+                  background: canProceed ? 'linear-gradient(135deg, var(--emerald-600), var(--emerald-500))' : 'var(--gray-300)',
                   color: 'white',
                   border: 'none',
                   borderRadius: '10px',

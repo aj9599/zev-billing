@@ -30,25 +30,25 @@ export default function ChargerConnectionStatus({
         }}>
           {loxoneStatus.is_connected ? (
             <>
-              <Wifi size={16} style={{ color: '#22c55e' }} />
+              <Wifi size={16} style={{ color: 'var(--green-500)' }} />
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: '12px', fontWeight: '600', color: '#22c55e' }}>
+                <div style={{ fontSize: '12px', fontWeight: '600', color: 'var(--green-500)' }}>
                   {t('chargers.loxoneConnected')}
                 </div>
-                <div style={{ fontSize: '11px', color: '#6b7280', marginTop: '2px' }}>
+                <div style={{ fontSize: '11px', color: 'var(--gray-500)', marginTop: '2px' }}>
                   {t('chargers.lastUpdate')}: {new Date(loxoneStatus.last_update).toLocaleTimeString(undefined, { hour12: false })}
                 </div>
               </div>
             </>
           ) : (
             <>
-              <WifiOff size={16} style={{ color: '#ef4444' }} />
+              <WifiOff size={16} style={{ color: 'var(--red-500)' }} />
               <div style={{ flex: 1 }}>
-                <div style={{ fontSize: '12px', fontWeight: '600', color: '#ef4444' }}>
+                <div style={{ fontSize: '12px', fontWeight: '600', color: 'var(--red-500)' }}>
                   {t('chargers.loxoneDisconnected')}
                 </div>
                 {loxoneStatus.last_error && (
-                  <div style={{ fontSize: '11px', color: '#6b7280', marginTop: '2px' }}>
+                  <div style={{ fontSize: '11px', color: 'var(--gray-500)', marginTop: '2px' }}>
                     {loxoneStatus.last_error}
                   </div>
                 )}
@@ -69,8 +69,8 @@ export default function ChargerConnectionStatus({
         borderRadius: '8px',
         marginTop: '12px'
       }}>
-        <Wifi size={16} style={{ color: '#9ca3af' }} />
-        <div style={{ fontSize: '12px', color: '#6b7280' }}>
+        <Wifi size={16} style={{ color: 'var(--gray-400)' }} />
+        <div style={{ fontSize: '12px', color: 'var(--gray-500)' }}>
           {t('chargers.loxoneConnecting')}
         </div>
       </div>
@@ -95,21 +95,21 @@ export default function ChargerConnectionStatus({
           }}>
             {isConnected ? (
               <>
-                <Wifi size={16} style={{ color: '#22c55e' }} />
+                <Wifi size={16} style={{ color: 'var(--green-500)' }} />
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: '12px', fontWeight: '600', color: '#22c55e' }}>
+                  <div style={{ fontSize: '12px', fontWeight: '600', color: 'var(--green-500)' }}>
                     {t('chargers.zaptecConnected')}
                   </div>
-                  <div style={{ fontSize: '11px', color: '#6b7280', marginTop: '2px' }}>
+                  <div style={{ fontSize: '11px', color: 'var(--gray-500)', marginTop: '2px' }}>
                     {zaptecStatus?.last_update && `${t('chargers.lastUpdate')}: ${new Date(zaptecStatus.last_update).toLocaleTimeString(undefined, { hour12: false })}`}
                   </div>
                 </div>
               </>
             ) : (
               <>
-                <WifiOff size={16} style={{ color: '#ef4444' }} />
+                <WifiOff size={16} style={{ color: 'var(--red-500)' }} />
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: '12px', fontWeight: '600', color: '#ef4444' }}>
+                  <div style={{ fontSize: '12px', fontWeight: '600', color: 'var(--red-500)' }}>
                     {t('chargers.zaptecDisconnected')}
                   </div>
                 </div>
@@ -130,8 +130,8 @@ export default function ChargerConnectionStatus({
         borderRadius: '8px',
         marginTop: '12px'
       }}>
-        <Wifi size={16} style={{ color: '#9ca3af' }} />
-        <div style={{ fontSize: '12px', color: '#6b7280' }}>
+        <Wifi size={16} style={{ color: 'var(--gray-400)' }} />
+        <div style={{ fontSize: '12px', color: 'var(--gray-500)' }}>
           {t('chargers.zaptecConnecting')}
         </div>
       </div>

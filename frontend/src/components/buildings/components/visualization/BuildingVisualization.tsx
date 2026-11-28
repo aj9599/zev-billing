@@ -53,7 +53,7 @@ export default function BuildingVisualization({
       {/* Building card wrapper */}
       <div style={{
         borderRadius: '16px',
-        border: '2px solid #e2e8f0',
+        border: '2px solid var(--slate-200)',
         overflow: 'hidden',
         boxShadow: '0 4px 12px rgba(0,0,0,0.06)',
         backgroundColor: 'white'
@@ -89,18 +89,18 @@ export default function BuildingVisualization({
                 gap: '8px',
                 padding: '0 12px'
               }}>
-                <div style={{ flex: 1, height: '2px', backgroundColor: '#059669', borderRadius: '1px' }} />
+                <div style={{ flex: 1, height: '2px', backgroundColor: 'var(--emerald-600)', borderRadius: '1px' }} />
                 <span style={{
                   fontSize: '9px',
                   fontWeight: '700',
-                  color: '#059669',
+                  color: 'var(--emerald-600)',
                   textTransform: 'uppercase',
                   letterSpacing: '0.5px',
                   whiteSpace: 'nowrap'
                 }}>
                   {t('buildings.visualization.groundLevel')}
                 </span>
-                <div style={{ flex: 1, height: '2px', backgroundColor: '#059669', borderRadius: '1px' }} />
+                <div style={{ flex: 1, height: '2px', backgroundColor: 'var(--emerald-600)', borderRadius: '1px' }} />
               </div>
             )}
 
@@ -123,8 +123,8 @@ export default function BuildingVisualization({
               display: 'flex',
               justifyContent: 'space-around',
               padding: isMobile ? '10px 12px' : '12px 16px',
-              backgroundColor: '#f8fafc',
-              borderTop: '1px solid #e2e8f0'
+              backgroundColor: 'var(--slate-50)',
+              borderTop: '1px solid var(--slate-200)'
             }}>
               <div style={{
                 display: 'flex',
@@ -132,10 +132,10 @@ export default function BuildingVisualization({
                 gap: '4px'
               }}>
                 <Layers size={12} color="#3b82f6" />
-                <span style={{ fontSize: '11px', fontWeight: '700', color: '#1e40af' }}>
+                <span style={{ fontSize: '11px', fontWeight: '700', color: 'var(--blue-800)' }}>
                   {floors.length}
                 </span>
-                <span style={{ fontSize: '10px', color: '#64748b' }}>
+                <span style={{ fontSize: '10px', color: 'var(--slate-500)' }}>
                   {t('buildings.apartmentConfig.floors')}
                 </span>
               </div>
@@ -145,10 +145,10 @@ export default function BuildingVisualization({
                 gap: '4px'
               }}>
                 <Home size={12} color="#f59e0b" />
-                <span style={{ fontSize: '11px', fontWeight: '700', color: '#92400e' }}>
+                <span style={{ fontSize: '11px', fontWeight: '700', color: 'var(--amber-800)' }}>
                   {totalApartments}
                 </span>
-                <span style={{ fontSize: '10px', color: '#64748b' }}>
+                <span style={{ fontSize: '10px', color: 'var(--slate-500)' }}>
                   {t('buildings.apartmentConfig.totalApartments')}
                 </span>
               </div>
@@ -158,10 +158,10 @@ export default function BuildingVisualization({
                 gap: '4px'
               }}>
                 <Zap size={12} color="#3b82f6" />
-                <span style={{ fontSize: '11px', fontWeight: '700', color: '#1e40af' }}>
+                <span style={{ fontSize: '11px', fontWeight: '700', color: 'var(--blue-800)' }}>
                   {buildingMeters.length}
                 </span>
-                <span style={{ fontSize: '10px', color: '#64748b' }}>
+                <span style={{ fontSize: '10px', color: 'var(--slate-500)' }}>
                   {t('buildings.metersCount')}
                 </span>
               </div>
@@ -173,8 +173,8 @@ export default function BuildingVisualization({
             {/* Top area - matches blue normal floor style */}
             <div style={{
               padding: isMobile ? '20px 16px' : '28px 20px',
-              backgroundColor: '#f0f9ff',
-              borderBottom: '2px solid #e2e8f0',
+              backgroundColor: 'var(--sky-50)',
+              borderBottom: '2px solid var(--slate-200)',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
@@ -184,7 +184,7 @@ export default function BuildingVisualization({
                 width: isMobile ? '48px' : '56px',
                 height: isMobile ? '48px' : '56px',
                 borderRadius: '16px',
-                backgroundColor: '#dbeafe',
+                backgroundColor: 'var(--blue-100)',
                 border: '2px solid #93c5fd',
                 display: 'flex',
                 alignItems: 'center',
@@ -202,14 +202,14 @@ export default function BuildingVisualization({
                   padding: '4px 12px',
                   backgroundColor: 'white',
                   borderRadius: '20px',
-                  border: '1px solid #fbbf24',
+                  border: '1px solid var(--amber-400)',
                   boxShadow: '0 1px 3px rgba(0,0,0,0.06)'
                 }}>
                   <div style={{
                     width: '20px',
                     height: '20px',
                     borderRadius: '50%',
-                    backgroundColor: '#fbbf24',
+                    backgroundColor: 'var(--amber-400)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -217,7 +217,7 @@ export default function BuildingVisualization({
                   }}>
                     <Zap size={11} color="#fff" />
                   </div>
-                  <span style={{ fontSize: '11px', fontWeight: '700', color: '#d97706' }}>
+                  <span style={{ fontSize: '11px', fontWeight: '700', color: 'var(--amber-600)' }}>
                     Solar
                   </span>
                 </div>
@@ -229,7 +229,7 @@ export default function BuildingVisualization({
               display: 'flex',
               justifyContent: 'space-around',
               padding: isMobile ? '14px 12px' : '16px',
-              backgroundColor: '#f8fafc'
+              backgroundColor: 'var(--slate-50)'
             }}>
               <div style={{
                 display: 'flex',
@@ -241,17 +241,17 @@ export default function BuildingVisualization({
                   width: '32px',
                   height: '32px',
                   borderRadius: '8px',
-                  backgroundColor: '#dbeafe',
+                  backgroundColor: 'var(--blue-100)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center'
                 }}>
                   <Zap size={16} color="#3b82f6" />
                 </div>
-                <span style={{ fontSize: '16px', fontWeight: '800', color: '#1e40af' }}>
+                <span style={{ fontSize: '16px', fontWeight: '800', color: 'var(--blue-800)' }}>
                   {buildingMeters.length}
                 </span>
-                <span style={{ fontSize: '10px', color: '#64748b' }}>
+                <span style={{ fontSize: '10px', color: 'var(--slate-500)' }}>
                   {t('buildings.metersCount')}
                 </span>
               </div>
@@ -266,17 +266,17 @@ export default function BuildingVisualization({
                     width: '32px',
                     height: '32px',
                     borderRadius: '8px',
-                    backgroundColor: '#fef3c7',
+                    backgroundColor: 'var(--amber-100)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center'
                   }}>
                     <Zap size={16} color="#f59e0b" />
                   </div>
-                  <span style={{ fontSize: '16px', fontWeight: '800', color: '#92400e' }}>
+                  <span style={{ fontSize: '16px', fontWeight: '800', color: 'var(--amber-800)' }}>
                     {buildingMeters.filter(m => m.meter_type === 'solar_meter').length}
                   </span>
-                  <span style={{ fontSize: '10px', color: '#64748b' }}>
+                  <span style={{ fontSize: '10px', color: 'var(--slate-500)' }}>
                     Solar
                   </span>
                 </div>

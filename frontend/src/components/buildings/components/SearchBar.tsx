@@ -20,7 +20,7 @@ export default function SearchBar({ searchQuery, setSearchQuery, isMobile }: Sea
             left: '12px',
             top: '50%',
             transform: 'translateY(-50%)',
-            color: '#6b7280'
+            color: 'var(--gray-500)'
           }}
         />
         <input

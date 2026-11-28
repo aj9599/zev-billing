@@ -50,26 +50,26 @@ export default function DataHealthCard() {
         }}
         onClick={() => problemMeters.length > 0 && setExpanded(!expanded)}
       >
-        <h2 style={{ fontSize: '16px', fontWeight: 700, margin: 0, color: '#374151', display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <h2 style={{ fontSize: '16px', fontWeight: 700, margin: 0, color: 'var(--gray-700)', display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Activity size={18} color={healthy ? '#22c55e' : '#f59e0b'} />
           {t('dashboard.dataHealth.title')}
         </h2>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           {data.total_anomalies > 0 && (
-            <span style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '13px', color: '#ef4444', fontWeight: 600 }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '13px', color: 'var(--red-500)', fontWeight: 600 }}>
               <AlertTriangle size={14} />
               {data.total_anomalies}
             </span>
           )}
           {data.stale_count > 0 && (
-            <span style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '13px', color: '#f59e0b', fontWeight: 600 }}>
-              <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#f59e0b', display: 'inline-block' }} />
+            <span style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '13px', color: 'var(--amber-500)', fontWeight: 600 }}>
+              <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: 'var(--amber-500)', display: 'inline-block' }} />
               {data.stale_count}
             </span>
           )}
           {data.missing_count > 0 && (
-            <span style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '13px', color: '#ef4444', fontWeight: 600 }}>
-              <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#ef4444', display: 'inline-block' }} />
+            <span style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '13px', color: 'var(--red-500)', fontWeight: 600 }}>
+              <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: 'var(--red-500)', display: 'inline-block' }} />
               {data.missing_count}
             </span>
           )}
@@ -80,7 +80,7 @@ export default function DataHealthCard() {
       </div>
 
       {healthy && (
-        <p style={{ fontSize: '13px', color: '#6b7280', margin: 0 }}>
+        <p style={{ fontSize: '13px', color: 'var(--gray-500)', margin: 0 }}>
           {t('dashboard.dataHealth.allHealthy')
             .replace('{count}', String(data.total_meters))
             .replace('{days}', String(data.window_days))}
@@ -95,15 +95,15 @@ export default function DataHealthCard() {
               padding: '8px 10px', borderRadius: '8px', backgroundColor: '#f8f9fa'
             }}>
               <div style={{ minWidth: 0 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '14px', fontWeight: 600, color: '#374151' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '14px', fontWeight: 600, color: 'var(--gray-700)' }}>
                   <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: statusColor(m.status), display: 'inline-block', flexShrink: 0 }} />
                   <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{m.name}</span>
                 </div>
                 {m.building_name && (
-                  <div style={{ fontSize: '12px', color: '#9ca3af', paddingLeft: '14px' }}>{m.building_name}</div>
+                  <div style={{ fontSize: '12px', color: 'var(--gray-400)', paddingLeft: '14px' }}>{m.building_name}</div>
                 )}
                 {m.anomaly_count > 0 && (
-                  <div style={{ fontSize: '12px', color: '#ef4444', paddingLeft: '14px', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--red-500)', paddingLeft: '14px', display: 'flex', alignItems: 'center', gap: '4px' }}>
                     <AlertTriangle size={11} />
                     {t('dashboard.dataHealth.anomalies')
                       .replace('{count}', String(m.anomaly_count))
@@ -116,7 +116,7 @@ export default function DataHealthCard() {
               </span>
             </div>
           ))}
-          <p style={{ fontSize: '11px', color: '#9ca3af', margin: '4px 2px 0' }}>
+          <p style={{ fontSize: '11px', color: 'var(--gray-400)', margin: '4px 2px 0' }}>
             {t('dashboard.dataHealth.windowNote')
               .replace('{days}', String(data.window_days))
               .replace('{threshold}', String(data.spike_threshold))}

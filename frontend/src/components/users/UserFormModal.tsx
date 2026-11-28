@@ -36,7 +36,7 @@ export default function UserFormModal({
       backdropFilter: 'blur(4px)'
     }}>
       <div className="modal-content" style={{
-        backgroundColor: '#f9fafb', borderRadius: '16px', padding: 0,
+        backgroundColor: 'var(--gray-50)', borderRadius: '16px', padding: 0,
         width: '90%', maxWidth: '600px', maxHeight: '90vh', overflow: 'hidden',
         boxShadow: '0 20px 60px rgba(0,0,0,0.15)',
         display: 'flex', flexDirection: 'column'
@@ -53,14 +53,14 @@ export default function UserFormModal({
               width: '36px',
               height: '36px',
               borderRadius: '10px',
-              background: '#0d6073',
+              background: 'var(--brand)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center'
             }}>
               <User size={18} color="white" />
             </div>
-            <h2 style={{ fontSize: '20px', fontWeight: '700', color: '#1f2937', margin: 0 }}>
+            <h2 style={{ fontSize: '20px', fontWeight: '700', color: 'var(--gray-800)', margin: 0 }}>
               {editingUser ? t('users.editUser') : t('users.addUser')}
             </h2>
           </div>
@@ -68,12 +68,12 @@ export default function UserFormModal({
             onClick={onClose}
             style={{
               width: '32px', height: '32px', borderRadius: '8px', border: 'none',
-              backgroundColor: '#f3f4f6', cursor: 'pointer',
+              backgroundColor: 'var(--gray-100)', cursor: 'pointer',
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               transition: 'background-color 0.2s'
             }}
-            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#e5e7eb'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '#f3f4f6'; }}
+            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--gray-200)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'var(--gray-100)'; }}
           >
             <X size={18} color="#6b7280" />
           </button>
@@ -85,7 +85,7 @@ export default function UserFormModal({
             {/* User Type Selection */}
             <div style={{
               marginBottom: '16px', padding: '16px',
-              backgroundColor: 'white', borderRadius: '10px', border: '1px solid #e5e7eb'
+              backgroundColor: 'white', borderRadius: '10px', border: '1px solid var(--gray-200)'
             }}>
               <label style={labelStyle}>{t('users.userType')} *</label>
               <div style={{ display: 'flex', gap: '10px', marginTop: '8px' }}>
@@ -109,7 +109,7 @@ export default function UserFormModal({
             {/* Active Status */}
             <div style={{
               marginBottom: '16px', padding: '14px 16px',
-              backgroundColor: 'white', borderRadius: '10px', border: '1px solid #e5e7eb'
+              backgroundColor: 'white', borderRadius: '10px', border: '1px solid var(--gray-200)'
             }}>
               <label style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}>
                 <CustomCheckbox
@@ -117,8 +117,8 @@ export default function UserFormModal({
                   onChange={(checked) => setFormData({ ...formData, is_active: checked })}
                 />
                 <div>
-                  <div style={{ fontWeight: '600', fontSize: '14px', color: '#1f2937' }}>{t('users.activeUser')}</div>
-                  <div style={{ fontSize: '12px', color: '#9ca3af', marginTop: '2px' }}>{t('users.inactiveUserNote')}</div>
+                  <div style={{ fontWeight: '600', fontSize: '14px', color: 'var(--gray-800)' }}>{t('users.activeUser')}</div>
+                  <div style={{ fontSize: '12px', color: 'var(--gray-400)', marginTop: '2px' }}>{t('users.inactiveUserNote')}</div>
                 </div>
               </label>
             </div>
@@ -126,7 +126,7 @@ export default function UserFormModal({
             {/* Basic Information */}
             <div style={{
               marginBottom: '16px', padding: '16px',
-              backgroundColor: 'white', borderRadius: '10px', border: '1px solid #e5e7eb'
+              backgroundColor: 'white', borderRadius: '10px', border: '1px solid var(--gray-200)'
             }}>
               <label style={{ ...labelStyle, marginBottom: '12px' }}>{t('users.firstName')} & {t('users.lastName')}</label>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
@@ -172,7 +172,7 @@ export default function UserFormModal({
                 {/* Building + Apartment */}
                 <div style={{
                   marginBottom: '16px', padding: '16px',
-                  backgroundColor: 'white', borderRadius: '10px', border: '1px solid #e5e7eb'
+                  backgroundColor: 'white', borderRadius: '10px', border: '1px solid var(--gray-200)'
                 }}>
                   <label style={{ ...labelStyle, display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '12px' }}>
                     <Building size={14} color="#0d6073" />
@@ -188,7 +188,7 @@ export default function UserFormModal({
                     <option value="">{t('users.selectBuilding')}</option>
                     {buildings.filter(b => !b.is_group).map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
                   </select>
-                  <div style={{ fontSize: '12px', color: '#9ca3af', marginTop: '6px' }}>
+                  <div style={{ fontSize: '12px', color: 'var(--gray-400)', marginTop: '6px' }}>
                     {t('users.canChargeAnywhere')}
                   </div>
 
@@ -197,13 +197,13 @@ export default function UserFormModal({
                     <div style={{
                       marginTop: '14px',
                       padding: '14px',
-                      backgroundColor: '#f0fdf4',
+                      backgroundColor: 'var(--green-50)',
                       borderRadius: '8px',
-                      borderLeft: '3px solid #22c55e'
+                      borderLeft: '3px solid var(--green-500)'
                     }}>
                       <label style={{
                         display: 'flex', alignItems: 'center', gap: '6px',
-                        marginBottom: '8px', fontWeight: '600', fontSize: '13px', color: '#15803d'
+                        marginBottom: '8px', fontWeight: '600', fontSize: '13px', color: 'var(--green-700)'
                       }}>
                         <Home size={14} />
                         {t('users.apartmentUnit')} *
@@ -214,11 +214,11 @@ export default function UserFormModal({
                         required
                         style={{
                           ...selectStyle,
-                          borderColor: '#bbf7d0',
+                          borderColor: 'var(--green-200)',
                           backgroundColor: 'white'
                         }}
-                        onFocus={(e) => { e.currentTarget.style.borderColor = '#22c55e'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(34,197,94,0.1)'; }}
-                        onBlur={(e) => { e.currentTarget.style.borderColor = '#bbf7d0'; e.currentTarget.style.boxShadow = 'none'; }}
+                        onFocus={(e) => { e.currentTarget.style.borderColor = 'var(--green-500)'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(34,197,94,0.1)'; }}
+                        onBlur={(e) => { e.currentTarget.style.borderColor = 'var(--green-200)'; e.currentTarget.style.boxShadow = 'none'; }}
                       >
                         <option value="">{t('users.selectApartment')}</option>
                         {availableApartments.map(apt => (
@@ -229,7 +229,7 @@ export default function UserFormModal({
                         )}
                       </select>
                       <div style={{
-                        marginTop: '8px', fontSize: '12px', color: '#15803d', lineHeight: '1.5',
+                        marginTop: '8px', fontSize: '12px', color: 'var(--green-700)', lineHeight: '1.5',
                         display: 'flex', alignItems: 'flex-start', gap: '6px'
                       }}>
                         <Info size={14} style={{ flexShrink: 0, marginTop: '1px' }} />
@@ -242,7 +242,7 @@ export default function UserFormModal({
                 {/* Rent Period */}
                 <div style={{
                   marginBottom: '16px', padding: '16px',
-                  backgroundColor: 'white', borderRadius: '10px', border: '1px solid #e5e7eb'
+                  backgroundColor: 'white', borderRadius: '10px', border: '1px solid var(--gray-200)'
                 }}>
                   <label style={{
                     ...labelStyle,
@@ -254,7 +254,7 @@ export default function UserFormModal({
 
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                     <div>
-                      <label style={{ display: 'block', marginBottom: '4px', fontSize: '12px', color: '#6b7280', fontWeight: '500' }}>
+                      <label style={{ display: 'block', marginBottom: '4px', fontSize: '12px', color: 'var(--gray-500)', fontWeight: '500' }}>
                         {t('users.startDate')} *
                       </label>
                       <input
@@ -266,7 +266,7 @@ export default function UserFormModal({
                       />
                     </div>
                     <div>
-                      <label style={{ display: 'block', marginBottom: '4px', fontSize: '12px', color: '#6b7280', fontWeight: '500' }}>
+                      <label style={{ display: 'block', marginBottom: '4px', fontSize: '12px', color: 'var(--gray-500)', fontWeight: '500' }}>
                         {t('users.endDate')}
                       </label>
                       <input
@@ -280,9 +280,9 @@ export default function UserFormModal({
                     </div>
                   </div>
                   <div style={{
-                    marginTop: '10px', fontSize: '12px', color: '#92400e', lineHeight: '1.5',
+                    marginTop: '10px', fontSize: '12px', color: 'var(--amber-800)', lineHeight: '1.5',
                     display: 'flex', alignItems: 'flex-start', gap: '6px',
-                    padding: '10px', backgroundColor: '#fffbeb', borderRadius: '6px'
+                    padding: '10px', backgroundColor: 'var(--amber-50)', borderRadius: '6px'
                   }}>
                     <Info size={14} style={{ flexShrink: 0, marginTop: '1px' }} />
                     <span>{t('users.rentPeriodExplanation')}</span>
@@ -292,7 +292,7 @@ export default function UserFormModal({
                 {/* RFID Card IDs */}
                 <div style={{
                   marginBottom: '16px', padding: '16px',
-                  backgroundColor: 'white', borderRadius: '10px', border: '1px solid #e5e7eb'
+                  backgroundColor: 'white', borderRadius: '10px', border: '1px solid var(--gray-200)'
                 }}>
                   <label style={{ ...labelStyle, display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '10px' }}>
                     <CreditCard size={14} color="#0d6073" />
@@ -306,7 +306,7 @@ export default function UserFormModal({
                     style={{ ...inputStyle, fontFamily: 'monospace' }}
                     onFocus={focusHandler} onBlur={blurHandler}
                   />
-                  <div style={{ marginTop: '6px', fontSize: '12px', color: '#6b7280', lineHeight: '1.4' }}>
+                  <div style={{ marginTop: '6px', fontSize: '12px', color: 'var(--gray-500)', lineHeight: '1.4' }}>
                     <strong>{t('users.rfidImportant')}:</strong> {t('users.rfidEnterNumber')}
                     <br />
                     {t('users.rfidNotChargerId')} ({t('users.rfidOptional')})
@@ -319,7 +319,7 @@ export default function UserFormModal({
             {formData.user_type === 'administration' && (
               <div style={{
                 marginBottom: '16px', padding: '16px',
-                backgroundColor: 'white', borderRadius: '10px', border: '1px solid #e5e7eb'
+                backgroundColor: 'white', borderRadius: '10px', border: '1px solid var(--gray-200)'
               }}>
                 <label style={{ ...labelStyle, display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '10px' }}>
                   <Building size={14} color="#0d6073" />
@@ -327,13 +327,13 @@ export default function UserFormModal({
                 </label>
                 <div style={{
                   maxHeight: '200px', overflowY: 'auto', borderRadius: '8px',
-                  border: '1px solid #e5e7eb', backgroundColor: '#fafafa'
+                  border: '1px solid var(--gray-200)', backgroundColor: '#fafafa'
                 }}>
                   {buildings.map(building => (
                     <label key={building.id} style={{
                       display: 'flex', alignItems: 'center', gap: '10px',
                       padding: '10px 12px', cursor: 'pointer',
-                      borderBottom: '1px solid #f3f4f6', transition: 'background-color 0.15s'
+                      borderBottom: '1px solid var(--gray-100)', transition: 'background-color 0.15s'
                     }}
                       onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f0f0ff'}
                       onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
@@ -353,12 +353,12 @@ export default function UserFormModal({
                           setFormData({ ...formData, managed_buildings: updated });
                         }}
                       />
-                      <span style={{ fontSize: '14px', color: '#374151' }}>
+                      <span style={{ fontSize: '14px', color: 'var(--gray-700)' }}>
                         {building.name}
                         {building.is_group && (
                           <span style={{
                             marginLeft: '8px', fontSize: '11px', padding: '2px 6px',
-                            backgroundColor: '#f3f4f6', borderRadius: '4px', color: '#6b7280'
+                            backgroundColor: 'var(--gray-100)', borderRadius: '4px', color: 'var(--gray-500)'
                           }}>
                             {t('users.complex')}
                           </span>
@@ -367,7 +367,7 @@ export default function UserFormModal({
                     </label>
                   ))}
                 </div>
-                <div style={{ marginTop: '6px', fontSize: '12px', color: '#9ca3af' }}>
+                <div style={{ marginTop: '6px', fontSize: '12px', color: 'var(--gray-400)' }}>
                   {t('users.selectManagedBuildings')}
                 </div>
               </div>
@@ -376,7 +376,7 @@ export default function UserFormModal({
             {/* Address */}
             <div style={{
               marginBottom: '16px', padding: '16px',
-              backgroundColor: 'white', borderRadius: '10px', border: '1px solid #e5e7eb'
+              backgroundColor: 'white', borderRadius: '10px', border: '1px solid var(--gray-200)'
             }}>
               <label style={{ ...labelStyle, marginBottom: '10px' }}>{t('common.address')}</label>
               <input type="text" value={formData.address_street}
@@ -403,7 +403,7 @@ export default function UserFormModal({
             {formData.user_type === 'regular' && (
               <div style={{
                 marginBottom: '16px', padding: '16px',
-                backgroundColor: 'white', borderRadius: '10px', border: '1px solid #e5e7eb'
+                backgroundColor: 'white', borderRadius: '10px', border: '1px solid var(--gray-200)'
               }}>
                 <label style={{ ...labelStyle, marginBottom: '10px' }}>{t('users.bankDetails')}</label>
                 <input type="text" value={formData.bank_name}
@@ -430,7 +430,7 @@ export default function UserFormModal({
             {formData.user_type === 'regular' && (
               <div style={{
                 marginBottom: '16px', padding: '16px',
-                backgroundColor: 'white', borderRadius: '10px', border: '1px solid #e5e7eb'
+                backgroundColor: 'white', borderRadius: '10px', border: '1px solid var(--gray-200)'
               }}>
                 <label style={{ ...labelStyle, marginBottom: '10px' }}>{t('users.invoiceLanguage')}</label>
                 <select
@@ -450,7 +450,7 @@ export default function UserFormModal({
             {/* Notes */}
             <div style={{
               marginBottom: '0', padding: '16px',
-              backgroundColor: 'white', borderRadius: '10px', border: '1px solid #e5e7eb'
+              backgroundColor: 'white', borderRadius: '10px', border: '1px solid var(--gray-200)'
             }}>
               <label style={{ ...labelStyle, marginBottom: '10px' }}>{t('common.notes')}</label>
               <textarea value={formData.notes}
@@ -472,7 +472,7 @@ export default function UserFormModal({
         }}>
           <button type="submit" form="user-form" style={{
             flex: 1, padding: '12px 24px',
-            background: '#0d6073',
+            background: 'var(--brand)',
             color: 'white', border: 'none', borderRadius: '10px',
             fontSize: '14px', fontWeight: '600', cursor: 'pointer',
             transition: 'all 0.2s',
@@ -485,12 +485,12 @@ export default function UserFormModal({
           </button>
           <button type="button" onClick={onClose} style={{
             padding: '12px 24px', backgroundColor: 'white',
-            color: '#6b7280', border: '1px solid #e5e7eb', borderRadius: '10px',
+            color: 'var(--gray-500)', border: '1px solid var(--gray-200)', borderRadius: '10px',
             fontSize: '14px', fontWeight: '600', cursor: 'pointer',
             transition: 'all 0.2s'
           }}
-            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#f9fafb'; e.currentTarget.style.borderColor = '#d1d5db'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'white'; e.currentTarget.style.borderColor = '#e5e7eb'; }}
+            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--gray-50)'; e.currentTarget.style.borderColor = 'var(--gray-300)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'white'; e.currentTarget.style.borderColor = 'var(--gray-200)'; }}
           >
             {t('common.cancel')}
           </button>
@@ -516,7 +516,7 @@ function TypeCard({ selected, onClick, icon, label, color }: {
       style={{
         flex: 1,
         padding: '12px',
-        border: `2px solid ${selected ? color : '#e5e7eb'}`,
+        border: `2px solid ${selected ? color : 'var(--gray-200)'}`,
         backgroundColor: selected ? `${color}08` : 'white',
         borderRadius: '10px',
         cursor: 'pointer',
@@ -526,14 +526,14 @@ function TypeCard({ selected, onClick, icon, label, color }: {
         justifyContent: 'center',
         gap: '8px'
       }}
-      onMouseEnter={(e) => { if (!selected) e.currentTarget.style.borderColor = '#d1d5db'; }}
-      onMouseLeave={(e) => { if (!selected) e.currentTarget.style.borderColor = '#e5e7eb'; }}
+      onMouseEnter={(e) => { if (!selected) e.currentTarget.style.borderColor = 'var(--gray-300)'; }}
+      onMouseLeave={(e) => { if (!selected) e.currentTarget.style.borderColor = 'var(--gray-200)'; }}
     >
-      <span style={{ color: selected ? color : '#9ca3af' }}>{icon}</span>
+      <span style={{ color: selected ? color : 'var(--gray-400)' }}>{icon}</span>
       <span style={{
         fontWeight: '600',
         fontSize: '14px',
-        color: selected ? color : '#6b7280'
+        color: selected ? color : 'var(--gray-500)'
       }}>
         {label}
       </span>
@@ -550,8 +550,8 @@ function CustomCheckbox({ checked, onChange }: {
       onClick={() => onChange(!checked)}
       style={{
         width: '20px', height: '20px', borderRadius: '6px',
-        border: `2px solid ${checked ? '#0d6073' : '#d1d5db'}`,
-        backgroundColor: checked ? '#0d6073' : 'transparent',
+        border: `2px solid ${checked ? 'var(--brand)' : 'var(--gray-300)'}`,
+        backgroundColor: checked ? 'var(--brand)' : 'transparent',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         transition: 'all 0.2s', flexShrink: 0, cursor: 'pointer'
       }}
@@ -572,17 +572,17 @@ const labelStyle: React.CSSProperties = {
   marginBottom: '8px',
   fontWeight: '600',
   fontSize: '13px',
-  color: '#374151',
+  color: 'var(--gray-700)',
   letterSpacing: '0.01em'
 };
 
 const inputStyle: React.CSSProperties = {
   width: '100%',
   padding: '10px 12px',
-  border: '1px solid #e5e7eb',
+  border: '1px solid var(--gray-200)',
   borderRadius: '8px',
   fontSize: '14px',
-  color: '#1f2937',
+  color: 'var(--gray-800)',
   backgroundColor: 'white',
   transition: 'border-color 0.2s, box-shadow 0.2s',
   outline: 'none'
@@ -594,11 +594,11 @@ const selectStyle: React.CSSProperties = {
 };
 
 const focusHandler = (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-  e.currentTarget.style.borderColor = '#0d6073';
+  e.currentTarget.style.borderColor = 'var(--brand)';
   e.currentTarget.style.boxShadow = '0 0 0 3px rgba(13, 96, 115,0.1)';
 };
 
 const blurHandler = (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-  e.currentTarget.style.borderColor = '#e5e7eb';
+  e.currentTarget.style.borderColor = 'var(--gray-200)';
   e.currentTarget.style.boxShadow = 'none';
 };

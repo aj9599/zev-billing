@@ -97,12 +97,12 @@ export default function ApartmentPalette({
               <div style={{
                 fontWeight: '700',
                 fontSize: isMobile ? '12px' : '14px',
-                color: '#1f2937'
+                color: 'var(--gray-800)'
               }}>
                 {floorTypeLabels[type]}
               </div>
               {!isMobile && (
-                <div style={{ fontSize: '11px', color: '#6b7280' }}>
+                <div style={{ fontSize: '11px', color: 'var(--gray-500)' }}>
                   {floorTypeDragLabels[type]}
                 </div>
               )}
@@ -141,7 +141,7 @@ export default function ApartmentPalette({
             width: '36px',
             height: '36px',
             borderRadius: '8px',
-            backgroundColor: '#fef3c7',
+            backgroundColor: 'var(--amber-100)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -153,12 +153,12 @@ export default function ApartmentPalette({
             <div style={{
               fontWeight: '700',
               fontSize: isMobile ? '12px' : '14px',
-              color: '#1f2937'
+              color: 'var(--gray-800)'
             }}>
               {t('buildings.apartmentConfig.paletteApartment')}
             </div>
             {!isMobile && (
-              <div style={{ fontSize: '11px', color: '#6b7280' }}>
+              <div style={{ fontSize: '11px', color: 'var(--gray-500)' }}>
                 {t('buildings.apartmentConfig.dragToFloor')}
               </div>
             )}
@@ -172,12 +172,12 @@ export default function ApartmentPalette({
           padding: '16px',
           backgroundColor: 'white',
           borderRadius: '12px',
-          border: '2px dashed #e5e7eb'
+          border: '2px dashed var(--gray-200)'
         }}>
           <div style={{
             fontSize: '13px',
             fontWeight: '600',
-            color: '#6b7280',
+            color: 'var(--gray-500)',
             marginBottom: '12px'
           }}>
             {t('buildings.apartmentConfig.buildingStats')}
@@ -188,13 +188,13 @@ export default function ApartmentPalette({
               justifyContent: 'space-between',
               alignItems: 'center'
             }}>
-              <span style={{ fontSize: '12px', color: '#6b7280' }}>
+              <span style={{ fontSize: '12px', color: 'var(--gray-500)' }}>
                 {t('buildings.apartmentConfig.floorsLabel')}
               </span>
               <span style={{
                 fontSize: '16px',
                 fontWeight: '700',
-                color: '#3b82f6'
+                color: 'var(--blue-500)'
               }}>
                 {floorsCount}
               </span>
@@ -204,13 +204,13 @@ export default function ApartmentPalette({
               justifyContent: 'space-between',
               alignItems: 'center'
             }}>
-              <span style={{ fontSize: '12px', color: '#6b7280' }}>
+              <span style={{ fontSize: '12px', color: 'var(--gray-500)' }}>
                 {t('buildings.apartmentConfig.apartmentsLabel')}
               </span>
               <span style={{
                 fontSize: '16px',
                 fontWeight: '700',
-                color: '#f59e0b'
+                color: 'var(--amber-500)'
               }}>
                 {apartmentsCount}
               </span>
@@ -223,13 +223,13 @@ export default function ApartmentPalette({
       {!isMobile && (
         <div style={{
           padding: '16px',
-          backgroundColor: '#fffbeb',
+          backgroundColor: 'var(--amber-50)',
           borderRadius: '12px',
-          border: '1px solid #fef3c7'
+          border: '1px solid var(--amber-100)'
         }}>
           <div style={{
             fontSize: '11px',
-            color: '#92400e',
+            color: 'var(--amber-800)',
             lineHeight: '1.6'
           }}>
             <strong>{t('buildings.apartmentConfig.tips')}</strong><br />

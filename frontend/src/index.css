@@ -21,6 +21,72 @@
   --radius: 12px;
   --radius-sm: 8px;
   --shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+
+  /* Colour scale. Inline styles across the app point here instead of
+     repeating hex values; a dark theme can remap these in one place. */
+  --gray-200: #e5e7eb;
+  --gray-500: #6b7280;
+  --gray-400: #9ca3af;
+  --gray-100: #f3f4f6;
+  --gray-800: #1f2937;
+  --gray-700: #374151;
+  --gray-50: #f9fafb;
+  --gray-300: #d1d5db;
+  --gray-600: #4b5563;
+  --gray-900: #111827;
+  --emerald-500: #10b981;
+  --emerald-600: #059669;
+  --emerald-800: #065f46;
+  --emerald-50: #ecfdf5;
+  --emerald-100: #d1fae5;
+  --amber-500: #f59e0b;
+  --amber-600: #d97706;
+  --amber-100: #fef3c7;
+  --amber-800: #92400e;
+  --amber-400: #fbbf24;
+  --amber-50: #fffbeb;
+  --amber-200: #fde68a;
+  --amber-700: #b45309;
+  --blue-500: #3b82f6;
+  --blue-800: #1e40af;
+  --blue-100: #dbeafe;
+  --blue-50: #eff6ff;
+  --blue-600: #2563eb;
+  --blue-200: #bfdbfe;
+  --red-500: #ef4444;
+  --red-600: #dc2626;
+  --red-100: #fee2e2;
+  --red-50: #fef2f2;
+  --red-800: #991b1b;
+  --red-700: #b91c1c;
+  --red-200: #fecaca;
+  --green-500: #22c55e;
+  --green-600: #16a34a;
+  --green-700: #15803d;
+  --green-50: #f0fdf4;
+  --green-200: #bbf7d0;
+  --green-800: #166534;
+  --green-100: #dcfce7;
+  --violet-500: #8b5cf6;
+  --violet-600: #7c3aed;
+  --violet-800: #5b21b6;
+  --teal-500: #14b8a6;
+  --sky-500: #0ea5e9;
+  --sky-600: #0284c7;
+  --sky-50: #f0f9ff;
+  --sky-700: #0369a1;
+  --sky-100: #e0f2fe;
+  --slate-500: #64748b;
+  --slate-400: #94a3b8;
+  --slate-600: #475569;
+  --slate-200: #e2e8f0;
+  --slate-50: #f8fafc;
+  --indigo-700: #4338ca;
+  --indigo-50: #eef2ff;
+  --indigo-200: #c7d2fe;
+  --purple-500: #a855f7;
+  --pink-600: #db2777;
+
 }
 
 * {
