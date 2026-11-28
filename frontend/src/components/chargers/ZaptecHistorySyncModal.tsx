@@ -101,8 +101,8 @@ export default function ZaptecHistorySyncModal({ charger, onClose, onDone, t }: 
           {/* Info banner */}
           <div style={{
             display: 'flex', gap: 10, padding: '12px 14px',
-            backgroundColor: '#fef3ff', border: '1px solid #f0abfc',
-            borderRadius: 10, marginBottom: 18, fontSize: 13, color: '#86198f',
+            backgroundColor: 'var(--tint-fef3ff)', border: '1px solid #f0abfc',
+            borderRadius: 10, marginBottom: 18, fontSize: 13, color: 'var(--fg-86198f)',
             alignItems: 'flex-start'
           }}>
             <Info size={16} style={{ marginTop: 2, flexShrink: 0 }} />

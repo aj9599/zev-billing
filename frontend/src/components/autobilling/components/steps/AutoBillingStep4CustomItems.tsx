@@ -248,7 +248,7 @@ export default function AutoBillingStep4CustomItems({
       <div style={{
         marginTop: '16px',
         padding: '16px',
-        backgroundColor: '#e8f5e9',
+        backgroundColor: 'var(--tint-e8f5e9)',
         borderRadius: '8px',
         border: '1px solid #4caf50'
       }}>

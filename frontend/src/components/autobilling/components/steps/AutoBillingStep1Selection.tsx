@@ -95,7 +95,7 @@ export default function AutoBillingStep1Selection({
       {isVZEVMode && (
         <div style={{
           padding: '16px',
-          backgroundColor: '#e0e7ff',
+          backgroundColor: 'var(--tint-e0e7ff)',
           borderRadius: '8px',
           marginBottom: '20px',
           border: '2px solid var(--indigo-700)'
@@ -162,8 +162,8 @@ export default function AutoBillingStep1Selection({
                   transition: 'background-color 0.2s',
                   backgroundColor: building.is_group ? 'var(--sky-50)' : 'var(--surface)'
                 }}
-                onMouseOver={(e) => e.currentTarget.style.backgroundColor = building.is_group ? '#e0f2fe' : '#f8f9fa'}
-                onMouseOut={(e) => e.currentTarget.style.backgroundColor = building.is_group ? '#f0f9ff' : 'var(--surface)'}
+                onMouseOver={(e) => e.currentTarget.style.backgroundColor = building.is_group ? 'var(--tint-e0f2fe)' : 'var(--tint-f8f9fa)'}
+                onMouseOut={(e) => e.currentTarget.style.backgroundColor = building.is_group ? 'var(--tint-f0f9ff)' : 'var(--surface)'}
               >
                 <input
                   type="checkbox"
@@ -217,7 +217,7 @@ export default function AutoBillingStep1Selection({
                     padding: '12px 14px',
                     borderRadius: '8px',
                     border: active ? '2px solid var(--brand)' : '1px solid var(--bs-gray-300)',
-                    backgroundColor: active ? '#eef0ff' : 'var(--surface)',
+                    backgroundColor: active ? 'var(--tint-eef0ff)' : 'var(--surface)',
                     color: active ? '#3b41a8' : '#495057',
                     fontWeight: active ? 600 : 500,
                     fontSize: '14px',
@@ -241,7 +241,7 @@ export default function AutoBillingStep1Selection({
       {isBuildingScope && (
         <div style={{
           padding: '14px 16px',
-          backgroundColor: '#fff7ed',
+          backgroundColor: 'var(--tint-fff7ed)',
           borderRadius: '8px',
           marginBottom: '20px',
           border: '2px solid var(--amber-500)'
@@ -432,8 +432,8 @@ export default function AutoBillingStep1Selection({
                           opacity: hasUser ? (isActive ? 1 : 0.6) : 0.4,
                           backgroundColor: isSelected ? 'var(--info-bg)' : 'var(--surface)'
                         }}
-                        onMouseOver={(e) => hasUser && (e.currentTarget.style.backgroundColor = isSelected ? '#d0e7ff' : '#f8f9fa')}
-                        onMouseOut={(e) => hasUser && (e.currentTarget.style.backgroundColor = isSelected ? '#e7f3ff' : 'var(--surface)')}
+                        onMouseOver={(e) => hasUser && (e.currentTarget.style.backgroundColor = isSelected ? 'var(--tint-d0e7ff)' : 'var(--tint-f8f9fa)')}
+                        onMouseOut={(e) => hasUser && (e.currentTarget.style.backgroundColor = isSelected ? 'var(--tint-e7f3ff)' : 'var(--surface)')}
                       >
                         <input
                           type="checkbox"

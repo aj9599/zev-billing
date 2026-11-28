@@ -116,7 +116,7 @@ export default function ChargerCard({
 
     // Colors by state
     const accentColor = isCharging ? '#22c55e' : isCompleted ? '#3b82f6' : isAwaitingStart ? '#fbbf24' : '#9ca3af';
-    const accentBg = isCharging ? '#d1fae5' : isCompleted ? '#dbeafe' : isAwaitingStart ? '#fef3c7' : '#f3f4f6';
+    const accentBg = isCharging ? 'var(--tint-d1fae5)' : isCompleted ? 'var(--tint-dbeafe)' : isAwaitingStart ? 'var(--tint-fef3c7)' : 'var(--tint-f3f4f6)';
     const accentText = isCharging ? '#059669' : isCompleted ? '#2563eb' : isAwaitingStart ? '#d97706' : '#6b7280';
 
     // RFID of the card on the active session (E3/DC). Empty until a card is read.

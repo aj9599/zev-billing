@@ -24,17 +24,17 @@ const categoryLabels: Record<LogCategory, string> = {
 };
 
 const categoryBadgeColors: Record<LogCategory, { bg: string; text: string }> = {
-  error:      { bg: '#fef2f2', text: '#dc3545' },
-  success:    { bg: '#f0fdf4', text: '#16a34a' },
-  connection: { bg: '#ecfdf5', text: '#059669' },
-  disconnect: { bg: '#fffbeb', text: '#d97706' },
-  reconnect:  { bg: '#fff7ed', text: '#ea580c' },
-  auth:       { bg: '#f5f3ff', text: '#7c3aed' },
-  dns:        { bg: '#eef2ff', text: '#4f46e5' },
-  billing:    { bg: '#f0f9ff', text: '#0284c7' },
-  security:   { bg: '#fdf2f8', text: '#db2777' },
-  collection: { bg: '#f0fdfa', text: '#0d9488' },
-  info:       { bg: '#f3f4f6', text: '#6b7280' },
+  error:      { bg: 'var(--tint-fef2f2)', text: '#dc3545' },
+  success:    { bg: 'var(--tint-f0fdf4)', text: '#16a34a' },
+  connection: { bg: 'var(--tint-ecfdf5)', text: '#059669' },
+  disconnect: { bg: 'var(--tint-fffbeb)', text: '#d97706' },
+  reconnect:  { bg: 'var(--tint-fff7ed)', text: '#ea580c' },
+  auth:       { bg: 'var(--tint-f5f3ff)', text: '#7c3aed' },
+  dns:        { bg: 'var(--tint-eef2ff)', text: '#4f46e5' },
+  billing:    { bg: 'var(--tint-f0f9ff)', text: '#0284c7' },
+  security:   { bg: 'var(--tint-fdf2f8)', text: '#db2777' },
+  collection: { bg: 'var(--tint-f0fdfa)', text: '#0d9488' },
+  info:       { bg: 'var(--tint-f3f4f6)', text: '#6b7280' },
 };
 
 export const LogsTable = ({ logs, loading, filter = 'all' }: LogsTableProps) => {

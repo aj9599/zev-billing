@@ -86,7 +86,7 @@ export default function InstructionsModal({ onClose, isMobile }: InstructionsMod
           </div>
 
           <div style={{
-            backgroundColor: '#f3e5f5',
+            backgroundColor: 'var(--tint-f3e5f5)',
             padding: '16px',
             borderRadius: '8px',
             marginBottom: '16px',

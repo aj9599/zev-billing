@@ -124,6 +124,52 @@
   --amber-900: #78350f;
   --yellow-700: #a16207;
 
+  /* Dark text colours. */
+  --fg-1e293b: #1e293b;
+  --fg-1f2937: #1f2937;
+  --fg-6b21a8: #6b21a8;
+  --fg-7f1d1d: #7f1d1d;
+  --fg-86198f: #86198f;
+  /* Light tints used as backgrounds (cards, badges, rows). */
+  --tint-d0e7ff: #d0e7ff;
+  --tint-d1ecf1: #d1ecf1;
+  --tint-d1fae5: #d1fae5;
+  --tint-d4edda: #d4edda;
+  --tint-dbeafe: #dbeafe;
+  --tint-e0e7ff: #e0e7ff;
+  --tint-e0f2fe: #e0f2fe;
+  --tint-e5e7eb: #e5e7eb;
+  --tint-e7f3ff: #e7f3ff;
+  --tint-e8f5e9: #e8f5e9;
+  --tint-ecfdf5: #ecfdf5;
+  --tint-ede9fe: #ede9fe;
+  --tint-eef0ff: #eef0ff;
+  --tint-eef2f7: #eef2f7;
+  --tint-eef2ff: #eef2ff;
+  --tint-eff6ff: #eff6ff;
+  --tint-f0f0ff: #f0f0ff;
+  --tint-f0f9ff: #f0f9ff;
+  --tint-f0fdf4: #f0fdf4;
+  --tint-f0fdfa: #f0fdfa;
+  --tint-f1f5f9: #f1f5f9;
+  --tint-f3e5f5: #f3e5f5;
+  --tint-f3f4f6: #f3f4f6;
+  --tint-f5f3ff: #f5f3ff;
+  --tint-f8d7da: #f8d7da;
+  --tint-f8f9fa: #f8f9fa;
+  --tint-f8fafc: #f8fafc;
+  --tint-f9fafb: #f9fafb;
+  --tint-faf5ff: #faf5ff;
+  --tint-fce7f3: #fce7f3;
+  --tint-fdf2f8: #fdf2f8;
+  --tint-fed7aa: #fed7aa;
+  --tint-fef2f2: #fef2f2;
+  --tint-fef3c7: #fef3c7;
+  --tint-fef3f9: #fef3f9;
+  --tint-fef3ff: #fef3ff;
+  --tint-fff7ed: #fff7ed;
+  --tint-fffbeb: #fffbeb;
+
 }
 
 
@@ -175,6 +221,52 @@
   --pink-200: #4d1f35; --pink-800: #fbcfe8;
   --warn-text: #fcd34d; --warn-bg: #33280f; --warn-line: #a07a10;
   --info-bg: #132338; --info-text: #93c5fd;
+
+  /* Dark text becomes light text of the same hue. */
+  --fg-1e293b: #c2cde0;
+  --fg-1f2937: #c4cedd;
+  --fg-6b21a8: #d4b2ef;
+  --fg-7f1d1d: #edb4b4;
+  --fg-86198f: #ecb0f1;
+  /* Light tints become dark tints of the same hue. */
+  --tint-d0e7ff: #123658;
+  --tint-d1ecf1: #1e434c;
+  --tint-d1fae5: #184f39;
+  --tint-d4edda: #1e4930;
+  --tint-dbeafe: #133256;
+  --tint-e0e7ff: #142447;
+  --tint-e0f2fe: #153345;
+  --tint-e5e7eb: #262e32;
+  --tint-e7f3ff: #142f47;
+  --tint-e8f5e9: #1c3b28;
+  --tint-ecfdf5: #183f33;
+  --tint-ede9fe: #1d1c45;
+  --tint-eef0ff: #141f47;
+  --tint-eef2f7: #232b2f;
+  --tint-eef2ff: #142447;
+  --tint-eff6ff: #142c47;
+  --tint-f0f0ff: #141a47;
+  --tint-f0f9ff: #143347;
+  --tint-f0fdf4: #183e2c;
+  --tint-f0fdfa: #183e3b;
+  --tint-f1f5f9: #222a2e;
+  --tint-f3e5f5: #3e244c;
+  --tint-f3f4f6: #222a2e;
+  --tint-f5f3ff: #1a1a47;
+  --tint-f8d7da: #462128;
+  --tint-f8f9fa: #21292d;
+  --tint-f8fafc: #21292d;
+  --tint-f9fafb: #21292d;
+  --tint-faf5ff: #21292d;
+  --tint-fce7f3: #381f34;
+  --tint-fdf2f8: #372033;
+  --tint-fed7aa: #4e391c;
+  --tint-fef2f2: #3a1d21;
+  --tint-fef3c7: #4e481c;
+  --tint-fef3f9: #391e34;
+  --tint-fef3ff: #391a47;
+  --tint-fff7ed: #3c311e;
+  --tint-fffbeb: #3c3b1e;
 }
 :root[data-theme="dark"] img:not([src$=".svg"]) { filter: brightness(0.92); }
 /* Charts draw their grid and axis colours as SVG attributes, which cannot

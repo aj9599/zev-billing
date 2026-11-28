@@ -141,7 +141,7 @@ export default function InvoiceTable({
                   transition: 'background-color 0.15s'
                 }}
                 onMouseEnter={(e) => { if (!isArchived) e.currentTarget.style.backgroundColor = 'var(--gray-50)'; }}
-                onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = isArchived ? '#f9fafb' : 'var(--surface)'; }}
+                onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = isArchived ? 'var(--tint-f9fafb)' : 'var(--surface)'; }}
               >
                 <td style={{
                   padding: '14px 16px',

@@ -424,7 +424,6 @@ export default function Meters() {
                             style={{
                                 display: 'grid',
                                 gridTemplateColumns: 'repeat(auto-fill, minmax(min(320px, 100%), 1fr))',
-                                gridAutoRows: '1fr',
                                 gap: '16px'
                             }}
                             onDragOver={(e) => { if (sortMode === 'custom') e.preventDefault(); }}

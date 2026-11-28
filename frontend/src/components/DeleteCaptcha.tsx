@@ -141,7 +141,7 @@ export default function DeleteCaptcha({ onValidationChange }: DeleteCaptchaProps
         ...baseStyle,
         backgroundColor: 'var(--surface)',
         borderColor: '#cbd5e1',
-        color: '#1e293b'
+        color: 'var(--fg-1e293b)'
       };
     }
 
@@ -167,7 +167,7 @@ export default function DeleteCaptcha({ onValidationChange }: DeleteCaptchaProps
 
     return {
       ...baseStyle,
-      backgroundColor: '#f1f5f9',
+      backgroundColor: 'var(--tint-f1f5f9)',
       borderColor: '#cbd5e1',
       color: '#64748b',
       opacity: 0.5
@@ -248,7 +248,7 @@ export default function DeleteCaptcha({ onValidationChange }: DeleteCaptchaProps
           <div style={{
             fontSize: '36px',
             fontWeight: '700',
-            color: '#1e293b',
+            color: 'var(--fg-1e293b)',
             fontFamily: 'monospace',
             letterSpacing: '2px'
           }}>
