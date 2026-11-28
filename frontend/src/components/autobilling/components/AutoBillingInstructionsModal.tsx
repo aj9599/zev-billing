@@ -22,8 +22,8 @@ export default function AutoBillingInstructionsModal({
       content: <p style={{ margin: 0 }}>{t('autoBilling.instructions.autoBillingDescription')}</p>
     },
     {
-      icon: <Lightbulb size={18} color="#667eea" />,
-      iconBg: '#667eea15',
+      icon: <Lightbulb size={18} color="#0d6073" />,
+      iconBg: '#0d607315',
       title: t('autoBilling.instructions.howItWorks'),
       content: (
         <ul style={{ margin: 0, paddingLeft: '16px', lineHeight: '1.8' }}>
@@ -75,8 +75,8 @@ export default function AutoBillingInstructionsModal({
       )
     },
     {
-      icon: <Lightbulb size={18} color="#667eea" />,
-      iconBg: '#667eea15',
+      icon: <Lightbulb size={18} color="#0d6073" />,
+      iconBg: '#0d607315',
       title: t('autoBilling.instructions.tips'),
       content: (
         <ul style={{ margin: 0, paddingLeft: '16px', lineHeight: '1.8' }}>
@@ -128,8 +128,8 @@ export default function AutoBillingInstructionsModal({
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <div style={{
               width: '36px', height: '36px', borderRadius: '10px',
-              backgroundColor: '#667eea15',
-              color: '#667eea',
+              backgroundColor: '#0d607315',
+              color: '#0d6073',
               display: 'flex', alignItems: 'center', justifyContent: 'center'
             }}>
               <Calendar size={18} />
@@ -201,7 +201,7 @@ export default function AutoBillingInstructionsModal({
             style={{
               width: '100%',
               padding: '10px',
-              background: '#667eea',
+              background: '#0d6073',
               color: 'white',
               border: 'none',
               borderRadius: '10px',
@@ -209,7 +209,7 @@ export default function AutoBillingInstructionsModal({
               fontWeight: '600',
               cursor: 'pointer',
               transition: 'all 0.2s',
-              boxShadow: '0 2px 8px rgba(102, 126, 234, 0.35)'
+              boxShadow: '0 2px 8px rgba(13, 96, 115, 0.35)'
             }}
           >
             {t('common.close')}

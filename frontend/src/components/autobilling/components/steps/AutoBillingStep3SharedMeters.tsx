@@ -79,7 +79,7 @@ export default function AutoBillingStep3SharedMeters({
               onClick={onSelectAll}
               style={{
                 padding: '6px 12px',
-                backgroundColor: '#667EEA',
+                backgroundColor: '#0d6073',
                 color: 'white',
                 border: 'none',
                 borderRadius: '4px',
@@ -160,7 +160,7 @@ export default function AutoBillingStep3SharedMeters({
                       gap: '8px',
                       marginBottom: '4px' 
                     }}>
-                      <Zap size={16} style={{ color: '#667EEA' }} />
+                      <Zap size={16} style={{ color: '#0d6073' }} />
                       <span style={{ fontSize: '15px', fontWeight: '600' }}>
                         {meter.meter_name}
                       </span>

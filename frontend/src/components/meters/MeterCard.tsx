@@ -190,8 +190,8 @@ export default function MeterCard({
                             height: '32px',
                             borderRadius: '50%',
                             border: 'none',
-                            backgroundColor: 'rgba(102, 126, 234, 0.1)',
-                            color: '#667eea',
+                            backgroundColor: 'rgba(13, 96, 115, 0.1)',
+                            color: '#0d6073',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -199,11 +199,11 @@ export default function MeterCard({
                             transition: 'all 0.2s',
                         }}
                         onMouseEnter={(e) => {
-                            e.currentTarget.style.backgroundColor = 'rgba(102, 126, 234, 0.2)';
+                            e.currentTarget.style.backgroundColor = 'rgba(13, 96, 115, 0.2)';
                             e.currentTarget.style.transform = 'scale(1.1)';
                         }}
                         onMouseLeave={(e) => {
-                            e.currentTarget.style.backgroundColor = 'rgba(102, 126, 234, 0.1)';
+                            e.currentTarget.style.backgroundColor = 'rgba(13, 96, 115, 0.1)';
                             e.currentTarget.style.transform = 'scale(1)';
                         }}
                         title={t('meters.replaceMeter')}
@@ -400,7 +400,7 @@ export default function MeterCard({
                 {meter.apartment_unit && (
                     <p style={{
                         fontSize: '13px',
-                        color: '#667eea',
+                        color: '#0d6073',
                         margin: '4px 0 0 0',
                         fontWeight: '500',
                         display: 'flex',
@@ -450,7 +450,7 @@ export default function MeterCard({
                     <span style={{
                         fontSize: '13px',
                         fontWeight: '600',
-                        color: '#667eea',
+                        color: '#0d6073',
                         textTransform: 'uppercase',
                         letterSpacing: '0.5px'
                     }}>

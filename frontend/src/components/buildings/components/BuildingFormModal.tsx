@@ -85,7 +85,7 @@ export default function BuildingFormModal({
               width: '36px',
               height: '36px',
               borderRadius: '10px',
-              background: '#667eea',
+              background: '#0d6073',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center'
@@ -138,7 +138,7 @@ export default function BuildingFormModal({
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                 style={inputStyle(isMobile)}
-                onFocus={(e) => { e.currentTarget.style.borderColor = '#667eea'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(102,126,234,0.1)'; }}
+                onFocus={(e) => { e.currentTarget.style.borderColor = '#0d6073'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(13, 96, 115,0.1)'; }}
                 onBlur={(e) => { e.currentTarget.style.borderColor = '#e5e7eb'; e.currentTarget.style.boxShadow = 'none'; }}
               />
             </div>
@@ -161,8 +161,8 @@ export default function BuildingFormModal({
                   width: '20px',
                   height: '20px',
                   borderRadius: '6px',
-                  border: `2px solid ${formData.is_group ? '#667eea' : '#d1d5db'}`,
-                  backgroundColor: formData.is_group ? '#667eea' : 'transparent',
+                  border: `2px solid ${formData.is_group ? '#0d6073' : '#d1d5db'}`,
+                  backgroundColor: formData.is_group ? '#0d6073' : 'transparent',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -230,8 +230,8 @@ export default function BuildingFormModal({
                           width: '18px',
                           height: '18px',
                           borderRadius: '5px',
-                          border: `2px solid ${(formData.group_buildings || []).includes(b.id) ? '#667eea' : '#d1d5db'}`,
-                          backgroundColor: (formData.group_buildings || []).includes(b.id) ? '#667eea' : 'transparent',
+                          border: `2px solid ${(formData.group_buildings || []).includes(b.id) ? '#0d6073' : '#d1d5db'}`,
+                          backgroundColor: (formData.group_buildings || []).includes(b.id) ? '#0d6073' : 'transparent',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
@@ -279,7 +279,7 @@ export default function BuildingFormModal({
                     }
                     placeholder={t('users.street')}
                     style={{ ...inputStyle(isMobile), marginBottom: '8px' }}
-                    onFocus={(e) => { e.currentTarget.style.borderColor = '#667eea'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(102,126,234,0.1)'; }}
+                    onFocus={(e) => { e.currentTarget.style.borderColor = '#0d6073'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(13, 96, 115,0.1)'; }}
                     onBlur={(e) => { e.currentTarget.style.borderColor = '#e5e7eb'; e.currentTarget.style.boxShadow = 'none'; }}
                   />
                   <div style={{
@@ -295,7 +295,7 @@ export default function BuildingFormModal({
                       }
                       placeholder={t('users.zip')}
                       style={inputStyle(isMobile)}
-                      onFocus={(e) => { e.currentTarget.style.borderColor = '#667eea'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(102,126,234,0.1)'; }}
+                      onFocus={(e) => { e.currentTarget.style.borderColor = '#0d6073'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(13, 96, 115,0.1)'; }}
                       onBlur={(e) => { e.currentTarget.style.borderColor = '#e5e7eb'; e.currentTarget.style.boxShadow = 'none'; }}
                     />
                     <input
@@ -306,7 +306,7 @@ export default function BuildingFormModal({
                       }
                       placeholder={t('users.city')}
                       style={inputStyle(isMobile)}
-                      onFocus={(e) => { e.currentTarget.style.borderColor = '#667eea'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(102,126,234,0.1)'; }}
+                      onFocus={(e) => { e.currentTarget.style.borderColor = '#0d6073'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(13, 96, 115,0.1)'; }}
                       onBlur={(e) => { e.currentTarget.style.borderColor = '#e5e7eb'; e.currentTarget.style.boxShadow = 'none'; }}
                     />
                   </div>
@@ -330,8 +330,8 @@ export default function BuildingFormModal({
                       width: '20px',
                       height: '20px',
                       borderRadius: '6px',
-                      border: `2px solid ${formData.has_apartments ? '#667eea' : '#d1d5db'}`,
-                      backgroundColor: formData.has_apartments ? '#667eea' : 'transparent',
+                      border: `2px solid ${formData.has_apartments ? '#0d6073' : '#d1d5db'}`,
+                      backgroundColor: formData.has_apartments ? '#0d6073' : 'transparent',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -413,7 +413,7 @@ export default function BuildingFormModal({
                   resize: 'vertical',
                   minHeight: '80px'
                 }}
-                onFocus={(e) => { e.currentTarget.style.borderColor = '#667eea'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(102,126,234,0.1)'; }}
+                onFocus={(e) => { e.currentTarget.style.borderColor = '#0d6073'; e.currentTarget.style.boxShadow = '0 0 0 3px rgba(13, 96, 115,0.1)'; }}
                 onBlur={(e) => { e.currentTarget.style.borderColor = '#e5e7eb'; e.currentTarget.style.boxShadow = 'none'; }}
               />
             </div>
@@ -435,7 +435,7 @@ export default function BuildingFormModal({
             style={{
               flex: 1,
               padding: '12px 24px',
-              background: '#667eea',
+              background: '#0d6073',
               color: 'white',
               border: 'none',
               borderRadius: '10px',
@@ -443,10 +443,10 @@ export default function BuildingFormModal({
               fontWeight: '600',
               cursor: 'pointer',
               transition: 'all 0.2s',
-              boxShadow: '0 2px 8px rgba(102, 126, 234, 0.3)'
+              boxShadow: '0 2px 8px rgba(13, 96, 115, 0.3)'
             }}
-            onMouseEnter={(e) => { e.currentTarget.style.boxShadow = '0 4px 12px rgba(102, 126, 234, 0.4)'; e.currentTarget.style.transform = 'translateY(-1px)'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.boxShadow = '0 2px 8px rgba(102, 126, 234, 0.3)'; e.currentTarget.style.transform = 'translateY(0)'; }}
+            onMouseEnter={(e) => { e.currentTarget.style.boxShadow = '0 4px 12px rgba(13, 96, 115, 0.4)'; e.currentTarget.style.transform = 'translateY(-1px)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.boxShadow = '0 2px 8px rgba(13, 96, 115, 0.3)'; e.currentTarget.style.transform = 'translateY(0)'; }}
           >
             {editingBuilding ? t('common.update') : t('common.create')}
           </button>

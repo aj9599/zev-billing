@@ -21,8 +21,8 @@ export default function BuildingFilter({
   const pillStyle = (isActive: boolean): React.CSSProperties => ({
     padding: isMobile ? '8px 14px' : '8px 18px',
     borderRadius: '20px',
-    border: isActive ? '1.5px solid #667eea' : '1.5px solid #e5e7eb',
-    backgroundColor: isActive ? '#667eea' : 'white',
+    border: isActive ? '1.5px solid #0d6073' : '1.5px solid #e5e7eb',
+    backgroundColor: isActive ? '#0d6073' : 'white',
     color: isActive ? 'white' : '#6b7280',
     fontSize: '13px',
     fontWeight: '600',
@@ -32,7 +32,7 @@ export default function BuildingFilter({
     alignItems: 'center',
     gap: '6px',
     whiteSpace: 'nowrap' as const,
-    boxShadow: isActive ? '0 2px 8px rgba(102, 126, 234, 0.3)' : '0 1px 3px rgba(0,0,0,0.04)'
+    boxShadow: isActive ? '0 2px 8px rgba(13, 96, 115, 0.3)' : '0 1px 3px rgba(0,0,0,0.04)'
   });
 
   const countBadge = (_count: number, isActive: boolean): React.CSSProperties => ({

@@ -137,7 +137,7 @@ export default function ConfigStep5Review({
         backgroundColor: '#f8f9fa',
         borderRadius: '8px'
       }}>
-        <h4 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '12px', color: '#667EEA' }}>
+        <h4 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '12px', color: '#0d6073' }}>
           {t('billConfig.step5.summary')}
         </h4>
         <ul style={{ margin: 0, paddingLeft: '20px', fontSize: '14px', lineHeight: '1.8' }}>

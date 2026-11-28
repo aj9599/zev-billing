@@ -30,7 +30,7 @@ export default function YearGroup({
             <div
                 onClick={onToggle}
                 style={{
-                    backgroundColor: '#667eea08',
+                    backgroundColor: '#0d607308',
                     padding: '10px 14px',
                     borderRadius: '10px',
                     marginBottom: isExpanded ? '10px' : '0',
@@ -38,12 +38,12 @@ export default function YearGroup({
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
-                    border: '1px solid #667eea20',
+                    border: '1px solid #0d607320',
                     transition: 'all 0.2s'
                 }}
             >
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <Calendar size={16} color="#667eea" />
+                    <Calendar size={16} color="#0d6073" />
                     <h3 style={{
                         fontSize: '14px',
                         fontWeight: '600',
@@ -53,8 +53,8 @@ export default function YearGroup({
                         {year}
                     </h3>
                     <span style={{
-                        backgroundColor: '#667eea15',
-                        color: '#667eea',
+                        backgroundColor: '#0d607315',
+                        color: '#0d6073',
                         padding: '1px 8px',
                         borderRadius: '10px',
                         fontSize: '11px',
@@ -63,7 +63,7 @@ export default function YearGroup({
                         {invoices.length}
                     </span>
                 </div>
-                <div style={{ color: '#667eea' }}>
+                <div style={{ color: '#0d6073' }}>
                     {isExpanded ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
                 </div>
             </div>

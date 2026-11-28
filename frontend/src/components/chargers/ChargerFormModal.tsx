@@ -21,8 +21,8 @@ interface ChargerFormModalProps {
 
 // Focus/blur handlers for themed inputs
 const focusHandler = (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    e.target.style.borderColor = '#667eea';
-    e.target.style.boxShadow = '0 0 0 3px rgba(102,126,234,0.1)';
+    e.target.style.borderColor = '#0d6073';
+    e.target.style.boxShadow = '0 0 0 3px rgba(13, 96, 115,0.1)';
 };
 const blurHandler = (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     e.target.style.borderColor = '#e5e7eb';
@@ -74,8 +74,8 @@ function CustomCheckbox({ checked, onChange, label }: { checked: boolean; onChan
                     width: '20px',
                     height: '20px',
                     borderRadius: '6px',
-                    border: checked ? '2px solid #667eea' : '2px solid #d1d5db',
-                    backgroundColor: checked ? '#667eea' : 'white',
+                    border: checked ? '2px solid #0d6073' : '2px solid #d1d5db',
+                    backgroundColor: checked ? '#0d6073' : 'white',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -178,7 +178,7 @@ export default function ChargerFormModal({
               width: '40px',
               height: '40px',
               borderRadius: '12px',
-              background: '#667eea',
+              background: '#0d6073',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -207,7 +207,7 @@ export default function ChargerFormModal({
                 border: 'none',
                 background: 'none',
                 cursor: 'pointer',
-                color: '#667eea',
+                color: '#0d6073',
                 borderRadius: '8px',
                 transition: 'background-color 0.2s'
               }}
@@ -1429,22 +1429,22 @@ export default function ChargerFormModal({
             style={{
               flex: 1,
               padding: '12px',
-              background: '#667eea',
+              background: '#0d6073',
               color: 'white',
               border: 'none',
               borderRadius: '10px',
               fontSize: '14px',
               fontWeight: '600',
               cursor: 'pointer',
-              boxShadow: '0 2px 8px rgba(102, 126, 234, 0.3)',
+              boxShadow: '0 2px 8px rgba(13, 96, 115, 0.3)',
               transition: 'all 0.2s'
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.boxShadow = '0 4px 12px rgba(102, 126, 234, 0.4)';
+              e.currentTarget.style.boxShadow = '0 4px 12px rgba(13, 96, 115, 0.4)';
               e.currentTarget.style.transform = 'translateY(-1px)';
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.boxShadow = '0 2px 8px rgba(102, 126, 234, 0.3)';
+              e.currentTarget.style.boxShadow = '0 2px 8px rgba(13, 96, 115, 0.3)';
               e.currentTarget.style.transform = 'translateY(0)';
             }}
           >

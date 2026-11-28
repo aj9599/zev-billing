@@ -128,7 +128,7 @@ export const UpdateOverlay = ({ show, progress, message, error, onDismissError }
               height: '80px',
               margin: '0 auto 24px',
               border: '4px solid #e5e7eb',
-              borderTop: '4px solid #667eea',
+              borderTop: '4px solid #0d6073',
               borderRadius: '50%',
               animation: 'spin 1s linear infinite'
             }}></div>
@@ -162,7 +162,7 @@ export const UpdateOverlay = ({ show, progress, message, error, onDismissError }
               <div style={{
                 width: `${progress}%`,
                 height: '100%',
-                backgroundColor: '#667eea',
+                backgroundColor: '#0d6073',
                 transition: 'width 0.3s ease',
                 borderRadius: '6px'
               }}></div>
@@ -171,7 +171,7 @@ export const UpdateOverlay = ({ show, progress, message, error, onDismissError }
             <p style={{
               fontSize: '16px',
               fontWeight: '600',
-              color: '#667eea'
+              color: '#0d6073'
             }}>
               {progress}%
             </p>

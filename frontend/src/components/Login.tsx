@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Lock, User } from 'lucide-react';
 import { api } from '../api/client';
 import { useTranslation } from '../i18n';
 import Logo from './Logo';
@@ -8,10 +7,16 @@ interface LoginProps {
   onLogin: () => void;
 }
 
+// Brand colours, taken from the logo.
+const PETROL = '#0a4c5a';
+const ICE = '#92dee4';
+const SUN = '#f2b632';
+
 export default function Login({ onLogin }: LoginProps) {
-  const { t } = useTranslation();
+  const { t, language, setLanguage } = useTranslation();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -19,7 +24,6 @@ export default function Login({ onLogin }: LoginProps) {
     e.preventDefault();
     setError('');
     setLoading(true);
-
     try {
       await api.login(username, password);
       onLogin();
@@ -31,267 +35,152 @@ export default function Login({ onLogin }: LoginProps) {
   };
 
   return (
-    <div style={{
-      minHeight: '100vh',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: '#1a1a1a',
-      fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-      padding: '20px',
-      boxSizing: 'border-box'
-    }}>
-      <div style={{
-        backgroundColor: '#2a2a2a',
-        padding: '50px 45px',
-        borderRadius: '16px',
-        width: '100%',
-        maxWidth: '440px',
-        boxShadow: '0 8px 32px rgba(0,0,0,0.3)',
-        boxSizing: 'border-box'
-      }}>
-        <div style={{ textAlign: 'center', marginBottom: '40px' }}>
-          <div style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: '100px',
-            height: '100px',
-            borderRadius: '16px',
-            marginBottom: '24px',
-            padding: '10px'
-          }}>
-            <Logo size={100} />
-          </div>
-          <h1 style={{
-            fontSize: '32px',
-            fontWeight: '800',
-            marginBottom: '8px',
-            color: '#ffffff'
-          }}>
-            {t('login.title')}
-          </h1>
-          <p style={{
-            color: '#999',
-            fontSize: '16px',
-            fontWeight: '500'
-          }}>
-            {t('login.subtitle')}
-          </p>
+    <div className="login-wrap">
+      {/* Brand panel */}
+      <section className="login-brand">
+        <div className="login-mark">
+          <Logo size={44} onDark />
+          <span>{t('login.title')}</span>
         </div>
 
-        <form onSubmit={handleSubmit} autoComplete="on">
-          <div style={{ marginBottom: '24px', position: 'relative' }}>
-            <label 
-              htmlFor="username"
-              style={{
-                display: 'block',
-                marginBottom: '10px',
-                fontWeight: '600',
-                color: '#ccc',
-                fontSize: '14px'
-              }}
-            >
-              {t('login.username')}
-            </label>
-            <div style={{ position: 'relative' }}>
-              <div style={{
-                position: 'absolute',
-                left: '16px',
-                top: '50%',
-                transform: 'translateY(-50%)',
-                pointerEvents: 'none',
-                zIndex: 1
-              }}>
-                <User size={20} color="#666" />
-              </div>
-              <input
-                id="username"
-                name="username"
-                type="text"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                required
-                autoComplete="username"
-                autoCapitalize="off"
-                autoCorrect="off"
-                spellCheck="false"
-                style={{
-                  width: '100%',
-                  padding: '14px 16px 14px 48px',
-                  border: '2px solid #444',
-                  borderRadius: '12px',
-                  fontSize: '16px',
-                  backgroundColor: '#1a1a1a',
-                  color: '#fff',
-                  transition: 'all 0.3s ease',
-                  outline: 'none',
-                  boxSizing: 'border-box',
-                  WebkitAppearance: 'none',
-                  appearance: 'none'
-                }}
-                placeholder={t('login.enterUsername')}
-                onFocus={(e) => {
-                  e.currentTarget.style.borderColor = '#667eea';
-                  e.currentTarget.style.boxShadow = '0 0 0 3px rgba(102, 126, 234, 0.1)';
-                }}
-                onBlur={(e) => {
-                  e.currentTarget.style.borderColor = '#444';
-                  e.currentTarget.style.boxShadow = 'none';
-                }}
-              />
-            </div>
+        <svg className="login-scene" viewBox="0 0 520 300" role="img" aria-label={t('login.sceneLabel')}>
+          <circle cx="430" cy="58" r="46" fill={SUN} opacity=".15" />
+          <circle cx="430" cy="58" r="30" fill={SUN} />
+          <path d="M90 130 L250 44 L410 130 Z" fill="#0b3f4b" />
+          <g fill="#1f8ea3" stroke={ICE} strokeWidth="1.5">
+            <path d="M128 118 L186 86 L214 86 L156 118 Z" />
+            <path d="M166 118 L224 86 L252 86 L194 118 Z" />
+            <path d="M262 86 L290 86 L348 118 L320 118 Z" />
+            <path d="M300 86 L328 86 L386 118 L358 118 Z" />
+          </g>
+          <rect x="110" y="130" width="280" height="150" fill="#e8f6f8" />
+          <rect x="110" y="130" width="280" height="8" fill="#cde9ee" />
+          <g fill={PETROL} opacity=".85">
+            <rect x="135" y="158" width="44" height="34" rx="3" />
+            <rect x="228" y="158" width="44" height="34" rx="3" />
+            <rect x="321" y="158" width="44" height="34" rx="3" />
+            <rect x="135" y="214" width="44" height="34" rx="3" />
+            <rect x="321" y="214" width="44" height="34" rx="3" />
+          </g>
+          <g fill={SUN}>
+            <rect x="139" y="162" width="16" height="12" rx="2" />
+            <rect x="232" y="162" width="16" height="12" rx="2" />
+            <rect x="345" y="218" width="16" height="12" rx="2" />
+          </g>
+          <rect x="232" y="222" width="36" height="58" rx="3" fill={PETROL} />
+          <path className="login-flow" d="M250 92 V150 M250 150 H157 M250 150 H343" stroke={SUN} strokeWidth="3" fill="none" opacity=".9" />
+          <rect x="400" y="236" width="46" height="44" rx="6" fill="#0b3f4b" />
+          <path d="M418 248 l-6 12 h8 l-4 12 l12 -16 h-8 l4 -8z" fill={ICE} />
+          <path className="login-flow" d="M390 258 H400" stroke={ICE} strokeWidth="3" />
+          <path d="M0 280 H520" stroke="#2a7f90" strokeWidth="2" />
+        </svg>
+
+        <div className="login-claim">
+          <h2>{t('login.claimTitle')}</h2>
+          <p>{t('login.claimText')}</p>
+        </div>
+        <div className="login-foot">{t('login.poweredBy')}</div>
+      </section>
+
+      {/* Form */}
+      <section className="login-form">
+        <div className="login-lang" role="group" aria-label="Language">
+          {(['de', 'en'] as const).map(l => (
+            <button key={l} type="button" aria-pressed={language === l} onClick={() => setLanguage(l)}>
+              {l.toUpperCase()}
+            </button>
+          ))}
+        </div>
+
+        <form className="login-box" onSubmit={handleSubmit} autoComplete="on">
+          <h1>{t('login.signIn')}</h1>
+          <p className="login-sub">{t('login.welcome')}</p>
+
+          {error && <div className="login-err" role="alert">{error}</div>}
+
+          <label htmlFor="username">{t('login.username')}</label>
+          <div className="login-field">
+            <input
+              id="username"
+              name="username"
+              type="text"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              required
+              autoComplete="username"
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
+              placeholder={t('login.enterUsername')}
+            />
           </div>
 
-          <div style={{ marginBottom: '28px', position: 'relative' }}>
-            <label 
-              htmlFor="password"
-              style={{
-                display: 'block',
-                marginBottom: '10px',
-                fontWeight: '600',
-                color: '#ccc',
-                fontSize: '14px'
-              }}
-            >
-              {t('login.password')}
-            </label>
-            <div style={{ position: 'relative' }}>
-              <div style={{
-                position: 'absolute',
-                left: '16px',
-                top: '50%',
-                transform: 'translateY(-50%)',
-                pointerEvents: 'none',
-                zIndex: 1
-              }}>
-                <Lock size={20} color="#666" />
-              </div>
-              <input
-                id="password"
-                name="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                autoComplete="current-password"
-                style={{
-                  width: '100%',
-                  padding: '14px 16px 14px 48px',
-                  border: '2px solid #444',
-                  borderRadius: '12px',
-                  fontSize: '16px',
-                  backgroundColor: '#1a1a1a',
-                  color: '#fff',
-                  transition: 'all 0.3s ease',
-                  outline: 'none',
-                  boxSizing: 'border-box',
-                  WebkitAppearance: 'none',
-                  appearance: 'none'
-                }}
-                placeholder={t('login.enterPassword')}
-                onFocus={(e) => {
-                  e.currentTarget.style.borderColor = '#667eea';
-                  e.currentTarget.style.boxShadow = '0 0 0 3px rgba(102, 126, 234, 0.1)';
-                }}
-                onBlur={(e) => {
-                  e.currentTarget.style.borderColor = '#444';
-                  e.currentTarget.style.boxShadow = 'none';
-                }}
-              />
-            </div>
+          <label htmlFor="password">{t('login.password')}</label>
+          <div className="login-field login-pw">
+            <input
+              id="password"
+              name="password"
+              type={showPassword ? 'text' : 'password'}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              autoComplete="current-password"
+              placeholder={t('login.enterPassword')}
+            />
+            <button type="button" onClick={() => setShowPassword(s => !s)} aria-controls="password">
+              {showPassword ? t('login.hidePassword') : t('login.showPassword')}
+            </button>
           </div>
 
-          {error && (
-            <div style={{
-              padding: '14px 16px',
-              backgroundColor: '#3a1f1f',
-              color: '#f87171',
-              borderRadius: '12px',
-              marginBottom: '24px',
-              fontSize: '14px',
-              fontWeight: '500',
-              border: '1px solid #4a2525'
-            }}>
-              {error}
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={loading}
-            style={{
-              width: '100%',
-              padding: '16px',
-              backgroundColor: loading ? '#555' : '#667eea',
-              color: 'white',
-              border: 'none',
-              borderRadius: '12px',
-              fontSize: '16px',
-              fontWeight: '700',
-              cursor: loading ? 'not-allowed' : 'pointer',
-              transition: 'all 0.3s ease',
-              boxShadow: loading ? 'none' : '0 6px 20px rgba(102, 126, 234, 0.4)',
-              boxSizing: 'border-box',
-              WebkitAppearance: 'none',
-              appearance: 'none'
-            }}
-            onMouseEnter={(e) => {
-              if (!loading) {
-                e.currentTarget.style.transform = 'translateY(-2px)';
-                e.currentTarget.style.boxShadow = '0 8px 24px rgba(102, 126, 234, 0.5)';
-                e.currentTarget.style.backgroundColor = '#7c92ff';
-              }
-            }}
-            onMouseLeave={(e) => {
-              if (!loading) {
-                e.currentTarget.style.transform = 'translateY(0)';
-                e.currentTarget.style.boxShadow = '0 6px 20px rgba(102, 126, 234, 0.4)';
-                e.currentTarget.style.backgroundColor = '#667eea';
-              }
-            }}
-          >
+          <button className="login-btn" type="submit" disabled={loading}>
             {loading ? t('login.signingIn') : t('login.signIn')}
           </button>
-        </form>
 
-        <div style={{
-          marginTop: '32px',
-          textAlign: 'center',
-          fontSize: '13px',
-          color: '#666',
-          fontWeight: '500'
-        }}>
-          <p>{t('login.poweredBy')}</p>
-        </div>
-      </div>
+          <p className="login-portal">{t('login.tenantHint')}</p>
+        </form>
+      </section>
 
       <style>{`
-        @media (max-width: 480px) {
-          .login-container {
-            padding: 30px 25px !important;
-          }
-          
-          h1 {
-            font-size: 28px !important;
-          }
-          
-          input, button {
-            font-size: 16px !important;
-          }
-        }
-
-        /* Improve mobile Safari input handling */
-        input {
-          -webkit-text-size-adjust: 100%;
-        }
-
-        /* Prevent zoom on iOS */
-        @media screen and (max-width: 768px) {
-          input[type="text"],
-          input[type="password"] {
-            font-size: 16px !important;
-          }
+        .login-wrap { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); background: #fff; color: #14232a; }
+        .login-brand { background: radial-gradient(120% 90% at 20% 0%, #11697d 0%, ${PETROL} 55%, #073a45 100%); color: #fff;
+          padding: 48px clamp(28px, 5vw, 72px); display: flex; flex-direction: column; justify-content: space-between; gap: 24px; overflow: hidden; }
+        .login-mark { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 18px; }
+        .login-scene { width: 100%; max-width: 520px; }
+        .login-claim h2 { font-size: clamp(28px, 3vw, 40px); line-height: 1.12; margin: 0 0 12px; max-width: 16ch; text-wrap: balance; }
+        .login-claim p { margin: 0; color: #bfe9ee; max-width: 38ch; font-size: 16px; line-height: 1.5; }
+        .login-foot { font-size: 13px; color: #8fc6cf; }
+        .login-form { position: relative; display: flex; align-items: center; justify-content: center; padding: 40px 24px; }
+        .login-box { width: 100%; max-width: 360px; }
+        .login-box h1 { font-size: 28px; line-height: 1.15; margin: 0 0 6px; }
+        .login-sub { color: #5b6b72; margin: 0 0 28px; }
+        .login-box label { display: block; font-size: 14px; font-weight: 600; margin: 0 0 6px; }
+        .login-field { position: relative; margin-bottom: 18px; }
+        .login-field input { width: 100%; font: inherit; font-size: 16px; padding: 12px 14px; border: 1.5px solid #d9e2e5; border-radius: 10px;
+          background: #fff; color: #14232a; outline: none; min-height: 48px; -webkit-appearance: none; appearance: none; }
+        .login-pw input { padding-right: 96px; }
+        .login-field input:focus { border-color: #0d6073; box-shadow: 0 0 0 4px rgba(13, 96, 115, 0.12); }
+        .login-pw button { position: absolute; right: 6px; top: 6px; height: 36px; min-height: 36px; border: 0; background: none; color: #5b6b72;
+          font-size: 13px; font-weight: 600; padding: 0 10px; border-radius: 8px; cursor: pointer; }
+        .login-btn { width: 100%; min-height: 50px; border: 0; border-radius: 10px; background: ${PETROL}; color: #fff; font-size: 16px; font-weight: 700;
+          cursor: pointer; transition: background 0.15s; margin-top: 4px; }
+        .login-btn:hover:not(:disabled) { background: #0d6073; }
+        .login-btn:disabled { background: #6b8f97; cursor: not-allowed; }
+        .login-btn:focus-visible, .login-pw button:focus-visible, .login-lang button:focus-visible { outline: 3px solid ${ICE}; outline-offset: 2px; }
+        .login-err { margin: 0 0 16px; padding: 10px 12px; border-radius: 10px; background: #fdeceb; color: #9b1c1c; font-size: 14px; border: 1px solid #f6c9c6; }
+        .login-portal { margin: 22px 0 0; padding-top: 18px; border-top: 1px solid #d9e2e5; font-size: 14px; color: #5b6b72; line-height: 1.5; }
+        .login-lang { position: absolute; top: 20px; right: 24px; display: flex; gap: 4px; }
+        .login-lang button { border: 1px solid #d9e2e5; background: #fff; border-radius: 8px; font-size: 12px; font-weight: 600; padding: 6px 10px;
+          min-height: 32px; color: #5b6b72; cursor: pointer; }
+        .login-lang button[aria-pressed="true"] { color: ${PETROL}; border-color: #0d6073; }
+        @keyframes loginFlow { to { stroke-dashoffset: -24; } }
+        .login-flow { stroke-dasharray: 6 6; animation: loginFlow 1.6s linear infinite; }
+        @media (prefers-reduced-motion: reduce) { .login-flow { animation: none; } }
+        @media (max-width: 820px) {
+          .login-wrap { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+          .login-brand { padding: 20px 22px; }
+          .login-scene, .login-claim, .login-foot { display: none; }
+          .login-form { padding: 32px 20px; align-items: flex-start; }
+          .login-lang { top: 14px; right: 16px; }
         }
       `}</style>
     </div>

@@ -135,7 +135,7 @@ export default function Users() {
         animationDelay: '0.05s'
       }}>
         <StatsCard icon={UsersIcon} label={t('users.totalUsers')} value={activeUsers.length} color="#3b82f6" />
-        <StatsCard icon={Shield} label={t('users.administrationUsers')} value={adminCount} color="#667eea" />
+        <StatsCard icon={Shield} label={t('users.administrationUsers')} value={adminCount} color="#0d6073" />
         <StatsCard icon={UserCheck} label={t('users.regularUsers')} value={regularCount} color="#10b981" />
         <StatsCard icon={Archive} label={t('users.archived')} value={archivedCount} color="#6b7280" />
       </div>
@@ -230,13 +230,13 @@ export default function Users() {
         }
 
         .u-btn-primary:hover {
-          box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4) !important;
+          box-shadow: 0 4px 12px rgba(13, 96, 115, 0.4) !important;
           transform: translateY(-1px);
         }
 
         .u-btn-secondary:hover {
           background-color: #f9fafb !important;
-          border-color: #667eea !important;
+          border-color: #0d6073 !important;
         }
 
         .desktop-table {

@@ -157,12 +157,12 @@ export default function AutoBillingTestRunModal({ isOpen, running, result, error
               {/* Result rows */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginBottom: '16px' }}>
                 <ResultRow
-                  icon={<FileText size={15} color="#667eea" />}
+                  icon={<FileText size={15} color="#0d6073" />}
                   label={t('autoBilling.testRunBillsGenerated')}
                   value={`${result.invoices_generated}`}
                 />
                 <ResultRow
-                  icon={<FileText size={15} color="#667eea" />}
+                  icon={<FileText size={15} color="#0d6073" />}
                   label={t('autoBilling.testRunPdfsGenerated')}
                   value={`${result.pdfs_generated}`}
                 />
@@ -223,10 +223,10 @@ export default function AutoBillingTestRunModal({ isOpen, running, result, error
                     border: 'none', cursor: 'pointer', width: '100%',
                     display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px',
                     padding: '10px',
-                    background: '#667eea',
+                    background: '#0d6073',
                     color: 'white', borderRadius: '8px',
                     textDecoration: 'none', fontSize: '13px', fontWeight: '700',
-                    boxShadow: '0 2px 8px rgba(102, 126, 234, 0.35)'
+                    boxShadow: '0 2px 8px rgba(13, 96, 115, 0.35)'
                   }}
                 >
                   <ExternalLink size={14} />

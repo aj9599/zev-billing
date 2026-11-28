@@ -55,7 +55,7 @@ export default function SharedMetersHeader({ onAddNew, configCount }: SharedMete
           alignItems: 'center',
           gap: '8px',
           padding: '10px 18px',
-          background: '#667eea',
+          background: '#0d6073',
           color: 'white',
           border: 'none',
           borderRadius: '10px',
@@ -63,7 +63,7 @@ export default function SharedMetersHeader({ onAddNew, configCount }: SharedMete
           fontWeight: '600',
           cursor: 'pointer',
           transition: 'all 0.2s',
-          boxShadow: '0 2px 8px rgba(102, 126, 234, 0.35)'
+          boxShadow: '0 2px 8px rgba(13, 96, 115, 0.35)'
         }}
       >
         <Plus size={18} />
@@ -73,7 +73,7 @@ export default function SharedMetersHeader({ onAddNew, configCount }: SharedMete
       <style>{`
         .sm-btn-create:hover {
           transform: translateY(-1px);
-          box-shadow: 0 4px 12px rgba(102, 126, 234, 0.45) !important;
+          box-shadow: 0 4px 12px rgba(13, 96, 115, 0.45) !important;
         }
       `}</style>
     </div>

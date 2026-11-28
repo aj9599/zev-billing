@@ -143,8 +143,8 @@ export default function AutoBillingConfigModal({
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <div style={{
               width: '36px', height: '36px', borderRadius: '10px',
-              backgroundColor: '#667eea15',
-              color: '#667eea',
+              backgroundColor: '#0d607315',
+              color: '#0d6073',
               display: 'flex', alignItems: 'center', justifyContent: 'center'
             }}>
               <Calendar size={18} />
@@ -342,8 +342,8 @@ export default function AutoBillingConfigModal({
                 style={{
                   padding: '10px 20px',
                   backgroundColor: 'white',
-                  color: '#667eea',
-                  border: '1px solid #667eea',
+                  color: '#0d6073',
+                  border: '1px solid #0d6073',
                   borderRadius: '10px',
                   cursor: 'pointer',
                   fontSize: '14px',
@@ -365,7 +365,7 @@ export default function AutoBillingConfigModal({
                 disabled={!canProceed}
                 style={{
                   padding: '10px 20px',
-                  background: canProceed ? '#667eea' : '#d1d5db',
+                  background: canProceed ? '#0d6073' : '#d1d5db',
                   color: 'white',
                   border: 'none',
                   borderRadius: '10px',
@@ -376,7 +376,7 @@ export default function AutoBillingConfigModal({
                   alignItems: 'center',
                   gap: '6px',
                   transition: 'all 0.2s',
-                  boxShadow: canProceed ? '0 2px 8px rgba(102, 126, 234, 0.35)' : 'none'
+                  boxShadow: canProceed ? '0 2px 8px rgba(13, 96, 115, 0.35)' : 'none'
                 }}
               >
                 {t('billConfig.navigation.next')}

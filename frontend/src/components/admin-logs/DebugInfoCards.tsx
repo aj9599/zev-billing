@@ -45,13 +45,13 @@ export const DebugInfoCards = ({ debugInfo }: DebugInfoCardsProps) => {
           padding: '24px', 
           borderRadius: '16px',
           boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
-          border: '2px solid #667eea',
+          border: '2px solid #0d6073',
           transition: 'all 0.3s ease'
         }}
         onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-4px)'}
         onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}>
           <div style={{ fontSize: '14px', color: '#6b7280', marginBottom: '8px', fontWeight: '500' }}>{t('logs.activeMeters')}</div>
-          <div style={{ fontSize: '28px', fontWeight: '800', color: '#667eea' }}>
+          <div style={{ fontSize: '28px', fontWeight: '800', color: '#0d6073' }}>
             {debugInfo.active_meters || 0} / {debugInfo.total_meters || 0}
           </div>
           <div style={{ fontSize: '12px', color: '#6b7280' }}>

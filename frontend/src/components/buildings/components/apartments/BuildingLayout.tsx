@@ -86,8 +86,8 @@ function FloorDropZone({
         height: isHovered ? '8px' : '4px',
         margin: '2px 0',
         borderRadius: '4px',
-        backgroundColor: isHovered ? '#667eea' : 'transparent',
-        border: `2px dashed ${isHovered ? '#667eea' : '#667eea50'}`,
+        backgroundColor: isHovered ? '#0d6073' : 'transparent',
+        border: `2px dashed ${isHovered ? '#0d6073' : '#0d607350'}`,
         transition: 'all 0.15s ease',
         position: 'relative'
       }}
@@ -98,7 +98,7 @@ function FloorDropZone({
           left: '50%',
           top: '50%',
           transform: 'translate(-50%, -50%)',
-          backgroundColor: '#667eea',
+          backgroundColor: '#0d6073',
           color: 'white',
           padding: '2px 10px',
           borderRadius: '10px',
@@ -163,7 +163,7 @@ export default function BuildingLayout({
         borderBottom: '2px solid #f3f4f6',
         flexWrap: 'wrap'
       }}>
-        <Building size={20} color="#667eea" />
+        <Building size={20} color="#0d6073" />
         <h3 style={{
           fontSize: isMobile ? '16px' : '20px',
           fontWeight: '700',

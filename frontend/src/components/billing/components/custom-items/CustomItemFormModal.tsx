@@ -94,8 +94,8 @@ export default function CustomItemFormModal({
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <div style={{
               width: '36px', height: '36px', borderRadius: '10px',
-              backgroundColor: '#667eea15',
-              color: '#667eea',
+              backgroundColor: '#0d607315',
+              color: '#0d6073',
               display: 'flex', alignItems: 'center', justifyContent: 'center'
             }}>
               <DollarSign size={18} />
@@ -174,7 +174,7 @@ export default function CustomItemFormModal({
                   backgroundColor: 'white',
                   cursor: 'pointer'
                 }}
-                onFocus={(e) => !errors.building_id && (e.target.style.borderColor = '#667eea')}
+                onFocus={(e) => !errors.building_id && (e.target.style.borderColor = '#0d6073')}
                 onBlur={(e) => !errors.building_id && (e.target.style.borderColor = '#e5e7eb')}
               >
                 <option value="">{t('customItems.selectBuildingPlaceholder')}</option>
@@ -238,7 +238,7 @@ export default function CustomItemFormModal({
                   transition: 'border-color 0.2s',
                   backgroundColor: 'white'
                 }}
-                onFocus={(e) => !errors.description && (e.target.style.borderColor = '#667eea')}
+                onFocus={(e) => !errors.description && (e.target.style.borderColor = '#0d6073')}
                 onBlur={(e) => !errors.description && (e.target.style.borderColor = '#e5e7eb')}
               />
               {errors.description && (
@@ -299,7 +299,7 @@ export default function CustomItemFormModal({
                       transition: 'border-color 0.2s',
                       backgroundColor: 'white'
                     }}
-                    onFocus={(e) => !errors.amount && (e.target.style.borderColor = '#667eea')}
+                    onFocus={(e) => !errors.amount && (e.target.style.borderColor = '#0d6073')}
                     onBlur={(e) => !errors.amount && (e.target.style.borderColor = '#e5e7eb')}
                   />
                   {errors.amount && (
@@ -343,7 +343,7 @@ export default function CustomItemFormModal({
                       backgroundColor: 'white',
                       transition: 'border-color 0.2s'
                     }}
-                    onFocus={(e) => e.target.style.borderColor = '#667eea'}
+                    onFocus={(e) => e.target.style.borderColor = '#0d6073'}
                     onBlur={(e) => e.target.style.borderColor = '#e5e7eb'}
                   >
                     <option value="meter_rent">{t('customItems.category.meterRent')}</option>
@@ -388,7 +388,7 @@ export default function CustomItemFormModal({
                   backgroundColor: 'white',
                   transition: 'border-color 0.2s'
                 }}
-                onFocus={(e) => e.target.style.borderColor = '#667eea'}
+                onFocus={(e) => e.target.style.borderColor = '#0d6073'}
                 onBlur={(e) => e.target.style.borderColor = '#e5e7eb'}
               >
                 <option value="once">{t('customItems.frequency.once')}</option>
@@ -426,7 +426,7 @@ export default function CustomItemFormModal({
                   type="checkbox"
                   checked={formData.is_active}
                   onChange={(e) => setFormData({ ...formData, is_active: e.target.checked })}
-                  style={{ width: '16px', height: '16px', cursor: 'pointer', accentColor: '#667eea' }}
+                  style={{ width: '16px', height: '16px', cursor: 'pointer', accentColor: '#0d6073' }}
                 />
                 <span style={{ fontSize: '13px', fontWeight: '600', color: '#1f2937' }}>
                   {formData.is_active ? t('customItems.active') : t('customItems.inactive')}
@@ -474,7 +474,7 @@ export default function CustomItemFormModal({
             style={{
               flex: 1,
               padding: '10px',
-              background: saving ? '#d1d5db' : '#667eea',
+              background: saving ? '#d1d5db' : '#0d6073',
               color: 'white',
               border: 'none',
               borderRadius: '10px',
@@ -486,7 +486,7 @@ export default function CustomItemFormModal({
               justifyContent: 'center',
               gap: '8px',
               transition: 'all 0.2s',
-              boxShadow: saving ? 'none' : '0 2px 8px rgba(102, 126, 234, 0.35)'
+              boxShadow: saving ? 'none' : '0 2px 8px rgba(13, 96, 115, 0.35)'
             }}
           >
             {saving && <Loader size={14} style={{ animation: 'ci-spin 1s linear infinite' }} />}

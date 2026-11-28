@@ -42,7 +42,7 @@ const DATA_KEY_MAP: Record<string, keyof HealthDataPoint> = {
 };
 
 const CHART_COLORS: Record<string, string> = {
-  cpu: '#667eea',
+  cpu: '#0d6073',
   memory: '#10b981',
   disk: '#f59e0b',
   temp: '#ef4444'
@@ -96,7 +96,7 @@ export const SystemHealthCharts = ({ healthHistory }: SystemHealthChartsProps) =
     validHistoryRef.current = validHistory;
 
     const mobile = window.innerWidth <= 768;
-    drawChart(cpuCanvasRef.current, validHistory, 'cpu_usage', '#667eea', mobile, 'cpu');
+    drawChart(cpuCanvasRef.current, validHistory, 'cpu_usage', '#0d6073', mobile, 'cpu');
     drawChart(memoryCanvasRef.current, validHistory, 'memory_percent', '#10b981', mobile, 'memory');
     drawChart(diskCanvasRef.current, validHistory, 'disk_percent', '#f59e0b', mobile, 'disk');
 
@@ -129,7 +129,7 @@ export const SystemHealthCharts = ({ healthHistory }: SystemHealthChartsProps) =
     const overlayCanvas = overlayRefs[hoverInfo.chartKey]?.current;
     if (!overlayCanvas) return;
 
-    const color = CHART_COLORS[hoverInfo.chartKey] || '#667eea';
+    const color = CHART_COLORS[hoverInfo.chartKey] || '#0d6073';
     const key = DATA_KEY_MAP[hoverInfo.chartKey];
     drawHoverOverlay(overlayCanvas, data, key, color, mobile, hoverInfo.dataIndex);
   }, [hoverInfo]);
@@ -345,7 +345,7 @@ export const SystemHealthCharts = ({ healthHistory }: SystemHealthChartsProps) =
   const chartPadding = isMobile ? '14px' : '20px';
 
   const chartColorsMeta: Record<string, { border: string; bg: string; label: string; unit: string }> = {
-    cpu: { border: '#667eea', bg: '#667eea08', label: t('logs.cpuUsage'), unit: '%' },
+    cpu: { border: '#0d6073', bg: '#0d607308', label: t('logs.cpuUsage'), unit: '%' },
     memory: { border: '#10b981', bg: '#10b98108', label: t('logs.memoryUsage'), unit: '%' },
     disk: { border: '#f59e0b', bg: '#f59e0b08', label: t('logs.diskUsage'), unit: '%' },
     temp: { border: '#ef4444', bg: '#ef444408', label: t('logs.cpuTemperature'), unit: '°C' }
@@ -504,12 +504,12 @@ export const SystemHealthCharts = ({ healthHistory }: SystemHealthChartsProps) =
           width: '32px',
           height: '32px',
           borderRadius: '10px',
-          backgroundColor: '#667eea12',
+          backgroundColor: '#0d607312',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center'
         }}>
-          <Activity size={16} style={{ color: '#667eea' }} />
+          <Activity size={16} style={{ color: '#0d6073' }} />
         </div>
         <h2 style={{
           fontSize: '18px',

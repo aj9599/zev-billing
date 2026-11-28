@@ -32,12 +32,12 @@ export default function AutoBillingHeader({
           display: 'flex',
           alignItems: 'center',
           gap: '12px',
-          background: '#667eea',
+          background: '#0d6073',
           WebkitBackgroundClip: 'text',
           WebkitTextFillColor: 'transparent',
           backgroundClip: 'text'
         }}>
-          <Calendar size={36} style={{ color: '#667eea' }} />
+          <Calendar size={36} style={{ color: '#0d6073' }} />
           {t('autoBilling.title')}
         </h1>
         <p style={{ color: '#6b7280', fontSize: '16px', margin: 0 }}>
@@ -54,7 +54,7 @@ export default function AutoBillingHeader({
             gap: '8px',
             padding: '10px 18px',
             backgroundColor: 'white',
-            color: '#667eea',
+            color: '#0d6073',
             border: '1px solid #e5e7eb',
             borderRadius: '10px',
             fontSize: '14px',
@@ -74,7 +74,7 @@ export default function AutoBillingHeader({
             alignItems: 'center',
             gap: '8px',
             padding: '10px 18px',
-            background: '#667eea',
+            background: '#0d6073',
             color: 'white',
             border: 'none',
             borderRadius: '10px',
@@ -82,7 +82,7 @@ export default function AutoBillingHeader({
             fontWeight: '600',
             cursor: 'pointer',
             transition: 'all 0.2s',
-            boxShadow: '0 2px 8px rgba(102, 126, 234, 0.35)'
+            boxShadow: '0 2px 8px rgba(13, 96, 115, 0.35)'
           }}
         >
           <Plus size={18} />
@@ -92,12 +92,12 @@ export default function AutoBillingHeader({
 
       <style>{`
         .ab-btn-instructions:hover {
-          border-color: #667eea;
-          background-color: #667eea08 !important;
+          border-color: #0d6073;
+          background-color: #0d607308 !important;
         }
         .ab-btn-create:hover {
           transform: translateY(-1px);
-          box-shadow: 0 4px 12px rgba(102, 126, 234, 0.45) !important;
+          box-shadow: 0 4px 12px rgba(13, 96, 115, 0.45) !important;
         }
       `}</style>
     </div>

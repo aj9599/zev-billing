@@ -181,7 +181,7 @@ export default function InvoiceCard({
           title={t('billing.viewBtn')}
           style={{
             padding: '10px',
-            background: '#667eea',
+            background: '#0d6073',
             color: 'white',
             border: 'none',
             borderRadius: '8px',
@@ -193,7 +193,7 @@ export default function InvoiceCard({
             justifyContent: 'center',
             gap: '4px',
             transition: 'all 0.2s',
-            boxShadow: '0 1px 4px rgba(102,126,234,0.3)'
+            boxShadow: '0 1px 4px rgba(13, 96, 115,0.3)'
           }}
         >
           <Eye size={13} />

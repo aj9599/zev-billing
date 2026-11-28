@@ -98,8 +98,8 @@ export default function BuildingGroup({
                 <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                     <div style={{
                         width: '36px', height: '36px', borderRadius: '10px',
-                        backgroundColor: '#667eea15',
-                        color: '#667eea',
+                        backgroundColor: '#0d607315',
+                        color: '#0d6073',
                         display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
                     }}>
                         <BuildingIcon size={18} />

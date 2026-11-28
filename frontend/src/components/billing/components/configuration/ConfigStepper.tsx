@@ -54,7 +54,7 @@ export default function ConfigStepper({ currentStep, totalSteps }: ConfigStepper
               height: '40px',
               borderRadius: '50%',
               backgroundColor: currentStep >= step 
-                ? (currentStep > step ? '#28a745' : '#667EEA')
+                ? (currentStep > step ? '#28a745' : '#0d6073')
                 : '#dee2e6',
               color: 'white',
               display: 'flex',
@@ -73,7 +73,7 @@ export default function ConfigStepper({ currentStep, totalSteps }: ConfigStepper
               fontSize: '11px',
               textAlign: 'center',
               fontWeight: currentStep === step ? '600' : 'normal',
-              color: currentStep === step ? '#667EEA' : '#6c757d',
+              color: currentStep === step ? '#0d6073' : '#6c757d',
               lineHeight: '1.3'
             }}>
               {steps[step - 1]}

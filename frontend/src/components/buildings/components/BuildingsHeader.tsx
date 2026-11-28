@@ -31,12 +31,12 @@ export default function BuildingsHeader({
           display: 'flex',
           alignItems: 'center',
           gap: isMobile ? '8px' : '12px',
-          background: '#667eea',
+          background: '#0d6073',
           WebkitBackgroundClip: 'text',
           WebkitTextFillColor: 'transparent',
           backgroundClip: 'text'
         }}>
-          <Building size={isMobile ? 28 : 36} style={{ color: '#667eea' }} />
+          <Building size={isMobile ? 28 : 36} style={{ color: '#0d6073' }} />
           {t('buildings.title')}
         </h1>
         <p style={{ color: '#6b7280', fontSize: isMobile ? '14px' : '16px' }}>

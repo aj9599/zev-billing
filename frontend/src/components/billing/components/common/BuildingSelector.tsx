@@ -36,7 +36,7 @@ export default function BuildingSelector({
         onClick={() => onSelect(null)}
         style={{
           padding: '8px 18px',
-          background: isSelected(null) ? '#667eea' : 'white',
+          background: isSelected(null) ? '#0d6073' : 'white',
           color: isSelected(null) ? 'white' : '#374151',
           borderRadius: '20px',
           border: isSelected(null) ? 'none' : '1px solid #e5e7eb',
@@ -47,7 +47,7 @@ export default function BuildingSelector({
           display: 'flex',
           alignItems: 'center',
           gap: '6px',
-          boxShadow: isSelected(null) ? '0 2px 8px rgba(102, 126, 234, 0.3)' : '0 1px 3px rgba(0,0,0,0.06)'
+          boxShadow: isSelected(null) ? '0 2px 8px rgba(13, 96, 115, 0.3)' : '0 1px 3px rgba(0,0,0,0.06)'
         }}
       >
         <Layers size={14} />
@@ -71,7 +71,7 @@ export default function BuildingSelector({
           onClick={() => onSelect(building.id)}
           style={{
             padding: '8px 18px',
-            background: isSelected(building.id) ? '#667eea' : 'white',
+            background: isSelected(building.id) ? '#0d6073' : 'white',
             color: isSelected(building.id) ? 'white' : '#374151',
             borderRadius: '20px',
             border: isSelected(building.id) ? 'none' : '1px solid #e5e7eb',
@@ -82,7 +82,7 @@ export default function BuildingSelector({
             display: 'flex',
             alignItems: 'center',
             gap: '6px',
-            boxShadow: isSelected(building.id) ? '0 2px 8px rgba(102, 126, 234, 0.3)' : '0 1px 3px rgba(0,0,0,0.06)'
+            boxShadow: isSelected(building.id) ? '0 2px 8px rgba(13, 96, 115, 0.3)' : '0 1px 3px rgba(0,0,0,0.06)'
           }}
         >
           <BuildingIcon size={14} />

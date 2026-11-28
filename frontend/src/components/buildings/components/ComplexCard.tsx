@@ -53,7 +53,7 @@ export default function ComplexCard({
           borderRadius: '12px',
           padding: isMobile ? '14px 16px' : '16px 24px',
           boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
-          borderLeft: '4px solid #667eea',
+          borderLeft: '4px solid #0d6073',
           position: 'relative',
           cursor: 'pointer',
           transition: 'all 0.2s ease',
@@ -80,17 +80,17 @@ export default function ComplexCard({
           minWidth: 0
         }}>
           {isExpanded ? (
-            <ChevronDown size={18} color="#667eea" />
+            <ChevronDown size={18} color="#0d6073" />
           ) : (
-            <ChevronRight size={18} color="#667eea" />
+            <ChevronRight size={18} color="#0d6073" />
           )}
-          <Folder size={18} color="#667eea" style={{ flexShrink: 0 }} />
+          <Folder size={18} color="#0d6073" style={{ flexShrink: 0 }} />
           <div style={{ minWidth: 0, flex: 1 }}>
             <h3 style={{
               fontSize: isMobile ? '15px' : '16px',
               fontWeight: '600',
               margin: 0,
-              color: '#667eea',
+              color: '#0d6073',
               whiteSpace: 'nowrap',
               overflow: 'hidden',
               textOverflow: 'ellipsis'

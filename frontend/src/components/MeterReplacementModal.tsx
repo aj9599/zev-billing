@@ -209,10 +209,10 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <div style={{
               width: '48px', height: '48px', borderRadius: '50%',
-              backgroundColor: 'rgba(102, 126, 234, 0.1)', display: 'flex',
+              backgroundColor: 'rgba(13, 96, 115, 0.1)', display: 'flex',
               alignItems: 'center', justifyContent: 'center'
             }}>
-              <RefreshCw size={24} color="#667eea" />
+              <RefreshCw size={24} color="#0d6073" />
             </div>
             <div>
               <h2 style={{ fontSize: '20px', fontWeight: '700', color: '#1f2937', margin: 0 }}>
@@ -233,7 +233,7 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
           height: '4px', backgroundColor: '#e5e7eb', borderRadius: '2px', marginBottom: '24px', overflow: 'hidden'
         }}>
           <div style={{
-            height: '100%', backgroundColor: '#667eea', transition: 'width 0.3s',
+            height: '100%', backgroundColor: '#0d6073', transition: 'width 0.3s',
             width: `${(step / 6) * 100}%`
           }} />
         </div>
@@ -1038,7 +1038,7 @@ export default function MeterReplacementModal({ meter, onClose, onSuccess }: Met
             <button
               onClick={handleNext}
               style={{
-                flex: 1, padding: '12px', backgroundColor: '#667eea',
+                flex: 1, padding: '12px', backgroundColor: '#0d6073',
                 color: 'white', border: 'none', borderRadius: '8px',
                 fontSize: '14px', fontWeight: '600', cursor: 'pointer',
                 display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px'

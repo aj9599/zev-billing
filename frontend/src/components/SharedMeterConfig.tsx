@@ -113,7 +113,7 @@ export default function SharedMeterConfig({ selectedBuildingId }: SharedMeterCon
         alignItems: 'center',
         justifyContent: 'center'
       }}>
-        <Loader size={48} style={{ animation: 'spin 1s linear infinite', color: '#667EEA', marginBottom: '16px' }} />
+        <Loader size={48} style={{ animation: 'spin 1s linear infinite', color: '#0d6073', marginBottom: '16px' }} />
         <p style={{ fontSize: '16px', color: '#6b7280' }}>{t('sharedMeters.loading')}</p>
 
         <style>{`
@@ -134,14 +134,14 @@ export default function SharedMeterConfig({ selectedBuildingId }: SharedMeterCon
       {/* Info Banner */}
       <div style={{
         backgroundColor: '#e7f3ff',
-        border: '2px solid #667EEA',
+        border: '2px solid #0d6073',
         borderRadius: '12px',
         padding: '20px',
         marginBottom: '30px',
         display: 'flex',
         gap: '16px'
       }}>
-        <AlertCircle size={24} color="#667EEA" style={{ flexShrink: 0, marginTop: '2px' }} />
+        <AlertCircle size={24} color="#0d6073" style={{ flexShrink: 0, marginTop: '2px' }} />
         <div style={{ fontSize: '14px', color: '#4b5563', lineHeight: '1.7' }}>
           <strong style={{ display: 'block', fontSize: '15px', marginBottom: '6px', color: '#1f2937' }}>
             {t('sharedMeters.infoTitle')}
@@ -167,7 +167,7 @@ export default function SharedMeterConfig({ selectedBuildingId }: SharedMeterCon
             width: '80px',
             height: '80px',
             margin: '0 auto 20px',
-            backgroundColor: '#667EEA',
+            backgroundColor: '#0d6073',
             borderRadius: '50%',
             display: 'flex',
             alignItems: 'center',
@@ -185,7 +185,7 @@ export default function SharedMeterConfig({ selectedBuildingId }: SharedMeterCon
             onClick={handleCreate}
             style={{
               padding: '12px 24px',
-              backgroundColor: '#667EEA',
+              backgroundColor: '#0d6073',
               color: 'white',
               border: 'none',
               borderRadius: '8px',
@@ -196,7 +196,7 @@ export default function SharedMeterConfig({ selectedBuildingId }: SharedMeterCon
               alignItems: 'center',
               gap: '8px',
               transition: 'all 0.2s',
-              boxShadow: '0 2px 4px rgba(102, 126, 234, 0.3)'
+              boxShadow: '0 2px 4px rgba(13, 96, 115, 0.3)'
             }}
             onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-2px)'}
             onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}

@@ -96,9 +96,9 @@ export default function BillsHeader({ onCreateBill }: BillsHeaderProps) {
           onClick={onCreateBill}
           style={{
             display: 'flex', alignItems: 'center', gap: '8px',
-            padding: '10px 18px', background: '#667eea', color: 'white',
+            padding: '10px 18px', background: '#0d6073', color: 'white',
             border: 'none', borderRadius: '10px', fontSize: '14px', fontWeight: '600',
-            cursor: 'pointer', transition: 'all 0.2s', boxShadow: '0 2px 8px rgba(102, 126, 234, 0.35)'
+            cursor: 'pointer', transition: 'all 0.2s', boxShadow: '0 2px 8px rgba(13, 96, 115, 0.35)'
           }}
         >
           <Plus size={18} />
