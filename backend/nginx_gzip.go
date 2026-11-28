@@ -5,41 +5,34 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 )
 
-// nginxGzipConf turns on compression for the app's JavaScript, CSS and API
-// answers. Debian's nginx.conf already has "gzip on;" but compresses only
-// HTML, so the browser downloaded the scripts uncompressed (about 3x more).
-// Only directives that are commented out in the default nginx.conf are set
-// here, so they don't clash; ensureNginxCompression checks that anyway.
 const nginxGzipPath = "/etc/nginx/conf.d/zev-billing-gzip.conf"
 
-const nginxGzipConf = `# Written by ZEV Billing (installer and in-app update). Safe to delete.
-gzip_vary on;
-gzip_proxied any;
-gzip_comp_level 5;
-gzip_min_length 1024;
-gzip_types text/plain text/css text/javascript application/javascript application/json application/manifest+json image/svg+xml;
-`
-
-// ensureNginxCompression writes the gzip snippet if it is missing or
-// outdated. If nginx rejects the configuration with it (for example because
-// the same directive is already set elsewhere), the snippet is removed again
-// so the web server keeps working.
-func ensureNginxCompression(logf func(string)) {
+// ensureNginxCompression runs enable-compression.sh from the repository
+// after an in-app update. The service normally runs as a regular user and
+// cannot change the nginx config, so it only tries sudo without a password
+// and otherwise logs the one-time command to run by hand.
+func ensureNginxCompression(repoPath string, logf func(string)) {
 	if _, err := os.Stat("/etc/nginx/conf.d"); err != nil {
 		return
 	}
-	if old, err := os.ReadFile(nginxGzipPath); err == nil && bytes.Equal(old, []byte(nginxGzipConf)) {
+	if _, err := os.Stat(nginxGzipPath); err == nil {
 		return
 	}
-	if err := os.WriteFile(nginxGzipPath, []byte(nginxGzipConf), 0o644); err != nil {
-		logf(fmt.Sprintf("Note: could not enable nginx compression: %v", err))
+	script := filepath.Join(repoPath, "enable-compression.sh")
+	if _, err := os.Stat(script); err != nil {
 		return
 	}
-	if out, err := exec.Command("nginx", "-t").CombinedOutput(); err != nil {
-		os.Remove(nginxGzipPath)
-		logf(fmt.Sprintf("Note: nginx compression not enabled, config test failed: %s", bytes.TrimSpace(out)))
+	var cmd *exec.Cmd
+	if os.Geteuid() == 0 {
+		cmd = exec.Command("bash", script)
+	} else {
+		cmd = exec.Command("sudo", "-n", "bash", script)
+	}
+	if out, err := cmd.CombinedOutput(); err != nil {
+		logf(fmt.Sprintf("Note: nginx compression is not on yet. Run once on the Pi: sudo bash %s (%s)", script, bytes.TrimSpace(out)))
 		return
 	}
 	logf("Enabled nginx compression for scripts, styles and API responses")
