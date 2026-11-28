@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, lazy, Suspense } from 'react';
 import * as React from 'react';
 import { Building, Zap, Car, Sun, Battery, BatteryCharging, LayoutDashboard, ChevronDown, ChevronRight, Activity, DollarSign, Wifi, WifiOff, AlertTriangle, CheckCircle2, Clock, Gauge } from 'lucide-react';
 import { api } from '../api/client';
@@ -6,7 +6,9 @@ import type { DashboardStats, SelfConsumptionData, SystemHealth, CostOverview, E
 import { useTranslation } from '../i18n';
 import { pollWhileVisible } from '../utils/polling';
 import DataHealthCard from './DataHealthCard';
-import BuildingEnergyChart from './dashboard/BuildingEnergyChart';
+// The chart pulls in recharts (the largest library); load it after the
+// rest of the dashboard so the key figures show up first.
+const BuildingEnergyChart = lazy(() => import('./dashboard/BuildingEnergyChart'));
 import StatCard from './ui/StatCard';
 
 // ─── Local interfaces ────────────────────────────────────────────────
@@ -967,7 +969,9 @@ export default function Dashboard() {
                       {isExpanded && (
                         <div style={{ padding: '20px 24px' }}>
                           {meters.length > 0 ? (
-                            <BuildingEnergyChart building={building} period={period} />
+                            <Suspense fallback={<div style={{ height: 460 }} aria-busy="true" />}>
+                              <BuildingEnergyChart building={building} period={period} />
+                            </Suspense>
                           ) : (
                             <div style={{ textAlign: 'center', padding: '48px 20px', color: 'var(--gray-400)' }}>
                               {t('dashboard.noMetersConfigured')}<br />

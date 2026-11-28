@@ -994,6 +994,7 @@ func applyUpdateHandler(w http.ResponseWriter, r *http.Request) {
 
 		// Restart nginx
 		updateStatus.set("updating", "Restarting nginx...", 90)
+		ensureNginxCompression(writeLog)
 		writeLog("Restarting nginx...")
 		nginxCmd := exec.Command("systemctl", "restart", "nginx")
 		if err := nginxCmd.Run(); err != nil {

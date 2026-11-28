@@ -1,12 +1,27 @@
 import { createContext, useContext, useState, ReactNode } from 'react';
-import { en } from './translations/en';
-import { de } from './translations/de';
 
 export type TranslationKey = string;
 export type Translations = Record<TranslationKey, string>;
+export type Language = 'en' | 'de';
 
-const translations = { en, de };
-export type Language = keyof typeof translations;
+// Each language is its own chunk: the app only downloads the one in use.
+// main.tsx loads the saved language before the first render, so t() can
+// stay synchronous.
+const loaders: Record<Language, () => Promise<Translations>> = {
+  en: () => import('./translations/en').then(m => m.en),
+  de: () => import('./translations/de').then(m => m.de),
+};
+const loaded: Partial<Record<Language, Translations>> = {};
+
+export function savedLanguage(): Language {
+  const saved = localStorage.getItem('language');
+  return saved === 'en' || saved === 'de' ? saved : 'en';
+}
+
+export async function loadLanguage(lang: Language): Promise<Translations> {
+  if (!loaded[lang]) loaded[lang] = await loaders[lang]();
+  return loaded[lang]!;
+}
 
 interface I18nContextType {
   language: Language;
@@ -17,22 +32,18 @@ interface I18nContextType {
 const I18nContext = createContext<I18nContextType | undefined>(undefined);
 
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguage] = useState<Language>(() => {
-    const saved = localStorage.getItem('language');
-    return (saved === 'en' || saved === 'de') ? saved : 'en';
-  });
+  const [language, setLanguageState] = useState<Language>(savedLanguage);
+  const dict = loaded[language] ?? {};
 
-  const t = (key: TranslationKey): string => {
-    return translations[language][key] || key;
-  };
+  const t = (key: TranslationKey): string => dict[key] || key;
 
-  const handleSetLanguage = (lang: Language) => {
-    setLanguage(lang);
+  const setLanguage = (lang: Language) => {
     localStorage.setItem('language', lang);
+    loadLanguage(lang).then(() => setLanguageState(lang));
   };
 
   return (
-    <I18nContext.Provider value={{ language, setLanguage: handleSetLanguage, t }}>
+    <I18nContext.Provider value={{ language, setLanguage, t }}>
       {children}
     </I18nContext.Provider>
   );
