@@ -549,7 +549,38 @@ export interface EnergyFlowLiveData {
   battery_charge_power_kw?: number;
   battery_discharge_power_kw?: number;
   battery_soc_pct?: number;
+  live_sources?: number;
+  average_sources?: number;
   per_building?: BuildingEnergyFlowLive[];
+}
+
+// Running estimate of what each tenant would pay for energy used so far.
+export interface UserCostPreview {
+  user_id: number;
+  name: string;
+  apartment: string;
+  solar_kwh: number;
+  grid_kwh: number;
+  battery_kwh: number;
+  charging_kwh: number;
+  energy_cost: number;
+  charging_cost: number;
+  total_cost: number;
+  solar_savings: number;
+  solar_share_pct: number;
+}
+
+export interface BuildingCostPreview {
+  building_id: number;
+  building_name: string;
+  period_start: string;
+  period_end: string;
+  currency: string;
+  users: UserCostPreview[];
+  total_cost: number;
+  solar_savings: number;
+  error?: string;
+  computed_at: string;
 }
 
 // Saved sender/banking profile for manual bill creation.
