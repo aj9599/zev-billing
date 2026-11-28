@@ -305,18 +305,7 @@ export default function PricingSettings() {
       {/* Header */}
       <div className="app-fade-in" style={{ display: 'flex', justifyContent: 'space-between', alignItems: isMobile ? 'flex-start' : 'center', marginBottom: '24px', gap: '15px', flexWrap: 'wrap' }}>
         <div>
-          <h1 style={{
-            fontSize: isMobile ? '24px' : '36px',
-            fontWeight: '800',
-            marginBottom: '6px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '12px',
-            background: '#0d6073',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            backgroundClip: 'text'
-          }}>
+          <h1 className="page-title">
             <DollarSign size={isMobile ? 24 : 36} style={{ color: '#0d6073' }} />
             {t('pricing.title')}
           </h1>
@@ -373,7 +362,6 @@ export default function PricingSettings() {
             borderRadius: '12px',
             padding: '16px 20px',
             boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
-            borderLeft: `4px solid ${stat.color}`,
             display: 'flex',
             alignItems: 'center',
             gap: '14px',

@@ -342,18 +342,7 @@ export default function CSVUpload() {
   return (
     <div className="csv-upload-container" style={{ width: '100%', maxWidth: '100%' }}>
       <div className="csv-upload-header app-fade-in" style={{ marginBottom: '40px' }}>
-        <h1 style={{ 
-          fontSize: '36px', 
-          fontWeight: '800', 
-          marginBottom: '8px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '12px',
-          background: '#0d6073',
-          WebkitBackgroundClip: 'text',
-          WebkitTextFillColor: 'transparent',
-          backgroundClip: 'text'
-        }}>
+        <h1 className="page-title">
           <Database size={36} style={{ color: '#0d6073' }} />
           {t('csvUpload.pageTitle')}
         </h1>

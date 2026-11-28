@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react';
 import * as React from 'react';
-import { Users, Building, Zap, Car, Sun, Battery, BatteryCharging, LayoutDashboard, ChevronDown, ChevronRight, Activity, DollarSign, Wifi, WifiOff, AlertTriangle, CheckCircle2, Clock, Gauge } from 'lucide-react';
+import { Building, Zap, Car, Sun, Battery, BatteryCharging, LayoutDashboard, ChevronDown, ChevronRight, Activity, DollarSign, Wifi, WifiOff, AlertTriangle, CheckCircle2, Clock, Gauge } from 'lucide-react';
 import { api } from '../api/client';
 import type { DashboardStats, SelfConsumptionData, SystemHealth, CostOverview, EnergyFlowData, EnergyFlowLiveData } from '../types';
 import { useTranslation } from '../i18n';
 import { pollWhileVisible } from '../utils/polling';
 import DataHealthCard from './DataHealthCard';
 import BuildingEnergyChart from './dashboard/BuildingEnergyChart';
+import StatCard from './ui/StatCard';
 
 // ─── Local interfaces ────────────────────────────────────────────────
 
@@ -225,7 +226,9 @@ export default function Dashboard() {
   // Self-consumption quality label
   const selfConsPct = selfConsumption?.today_self_consumption_pct ?? 0;
   const selfConsLabel = selfConsPct >= 60 ? t('dashboard.selfConsumptionGood') : selfConsPct >= 30 ? t('dashboard.selfConsumptionAverage') : t('dashboard.selfConsumptionLow');
-  const selfConsColor = selfConsPct >= 60 ? '#22c55e' : selfConsPct >= 30 ? '#f59e0b' : '#ef4444';
+  const selfConsColor = selfConsPct >= 60 ? '#16a34a' : selfConsPct >= 30 ? '#d97706' : '#dc2626';
+  // Without solar production today a rate of 0 % means "no data", not "bad".
+  const hasSolarToday = (stats?.today_solar ?? 0) > 0.01;
 
   // Health issue count
   const healthIssues = (systemHealth?.stale_count ?? 0) + (systemHealth?.offline_count ?? 0);
@@ -235,18 +238,7 @@ export default function Dashboard() {
 
       {/* ─── Header ───────────────────────────────────────────────── */}
       <div className="dashboard-header app-fade-in" style={{ marginBottom: '28px' }}>
-        <h1 className="dashboard-title" style={{
-          fontSize: '32px',
-          fontWeight: '800',
-          marginBottom: '6px',
-          display: 'flex',
-          alignItems: 'center',
-          gap: '12px',
-          background: '#0d6073',
-          WebkitBackgroundClip: 'text',
-          WebkitTextFillColor: 'transparent',
-          backgroundClip: 'text'
-        }}>
+        <h1 className="page-title dashboard-title">
           <LayoutDashboard className="dashboard-icon" size={32} style={{ color: '#0d6073' }} />
           {t('dashboard.title')}
         </h1>
@@ -255,112 +247,42 @@ export default function Dashboard() {
         </p>
       </div>
 
-      {/* ─── Hero Stat Cards (4 main metrics) ─────────────────────── */}
+      {/* ─── Key figures (today, with month below) ─────────────────── */}
       <div className="hero-stats" style={{
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
         gap: '16px',
         marginBottom: '24px'
       }}>
-        {/* Grid Consumption */}
-        <div className="hero-card fade-in" style={{
-          ...heroCardStyle,
-          borderLeft: '4px solid #3b82f6'
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <div>
-              <div style={{ fontSize: '13px', color: '#6b7280', fontWeight: '500', marginBottom: '6px' }}>
-                {t('dashboard.gridConsumption')}
-              </div>
-              <div style={{ fontSize: '28px', fontWeight: '800', color: '#1f2937', lineHeight: 1.1 }}>
-                {formatKwh(stats?.today_consumption ?? 0)}
-              </div>
-              <div style={{ fontSize: '12px', color: '#9ca3af', marginTop: '6px' }}>
-                {t('dashboard.consumptionMonth')}: {formatKwh(stats?.month_consumption ?? 0)}
-              </div>
-            </div>
-            <div style={{ ...heroIconStyle, backgroundColor: '#3b82f620' }}>
-              <Zap size={22} color="#3b82f6" />
-            </div>
-          </div>
-        </div>
-
-        {/* Solar Production */}
-        <div className="hero-card fade-in" style={{
-          ...heroCardStyle,
-          borderLeft: '4px solid #f59e0b',
-          animationDelay: '0.05s'
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <div>
-              <div style={{ fontSize: '13px', color: '#6b7280', fontWeight: '500', marginBottom: '6px' }}>
-                {t('dashboard.solarToday')}
-              </div>
-              <div style={{ fontSize: '28px', fontWeight: '800', color: '#1f2937', lineHeight: 1.1 }}>
-                {formatKwh(stats?.today_solar ?? 0)}
-              </div>
-              <div style={{ fontSize: '12px', color: '#9ca3af', marginTop: '6px' }}>
-                {t('dashboard.solarMonth')}: {formatKwh(stats?.month_solar ?? 0)}
-              </div>
-            </div>
-            <div style={{ ...heroIconStyle, backgroundColor: '#f59e0b20' }}>
-              <Sun size={22} color="#f59e0b" />
-            </div>
-          </div>
-        </div>
-
-        {/* Self-Consumption Rate */}
-        <div className="hero-card fade-in" style={{
-          ...heroCardStyle,
-          borderLeft: `4px solid ${selfConsColor}`,
-          animationDelay: '0.1s'
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <div>
-              <div style={{ fontSize: '13px', color: '#6b7280', fontWeight: '500', marginBottom: '6px' }}>
-                {t('dashboard.selfConsumptionRate')}
-              </div>
-              <div style={{ fontSize: '28px', fontWeight: '800', color: '#1f2937', lineHeight: 1.1 }}>
-                {selfConsPct.toFixed(0)}%
-              </div>
-              <div style={{ fontSize: '12px', color: selfConsColor, marginTop: '6px', fontWeight: '600' }}>
-                {selfConsLabel}
-                {selfConsumption && (
-                  <span style={{ color: '#9ca3af', fontWeight: '400', marginLeft: '6px' }}>
-                    ({t('dashboard.selfConsumptionMonth')}: {(selfConsumption.month_self_consumption_pct ?? 0).toFixed(0)}%)
-                  </span>
-                )}
-              </div>
-            </div>
-            <div style={{ ...heroIconStyle, backgroundColor: selfConsColor + '20' }}>
-              <Activity size={22} color={selfConsColor} />
-            </div>
-          </div>
-        </div>
-
-        {/* EV Charging */}
-        <div className="hero-card fade-in" style={{
-          ...heroCardStyle,
-          borderLeft: '4px solid #8b5cf6',
-          animationDelay: '0.15s'
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <div>
-              <div style={{ fontSize: '13px', color: '#6b7280', fontWeight: '500', marginBottom: '6px' }}>
-                {t('dashboard.chargingToday')}
-              </div>
-              <div style={{ fontSize: '28px', fontWeight: '800', color: '#1f2937', lineHeight: 1.1 }}>
-                {formatKwh(stats?.today_charging ?? 0)}
-              </div>
-              <div style={{ fontSize: '12px', color: '#9ca3af', marginTop: '6px' }}>
-                {t('dashboard.chargingMonth')}: {formatKwh(stats?.month_charging ?? 0)}
-              </div>
-            </div>
-            <div style={{ ...heroIconStyle, backgroundColor: '#8b5cf620' }}>
-              <Car size={22} color="#8b5cf6" />
-            </div>
-          </div>
-        </div>
+        <StatCard className="fade-in"
+          label={t('dashboard.gridConsumption')}
+          value={formatKwh(stats?.today_consumption ?? 0)}
+          note={`${t('dashboard.consumptionMonth')}: ${formatKwh(stats?.month_consumption ?? 0)}`}
+          icon={<Zap size={20} />} color="#257de0" />
+        <StatCard className="fade-in" style={{ animationDelay: '0.05s' }}
+          label={t('dashboard.solarToday')}
+          value={formatKwh(stats?.today_solar ?? 0)}
+          note={`${t('dashboard.solarMonth')}: ${formatKwh(stats?.month_solar ?? 0)}`}
+          icon={<Sun size={20} />} color="#d48f00" />
+        <StatCard className="fade-in" style={{ animationDelay: '0.1s' }}
+          label={t('dashboard.selfConsumptionRate')}
+          value={hasSolarToday ? `${selfConsPct.toFixed(0)} %` : '–'}
+          note={hasSolarToday ? (
+            <>
+              <span style={{ color: selfConsColor, fontWeight: 600 }}>{selfConsLabel}</span>
+              {selfConsumption && (
+                <span style={{ marginLeft: 6 }}>
+                  ({t('dashboard.selfConsumptionMonth')}: {(selfConsumption.month_self_consumption_pct ?? 0).toFixed(0)} %)
+                </span>
+              )}
+            </>
+          ) : t('dashboard.noSolarToday')}
+          icon={<Activity size={20} />} color={hasSolarToday ? selfConsColor : '#6b7280'} />
+        <StatCard className="fade-in" style={{ animationDelay: '0.15s' }}
+          label={t('dashboard.chargingToday')}
+          value={formatKwh(stats?.today_charging ?? 0)}
+          note={`${t('dashboard.chargingMonth')}: ${formatKwh(stats?.month_charging ?? 0)}`}
+          icon={<Car size={20} />} color="#6a4ce2" />
       </div>
 
       {/* ─── Energy Flow Diagram (Interactive) ─────────────────────── */}
@@ -890,11 +812,197 @@ export default function Dashboard() {
         )}
       </div>
 
-      {/* ─── Middle Row: System Health + Cost Overview ─────────────── */}
+      {/* ─── Building Consumption Section ──────────────────────────── */}
+      <div className="consumption-controls fade-in" style={{
+        backgroundColor: 'white',
+        padding: '16px 20px',
+        borderRadius: '12px',
+        boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
+        marginBottom: '16px',
+        animationDelay: '0.4s',
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: '12px'
+      }}>
+        <h2 style={{ fontSize: '16px', fontWeight: '700', margin: 0, color: '#374151' }}>
+          {t('dashboard.consumptionByBuilding')}
+        </h2>
+        <div className="controls-group" style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+          <input
+            type="text"
+            placeholder={t('dashboard.searchBuildings')}
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="search-input"
+            style={{
+              padding: '7px 12px',
+              border: '1px solid #e5e7eb',
+              borderRadius: '8px',
+              fontSize: '13px',
+              minWidth: '180px',
+              outline: 'none',
+              transition: 'border-color 0.2s'
+            }}
+          />
+          <div className="bec-seg" role="group" aria-label={t('dashboard.consumptionByBuilding')}>
+            {(['1h', '24h', '7d', '30d'] as const).map(p => (
+              <button key={p} type="button" aria-pressed={period === p} onClick={() => setPeriod(p)}>
+                {t(`dashboard.chart.period${p}`)}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {buildingData.length > 0 ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          {(() => {
+            const filteredBuildings = buildingData.filter(building =>
+              building.building_name.toLowerCase().includes(searchQuery.toLowerCase())
+            );
+
+            if (filteredBuildings.length === 0 && searchQuery) {
+              return (
+                <div style={{
+                  backgroundColor: 'white',
+                  padding: '48px 20px',
+                  borderRadius: '12px',
+                  boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
+                  textAlign: 'center',
+                  color: '#9ca3af'
+                }}>
+                  <h3 style={{ marginTop: 0, color: '#6b7280' }}>{t('dashboard.noBuildings')}</h3>
+                  <p>{t('dashboard.noBuildingsMatch').replace('{query}', searchQuery)}</p>
+                  <button
+                    onClick={() => setSearchQuery('')}
+                    style={{
+                      padding: '8px 16px',
+                      backgroundColor: '#0d6073',
+                      color: 'white',
+                      border: 'none',
+                      borderRadius: '8px',
+                      cursor: 'pointer',
+                      fontSize: '13px',
+                      fontWeight: '600',
+                      marginTop: '8px'
+                    }}
+                  >
+                    {t('dashboard.clearSearch')}
+                  </button>
+                </div>
+              );
+            }
+
+            return (
+              <>
+                {searchQuery && (
+                  <div style={{
+                    padding: '10px 14px',
+                    backgroundColor: '#f0f9ff',
+                    borderRadius: '8px',
+                    fontSize: '13px',
+                    color: '#0369a1',
+                    border: '1px solid #bae6fd'
+                  }}>
+                    {t('dashboard.showingBuildings')
+                      .replace('{count}', filteredBuildings.length.toString())
+                      .replace('{total}', buildingData.length.toString())}
+                  </div>
+                )}
+                {filteredBuildings.map((building) => {
+                  const isExpanded = expandedBuildings.has(building.building_id);
+                  const meters = building.meters || [];
+
+                  return (
+                    <div
+                      key={building.building_id}
+                      className="building-card"
+                      style={{
+                        backgroundColor: 'white',
+                        borderRadius: '12px',
+                        boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
+                        overflow: 'hidden',
+                        transition: 'box-shadow 0.2s ease'
+                      }}
+                    >
+                      {/* Collapsible header */}
+                      <div
+                        onClick={() => toggleBuildingExpanded(building.building_id)}
+                        style={{
+                          padding: '16px 24px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          cursor: 'pointer',
+                          userSelect: 'none',
+                          borderBottom: isExpanded ? '1px solid #f3f4f6' : 'none',
+                          transition: 'background-color 0.15s ease'
+                        }}
+                        onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#fafafa'; }}
+                        onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                          {isExpanded ? (
+                            <ChevronDown size={18} color="#6b7280" />
+                          ) : (
+                            <ChevronRight size={18} color="#6b7280" />
+                          )}
+                          <h3 style={{
+                            fontSize: '16px',
+                            fontWeight: '600',
+                            margin: 0,
+                            color: '#1f2937'
+                          }}>
+                            {building.building_name}
+                          </h3>
+                        </div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: '#9ca3af' }}>
+                          <span>{meters.length} {t('dashboard.chart.meters')}</span>
+                        </div>
+                      </div>
+
+                      {/* Expanded content */}
+                      {isExpanded && (
+                        <div style={{ padding: '20px 24px' }}>
+                          {meters.length > 0 ? (
+                            <BuildingEnergyChart building={building} period={period} />
+                          ) : (
+                            <div style={{ textAlign: 'center', padding: '48px 20px', color: '#9ca3af' }}>
+                              {t('dashboard.noMetersConfigured')}<br />
+                              <small>{t('dashboard.addMeters')}</small>
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </>
+            );
+          })()}
+        </div>
+      ) : (
+        <div style={{
+          backgroundColor: 'white',
+          padding: '48px 20px',
+          borderRadius: '12px',
+          boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
+          textAlign: 'center',
+          color: '#9ca3af'
+        }}>
+          <h3 style={{ marginTop: 0, color: '#6b7280' }}>{t('dashboard.noBuildings')}</h3>
+          <p>{t('dashboard.createBuildings')}</p>
+        </div>
+      )}
+
+      {/* ─── Status: data health, system health, costs ─────────────── */}
       <div style={{
         display: 'grid',
         gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
         gap: '16px',
+        marginTop: '24px',
         marginBottom: '24px'
       }}>
         {/* Data Health (meter freshness + consumption anomalies) */}
@@ -1092,214 +1200,6 @@ export default function Dashboard() {
         )}
       </div>
 
-      {/* ─── System Overview (condensed counts) ───────────────────── */}
-      <div className="fade-in" style={{
-        backgroundColor: 'white',
-        borderRadius: '12px',
-        boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
-        padding: '16px 24px',
-        marginBottom: '24px',
-        display: 'flex',
-        flexWrap: 'wrap',
-        gap: '24px',
-        alignItems: 'center',
-        animationDelay: '0.35s'
-      }}>
-        <span style={{ fontSize: '14px', fontWeight: '700', color: '#374151' }}>{t('dashboard.systemOverview')}</span>
-        <div className="system-overview-items" style={{ display: 'flex', flexWrap: 'wrap', gap: '20px', flex: 1 }}>
-          <OverviewItem icon={Users} label={t('dashboard.totalUsers')} value={stats?.total_users ?? 0} color="#3b82f6" />
-          <OverviewItem icon={Building} label={t('dashboard.buildings')} value={stats?.total_buildings ?? 0} color="#22c55e" />
-          <OverviewItem icon={Zap} label={t('dashboard.activeMeters')} value={`${stats?.active_meters ?? 0}/${stats?.total_meters ?? 0}`} color="#f59e0b" />
-          <OverviewItem icon={Car} label={t('dashboard.activeChargers')} value={`${stats?.active_chargers ?? 0}/${stats?.total_chargers ?? 0}`} color="#8b5cf6" />
-          <OverviewItem icon={Battery} label={t('dashboard.consumptionMonth')} value={formatKwh(stats?.month_consumption ?? 0)} color="#ef4444" />
-        </div>
-      </div>
-
-      {/* ─── Building Consumption Section ──────────────────────────── */}
-      <div className="consumption-controls fade-in" style={{
-        backgroundColor: 'white',
-        padding: '16px 20px',
-        borderRadius: '12px',
-        boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
-        marginBottom: '16px',
-        animationDelay: '0.4s',
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        flexWrap: 'wrap',
-        gap: '12px'
-      }}>
-        <h2 style={{ fontSize: '16px', fontWeight: '700', margin: 0, color: '#374151' }}>
-          {t('dashboard.consumptionByBuilding')}
-        </h2>
-        <div className="controls-group" style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
-          <input
-            type="text"
-            placeholder={t('dashboard.searchBuildings')}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="search-input"
-            style={{
-              padding: '7px 12px',
-              border: '1px solid #e5e7eb',
-              borderRadius: '8px',
-              fontSize: '13px',
-              minWidth: '180px',
-              outline: 'none',
-              transition: 'border-color 0.2s'
-            }}
-          />
-          <div className="bec-seg" role="group" aria-label={t('dashboard.consumptionByBuilding')}>
-            {(['1h', '24h', '7d', '30d'] as const).map(p => (
-              <button key={p} type="button" aria-pressed={period === p} onClick={() => setPeriod(p)}>
-                {t(`dashboard.chart.period${p}`)}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {buildingData.length > 0 ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-          {(() => {
-            const filteredBuildings = buildingData.filter(building =>
-              building.building_name.toLowerCase().includes(searchQuery.toLowerCase())
-            );
-
-            if (filteredBuildings.length === 0 && searchQuery) {
-              return (
-                <div style={{
-                  backgroundColor: 'white',
-                  padding: '48px 20px',
-                  borderRadius: '12px',
-                  boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
-                  textAlign: 'center',
-                  color: '#9ca3af'
-                }}>
-                  <h3 style={{ marginTop: 0, color: '#6b7280' }}>{t('dashboard.noBuildings')}</h3>
-                  <p>{t('dashboard.noBuildingsMatch').replace('{query}', searchQuery)}</p>
-                  <button
-                    onClick={() => setSearchQuery('')}
-                    style={{
-                      padding: '8px 16px',
-                      backgroundColor: '#0d6073',
-                      color: 'white',
-                      border: 'none',
-                      borderRadius: '8px',
-                      cursor: 'pointer',
-                      fontSize: '13px',
-                      fontWeight: '600',
-                      marginTop: '8px'
-                    }}
-                  >
-                    {t('dashboard.clearSearch')}
-                  </button>
-                </div>
-              );
-            }
-
-            return (
-              <>
-                {searchQuery && (
-                  <div style={{
-                    padding: '10px 14px',
-                    backgroundColor: '#f0f9ff',
-                    borderRadius: '8px',
-                    fontSize: '13px',
-                    color: '#0369a1',
-                    border: '1px solid #bae6fd'
-                  }}>
-                    {t('dashboard.showingBuildings')
-                      .replace('{count}', filteredBuildings.length.toString())
-                      .replace('{total}', buildingData.length.toString())}
-                  </div>
-                )}
-                {filteredBuildings.map((building) => {
-                  const isExpanded = expandedBuildings.has(building.building_id);
-                  const meters = building.meters || [];
-
-                  return (
-                    <div
-                      key={building.building_id}
-                      className="building-card"
-                      style={{
-                        backgroundColor: 'white',
-                        borderRadius: '12px',
-                        boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
-                        overflow: 'hidden',
-                        transition: 'box-shadow 0.2s ease'
-                      }}
-                    >
-                      {/* Collapsible header */}
-                      <div
-                        onClick={() => toggleBuildingExpanded(building.building_id)}
-                        style={{
-                          padding: '16px 24px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          cursor: 'pointer',
-                          userSelect: 'none',
-                          borderBottom: isExpanded ? '1px solid #f3f4f6' : 'none',
-                          transition: 'background-color 0.15s ease'
-                        }}
-                        onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#fafafa'; }}
-                        onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; }}
-                      >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                          {isExpanded ? (
-                            <ChevronDown size={18} color="#6b7280" />
-                          ) : (
-                            <ChevronRight size={18} color="#6b7280" />
-                          )}
-                          <h3 style={{
-                            fontSize: '16px',
-                            fontWeight: '600',
-                            margin: 0,
-                            color: '#1f2937'
-                          }}>
-                            {building.building_name}
-                          </h3>
-                        </div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: '#9ca3af' }}>
-                          <span>{meters.length} {t('dashboard.chart.meters')}</span>
-                        </div>
-                      </div>
-
-                      {/* Expanded content */}
-                      {isExpanded && (
-                        <div style={{ padding: '20px 24px' }}>
-                          {meters.length > 0 ? (
-                            <BuildingEnergyChart building={building} period={period} />
-                          ) : (
-                            <div style={{ textAlign: 'center', padding: '48px 20px', color: '#9ca3af' }}>
-                              {t('dashboard.noMetersConfigured')}<br />
-                              <small>{t('dashboard.addMeters')}</small>
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </>
-            );
-          })()}
-        </div>
-      ) : (
-        <div style={{
-          backgroundColor: 'white',
-          padding: '48px 20px',
-          borderRadius: '12px',
-          boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
-          textAlign: 'center',
-          color: '#9ca3af'
-        }}>
-          <h3 style={{ marginTop: 0, color: '#6b7280' }}>{t('dashboard.noBuildings')}</h3>
-          <p>{t('dashboard.createBuildings')}</p>
-        </div>
-      )}
-
       {/* ─── Styles ─────────────────────────────────────────────────── */}
       <style>{`
         @keyframes fadeSlideIn {
@@ -1434,34 +1334,3 @@ export default function Dashboard() {
     </div>
   );
 }
-
-// ─── Small helper components ───────────────────────────────────────
-
-function OverviewItem({ icon: Icon, label, value, color }: { icon: any; label: string; value: string | number; color: string }) {
-  return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-      <Icon size={16} color={color} />
-      <span style={{ fontSize: '13px', color: '#6b7280' }}>{label}:</span>
-      <span style={{ fontSize: '13px', fontWeight: '700', color: '#1f2937' }}>{value}</span>
-    </div>
-  );
-}
-
-// ─── Style constants ───────────────────────────────────────────────
-
-const heroCardStyle: React.CSSProperties = {
-  backgroundColor: 'white',
-  padding: '20px',
-  borderRadius: '12px',
-  boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
-};
-
-const heroIconStyle: React.CSSProperties = {
-  width: '44px',
-  height: '44px',
-  borderRadius: '10px',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
-  flexShrink: 0,
-};

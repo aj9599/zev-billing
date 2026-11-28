@@ -65,18 +65,7 @@ export default function Billing() {
           flexWrap: 'wrap'
         }}>
           <div>
-            <h1 style={{
-              fontSize: isMobile ? '24px' : '36px',
-              fontWeight: '800',
-              marginBottom: '6px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '12px',
-              background: '#0d6073',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              backgroundClip: 'text'
-            }}>
+            <h1 className="page-title">
               <FileText size={isMobile ? 24 : 36} style={{ color: '#0d6073' }} aria-hidden="true" />
               {t('billing.title')}
             </h1>

@@ -143,18 +143,7 @@ export default function Buildings() {
         flexWrap: 'wrap'
       }}>
         <div>
-          <h1 style={{
-            fontSize: isMobile ? '24px' : '32px',
-            fontWeight: '800',
-            marginBottom: '6px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: isMobile ? '8px' : '12px',
-            background: '#0d6073',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            backgroundClip: 'text'
-          }}>
+          <h1 className="page-title">
             <Building size={isMobile ? 24 : 32} style={{ color: '#0d6073' }} />
             {t('buildings.title')}
           </h1>
@@ -592,8 +581,7 @@ function StatsCard({ icon: Icon, label, value, color, sublabel }: {
       backgroundColor: 'white',
       padding: '16px',
       borderRadius: '12px',
-      boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
-      borderLeft: `4px solid ${color}`
+      boxShadow: '0 1px 3px rgba(0,0,0,0.08)'
     }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <div>

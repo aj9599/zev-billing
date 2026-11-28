@@ -88,12 +88,7 @@ export default function EmailSettings() {
     <div style={{ width: '100%', maxWidth: '100%' }}>
       {/* Header */}
       <div className="app-fade-in" style={{ marginBottom: '24px' }}>
-        <h1 style={{
-          fontSize: '32px', fontWeight: '800', marginBottom: '6px',
-          display: 'flex', alignItems: 'center', gap: '12px',
-          background: '#0d6073',
-          WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text'
-        }}>
+        <h1 className="page-title">
           <Mail size={32} style={{ color: '#0d6073' }} />
           {t('emailSettings.title')}
         </h1>

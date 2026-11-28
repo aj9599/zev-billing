@@ -472,6 +472,7 @@ export const en: Translations = {
   'dashboard.meterTypes.apartment': 'Apartment',
   'dashboard.meterTypes.total': 'Total',
   'dashboard.unknownUser': 'Unknown User',
+  'dashboard.noSolarToday': 'No solar production yet today',
   'dashboard.chart.viewBalance': 'Balance',
   'dashboard.chart.viewConsumers': 'Consumers',
   'dashboard.chart.period1h': '1 h',

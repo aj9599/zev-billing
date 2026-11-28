@@ -183,7 +183,7 @@ export default function Layout({ onLogout }: LayoutProps) {
         }}>
           <Logo size={60} onDark />
           <div>
-            <h1 style={{ fontSize: '24px', fontWeight: 'bold', margin: 0 }}>
+            <h1 style={{ fontSize: '19px', fontWeight: 700, margin: 0, lineHeight: 1.2 }}>
               {t('login.title')}
             </h1>
             {tierBadge && (
