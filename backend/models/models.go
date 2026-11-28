@@ -1,6 +1,9 @@
 package models
 
-import "time"
+import (
+	"strings"
+	"time"
+)
 
 type AdminUser struct {
 	ID           int       `json:"id"`
@@ -161,29 +164,29 @@ type ChargerSession struct {
 }
 
 type BillingSettings struct {
-	ID                       int       `json:"id"`
-	BuildingID               int       `json:"building_id"`
-	IsComplex                bool      `json:"is_complex"`
-	NormalPowerPrice         float64   `json:"normal_power_price"`
-	SolarPowerPrice          float64   `json:"solar_power_price"`
-	BatteryPowerPrice        float64   `json:"battery_power_price"`
-	BatteryChargingPrice     float64   `json:"battery_charging_price"`
-	CarChargingNormalPrice   float64   `json:"car_charging_normal_price"`
-	CarChargingPriorityPrice float64   `json:"car_charging_priority_price"`
-	VZEVExportPrice          float64   `json:"vzev_export_price"`
+	ID                       int     `json:"id"`
+	BuildingID               int     `json:"building_id"`
+	IsComplex                bool    `json:"is_complex"`
+	NormalPowerPrice         float64 `json:"normal_power_price"`
+	SolarPowerPrice          float64 `json:"solar_power_price"`
+	BatteryPowerPrice        float64 `json:"battery_power_price"`
+	BatteryChargingPrice     float64 `json:"battery_charging_price"`
+	CarChargingNormalPrice   float64 `json:"car_charging_normal_price"`
+	CarChargingPriorityPrice float64 `json:"car_charging_priority_price"`
+	VZEVExportPrice          float64 `json:"vzev_export_price"`
 	// SolarSplitMode selects how solar is allocated across consumers:
 	//   "metered" — share solar only among metered participants (default, legacy).
 	//   "total"   — split solar across the building's true total consumption so
 	//               every consumed Watt (metered or not) draws the same solar share.
-	SolarSplitMode           string    `json:"solar_split_mode"`
-	VATIncluded              bool      `json:"vat_included"`
-	VATRate                  float64   `json:"vat_rate"`
-	Currency                 string    `json:"currency"`
-	ValidFrom                string    `json:"valid_from"`
-	ValidTo                  string    `json:"valid_to"`
-	IsActive                 bool      `json:"is_active"`
-	CreatedAt                time.Time `json:"created_at"`
-	UpdatedAt                time.Time `json:"updated_at"`
+	SolarSplitMode string    `json:"solar_split_mode"`
+	VATIncluded    bool      `json:"vat_included"`
+	VATRate        float64   `json:"vat_rate"`
+	Currency       string    `json:"currency"`
+	ValidFrom      string    `json:"valid_from"`
+	ValidTo        string    `json:"valid_to"`
+	IsActive       bool      `json:"is_active"`
+	CreatedAt      time.Time `json:"created_at"`
+	UpdatedAt      time.Time `json:"updated_at"`
 }
 
 // BillingProfile is a saved sender + banking detail set, selectable when
@@ -285,7 +288,7 @@ type BillLayout struct {
 	Title        string    `json:"title"`         // overrides translated "Invoice"
 	IntroText    string    `json:"intro_text"`    // optional paragraph before line items
 	FooterText   string    `json:"footer_text"`   // optional paragraph after line items
-	PrimaryColor string    `json:"primary_color"` // hex; overrides #667EEA accent
+	PrimaryColor string    `json:"primary_color"` // hex; overrides the default accent (DefaultBillAccent)
 	CreatedAt    time.Time `json:"created_at"`
 	UpdatedAt    time.Time `json:"updated_at"`
 }
@@ -511,4 +514,21 @@ type DeviceSwitchEvent struct {
 	Success   bool    `json:"success"`
 	Error     string  `json:"error,omitempty"`
 	CreatedAt string  `json:"created_at"`
+}
+
+// DefaultBillAccent is the invoice accent colour when a building has none set:
+// the petrol from the app logo.
+const DefaultBillAccent = "#0D6073"
+
+// legacyBillAccent was the default until the app moved from purple to petrol.
+// Layouts saved with it never chose a colour of their own, so it maps to the
+// current default.
+const legacyBillAccent = "#667EEA"
+
+// NormalizeBillAccent returns the accent colour to use for a stored value.
+func NormalizeBillAccent(c string) string {
+	if c == "" || strings.EqualFold(c, legacyBillAccent) {
+		return DefaultBillAccent
+	}
+	return c
 }

@@ -911,7 +911,7 @@ func (ea *EmailAlerter) buildHealthReportHTML(sysHealth SystemHealth, onlineCoun
 	sb.WriteString(`<div style="max-width: 600px; margin: 0 auto; background: white; border-radius: 12px; padding: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">`)
 
 	// Header
-	sb.WriteString(`<h2 style="color: #667eea; margin-top: 0;">&#x1F4CA; System Health Report</h2>`)
+	sb.WriteString(`<h2 style="color: #0d6073; margin-top: 0;">&#x1F4CA; System Health Report</h2>`)
 	sb.WriteString(fmt.Sprintf(`<p style="color: #6b7280;">Report generated: %s</p>`, time.Now().Format("02.01.2006 15:04")))
 
 	// System Resources
