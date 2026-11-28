@@ -262,6 +262,10 @@ export interface Invoice {
   period_start: string;
   period_end: string;
   total_amount: number;
+  net_amount?: number;
+  vat_amount?: number;
+  vat_rate?: number;
+  vat_included?: boolean;
   currency: string;
   status: string;
   payment_status?: 'unpaid' | 'partial' | 'paid';

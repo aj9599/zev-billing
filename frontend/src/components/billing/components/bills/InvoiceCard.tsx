@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Eye, Download, Trash2, CheckCircle2, Circle } from 'lucide-react';
 import type { Invoice, User } from '../../../../types';
 import { useTranslation } from '../../../../i18n';
@@ -28,6 +28,8 @@ export default function InvoiceCard({
 
   const [paymentStatus, setPaymentStatus] = useState(invoice.payment_status || 'unpaid');
   const [savingPayment, setSavingPayment] = useState(false);
+  // Follow changes made elsewhere (e.g. in the invoice view) after a refresh.
+  useEffect(() => { setPaymentStatus(invoice.payment_status || 'unpaid'); }, [invoice.payment_status]);
   const pay = paymentBadge(paymentStatus, invoice.period_end);
   const isPaid = paymentStatus === 'paid';
 
