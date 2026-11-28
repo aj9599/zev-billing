@@ -60,6 +60,14 @@ export default function Layout({ onLogout }: LayoutProps) {
     return { ...m, label: m.label + extra };
   })();
 
+  // Installed app version for the sidebar footer, e.g. "Version 2.0.0 (Build 1049)".
+  const [appVersion, setAppVersion] = useState<string | null>(null);
+  useEffect(() => {
+    api.getVersion()
+      .then(v => { if (v && v.version && v.version !== '0.0.0') setAppVersion(v.label); })
+      .catch(() => { /* older backend without /system/version */ });
+  }, []);
+
   const handleLogout = () => {
     api.logout();
     onLogout();
@@ -391,6 +399,21 @@ export default function Layout({ onLogout }: LayoutProps) {
           <LogOut size={20} />
           <span>{t('nav.logout')}</span>
         </button>
+        {appVersion && (
+          <div
+            title={appVersion}
+            style={{
+              marginTop: '10px',
+              textAlign: 'center',
+              fontSize: '11px',
+              color: 'rgba(255,255,255,0.55)',
+              flexShrink: 0,
+              letterSpacing: '0.2px'
+            }}
+          >
+            {appVersion}
+          </div>
+        )}
       </aside>
 
       <main className="main-content" style={{

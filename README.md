@@ -261,6 +261,19 @@ cd ../frontend && npm install && npm run build
 sudo systemctl start zev-billing.service
 ```
 
+**Versions**
+
+The app shows its version as `Version 2.0.0 (Build 1049)` in the sidebar and in
+the update check (System logs → «Nach Updates suchen»).
+
+- **Version** comes from the `VERSION` file in the repo root. Bump it with each
+  release: patch (`2.0.1`) for fixes, minor (`2.1.0`) for new features, major
+  (`3.0.0`) for big or breaking changes.
+- **Build** is the number of commits on `main` (`git rev-list --count HEAD`), so it
+  rises with every merged change and needs no maintenance.
+- When `VERSION` changes on `main`, the *Release tag* GitHub workflow creates the
+  tag `v<version>` and a GitHub release listing the changes since the last one.
+
 ---
 
 ## Project structure
