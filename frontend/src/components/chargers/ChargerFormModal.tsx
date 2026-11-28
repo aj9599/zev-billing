@@ -212,7 +212,7 @@ export default function ChargerFormModal({
                 transition: 'background-color 0.2s'
               }}
               title={t('chargers.setupInstructions')}
-              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f5f3ff'}
+              onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--tint-f5f3ff)'}
               onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
             >
               <Info size={20} />

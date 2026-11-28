@@ -335,7 +335,7 @@ export default function UserFormModal({
                       padding: '10px 12px', cursor: 'pointer',
                       borderBottom: '1px solid var(--gray-100)', transition: 'background-color 0.15s'
                     }}
-                      onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f0f0ff'}
+                      onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--tint-f0f0ff)'}
                       onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                     >
                       <CustomCheckbox

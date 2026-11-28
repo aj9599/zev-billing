@@ -493,7 +493,7 @@ const inputStyle = (isMobile: boolean): React.CSSProperties => ({
   border: '1px solid #e5e7eb',
   borderRadius: '8px',
   fontSize: isMobile ? '16px' : '14px',
-  color: '#1f2937',
+  color: 'var(--fg-1f2937)',
   backgroundColor: 'var(--surface)',
   transition: 'border-color 0.2s, box-shadow 0.2s',
   outline: 'none'

@@ -45,7 +45,7 @@ export default function BuildingFilter({
     borderRadius: '10px',
     fontSize: '11px',
     fontWeight: '700',
-    backgroundColor: isActive ? 'rgba(255,255,255,0.25)' : '#f3f4f6',
+    backgroundColor: isActive ? 'rgba(255,255,255,0.25)' : 'var(--tint-f3f4f6)',
     color: isActive ? 'white' : '#9ca3af'
   });
 

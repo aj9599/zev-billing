@@ -571,7 +571,7 @@ export default function Devices() {
   const countBadge = (active: boolean): React.CSSProperties => ({
     display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: '20px', height: '20px',
     padding: '0 6px', borderRadius: '10px', fontSize: '11px', fontWeight: 700,
-    backgroundColor: active ? 'rgba(255,255,255,0.25)' : '#f3f4f6', color: active ? 'white' : '#9ca3af',
+    backgroundColor: active ? 'rgba(255,255,255,0.25)' : 'var(--tint-f3f4f6)', color: active ? 'white' : '#9ca3af',
   });
   // one coloured section of the setup-instructions modal
   const infoBox = (bg: string, border: string, Icon: React.ComponentType<any>, title: string, text: string) => (
@@ -944,7 +944,7 @@ export default function Devices() {
                       });
                       const relayChip = (active: boolean): React.CSSProperties => ({
                         padding: '6px 12px', borderRadius: '8px', cursor: 'pointer', fontSize: '12px', fontWeight: 700, border: 'none',
-                        background: active ? '#10b981' : '#eef2f7', color: active ? '#fff' : '#64748b',
+                        background: active ? '#10b981' : 'var(--tint-eef2f7)', color: active ? '#fff' : '#64748b',
                       });
                       return (
                         <>

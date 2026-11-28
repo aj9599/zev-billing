@@ -57,7 +57,7 @@ export default function AutoBillingTestRunModal({ isOpen, running, result, error
           padding: '18px 22px',
           borderBottom: '1px solid var(--gray-100)',
           display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          background: 'linear-gradient(135deg, var(--amber-100) 0%, #fed7aa 100%)'
+          background: 'linear-gradient(135deg, var(--amber-100) 0%, var(--tint-fed7aa) 100%)'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <FlaskConical size={20} color="#ea580c" />
@@ -108,7 +108,7 @@ export default function AutoBillingTestRunModal({ isOpen, running, result, error
                 <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--red-700)', marginBottom: '4px' }}>
                   {t('autoBilling.testRunFailed')}
                 </div>
-                <div style={{ fontSize: '12px', color: '#7f1d1d', wordBreak: 'break-word' }}>
+                <div style={{ fontSize: '12px', color: 'var(--fg-7f1d1d)', wordBreak: 'break-word' }}>
                   {error}
                 </div>
               </div>

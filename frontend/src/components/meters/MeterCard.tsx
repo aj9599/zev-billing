@@ -47,6 +47,7 @@ export default function MeterCard({
     //   • physical, not certified → yellow    (monitoring only, e.g. a solar inverter)
     const isVirtual = meter.connection_type === 'virtual';
     const isNonMid = !isVirtual && meter.is_mid_certified === false;
+    const actionCount = 3 + (meter.meter_type === 'apartment_meter' ? 1 : 0) + (!meter.is_archived ? 1 : 0);
     const isMid = !isVirtual && !isNonMid;
 
     // Data freshness — independent of the "Active" config flag and the billing
@@ -84,7 +85,7 @@ export default function MeterCard({
         <div
             style={{
                 background: isVirtual
-                    ? 'linear-gradient(135deg, #fdf2f8 0%, var(--surface) 55%)'
+                    ? 'linear-gradient(135deg, var(--tint-fdf2f8) 0%, var(--surface) 55%)'
                     : isNonMid
                         ? 'linear-gradient(135deg, var(--amber-50) 0%, var(--surface) 55%)'
                         : 'var(--surface)',
@@ -299,9 +300,11 @@ export default function MeterCard({
                 </button>
             </div>
 
-            {/* Meter Info */}
-            <div style={{ paddingRight: '100px' }}>
+            {/* Meter Info; the title leaves room for the action buttons (32px + 8px gap each). */}
+            <div>
                 <h3 style={{
+                    paddingRight: `${actionCount * 40}px`,
+                    minHeight: '32px',
                     fontSize: '20px',
                     fontWeight: '600',
                     marginBottom: '6px',
@@ -325,7 +328,7 @@ export default function MeterCard({
                         alignItems: 'center',
                         gap: '6px',
                         padding: '4px 12px',
-                        backgroundColor: '#fce7f3',
+                        backgroundColor: 'var(--tint-fce7f3)',
                         border: '1px solid #f472b6',
                         borderRadius: '12px',
                         marginTop: '8px'

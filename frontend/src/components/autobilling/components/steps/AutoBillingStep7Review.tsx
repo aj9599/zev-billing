@@ -246,7 +246,7 @@ export default function AutoBillingStep7Review({
         <div style={{
           marginTop: '20px',
           padding: '16px',
-          backgroundColor: '#d4edda',
+          backgroundColor: 'var(--tint-d4edda)',
           borderRadius: '8px',
           border: '1px solid var(--bs-green)',
           display: 'flex',

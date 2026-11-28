@@ -356,7 +356,7 @@ export default function CSVUpload() {
           padding: '18px 24px',
           marginBottom: '32px',
           borderRadius: '16px',
-          backgroundColor: messageType === 'success' ? '#d4edda' : messageType === 'error' ? '#f8d7da' : '#d1ecf1',
+          backgroundColor: messageType === 'success' ? 'var(--tint-d4edda)' : messageType === 'error' ? 'var(--tint-f8d7da)' : 'var(--tint-d1ecf1)',
           color: messageType === 'success' ? '#155724' : messageType === 'error' ? '#721c24' : '#0c5460',
           border: `2px solid ${messageType === 'success' ? '#c3e6cb' : messageType === 'error' ? '#f5c6cb' : '#bee5eb'}`,
           display: 'flex',

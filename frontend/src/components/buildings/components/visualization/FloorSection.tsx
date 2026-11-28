@@ -18,21 +18,21 @@ const FLOOR_STYLES: Record<FloorType | string, {
   Icon: typeof Layers;
 }> = {
   normal: {
-    bg: '#f8fafc',
+    bg: 'var(--tint-f8fafc)',
     border: '#e2e8f0',
     iconColor: '#3b82f6',
     labelColor: '#64748b',
-    aptBg: '#fef3c7',
+    aptBg: 'var(--tint-fef3c7)',
     aptBorder: '#fbbf24',
     aptText: '#92400e',
     Icon: Layers
   },
   underground: {
-    bg: '#f3f4f6',
+    bg: 'var(--tint-f3f4f6)',
     border: '#d1d5db',
     iconColor: '#6b7280',
     labelColor: '#4b5563',
-    aptBg: '#e5e7eb',
+    aptBg: 'var(--tint-e5e7eb)',
     aptBorder: '#9ca3af',
     aptText: '#374151',
     Icon: ArrowDownCircle

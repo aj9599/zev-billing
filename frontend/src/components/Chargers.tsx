@@ -498,7 +498,6 @@ export default function Chargers() {
             <div className="chargers-grid" style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fill, minmax(min(380px, 100%), 1fr))',
-              gridAutoRows: '1fr',
               gap: '20px'
             }}
               onDragOver={(e) => { if (sortMode === 'custom') e.preventDefault(); }}

@@ -315,7 +315,7 @@ export default function ChargerDetailModal({
                 {/* Active Session Info */}
                 {liveSession && sessionEnergy > 0 && (
                     <div style={{
-                        padding: '14px', backgroundColor: '#faf5ff', borderRadius: '14px',
+                        padding: '14px', backgroundColor: 'var(--tint-faf5ff)', borderRadius: '14px',
                         border: '1px solid var(--purple-200)', marginBottom: '20px'
                     }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '10px' }}>
@@ -328,13 +328,13 @@ export default function ChargerDetailModal({
                             {liveSession.user_name && (
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                                     <User size={12} color="#7c3aed" />
-                                    <span style={{ fontSize: '12px', color: '#6b21a8', fontWeight: '500' }}>{liveSession.user_name}</span>
+                                    <span style={{ fontSize: '12px', color: 'var(--fg-6b21a8)', fontWeight: '500' }}>{liveSession.user_name}</span>
                                 </div>
                             )}
                             {sessionDuration && (
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                                     <Clock size={12} color="#7c3aed" />
-                                    <span style={{ fontSize: '12px', color: '#6b21a8', fontWeight: '500' }}>{sessionDuration}</span>
+                                    <span style={{ fontSize: '12px', color: 'var(--fg-6b21a8)', fontWeight: '500' }}>{sessionDuration}</span>
                                 </div>
                             )}
                         </div>

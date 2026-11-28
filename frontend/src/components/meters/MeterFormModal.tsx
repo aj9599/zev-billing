@@ -373,7 +373,7 @@ export default function MeterFormModal({
                                 transition: 'background-color 0.2s'
                             }}
                             title={t('meters.setupInstructions')}
-                            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#f5f3ff'}
+                            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'var(--tint-f5f3ff)'}
                             onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                         >
                             <Info size={20} />
@@ -1398,7 +1398,7 @@ export default function MeterFormModal({
                             {formData.connection_type === 'virtual' && (
                                 <>
                                     <div style={{
-                                        backgroundColor: '#fef3f9',
+                                        backgroundColor: 'var(--tint-fef3f9)',
                                         padding: '12px 14px',
                                         borderRadius: '10px',
                                         marginBottom: '16px',
@@ -1443,7 +1443,7 @@ export default function MeterFormModal({
                                                     display: 'flex',
                                                     gap: '4px',
                                                     padding: '4px',
-                                                    backgroundColor: '#fdf2f8',
+                                                    backgroundColor: 'var(--tint-fdf2f8)',
                                                     border: '1px solid var(--pink-200)',
                                                     borderRadius: '10px'
                                                 }}>
@@ -1668,7 +1668,7 @@ export default function MeterFormModal({
 
                                                     return (
                                                         <div style={{
-                                                            backgroundColor: '#fdf2f8',
+                                                            backgroundColor: 'var(--tint-fdf2f8)',
                                                             padding: '14px',
                                                             borderRadius: '10px',
                                                             border: '1px solid var(--pink-200)',
@@ -1755,7 +1755,7 @@ export default function MeterFormModal({
                             {formData.connection_type === 'mqtt' && (
                                 <>
                                     <div style={{
-                                        backgroundColor: '#faf5ff',
+                                        backgroundColor: 'var(--tint-faf5ff)',
                                         padding: '12px 14px',
                                         borderRadius: '10px',
                                         marginBottom: '16px',

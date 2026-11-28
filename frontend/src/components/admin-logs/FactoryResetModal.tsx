@@ -91,7 +91,7 @@ export const FactoryResetModal = ({
           </p>
           <ul style={{
             fontSize: '13px',
-            color: '#7f1d1d',
+            color: 'var(--fg-7f1d1d)',
             marginLeft: '20px',
             marginBottom: 0
           }}>

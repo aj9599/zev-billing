@@ -74,7 +74,7 @@ export default function InstructionsModal({ onClose, t }: InstructionsModalProps
             </ul>
           </div>
 
-          <div style={{ backgroundColor: '#ede9fe', padding: '16px', borderRadius: '8px', marginTop: '16px', border: '1px solid #a78bfa' }}>
+          <div style={{ backgroundColor: 'var(--tint-ede9fe)', padding: '16px', borderRadius: '8px', marginTop: '16px', border: '1px solid #a78bfa' }}>
             <h3 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '8px', color: 'var(--gray-800)' }}>
               {t('users.instructions.tips')}
             </h3>

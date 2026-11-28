@@ -28,31 +28,31 @@ interface FloorCardProps {
 
 const FLOOR_TYPE_STYLES = {
   attic: {
-    bg: '#fffbeb',
+    bg: 'var(--tint-fffbeb)',
     border: '#f59e0b',
-    activeBg: '#fef3c7',
+    activeBg: 'var(--tint-fef3c7)',
     iconColor: '#d97706',
     Icon: Triangle,
     badgeColor: '#92400e',
-    badgeBg: '#fef3c7'
+    badgeBg: 'var(--tint-fef3c7)'
   },
   normal: {
-    bg: '#f8fafc',
+    bg: 'var(--tint-f8fafc)',
     border: '#e2e8f0',
-    activeBg: '#f0f9ff',
+    activeBg: 'var(--tint-f0f9ff)',
     iconColor: '#3b82f6',
     Icon: Layers,
     badgeColor: '#1e40af',
-    badgeBg: '#dbeafe'
+    badgeBg: 'var(--tint-dbeafe)'
   },
   underground: {
-    bg: '#f3f4f6',
+    bg: 'var(--tint-f3f4f6)',
     border: '#d1d5db',
-    activeBg: '#e5e7eb',
+    activeBg: 'var(--tint-e5e7eb)',
     iconColor: '#6b7280',
     Icon: ArrowDownCircle,
     badgeColor: '#374151',
-    badgeBg: '#e5e7eb'
+    badgeBg: 'var(--tint-e5e7eb)'
   }
 };
 

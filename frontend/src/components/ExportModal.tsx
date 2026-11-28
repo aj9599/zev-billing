@@ -222,7 +222,7 @@ export default function ExportModal({ type, items, buildings, onClose, onExport 
                   type="button"
                   onClick={selectAll}
                   style={quickBtnStyle}
-                  onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#f0f0ff'; }}
+                  onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--tint-f0f0ff)'; }}
                   onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; }}
                 >
                   {t('export.selectAll') || 'Select All'}
@@ -231,7 +231,7 @@ export default function ExportModal({ type, items, buildings, onClose, onExport 
                   type="button"
                   onClick={selectNone}
                   style={quickBtnStyle}
-                  onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#f0f0ff'; }}
+                  onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--tint-f0f0ff)'; }}
                   onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; }}
                 >
                   {t('export.selectNone') || 'None'}
@@ -312,10 +312,10 @@ export default function ExportModal({ type, items, buildings, onClose, onExport 
                             gap: '10px',
                             cursor: 'pointer',
                             transition: 'background-color 0.15s',
-                            backgroundColor: isSelected ? '#f0f0ff' : 'transparent'
+                            backgroundColor: isSelected ? 'var(--tint-f0f0ff)' : 'transparent'
                           }}
                           onMouseEnter={(e) => { if (!isSelected) e.currentTarget.style.backgroundColor = 'var(--gray-50)'; }}
-                          onMouseLeave={(e) => { if (!isSelected) e.currentTarget.style.backgroundColor = 'transparent'; else e.currentTarget.style.backgroundColor = '#f0f0ff'; }}
+                          onMouseLeave={(e) => { if (!isSelected) e.currentTarget.style.backgroundColor = 'transparent'; else e.currentTarget.style.backgroundColor = 'var(--tint-f0f0ff)'; }}
                         >
                           <div style={{
                             width: '18px', height: '18px', borderRadius: '5px',

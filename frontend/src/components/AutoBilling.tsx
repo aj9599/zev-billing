@@ -191,7 +191,7 @@ export default function AutoBilling() {
   const countBadge = (active: boolean): React.CSSProperties => ({
     display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: '20px', height: '20px',
     padding: '0 6px', borderRadius: '10px', fontSize: '11px', fontWeight: 700,
-    backgroundColor: active ? 'rgba(255,255,255,0.25)' : '#f3f4f6', color: active ? 'white' : '#9ca3af',
+    backgroundColor: active ? 'rgba(255,255,255,0.25)' : 'var(--tint-f3f4f6)', color: active ? 'white' : '#9ca3af',
   });
 
   return (
