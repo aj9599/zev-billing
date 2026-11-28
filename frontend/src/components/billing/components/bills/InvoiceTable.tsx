@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Eye, Download, Trash2 } from 'lucide-react';
 import type { Invoice, User } from '../../../../types';
 import { useTranslation } from '../../../../i18n';
@@ -19,6 +19,7 @@ function PaymentCell({ invoice }: { invoice: Invoice }) {
   const { t } = useTranslation();
   const [status, setStatus] = useState(invoice.payment_status || 'unpaid');
   const [saving, setSaving] = useState(false);
+  useEffect(() => { setStatus(invoice.payment_status || 'unpaid'); }, [invoice.payment_status]);
   const pay = paymentBadge(status, invoice.period_end);
   const toggle = async () => {
     const next = status === 'paid' ? 'unpaid' : 'paid';

@@ -163,6 +163,7 @@ export default function Bills({
                     invoice={selectedInvoice}
                     onClose={closeModal}
                     onOpenPDF={downloadPDF}
+                    onPaymentChanged={onRefresh}
                 />
             )}
 
