@@ -1780,265 +1780,6 @@ func (h *DashboardHandler) GetLiveMeters(w http.ResponseWriter, r *http.Request)
 	json.NewEncoder(w).Encode(readings)
 }
 
-// getEnergyFlowLiveLegacy is the original collector-cache path. Kept around
-// for reference only — wire it back into GetEnergyFlowLive if you ever need
-// a true real-time view that doesn't wait for the next 15-min DB write.
-func (h *DashboardHandler) getEnergyFlowLiveLegacy(w http.ResponseWriter, r *http.Request) {
-	defer func() {
-		if rec := recover(); rec != nil {
-			log.Printf("PANIC in getEnergyFlowLiveLegacy: %v", rec)
-			http.Error(w, "Internal server error", http.StatusInternalServerError)
-		}
-	}()
-
-	ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
-	defer cancel()
-
-	buildingIDStr := r.URL.Query().Get("building_id")
-	var buildingID int
-	if buildingIDStr != "" && buildingIDStr != "0" {
-		fmt.Sscanf(buildingIDStr, "%d", &buildingID)
-	}
-
-	if h.dataCollector == nil {
-		h.getEnergyFlowLiveFromDB(w, r, ctx, buildingID)
-		return
-	}
-
-	readings, err := h.dataCollector.GetLiveMeterReadings(buildingID)
-	if err != nil {
-		h.getEnergyFlowLiveFromDB(w, r, ctx, buildingID)
-		return
-	}
-
-	// Structure to hold building power data
-	type buildingData struct {
-		id            int
-		name          string
-		solarPowerKw  float64 // From solar_meter (production)
-		gridImportKw  float64 // From total_meter import
-		gridExportKw  float64 // From total_meter export
-		hasGridMeter  bool
-		hasSolarMeter bool
-		hasLiveData   bool
-		evChargingKw  float64
-	}
-
-	buildingPower := make(map[int]*buildingData)
-
-	// Get building names
-	rows, err := h.db.QueryContext(ctx, `SELECT id, name FROM buildings WHERE COALESCE(is_group, 0) = 0`)
-	if err != nil {
-		log.Printf("GetEnergyFlowLive: Error querying buildings: %v", err)
-		http.Error(w, "Failed to query buildings", http.StatusInternalServerError)
-		return
-	}
-	for rows.Next() {
-		var id int
-		var name string
-		if rows.Scan(&id, &name) == nil {
-			buildingPower[id] = &buildingData{
-				id:   id,
-				name: name,
-			}
-		}
-	}
-	rows.Close()
-
-	// Aggregate live meter readings by building
-	for _, reading := range readings {
-		bp, exists := buildingPower[reading.BuildingID]
-		if !exists {
-			continue
-		}
-
-		// Convert W to kW
-		powerKw := reading.CurrentPowerW / 1000.0
-		powerExpKw := reading.CurrentPowerExpW / 1000.0
-
-		switch reading.MeterType {
-		case "solar_meter":
-			// Solar production - use export power for solar meters
-			// If HasLivePower, the export power is in CurrentPowerExpW
-			// If not, CurrentPowerW might contain estimated power
-			if reading.HasLivePower && powerExpKw > 0 {
-				bp.solarPowerKw += powerExpKw
-			} else if powerKw > 0 {
-				// Fallback: use CurrentPowerW (estimated from export readings)
-				bp.solarPowerKw += powerKw
-			}
-			bp.hasSolarMeter = true
-			if reading.HasLivePower {
-				bp.hasLiveData = true
-			}
-			log.Printf("GetEnergyFlowLive: Solar meter %d (%s): power=%.3f kW, expPower=%.3f kW, hasLive=%v",
-				reading.MeterID, reading.MeterName, powerKw, powerExpKw, reading.HasLivePower)
-
-		case "total_meter":
-			// Grid meter - positive power = import, negative = export
-			// The collector returns CurrentPowerW for import and CurrentPowerExpW for export
-			if reading.HasLivePower {
-				bp.gridImportKw += powerKw
-				bp.gridExportKw += powerExpKw
-				bp.hasLiveData = true
-			} else {
-				// Fallback: CurrentPowerW is estimated from import readings
-				bp.gridImportKw += powerKw
-			}
-			bp.hasGridMeter = true
-			log.Printf("GetEnergyFlowLive: Grid meter %d (%s): import=%.3f kW, export=%.3f kW, hasLive=%v",
-				reading.MeterID, reading.MeterName, powerKw, powerExpKw, reading.HasLivePower)
-		}
-	}
-
-	// Get live charger power
-	chargerQuery := `SELECT id, building_id FROM chargers WHERE COALESCE(is_active, 1) = 1`
-	chargerArgs := []interface{}{}
-	if buildingID > 0 {
-		chargerQuery += " AND building_id = ?"
-		chargerArgs = append(chargerArgs, buildingID)
-	}
-
-	chargerRows, _ := h.db.QueryContext(ctx, chargerQuery, chargerArgs...)
-	if chargerRows != nil {
-		for chargerRows.Next() {
-			var chargerID, chBuildingID int
-			if chargerRows.Scan(&chargerID, &chBuildingID) == nil {
-				var chargerPowerKw float64
-
-				// Try to get live charger data from data collector
-				// ONLY use live data - don't estimate from historical sessions
-				// because that would show power even when no car is connected
-				if h.dataCollector != nil {
-					if status, ok := h.dataCollector.GetChargerLiveStatus(chargerID); ok && status != nil {
-						// Only show power if the charger reports active charging
-						if status.SessionActive || status.CurrentPower_kW > 0.1 {
-							chargerPowerKw = status.CurrentPower_kW
-						}
-					}
-				}
-
-				if bp, exists := buildingPower[chBuildingID]; exists {
-					bp.evChargingKw += chargerPowerKw
-				}
-			}
-		}
-		chargerRows.Close()
-	}
-
-	// Calculate totals
-	var totalSolarKw, totalGridImportKw, totalGridExportKw, totalEvKw float64
-	var hasAnyGridMeter, hasAnySolarMeter bool
-
-	for _, bp := range buildingPower {
-		if buildingID > 0 && bp.id != buildingID {
-			continue
-		}
-
-		totalSolarKw += bp.solarPowerKw
-		totalGridImportKw += bp.gridImportKw
-		totalGridExportKw += bp.gridExportKw
-		totalEvKw += bp.evChargingKw
-
-		if bp.hasGridMeter {
-			hasAnyGridMeter = true
-		}
-		if bp.hasSolarMeter {
-			hasAnySolarMeter = true
-		}
-	}
-
-	// Calculate net grid power (positive = import, negative = export)
-	totalGridKw := totalGridImportKw - totalGridExportKw
-	isExporting := totalGridKw < 0
-
-	// Calculate building consumption and self-consumption
-	var consumptionKw float64
-	var selfConsumptionPct float64
-
-	// total_meter measures everything that flows in/out of the building's grid
-	// connection — including the EV charger when it shares the main feed.
-	// Apparent inconsistencies between the live charger value (fresh) and the
-	// Loxone meter reading (slower polling) resolve themselves on the next
-	// meter update, so don't try to compensate by adding EV power here.
-	if hasAnyGridMeter && hasAnySolarMeter {
-		// Consumption = Solar + Grid Import - Grid Export = Solar + Net Grid
-		consumptionKw = totalSolarKw + totalGridKw
-		if consumptionKw < 0 {
-			consumptionKw = 0
-		}
-
-		// Self-consumption = solar used in building / solar produced
-		if totalSolarKw > 0.001 {
-			solarSelfConsumed := totalSolarKw - totalGridExportKw
-			if solarSelfConsumed < 0 {
-				solarSelfConsumed = 0
-			}
-			if solarSelfConsumed > totalSolarKw {
-				solarSelfConsumed = totalSolarKw
-			}
-			selfConsumptionPct = (solarSelfConsumed / totalSolarKw) * 100
-		}
-	} else if hasAnyGridMeter {
-		consumptionKw = totalGridImportKw
-	} else if hasAnySolarMeter {
-		consumptionKw = totalSolarKw
-		selfConsumptionPct = 100
-	}
-
-	log.Printf("GetEnergyFlowLive: Totals - Solar=%.3f kW, GridImport=%.3f kW, GridExport=%.3f kW, NetGrid=%.3f kW, Consumption=%.3f kW, SelfConsumption=%.1f%%",
-		totalSolarKw, totalGridImportKw, totalGridExportKw, totalGridKw, consumptionKw, selfConsumptionPct)
-
-	// Build response
-	response := models.EnergyFlowLiveData{
-		Period:             "live",
-		SolarPowerKw:       totalSolarKw,
-		ConsumptionPowerKw: consumptionKw,
-		GridPowerKw:        totalGridKw,
-		EvChargingPowerKw:  totalEvKw,
-		SelfConsumptionPct: selfConsumptionPct,
-		IsExporting:        isExporting,
-		Timestamp:          time.Now().Format(time.RFC3339),
-	}
-
-	// Add per-building breakdown if not filtered to single building
-	if buildingID == 0 {
-		for _, bp := range buildingPower {
-			bpGridKw := bp.gridImportKw - bp.gridExportKw
-			var bpConsumption float64
-
-			if bp.hasGridMeter && bp.hasSolarMeter {
-				bpConsumption = bp.solarPowerKw + bpGridKw
-			} else if bp.hasGridMeter {
-				bpConsumption = bp.gridImportKw
-			} else if bp.hasSolarMeter {
-				bpConsumption = bp.solarPowerKw
-			}
-
-			if bpConsumption < 0 {
-				bpConsumption = 0
-			}
-
-			bpLive := models.BuildingEnergyFlowLive{
-				BuildingID:         bp.id,
-				BuildingName:       bp.name,
-				SolarPowerKw:       bp.solarPowerKw,
-				ConsumptionPowerKw: bpConsumption,
-				GridPowerKw:        bpGridKw,
-				EvChargingPowerKw:  bp.evChargingKw,
-			}
-
-			if bp.hasGridMeter || bp.hasSolarMeter || bp.evChargingKw > 0 {
-				response.PerBuilding = append(response.PerBuilding, bpLive)
-			}
-		}
-	}
-
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(response)
-}
-
-// getEnergyFlowLiveFromDB is a fallback that uses database readings when live collector data is unavailable
 // latestBatterySoc returns the average live state-of-charge (%) across the
 // battery meters in scope, or 0 if none report it. SoC is live-only (not stored),
 // so it comes from the collectors via the data collector.
@@ -2079,6 +1820,10 @@ func (h *DashboardHandler) latestBatterySoc(ctx context.Context, buildingID int)
 	return sum / float64(n)
 }
 
+// getEnergyFlowLiveFromDB builds the live energy flow. Each meter and charger
+// uses its collector's instantaneous power when one is available (Loxone Pf,
+// MQTT, E3/DC, Zaptec/Loxone chargers) and otherwise the last stored 15-minute
+// interval. live_sources / average_sources in the response say which applied.
 func (h *DashboardHandler) getEnergyFlowLiveFromDB(w http.ResponseWriter, r *http.Request, ctx context.Context, buildingID int) {
 	type buildingData struct {
 		id                 int
@@ -2114,7 +1859,7 @@ func (h *DashboardHandler) getEnergyFlowLiveFromDB(w http.ResponseWriter, r *htt
 
 	// Get the most recent meter readings from the database
 	meterQuery := `
-		SELECT m.id, m.building_id, m.meter_type,
+		SELECT m.id, m.building_id, m.meter_type, COALESCE(m.connection_type, ''),
 			COALESCE(mr.consumption_kwh, 0), COALESCE(mr.consumption_export, 0),
 			mr.reading_time
 		FROM meters m
@@ -2144,18 +1889,40 @@ func (h *DashboardHandler) getEnergyFlowLiveFromDB(w http.ResponseWriter, r *htt
 	}
 	defer meterRows.Close()
 
+	// liveCount / avgCount tell the UI whether the figures are true live values
+	// or the average of the last stored 15-minute interval.
+	liveCount, avgCount := 0, 0
 	for meterRows.Next() {
 		var meterID, bID int
-		var meterType string
+		var meterType, connType string
 		var consumptionKwh, consumptionExport float64
 		var readingTime sql.NullTime
 
-		if err := meterRows.Scan(&meterID, &bID, &meterType, &consumptionKwh, &consumptionExport, &readingTime); err != nil {
+		if err := meterRows.Scan(&meterID, &bID, &meterType, &connType, &consumptionKwh, &consumptionExport, &readingTime); err != nil {
 			continue
 		}
 
 		bp, exists := buildingPower[bID]
-		if !exists || !readingTime.Valid {
+		if !exists {
+			continue
+		}
+
+		// Prefer the collector's instantaneous power (Loxone Pf, MQTT, E3/DC).
+		// Expressed as "kWh per 15 min" so the switch below handles both sources
+		// the same way (power kW = kWh / 0.25).
+		if h.dataCollector != nil {
+			if impW, expW, ok := h.dataCollector.LivePowerForMeter(meterID, connType); ok {
+				consumptionKwh = impW / 1000 * 0.25
+				consumptionExport = expW / 1000 * 0.25
+				readingTime = sql.NullTime{Time: time.Now(), Valid: true}
+				liveCount++
+			} else if readingTime.Valid {
+				avgCount++
+			}
+		} else if readingTime.Valid {
+			avgCount++
+		}
+		if !readingTime.Valid {
 			continue
 		}
 
@@ -2198,16 +1965,36 @@ func (h *DashboardHandler) getEnergyFlowLiveFromDB(w http.ResponseWriter, r *htt
 		chargerQuery += " AND building_id = ?"
 		chargerArgs = append(chargerArgs, buildingID)
 	}
-	chargerRows, _ := h.db.QueryContext(ctx, chargerQuery, chargerArgs...)
-	if chargerRows != nil {
+	// Read the charger list first, then query per charger, so no cursor stays
+	// open while the nested queries run.
+	type chargerRef struct{ id, buildingID int }
+	var chargerList []chargerRef
+	if chargerRows, _ := h.db.QueryContext(ctx, chargerQuery, chargerArgs...); chargerRows != nil {
 		for chargerRows.Next() {
-			var chargerID, chBuildingID int
-			if chargerRows.Scan(&chargerID, &chBuildingID) != nil {
-				continue
+			var c chargerRef
+			if chargerRows.Scan(&c.id, &c.buildingID) == nil {
+				chargerList = append(chargerList, c)
 			}
+		}
+		chargerRows.Close()
+	}
+	{
+		for _, c := range chargerList {
+			chargerID, chBuildingID := c.id, c.buildingID
 			bp, exists := buildingPower[chBuildingID]
 			if !exists {
 				continue
+			}
+
+			// Live charger power straight from the collector when it has it.
+			if h.dataCollector != nil {
+				if status, ok := h.dataCollector.GetChargerLiveStatus(chargerID); ok && status != nil {
+					if status.SessionActive || status.CurrentPower_kW > 0.1 {
+						bp.evChargingKw += status.CurrentPower_kW
+					}
+					liveCount++
+					continue
+				}
 			}
 
 			// Pull the latest two cumulative readings for this charger.
@@ -2248,7 +2035,6 @@ func (h *DashboardHandler) getEnergyFlowLiveFromDB(w http.ResponseWriter, r *htt
 				bp.evChargingKw += deltaKwh / deltaHours
 			}
 		}
-		chargerRows.Close()
 	}
 
 	// Calculate totals
@@ -2326,6 +2112,8 @@ func (h *DashboardHandler) getEnergyFlowLiveFromDB(w http.ResponseWriter, r *htt
 		BatteryChargePowerKw:    totalBatteryChargeKw,
 		BatteryDischargePowerKw: totalBatteryDischargeKw,
 		BatterySocPct:           batterySocPct,
+		LiveSources:             liveCount,
+		AverageSources:          avgCount,
 	}
 
 	if buildingID == 0 {

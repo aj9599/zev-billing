@@ -461,6 +461,8 @@ type EnergyFlowLiveData struct {
 	BatteryChargePowerKw    float64                  `json:"battery_charge_power_kw"`    // Power flowing into the battery (charging)
 	BatteryDischargePowerKw float64                  `json:"battery_discharge_power_kw"` // Power flowing out of the battery (discharging to house)
 	BatterySocPct           float64                  `json:"battery_soc_pct"`            // Latest state of charge %, 0 if unknown
+	LiveSources             int                      `json:"live_sources"`               // Meters/chargers shown with true live power
+	AverageSources          int                      `json:"average_sources"`            // Meters shown as the last 15-min average (no live power available)
 	PerBuilding             []BuildingEnergyFlowLive `json:"per_building,omitempty"`
 }
 

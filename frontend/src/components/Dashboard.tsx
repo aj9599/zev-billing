@@ -10,6 +10,8 @@ import DataHealthCard from './DataHealthCard';
 // rest of the dashboard so the key figures show up first.
 const BuildingEnergyChart = lazy(() => import('./dashboard/BuildingEnergyChart'));
 import StatCard from './ui/StatCard';
+import SetupChecklist from './dashboard/SetupChecklist';
+import CostPreviewCard from './dashboard/CostPreviewCard';
 
 // ─── Local interfaces ────────────────────────────────────────────────
 
@@ -72,7 +74,7 @@ export default function Dashboard() {
   const [healthExpanded, setHealthExpanded] = useState(false);
 
   // Energy flow interactive state
-  const [energyFlowPeriod, setEnergyFlowPeriod] = useState<'live' | 'today' | 'week' | 'month'>('today');
+  const [energyFlowPeriod, setEnergyFlowPeriod] = useState<'live' | 'today' | 'week' | 'month'>('live');
   const [energyFlowBuildingId, setEnergyFlowBuildingId] = useState<number>(0);
   const [energyFlowData, setEnergyFlowData] = useState<EnergyFlowData | null>(null);
   const [energyFlowLiveData, setEnergyFlowLiveData] = useState<EnergyFlowLiveData | null>(null);
@@ -152,8 +154,9 @@ export default function Dashboard() {
       }
     };
     loadEnergyFlow();
-    // Live mode refreshes every 15s, otherwise every 60s
-    const refreshInterval = energyFlowPeriod === 'live' ? 15000 : 60000;
+    // Live mode refreshes every 5s (the backend reads the collectors' in-memory
+    // live power, so this is cheap), otherwise every 60s.
+    const refreshInterval = energyFlowPeriod === 'live' ? 5000 : 60000;
     const stop = pollWhileVisible(loadEnergyFlow, refreshInterval);
     return () => { cancelled = true; stop(); };
   }, [energyFlowPeriod, energyFlowBuildingId]);
@@ -248,6 +251,9 @@ export default function Dashboard() {
           {t('dashboard.subtitle')}
         </p>
       </div>
+
+      {/* ─── First steps (hidden once the setup is complete) ────────── */}
+      <SetupChecklist />
 
       {/* ─── Key figures (today, with month below) ─────────────────── */}
       <div className="hero-stats" style={{
@@ -445,21 +451,36 @@ export default function Dashboard() {
           return (
             <div style={{ position: 'relative' }}>
               {/* Live mode indicator */}
-              {isLiveMode && (
-                <div style={{
-                  position: 'absolute', top: '0', left: '0',
-                  backgroundColor: 'var(--green-100)',
-                  color: 'var(--green-700)',
-                  padding: '4px 10px',
-                  borderRadius: '20px',
-                  fontSize: '11px',
-                  fontWeight: '600',
-                  display: 'flex', alignItems: 'center', gap: '4px'
-                }}>
-                  <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: 'var(--green-500)', animation: 'pulse-dot 1.5s infinite' }} />
-                  {t('dashboard.energyFlowLiveUpdating')}
-                </div>
-              )}
+              {isLiveMode && energyFlowLiveData && (() => {
+                // Say honestly whether these are true live values or the
+                // average of the last stored 15-minute interval.
+                const liveN = energyFlowLiveData.live_sources ?? 0;
+                const avgN = energyFlowLiveData.average_sources ?? 0;
+                const kind = avgN === 0 ? 'live' : liveN === 0 ? 'average' : 'mixed';
+                const label = kind === 'live' ? t('dashboard.energyFlowLiveTrue')
+                  : kind === 'mixed' ? t('dashboard.energyFlowLiveMixed')
+                  : t('dashboard.energyFlowLiveAverage');
+                const hint = kind === 'live' ? t('dashboard.energyFlowLiveTrueHint')
+                  : kind === 'mixed' ? t('dashboard.energyFlowLiveMixedHint')
+                  : t('dashboard.energyFlowLiveAverageHint');
+                const isLive = kind !== 'average';
+                return (
+                  <div title={hint} style={{
+                    position: 'absolute', top: '0', left: '0',
+                    backgroundColor: isLive ? 'var(--green-100)' : 'var(--amber-100)',
+                    color: isLive ? 'var(--green-700)' : 'var(--yellow-700)',
+                    padding: '4px 10px',
+                    borderRadius: '20px',
+                    fontSize: '11px',
+                    fontWeight: '600',
+                    display: 'flex', alignItems: 'center', gap: '4px',
+                    cursor: 'help'
+                  }}>
+                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: isLive ? 'var(--green-500)' : 'var(--amber-500)', animation: isLive ? 'pulse-dot 1.5s infinite' : undefined }} />
+                    {label}
+                  </div>
+                );
+              })()}
               {/* Self-consumption badge */}
               {hasSolar && (
                 <div style={{
@@ -670,7 +691,7 @@ export default function Dashboard() {
               </div>
 
               {/* ── Mobile layout: vertical Solar → Building → Grid / EV side by side ── */}
-              <div className="ef-mobile" style={{ padding: '10px 0 0' }}>
+              <div className="ef-mobile" style={{ padding: '38px 0 0' }}>
                 {/* Solar */}
                 <div style={{ textAlign: 'center', opacity: hasSolar ? 1 : 0.3 }}>
                   <div style={{
@@ -813,6 +834,9 @@ export default function Dashboard() {
           </div>
         )}
       </div>
+
+      {/* ─── Who would pay what (running estimate) ─────────────────── */}
+      <CostPreviewCard buildingId={energyFlowBuildingId} />
 
       {/* ─── Building Consumption Section ──────────────────────────── */}
       <div className="consumption-controls fade-in" style={{

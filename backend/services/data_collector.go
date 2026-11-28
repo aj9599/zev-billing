@@ -1827,3 +1827,30 @@ func (dc *DataCollector) estimatePowerFromRecentReadingsExport(meterID int, curr
 
 	return powerW
 }
+// LivePowerForMeter returns a meter's TRUE instantaneous power (import and
+// export, in W) when its collector keeps one in memory: Loxone (Pf output),
+// MQTT and E3/DC. ok is false for meters that only expose a cumulative counter
+// (Modbus, UDP, Smart-me, virtual) or whose live value is stale; callers then
+// fall back to the last stored 15-minute interval. Reads memory only, so it is
+// cheap enough to call on every dashboard refresh.
+func (dc *DataCollector) LivePowerForMeter(meterID int, connectionType string) (impW, expW float64, ok bool) {
+	switch connectionType {
+	case "loxone_api":
+		if dc.loxoneCollector != nil {
+			if device := dc.loxoneCollector.GetDeviceByMeterID(meterID); device != nil {
+				if !device.LivePowerTime.IsZero() && time.Since(device.LivePowerTime) < 60*time.Second {
+					return device.LivePowerW, device.LivePowerExpW, true
+				}
+			}
+		}
+	case "mqtt":
+		if dc.mqttCollector != nil {
+			return dc.mqttCollector.GetMeterLivePower(meterID)
+		}
+	case "e3dc":
+		if dc.e3dcCollector != nil {
+			return dc.e3dcCollector.GetMeterLivePower(meterID)
+		}
+	}
+	return 0, 0, false
+}

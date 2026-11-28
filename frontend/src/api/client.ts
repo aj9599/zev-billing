@@ -3,7 +3,7 @@ import type {
   Invoice, DashboardStats, ConsumptionData, AdminLog,
   BuildingConsumption, SharedMeterConfig, CustomLineItem,
   GenerateBillsRequest, GenerateBillsResult, MeterReplacement, MeterReplacementRequest,
-  SelfConsumptionData, SystemHealth, DataHealth, CostOverview, EnergyFlowData, EnergyFlowLiveData,
+  SelfConsumptionData, SystemHealth, DataHealth, CostOverview, EnergyFlowData, EnergyFlowLiveData, BuildingCostPreview,
   EmailAlertSettings, Device, DeviceLiveStatus, DeviceSwitchEvent, LoxoneControl,
   LicenseStatus, SmartMeDevice, MeterLiveReading, BillingProfile
 } from '../types';
@@ -883,6 +883,10 @@ class ApiClient {
 
   async getEnergyFlowLive(buildingId: number = 0): Promise<EnergyFlowLiveData> {
     return this.request(`/dashboard/energy-flow-live?building_id=${buildingId}`);
+  }
+
+  async getCostPreview(buildingId: number = 0, period: 'month' | 'today' = 'month'): Promise<BuildingCostPreview[]> {
+    return this.request(`/dashboard/cost-preview?building_id=${buildingId}&period=${period}`);
   }
 
   async getLiveMeters(buildingId: number = 0): Promise<MeterLiveReading[]> {
