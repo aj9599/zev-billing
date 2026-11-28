@@ -22,7 +22,7 @@ const DEFAULT_LAYOUT: LayoutForm = {
   title: '',
   intro_text: '',
   footer_text: '',
-  primary_color: '#667EEA',
+  primary_color: '#0D6073',
 };
 
 export default function BillLayoutEditor({
@@ -61,7 +61,7 @@ export default function BillLayoutEditor({
           title: data.title || '',
           intro_text: data.intro_text || '',
           footer_text: data.footer_text || '',
-          primary_color: data.primary_color || '#667EEA',
+          primary_color: data.primary_color || '#0D6073',
         });
       })
       .catch(() => {

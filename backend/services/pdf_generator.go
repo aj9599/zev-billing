@@ -3,6 +3,7 @@ package services
 import (
 	"database/sql"
 	"fmt"
+	"github.com/aj9599/zev-billing/backend/models"
 	"html/template"
 	"log"
 	"os"
@@ -187,10 +188,7 @@ func (pg *PDFGenerator) generateHTML(inv map[string]interface{}, sender SenderIn
 	if layout.Title != "" {
 		titleText = layout.Title
 	}
-	accentColor := layout.PrimaryColor
-	if accentColor == "" {
-		accentColor = "#667EEA"
-	}
+	accentColor := models.NormalizeBillAccent(layout.PrimaryColor)
 	introHTML := ""
 	if layout.IntroText != "" {
 		introHTML = fmt.Sprintf(`<div class="intro-text">%s</div>`, template.HTMLEscapeString(layout.IntroText))
@@ -515,7 +513,7 @@ func (pg *PDFGenerator) generateHTML(inv map[string]interface{}, sender SenderIn
 		}
 		
 		.header {
-			border-bottom: 2px solid #667EEA;
+			border-bottom: 2px solid #0D6073;
 			padding-bottom: 15px;
 			margin-bottom: 20px;
 			display: flex;
@@ -526,14 +524,14 @@ func (pg *PDFGenerator) generateHTML(inv map[string]interface{}, sender SenderIn
 		.header-left h1 {
 			margin: 0;
 			font-size: 24pt;
-			color: #667EEA;
+			color: #0D6073;
 		}
 
 		.intro-text, .footer-text {
 			margin: 0 0 18px 0;
 			padding: 12px 14px;
 			background: #f8fafc;
-			border-left: 3px solid #667EEA;
+			border-left: 3px solid #0D6073;
 			font-size: 10pt;
 			line-height: 1.5;
 			white-space: pre-wrap;
@@ -717,7 +715,7 @@ func (pg *PDFGenerator) generateHTML(inv map[string]interface{}, sender SenderIn
 		}
 
 		.vzev-notice td {
-			background: linear-gradient(135deg, #667eea 0%%, #764ba2 100%%);
+			background: linear-gradient(135deg, #0D6073 0%%, #0a4c5a 100%%);
 			color: white;
 			padding: 12px 16px;
 			border-radius: 6px;
@@ -1003,8 +1001,8 @@ func (pg *PDFGenerator) generateHTML(inv map[string]interface{}, sender SenderIn
 
 	// Apply per-building accent colour to the main page only. The QR-bill page
 	// uses different class names (qr-*) and is left untouched.
-	if accentColor != "" && accentColor != "#667EEA" {
-		html = strings.ReplaceAll(html, "#667EEA", accentColor)
+	if accentColor != "" && accentColor != "#0D6073" {
+		html = strings.ReplaceAll(html, "#0D6073", accentColor)
 	}
 
 	return html, nil
@@ -1134,7 +1132,7 @@ func (pg *PDFGenerator) generateItemHTML(item map[string]interface{}, currency s
 	case "vzev_notice":
 		// Special styling for vZEV mode indicator
 		return fmt.Sprintf(`<tr class="vzev-notice">
-			<td colspan="2" style="background: linear-gradient(135deg, #667eea 0%%, #764ba2 100%%); color: white; padding: 12px 16px; border-radius: 6px; font-weight: 600; text-align: center; margin-bottom: 12px;">
+			<td colspan="2" style="background: linear-gradient(135deg, #0D6073 0%%, #0a4c5a 100%%); color: white; padding: 12px 16px; border-radius: 6px; font-weight: 600; text-align: center; margin-bottom: 12px;">
 				%s
 			</td>
 		</tr>`, description)

@@ -3,6 +3,7 @@ package handlers
 import (
 	"database/sql"
 	"encoding/json"
+	"github.com/aj9599/zev-billing/backend/models"
 	"log"
 	"net/http"
 	"strconv"
@@ -34,7 +35,7 @@ func (h *BillLayoutHandler) Get(w http.ResponseWriter, r *http.Request) {
 	)
 	err = h.db.QueryRow(`
 		SELECT COALESCE(title, ''), COALESCE(intro_text, ''),
-		       COALESCE(footer_text, ''), COALESCE(primary_color, '#667EEA')
+		       COALESCE(footer_text, ''), COALESCE(primary_color, '')
 		FROM bill_layouts WHERE building_id = ?
 	`, buildingID).Scan(&title, &intro, &footer, &color)
 
@@ -44,9 +45,7 @@ func (h *BillLayoutHandler) Get(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if color == "" {
-		color = "#667EEA"
-	}
+	color = models.NormalizeBillAccent(color)
 
 	resp := map[string]interface{}{
 		"building_id":   buildingID,
@@ -78,9 +77,7 @@ func (h *BillLayoutHandler) Upsert(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Invalid request", http.StatusBadRequest)
 		return
 	}
-	if req.PrimaryColor == "" {
-		req.PrimaryColor = "#667EEA"
-	}
+	req.PrimaryColor = models.NormalizeBillAccent(req.PrimaryColor)
 
 	_, err = h.db.Exec(`
 		INSERT INTO bill_layouts (building_id, title, intro_text, footer_text, primary_color, updated_at)
