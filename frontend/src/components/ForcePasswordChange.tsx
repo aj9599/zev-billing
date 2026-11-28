@@ -86,7 +86,7 @@ export default function ForcePasswordChange({ onDone, onLogout }: ForcePasswordC
 
           <button type="submit" disabled={saving} style={{
             marginTop: '4px', padding: '12px', borderRadius: '8px', border: 'none',
-            backgroundColor: saving ? '#9ca3af' : '#667eea', color: 'white', fontSize: '15px',
+            backgroundColor: saving ? '#9ca3af' : '#0d6073', color: 'white', fontSize: '15px',
             fontWeight: 600, cursor: saving ? 'not-allowed' : 'pointer'
           }}>
             {saving ? t('forceChange.saving') : t('forceChange.submit')}

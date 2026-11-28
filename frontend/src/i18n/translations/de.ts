@@ -3046,4 +3046,11 @@ export const de: Translations = {
   'login.enterUsername': 'Geben Sie Ihren Benutzernamen ein',
   'login.enterPassword': 'Geben Sie Ihr Passwort ein',
   'login.poweredBy': 'Powered by AJ',
+  'login.welcome': 'Willkommen zurück.',
+  'login.claimTitle': 'Solarstrom im Haus, fair abgerechnet.',
+  'login.claimText': 'Zähler, Ladestationen und Rechnungen Ihres Zusammenschlusses zum Eigenverbrauch an einem Ort.',
+  'login.showPassword': 'Anzeigen',
+  'login.hidePassword': 'Verbergen',
+  'login.tenantHint': 'Bewohnerin oder Bewohner? Ihren Verbrauch sehen Sie über den persönlichen Portal-Link, den Sie von der Verwaltung erhalten.',
+  'login.sceneLabel': 'Mehrfamilienhaus mit Solardach',
 };

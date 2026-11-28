@@ -128,11 +128,11 @@ export default function FloorCard({
         backgroundColor: isDragged ? '#e5e7eb' : (isApartmentDrop ? styles.activeBg : styles.bg),
         borderRadius: floorType === 'attic' ? '16px 16px 8px 8px' : floorType === 'underground' ? '8px 8px 16px 16px' : '16px',
         border: `2px solid ${
-          isDragged ? '#667eea' : (
+          isDragged ? '#0d6073' : (
             isApartmentDrop ? styles.iconColor : styles.border
           )
         }`,
-        boxShadow: isDragged ? '0 0 0 2px #667eea40' : '0 4px 6px rgba(0,0,0,0.05)',
+        boxShadow: isDragged ? '0 0 0 2px #0d607340' : '0 4px 6px rgba(0,0,0,0.05)',
         transition: 'all 0.2s',
         cursor: isMobile ? 'default' : 'grab',
         opacity: isDragged ? 0.5 : 1

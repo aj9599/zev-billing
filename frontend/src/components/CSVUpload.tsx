@@ -349,12 +349,12 @@ export default function CSVUpload() {
           display: 'flex',
           alignItems: 'center',
           gap: '12px',
-          background: '#667eea',
+          background: '#0d6073',
           WebkitBackgroundClip: 'text',
           WebkitTextFillColor: 'transparent',
           backgroundClip: 'text'
         }}>
-          <Database size={36} style={{ color: '#667eea' }} />
+          <Database size={36} style={{ color: '#0d6073' }} />
           {t('csvUpload.pageTitle')}
         </h1>
         <p style={{ color: '#6b7280', fontSize: '16px' }}>
@@ -452,7 +452,7 @@ export default function CSVUpload() {
                 cursor: 'pointer',
                 transition: 'all 0.3s ease'
               }}
-              onFocus={(e) => e.currentTarget.style.borderColor = '#667eea'}
+              onFocus={(e) => e.currentTarget.style.borderColor = '#0d6073'}
               onBlur={(e) => e.currentTarget.style.borderColor = '#e5e7eb'}
             >
               <option value="">{t('csvUpload.selectChargerPlaceholder')}</option>
@@ -507,11 +507,11 @@ export default function CSVUpload() {
               width: '56px',
               height: '56px',
               borderRadius: '16px',
-              background: '#667eea',
+              background: '#0d6073',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              boxShadow: '0 8px 20px rgba(102, 126, 234, 0.3)'
+              boxShadow: '0 8px 20px rgba(13, 96, 115, 0.3)'
             }}>
               <Upload size={28} color="white" strokeWidth={2.5} />
             </div>
@@ -542,7 +542,7 @@ export default function CSVUpload() {
           }}
           onDragOver={(e) => {
             e.preventDefault();
-            e.currentTarget.style.borderColor = '#667eea';
+            e.currentTarget.style.borderColor = '#0d6073';
             e.currentTarget.style.backgroundColor = '#eef2ff';
           }}
           onDragLeave={(e) => {
@@ -652,7 +652,7 @@ export default function CSVUpload() {
             style={{
               width: '100%',
               padding: '16px',
-              background: uploadDisabled ? '#9ca3af' : '#667eea',
+              background: uploadDisabled ? '#9ca3af' : '#0d6073',
               color: 'white',
               border: 'none',
               borderRadius: '12px',
@@ -660,7 +660,7 @@ export default function CSVUpload() {
               fontWeight: '700',
               cursor: uploadDisabled ? 'not-allowed' : 'pointer',
               transition: 'all 0.3s ease',
-              boxShadow: uploadDisabled ? 'none' : '0 8px 20px rgba(102, 126, 234, 0.3)',
+              boxShadow: uploadDisabled ? 'none' : '0 8px 20px rgba(13, 96, 115, 0.3)',
               letterSpacing: '0.5px',
               display: 'flex',
               alignItems: 'center',
@@ -713,11 +713,11 @@ export default function CSVUpload() {
                 width: '48px',
                 height: '48px',
                 borderRadius: '12px',
-                background: '#667eea',
+                background: '#0d6073',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                boxShadow: '0 8px 20px rgba(102, 126, 234, 0.3)'
+                boxShadow: '0 8px 20px rgba(13, 96, 115, 0.3)'
               }}>
                 <Edit2 size={24} color="white" strokeWidth={2.5} />
               </div>
@@ -798,7 +798,7 @@ export default function CSVUpload() {
                             style={{
                               width: '100%',
                               padding: '8px 12px',
-                              border: '2px solid #667eea',
+                              border: '2px solid #0d6073',
                               borderRadius: '8px',
                               fontSize: '13px'
                             }}
@@ -856,7 +856,7 @@ export default function CSVUpload() {
                             onClick={() => startEditing(rowIdx)}
                             style={{
                               padding: '6px 12px',
-                              background: '#667eea',
+                              background: '#0d6073',
                               color: 'white',
                               border: 'none',
                               borderRadius: '8px',
@@ -949,7 +949,7 @@ export default function CSVUpload() {
             { 
               title: t('csvUpload.step1Title'), 
               desc: t('csvUpload.step1Desc'),
-              color: '#667eea' 
+              color: '#0d6073' 
             },
             { 
               title: t('csvUpload.step2Title'), 

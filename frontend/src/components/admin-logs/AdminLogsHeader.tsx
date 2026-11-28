@@ -51,7 +51,7 @@ export const AdminLogsHeader = ({
           display: 'flex',
           alignItems: 'center',
           gap: '12px',
-          color: '#667eea'
+          color: '#0d6073'
         }}>
           <Activity size={36} />
           {t('logs.title')}
@@ -103,26 +103,26 @@ export const AdminLogsHeader = ({
             justifyContent: 'center',
             gap: '8px',
             padding: '12px 20px',
-            backgroundColor: backing ? '#9ca3af' : '#667eea',
+            backgroundColor: backing ? '#9ca3af' : '#0d6073',
             color: 'white',
             border: 'none',
             borderRadius: '10px',
             fontSize: '14px',
             fontWeight: '600',
             cursor: backing ? 'not-allowed' : 'pointer',
-            boxShadow: backing ? 'none' : '0 2px 8px rgba(102, 126, 234, 0.2)',
+            boxShadow: backing ? 'none' : '0 2px 8px rgba(13, 96, 115, 0.2)',
             transition: 'all 0.2s ease'
           }}
           onMouseEnter={(e) => {
             if (!backing) {
               e.currentTarget.style.transform = 'translateY(-2px)';
-              e.currentTarget.style.boxShadow = '0 4px 12px rgba(102, 126, 234, 0.3)';
+              e.currentTarget.style.boxShadow = '0 4px 12px rgba(13, 96, 115, 0.3)';
             }
           }}
           onMouseLeave={(e) => {
             if (!backing) {
               e.currentTarget.style.transform = 'translateY(0)';
-              e.currentTarget.style.boxShadow = '0 2px 8px rgba(102, 126, 234, 0.2)';
+              e.currentTarget.style.boxShadow = '0 2px 8px rgba(13, 96, 115, 0.2)';
             }
           }}
         >

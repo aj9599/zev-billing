@@ -295,8 +295,8 @@ export default function InvoiceDetailModal({
             <div style={{
               textAlign: 'right',
               padding: '16px 20px',
-              background: 'linear-gradient(135deg, #667eea08, #764ba208)',
-              borderTop: '2px solid #667eea20'
+              background: 'linear-gradient(135deg, #0d607308, #0a4c5a08)',
+              borderTop: '2px solid #0d607320'
             }}>
               <p style={{ fontSize: '20px', fontWeight: '800', margin: 0, color: '#1f2937' }}>
                 {t('billing.total')} {invoice.currency} {invoice.total_amount.toFixed(2)}
@@ -340,7 +340,7 @@ export default function InvoiceDetailModal({
             style={{
               flex: 1,
               padding: '12px',
-              background: '#667eea',
+              background: '#0d6073',
               color: 'white',
               border: 'none',
               borderRadius: '10px',
@@ -348,7 +348,7 @@ export default function InvoiceDetailModal({
               fontWeight: '600',
               cursor: 'pointer',
               transition: 'all 0.15s',
-              boxShadow: '0 2px 8px rgba(102, 126, 234, 0.35)'
+              boxShadow: '0 2px 8px rgba(13, 96, 115, 0.35)'
             }}
           >
             {t('common.close')}

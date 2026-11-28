@@ -63,7 +63,7 @@ export default function PortalLinkModal({ userId, userName, onClose, t }: Props)
       <div onClick={(e) => e.stopPropagation()} style={{ background: 'white', borderRadius: 16, width: '100%', maxWidth: 480, boxShadow: '0 20px 60px rgba(0,0,0,0.2)', overflow: 'hidden' }}>
         {/* Header */}
         <div style={{ padding: '18px 22px', borderBottom: '1px solid #f0f0f0', display: 'flex', alignItems: 'center', gap: 12 }}>
-          <div style={{ width: 36, height: 36, borderRadius: 10, background: 'linear-gradient(135deg, #667eea, #764ba2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div style={{ width: 36, height: 36, borderRadius: 10, background: 'linear-gradient(135deg, #0d6073, #0a4c5a)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <KeyRound size={18} color="white" />
           </div>
           <div style={{ flex: 1 }}>
@@ -94,7 +94,7 @@ export default function PortalLinkModal({ userId, userName, onClose, t }: Props)
               <label style={{ fontSize: 11, fontWeight: 700, color: '#6b7280', textTransform: 'uppercase', letterSpacing: '0.4px' }}>{t('portal.admin.linkLabel')}</label>
               <div style={{ display: 'flex', gap: 8, marginTop: 6, marginBottom: 16 }}>
                 <input readOnly value={link} onFocus={(e) => e.currentTarget.select()} style={{ flex: 1, padding: '9px 11px', border: '1px solid #e5e7eb', borderRadius: 9, fontSize: 12.5, color: '#374151', fontFamily: 'monospace', outline: 'none', minWidth: 0 }} />
-                <button onClick={copy} title={t('portal.admin.copy')} style={{ padding: '0 12px', borderRadius: 9, border: 'none', background: copied ? '#16a34a' : 'linear-gradient(135deg, #667eea, #764ba2)', color: 'white', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap' }}>
+                <button onClick={copy} title={t('portal.admin.copy')} style={{ padding: '0 12px', borderRadius: 9, border: 'none', background: copied ? '#16a34a' : 'linear-gradient(135deg, #0d6073, #0a4c5a)', color: 'white', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap' }}>
                   {copied ? <Check size={15} /> : <Copy size={15} />}
                   {copied ? t('portal.admin.copied') : t('portal.admin.copy')}
                 </button>
@@ -110,7 +110,7 @@ export default function PortalLinkModal({ userId, userName, onClose, t }: Props)
               <p style={{ margin: '14px 0 0', fontSize: 11.5, color: '#9ca3af', lineHeight: 1.5 }}>{t('portal.admin.regenHint')}</p>
             </>
           ) : (
-            <button onClick={generate} disabled={busy} style={{ width: '100%', padding: '11px', borderRadius: 10, border: 'none', background: busy ? '#9ca3af' : 'linear-gradient(135deg, #667eea, #764ba2)', color: 'white', fontSize: 14, fontWeight: 600, cursor: busy ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+            <button onClick={generate} disabled={busy} style={{ width: '100%', padding: '11px', borderRadius: 10, border: 'none', background: busy ? '#9ca3af' : 'linear-gradient(135deg, #0d6073, #0a4c5a)', color: 'white', fontSize: 14, fontWeight: 600, cursor: busy ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
               <KeyRound size={16} /> {t('portal.admin.generate')}
             </button>
           )}

@@ -68,7 +68,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <div style={{
               width: '40px', height: '40px', borderRadius: '12px',
-              background: '#667eea',
+              background: '#0d6073',
               display: 'flex', alignItems: 'center', justifyContent: 'center'
             }}>
               <FileText size={20} color="white" />
@@ -107,13 +107,13 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
             padding: '18px',
             borderRadius: '12px',
             marginBottom: '14px',
-            border: '1px solid #667eea20'
+            border: '1px solid #0d607320'
           }}>
             <h3 style={{
               fontSize: '15px', fontWeight: '600', marginBottom: '8px', color: '#1f2937',
               display: 'flex', alignItems: 'center', gap: '8px'
             }}>
-              <FileText size={16} color="#667eea" />
+              <FileText size={16} color="#0d6073" />
               {t('billing.instructions.whatIsBilling')}
             </h3>
             <p style={{ fontSize: '14px', margin: 0 }}>{t('billing.instructions.billingDescription')}</p>
@@ -193,13 +193,13 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
           {/* Tips */}
           <div style={{
             backgroundColor: 'white', padding: '18px', borderRadius: '12px',
-            border: '1px solid #667eea20'
+            border: '1px solid #0d607320'
           }}>
             <h3 style={{
               fontSize: '15px', fontWeight: '600', marginBottom: '10px', color: '#1f2937',
               display: 'flex', alignItems: 'center', gap: '8px'
             }}>
-              <Lightbulb size={16} color="#667eea" />
+              <Lightbulb size={16} color="#0d6073" />
               {t('billing.instructions.tips')}
             </h3>
             <ul style={{ marginLeft: '16px', fontSize: '14px', paddingLeft: '4px' }}>
@@ -223,7 +223,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
             style={{
               width: '100%',
               padding: '12px',
-              background: '#667eea',
+              background: '#0d6073',
               color: 'white',
               border: 'none',
               borderRadius: '10px',
@@ -231,7 +231,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
               fontWeight: '600',
               cursor: 'pointer',
               transition: 'all 0.15s',
-              boxShadow: '0 2px 8px rgba(102, 126, 234, 0.35)'
+              boxShadow: '0 2px 8px rgba(13, 96, 115, 0.35)'
             }}
           >
             {t('common.close')}

@@ -439,7 +439,7 @@ export default function ChargerDetailModal({
                 }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
                         <span style={{ fontSize: '12px', color: '#6b7280', fontWeight: '500' }}>{t('chargers.connection')}</span>
-                        <span style={{ fontSize: '12px', fontWeight: '600', color: '#667eea', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                        <span style={{ fontSize: '12px', fontWeight: '600', color: '#0d6073', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                             {connectionLabel}
                         </span>
                     </div>

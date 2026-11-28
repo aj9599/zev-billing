@@ -44,8 +44,8 @@ export default function CustomItemBuildingGroup({
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <div style={{
             width: '36px', height: '36px', borderRadius: '10px',
-            backgroundColor: '#667eea15',
-            color: '#667eea',
+            backgroundColor: '#0d607315',
+            color: '#0d6073',
             display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
           }}>
             <BuildingIcon size={18} />
@@ -68,7 +68,7 @@ export default function CustomItemBuildingGroup({
             className="ci-btn-add"
             style={{
               padding: '7px 14px',
-              background: '#667eea',
+              background: '#0d6073',
               color: 'white',
               border: 'none',
               borderRadius: '8px',
@@ -79,7 +79,7 @@ export default function CustomItemBuildingGroup({
               alignItems: 'center',
               gap: '5px',
               transition: 'all 0.2s',
-              boxShadow: '0 2px 6px rgba(102, 126, 234, 0.3)'
+              boxShadow: '0 2px 6px rgba(13, 96, 115, 0.3)'
             }}
           >
             <Plus size={14} />
@@ -121,7 +121,7 @@ export default function CustomItemBuildingGroup({
         }
         .ci-btn-add:hover {
           transform: translateY(-1px);
-          box-shadow: 0 4px 10px rgba(102, 126, 234, 0.4) !important;
+          box-shadow: 0 4px 10px rgba(13, 96, 115, 0.4) !important;
         }
       `}</style>
     </div>

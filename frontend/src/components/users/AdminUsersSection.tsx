@@ -44,7 +44,7 @@ export default function AdminUsersSection({
         textTransform: 'uppercase',
         letterSpacing: '0.5px'
       }}>
-        <Shield size={16} color="#667eea" />
+        <Shield size={16} color="#0d6073" />
         {t('users.administrationUsers')}
         <span style={{
           fontSize: '11px',
@@ -135,10 +135,10 @@ export default function AdminUsersSection({
             key={user.id}
             user={user}
             typeBadge={t('users.administration')}
-            typeBadgeColor="#667eea"
+            typeBadgeColor="#0d6073"
             typeBadgeBg="#eef2ff"
             extra={
-              <div style={{ fontSize: '12px', color: '#667eea', display: 'flex', alignItems: 'center', gap: '6px', marginTop: '6px' }}>
+              <div style={{ fontSize: '12px', color: '#0d6073', display: 'flex', alignItems: 'center', gap: '6px', marginTop: '6px' }}>
                 <Building size={13} />
                 <strong>{t('users.manages')}:</strong> {getManagedBuildingsNames(user.managed_buildings, buildings)}
               </div>

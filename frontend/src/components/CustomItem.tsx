@@ -127,7 +127,7 @@ export default function CustomItems({ onSave, selectedBuildingId }: CustomItemsP
             width: '80px',
             height: '80px',
             margin: '0 auto 20px',
-            backgroundColor: '#667EEA',
+            backgroundColor: '#0d6073',
             borderRadius: '50%',
             display: 'flex',
             alignItems: 'center',
@@ -145,7 +145,7 @@ export default function CustomItems({ onSave, selectedBuildingId }: CustomItemsP
             onClick={() => setShowModal(true)}
             style={{
               padding: '12px 24px',
-              backgroundColor: '#667EEA',
+              backgroundColor: '#0d6073',
               color: 'white',
               border: 'none',
               borderRadius: '8px',
@@ -156,7 +156,7 @@ export default function CustomItems({ onSave, selectedBuildingId }: CustomItemsP
               alignItems: 'center',
               gap: '8px',
               transition: 'all 0.2s',
-              boxShadow: '0 2px 4px rgba(102, 126, 234, 0.3)'
+              boxShadow: '0 2px 4px rgba(13, 96, 115, 0.3)'
             }}
             onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-2px)'}
             onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}

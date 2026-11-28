@@ -206,12 +206,12 @@ export default function InvoiceTable({
                       title={t('billing.view')}
                       style={{
                         width: '32px', height: '32px', borderRadius: '8px', border: 'none',
-                        backgroundColor: 'rgba(102,126,234,0.08)', color: '#667eea',
+                        backgroundColor: 'rgba(13, 96, 115,0.08)', color: '#0d6073',
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                         cursor: 'pointer', transition: 'all 0.15s'
                       }}
-                      onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'rgba(102,126,234,0.15)'; }}
-                      onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'rgba(102,126,234,0.08)'; }}
+                      onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'rgba(13, 96, 115,0.15)'; }}
+                      onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'rgba(13, 96, 115,0.08)'; }}
                     >
                       <Eye size={14} />
                     </button>

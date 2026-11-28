@@ -122,7 +122,7 @@ export default function ConfigStep1Selection({
                 onChange={() => onBuildingToggle(building.id)}
                 style={{ marginRight: '12px', cursor: 'pointer', width: '18px', height: '18px' }}
               />
-              <Home size={16} style={{ marginRight: '8px', color: building.is_group ? '#0284c7' : '#667EEA' }} />
+              <Home size={16} style={{ marginRight: '8px', color: building.is_group ? '#0284c7' : '#0d6073' }} />
               <span style={{ fontSize: '15px', fontWeight: '500' }}>{building.name}</span>
               {building.is_group && (
                 <span style={{
@@ -166,7 +166,7 @@ export default function ConfigStep1Selection({
                     gap: '8px',
                     padding: '12px 14px',
                     borderRadius: '8px',
-                    border: active ? '2px solid #667EEA' : '1px solid #dee2e6',
+                    border: active ? '2px solid #0d6073' : '1px solid #dee2e6',
                     backgroundColor: active ? '#eef0ff' : 'white',
                     color: active ? '#3b41a8' : '#495057',
                     fontWeight: active ? 600 : 500,
@@ -307,7 +307,7 @@ export default function ConfigStep1Selection({
               onClick={onSelectAllActive}
               style={{
                 padding: '6px 12px',
-                backgroundColor: '#667EEA',
+                backgroundColor: '#0d6073',
                 color: 'white',
                 border: 'none',
                 borderRadius: '4px',
@@ -350,7 +350,7 @@ export default function ConfigStep1Selection({
                 if (apartments.length === 0) {
                   return (
                     <div key={actualBuildingId} style={{ padding: '20px', borderBottom: '2px solid #e9ecef' }}>
-                      <div style={{ fontWeight: '600', marginBottom: '8px', color: '#667EEA' }}>
+                      <div style={{ fontWeight: '600', marginBottom: '8px', color: '#0d6073' }}>
                         {actualBuilding?.name}
                         {building?.is_group && (
                           <span style={{ marginLeft: '8px', fontSize: '12px', color: '#6c757d' }}>
@@ -371,7 +371,7 @@ export default function ConfigStep1Selection({
                       padding: '12px 16px',
                       backgroundColor: '#f8f9fa',
                       fontWeight: '600',
-                      color: '#667EEA',
+                      color: '#0d6073',
                       fontSize: '14px',
                       borderBottom: '1px solid #dee2e6'
                     }}>
@@ -418,7 +418,7 @@ export default function ConfigStep1Selection({
                           />
                           <div style={{ flex: 1 }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                              <Home size={14} style={{ color: '#667EEA' }} />
+                              <Home size={14} style={{ color: '#0d6073' }} />
                               <span style={{ fontSize: '15px', fontWeight: '600' }}>
                                 {t('billConfig.step1.apartmentLabel')} {apartment.apartment_unit}
                               </span>

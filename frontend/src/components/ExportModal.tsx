@@ -180,7 +180,7 @@ export default function ExportModal({ type, items, buildings, onClose, onExport 
               display: 'flex', alignItems: 'center', gap: '8px',
               marginBottom: '10px', fontWeight: '600', fontSize: '13px', color: '#374151'
             }}>
-              <Filter size={14} color="#667eea" />
+              <Filter size={14} color="#0d6073" />
               {t('users.building')}
             </label>
             <select
@@ -278,8 +278,8 @@ export default function ExportModal({ type, items, buildings, onClose, onExport 
                     >
                       <div style={{
                         width: '18px', height: '18px', borderRadius: '4px',
-                        border: `2px solid ${allSelected ? '#667eea' : someSelected ? '#667eea80' : '#d1d5db'}`,
-                        backgroundColor: allSelected ? '#667eea' : someSelected ? '#667eea40' : 'transparent',
+                        border: `2px solid ${allSelected ? '#0d6073' : someSelected ? '#0d607380' : '#d1d5db'}`,
+                        backgroundColor: allSelected ? '#0d6073' : someSelected ? '#0d607340' : 'transparent',
                         display: 'flex', alignItems: 'center', justifyContent: 'center',
                         transition: 'all 0.2s', flexShrink: 0
                       }}>
@@ -319,8 +319,8 @@ export default function ExportModal({ type, items, buildings, onClose, onExport 
                         >
                           <div style={{
                             width: '18px', height: '18px', borderRadius: '5px',
-                            border: `2px solid ${isSelected ? '#667eea' : '#d1d5db'}`,
-                            backgroundColor: isSelected ? '#667eea' : 'transparent',
+                            border: `2px solid ${isSelected ? '#0d6073' : '#d1d5db'}`,
+                            backgroundColor: isSelected ? '#0d6073' : 'transparent',
                             display: 'flex', alignItems: 'center', justifyContent: 'center',
                             transition: 'all 0.2s', flexShrink: 0
                           }}>
@@ -480,7 +480,7 @@ const quickBtnStyle: React.CSSProperties = {
   padding: '4px 10px',
   border: 'none',
   backgroundColor: 'transparent',
-  color: '#667eea',
+  color: '#0d6073',
   fontSize: '12px',
   fontWeight: '600',
   cursor: 'pointer',
@@ -489,8 +489,8 @@ const quickBtnStyle: React.CSSProperties = {
 };
 
 const focusHandler = (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement>) => {
-  e.currentTarget.style.borderColor = '#667eea';
-  e.currentTarget.style.boxShadow = '0 0 0 3px rgba(102,126,234,0.1)';
+  e.currentTarget.style.borderColor = '#0d6073';
+  e.currentTarget.style.boxShadow = '0 0 0 3px rgba(13, 96, 115,0.1)';
 };
 
 const blurHandler = (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement>) => {

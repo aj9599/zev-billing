@@ -73,7 +73,7 @@ export default function AutoBillingConfigCard({
       <div style={{
         height: '3px',
         background: config.is_active
-          ? '#667eea'
+          ? '#0d6073'
           : '#e5e7eb'
       }} />
 
@@ -89,7 +89,7 @@ export default function AutoBillingConfigCard({
                 <span style={{
                   display: 'inline-block',
                   padding: '2px 8px',
-                  background: '#667eea',
+                  background: '#0d6073',
                   color: 'white',
                   borderRadius: '10px',
                   fontSize: '10px',
@@ -147,7 +147,7 @@ export default function AutoBillingConfigCard({
             backgroundColor: '#f9fafb',
             borderRadius: '8px'
           }}>
-            <Building size={15} color="#667eea" style={{ flexShrink: 0 }} />
+            <Building size={15} color="#0d6073" style={{ flexShrink: 0 }} />
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ fontSize: '11px', fontWeight: '600', color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
                 {config.building_ids.length} {config.building_ids.length === 1 ? t('autoBilling.building') : t('autoBilling.buildings')}
@@ -165,7 +165,7 @@ export default function AutoBillingConfigCard({
             backgroundColor: '#f9fafb',
             borderRadius: '8px'
           }}>
-            <Users size={15} color="#667eea" style={{ flexShrink: 0 }} />
+            <Users size={15} color="#0d6073" style={{ flexShrink: 0 }} />
             <div style={{ flex: 1 }}>
               <div style={{ fontSize: '11px', fontWeight: '600', color: '#9ca3af', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
                 {t('autoBilling.users')}
@@ -180,7 +180,7 @@ export default function AutoBillingConfigCard({
         {/* Run Info */}
         <div style={{
           padding: '10px 12px',
-          backgroundColor: '#667eea08',
+          backgroundColor: '#0d607308',
           borderRadius: '8px',
           marginBottom: '14px',
           display: 'flex',
@@ -251,8 +251,8 @@ export default function AutoBillingConfigCard({
             style={{
               flex: 1,
               padding: '8px',
-              backgroundColor: 'rgba(102, 126, 234, 0.1)',
-              color: '#667eea',
+              backgroundColor: 'rgba(13, 96, 115, 0.1)',
+              color: '#0d6073',
               border: 'none',
               borderRadius: '8px',
               fontSize: '13px',
@@ -334,7 +334,7 @@ export default function AutoBillingConfigCard({
           opacity: 0.85;
         }
         .ab-btn-edit:hover {
-          background-color: rgba(102, 126, 234, 0.18) !important;
+          background-color: rgba(13, 96, 115, 0.18) !important;
         }
         .ab-btn-delete:hover {
           background-color: rgba(239, 68, 68, 0.18) !important;

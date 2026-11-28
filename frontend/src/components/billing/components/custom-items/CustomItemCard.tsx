@@ -129,8 +129,8 @@ export default function CustomItemCard({
             alignItems: 'center',
             justifyContent: 'center',
             transition: 'all 0.2s',
-            backgroundColor: 'rgba(102, 126, 234, 0.1)',
-            color: '#667eea'
+            backgroundColor: 'rgba(13, 96, 115, 0.1)',
+            color: '#0d6073'
           }}
         >
           <Edit2 size={14} />
@@ -162,7 +162,7 @@ export default function CustomItemCard({
           box-shadow: 0 2px 8px rgba(0,0,0,0.06);
         }
         .ci-btn-edit:hover {
-          background-color: rgba(102, 126, 234, 0.2) !important;
+          background-color: rgba(13, 96, 115, 0.2) !important;
           transform: translateY(-1px);
         }
         .ci-btn-delete:hover {

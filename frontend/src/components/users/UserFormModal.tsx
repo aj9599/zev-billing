@@ -53,7 +53,7 @@ export default function UserFormModal({
               width: '36px',
               height: '36px',
               borderRadius: '10px',
-              background: '#667eea',
+              background: '#0d6073',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center'
@@ -101,7 +101,7 @@ export default function UserFormModal({
                   onClick={() => setFormData({ ...formData, user_type: 'administration' })}
                   icon={<Shield size={16} />}
                   label={t('users.administration')}
-                  color="#667eea"
+                  color="#0d6073"
                 />
               </div>
             </div>
@@ -175,7 +175,7 @@ export default function UserFormModal({
                   backgroundColor: 'white', borderRadius: '10px', border: '1px solid #e5e7eb'
                 }}>
                   <label style={{ ...labelStyle, display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '12px' }}>
-                    <Building size={14} color="#667eea" />
+                    <Building size={14} color="#0d6073" />
                     {t('users.building')}
                   </label>
                   <select value={formData.building_id || ''} onChange={(e) => {
@@ -295,7 +295,7 @@ export default function UserFormModal({
                   backgroundColor: 'white', borderRadius: '10px', border: '1px solid #e5e7eb'
                 }}>
                   <label style={{ ...labelStyle, display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '10px' }}>
-                    <CreditCard size={14} color="#667eea" />
+                    <CreditCard size={14} color="#0d6073" />
                     {t('users.rfidCardIds')}
                   </label>
                   <input
@@ -322,7 +322,7 @@ export default function UserFormModal({
                 backgroundColor: 'white', borderRadius: '10px', border: '1px solid #e5e7eb'
               }}>
                 <label style={{ ...labelStyle, display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '10px' }}>
-                  <Building size={14} color="#667eea" />
+                  <Building size={14} color="#0d6073" />
                   {t('users.managedBuildings')}
                 </label>
                 <div style={{
@@ -472,14 +472,14 @@ export default function UserFormModal({
         }}>
           <button type="submit" form="user-form" style={{
             flex: 1, padding: '12px 24px',
-            background: '#667eea',
+            background: '#0d6073',
             color: 'white', border: 'none', borderRadius: '10px',
             fontSize: '14px', fontWeight: '600', cursor: 'pointer',
             transition: 'all 0.2s',
-            boxShadow: '0 2px 8px rgba(102, 126, 234, 0.3)'
+            boxShadow: '0 2px 8px rgba(13, 96, 115, 0.3)'
           }}
-            onMouseEnter={(e) => { e.currentTarget.style.boxShadow = '0 4px 12px rgba(102, 126, 234, 0.4)'; e.currentTarget.style.transform = 'translateY(-1px)'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.boxShadow = '0 2px 8px rgba(102, 126, 234, 0.3)'; e.currentTarget.style.transform = 'translateY(0)'; }}
+            onMouseEnter={(e) => { e.currentTarget.style.boxShadow = '0 4px 12px rgba(13, 96, 115, 0.4)'; e.currentTarget.style.transform = 'translateY(-1px)'; }}
+            onMouseLeave={(e) => { e.currentTarget.style.boxShadow = '0 2px 8px rgba(13, 96, 115, 0.3)'; e.currentTarget.style.transform = 'translateY(0)'; }}
           >
             {editingUser ? t('common.update') : t('common.create')}
           </button>
@@ -550,8 +550,8 @@ function CustomCheckbox({ checked, onChange }: {
       onClick={() => onChange(!checked)}
       style={{
         width: '20px', height: '20px', borderRadius: '6px',
-        border: `2px solid ${checked ? '#667eea' : '#d1d5db'}`,
-        backgroundColor: checked ? '#667eea' : 'transparent',
+        border: `2px solid ${checked ? '#0d6073' : '#d1d5db'}`,
+        backgroundColor: checked ? '#0d6073' : 'transparent',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         transition: 'all 0.2s', flexShrink: 0, cursor: 'pointer'
       }}
@@ -594,8 +594,8 @@ const selectStyle: React.CSSProperties = {
 };
 
 const focusHandler = (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-  e.currentTarget.style.borderColor = '#667eea';
-  e.currentTarget.style.boxShadow = '0 0 0 3px rgba(102,126,234,0.1)';
+  e.currentTarget.style.borderColor = '#0d6073';
+  e.currentTarget.style.boxShadow = '0 0 0 3px rgba(13, 96, 115,0.1)';
 };
 
 const blurHandler = (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {

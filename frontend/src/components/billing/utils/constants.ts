@@ -5,7 +5,7 @@ export const TOAST_DURATION = {
   } as const;
   
   export const COLORS = {
-    PRIMARY: '#667EEA',
+    PRIMARY: '#0d6073',
     SUCCESS: '#10b981',
     ERROR: '#ef4444',
     WARNING: '#f59e0b',

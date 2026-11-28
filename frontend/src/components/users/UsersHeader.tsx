@@ -34,12 +34,12 @@ export default function UsersHeader({
           display: 'flex',
           alignItems: 'center',
           gap: isMobile ? '8px' : '12px',
-          background: '#667eea',
+          background: '#0d6073',
           WebkitBackgroundClip: 'text',
           WebkitTextFillColor: 'transparent',
           backgroundClip: 'text'
         }}>
-          <UsersIcon size={isMobile ? 24 : 32} style={{ color: '#667eea' }} />
+          <UsersIcon size={isMobile ? 24 : 32} style={{ color: '#0d6073' }} />
           {t('users.title')}
         </h1>
         <p style={{ color: '#6b7280', fontSize: isMobile ? '13px' : '15px', margin: 0 }}>
@@ -56,7 +56,7 @@ export default function UsersHeader({
             gap: '8px',
             padding: isMobile ? '8px 14px' : '8px 16px',
             backgroundColor: showArchive ? '#6b7280' : 'white',
-            color: showArchive ? 'white' : '#667eea',
+            color: showArchive ? 'white' : '#0d6073',
             border: showArchive ? 'none' : '1px solid #e5e7eb',
             borderRadius: '8px',
             fontSize: '13px',
@@ -77,7 +77,7 @@ export default function UsersHeader({
             gap: '8px',
             padding: isMobile ? '8px 14px' : '8px 16px',
             backgroundColor: 'white',
-            color: '#667eea',
+            color: '#0d6073',
             border: '1px solid #e5e7eb',
             borderRadius: '8px',
             fontSize: '13px',
@@ -97,7 +97,7 @@ export default function UsersHeader({
             alignItems: 'center',
             gap: '8px',
             padding: isMobile ? '8px 14px' : '8px 16px',
-            background: '#667eea',
+            background: '#0d6073',
             color: 'white',
             border: 'none',
             borderRadius: '8px',
@@ -105,7 +105,7 @@ export default function UsersHeader({
             fontWeight: '600',
             cursor: 'pointer',
             transition: 'all 0.2s',
-            boxShadow: '0 2px 8px rgba(102, 126, 234, 0.3)'
+            boxShadow: '0 2px 8px rgba(13, 96, 115, 0.3)'
           }}
         >
           <Plus size={16} />

@@ -6,8 +6,8 @@ import { useTranslation } from '../i18n';
 
 // Focus/blur handlers for themed inputs
 const focusHandler = (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-  e.target.style.borderColor = '#667eea';
-  e.target.style.boxShadow = '0 0 0 3px rgba(102,126,234,0.1)';
+  e.target.style.borderColor = '#0d6073';
+  e.target.style.boxShadow = '0 0 0 3px rgba(13, 96, 115,0.1)';
 };
 const blurHandler = (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
   e.target.style.borderColor = '#e5e7eb';
@@ -41,8 +41,8 @@ function CustomCheckbox({ checked, onChange, label }: { checked: boolean; onChan
         onClick={(e) => { e.preventDefault(); onChange(!checked); }}
         style={{
           width: '20px', height: '20px', borderRadius: '6px',
-          border: checked ? '2px solid #667eea' : '2px solid #d1d5db',
-          backgroundColor: checked ? '#667eea' : 'white',
+          border: checked ? '2px solid #0d6073' : '2px solid #d1d5db',
+          backgroundColor: checked ? '#0d6073' : 'white',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           transition: 'all 0.15s', cursor: 'pointer', flexShrink: 0
         }}
@@ -312,12 +312,12 @@ export default function PricingSettings() {
             display: 'flex',
             alignItems: 'center',
             gap: '12px',
-            background: '#667eea',
+            background: '#0d6073',
             WebkitBackgroundClip: 'text',
             WebkitTextFillColor: 'transparent',
             backgroundClip: 'text'
           }}>
-            <DollarSign size={isMobile ? 24 : 36} style={{ color: '#667eea' }} />
+            <DollarSign size={isMobile ? 24 : 36} style={{ color: '#0d6073' }} />
             {t('pricing.title')}
           </h1>
           <p style={{ color: '#6b7280', fontSize: isMobile ? '14px' : '16px', margin: 0 }}>
@@ -331,7 +331,7 @@ export default function PricingSettings() {
             style={{
               display: 'flex', alignItems: 'center', gap: '8px',
               padding: isMobile ? '8px 14px' : '10px 18px',
-              backgroundColor: 'white', color: '#667eea',
+              backgroundColor: 'white', color: '#0d6073',
               border: '1px solid #e5e7eb', borderRadius: '10px',
               fontSize: '14px', fontWeight: '500', cursor: 'pointer',
               transition: 'all 0.2s',
@@ -347,11 +347,11 @@ export default function PricingSettings() {
             style={{
               display: 'flex', alignItems: 'center', gap: '8px',
               padding: isMobile ? '8px 14px' : '10px 18px',
-              backgroundColor: '#667eea',
+              backgroundColor: '#0d6073',
               color: 'white', border: 'none', borderRadius: '10px',
               fontSize: '14px', fontWeight: '600', cursor: 'pointer',
               transition: 'all 0.2s',
-              boxShadow: '0 2px 8px rgba(102, 126, 234, 0.35)'
+              boxShadow: '0 2px 8px rgba(13, 96, 115, 0.35)'
             }}
           >
             <Plus size={18} />
@@ -453,7 +453,7 @@ export default function PricingSettings() {
             border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: '600',
             transition: 'all 0.2s', whiteSpace: 'nowrap',
             ...(selectedBuildingId === null
-              ? { background: '#667eea', color: 'white', boxShadow: '0 2px 8px rgba(102,126,234,0.3)' }
+              ? { background: '#0d6073', color: 'white', boxShadow: '0 2px 8px rgba(13, 96, 115,0.3)' }
               : { backgroundColor: 'white', color: '#6b7280', boxShadow: '0 1px 3px rgba(0,0,0,0.04)', border: '1px solid #e5e7eb' }
             )
           }}
@@ -484,7 +484,7 @@ export default function PricingSettings() {
                 border: 'none', cursor: 'pointer', fontSize: '13px', fontWeight: '600',
                 transition: 'all 0.2s', whiteSpace: 'nowrap',
                 ...(isActive
-                  ? { background: '#667eea', color: 'white', boxShadow: '0 2px 8px rgba(102,126,234,0.3)' }
+                  ? { background: '#0d6073', color: 'white', boxShadow: '0 2px 8px rgba(13, 96, 115,0.3)' }
                   : { backgroundColor: 'white', color: '#6b7280', boxShadow: '0 1px 3px rgba(0,0,0,0.04)', border: '1px solid #e5e7eb' }
                 )
               }}
@@ -612,7 +612,7 @@ export default function PricingSettings() {
                             {setting.is_active && (
                               <span style={{
                                 padding: '3px 8px', borderRadius: '20px', fontSize: '10px', fontWeight: '600',
-                                backgroundColor: 'rgba(102,126,234,0.1)', color: '#667eea',
+                                backgroundColor: 'rgba(13, 96, 115,0.1)', color: '#0d6073',
                                 display: 'inline-flex', alignItems: 'center', gap: '3px'
                               }}>
                                 <Check size={8} /> {t('pricing.status.billing')}
@@ -855,10 +855,10 @@ export default function PricingSettings() {
             <div style={{ padding: '16px 28px 24px', borderTop: '1px solid #f3f4f6', position: 'sticky', bottom: 0, backgroundColor: 'white', borderRadius: '0 0 20px 20px' }}>
               <button onClick={() => setShowInstructions(false)} style={{
                 width: '100%', padding: '12px',
-                background: '#667eea',
+                background: '#0d6073',
                 color: 'white', border: 'none', borderRadius: '10px',
                 fontSize: '14px', fontWeight: '600', cursor: 'pointer',
-                boxShadow: '0 2px 8px rgba(102, 126, 234, 0.35)'
+                boxShadow: '0 2px 8px rgba(13, 96, 115, 0.35)'
               }}>
                 {t('common.close')}
               </button>
@@ -889,9 +889,9 @@ export default function PricingSettings() {
             }}>
               <div style={{
                 width: '44px', height: '44px', borderRadius: '12px',
-                background: '#667eea',
+                background: '#0d6073',
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
-                boxShadow: '0 4px 12px rgba(102, 126, 234, 0.3)', flexShrink: 0
+                boxShadow: '0 4px 12px rgba(13, 96, 115, 0.3)', flexShrink: 0
               }}>
                 <DollarSign size={22} color="white" />
               </div>
@@ -1151,10 +1151,10 @@ export default function PricingSettings() {
               </button>
               <button type="submit" form="pricing-form" style={{
                 flex: 1, padding: '12px',
-                background: '#667eea',
+                background: '#0d6073',
                 color: 'white', border: 'none', borderRadius: '10px',
                 fontSize: '14px', fontWeight: '600', cursor: 'pointer',
-                boxShadow: '0 2px 8px rgba(102, 126, 234, 0.35)',
+                boxShadow: '0 2px 8px rgba(13, 96, 115, 0.35)',
                 transition: 'all 0.15s'
               }}>
                 {editingSetting ? t('common.update') : t('common.create')}
@@ -1181,13 +1181,13 @@ export default function PricingSettings() {
         }
 
         .ps-btn-instructions:hover {
-          border-color: #667eea !important;
-          color: #764ba2 !important;
-          box-shadow: 0 2px 8px rgba(102, 126, 234, 0.15) !important;
+          border-color: #0d6073 !important;
+          color: #0a4c5a !important;
+          box-shadow: 0 2px 8px rgba(13, 96, 115, 0.15) !important;
         }
 
         .ps-btn-add:hover {
-          box-shadow: 0 4px 14px rgba(102, 126, 234, 0.45) !important;
+          box-shadow: 0 4px 14px rgba(13, 96, 115, 0.45) !important;
           transform: translateY(-1px);
         }
 

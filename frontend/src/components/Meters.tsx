@@ -583,13 +583,13 @@ export default function Meters() {
                 }
 
                 .m-btn-primary:hover {
-                    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4) !important;
+                    box-shadow: 0 4px 12px rgba(13, 96, 115, 0.4) !important;
                     transform: translateY(-1px);
                 }
 
                 .m-btn-secondary:hover {
                     background-color: #f9fafb !important;
-                    border-color: #667eea !important;
+                    border-color: #0d6073 !important;
                 }
 
                 @media (max-width: 768px) {

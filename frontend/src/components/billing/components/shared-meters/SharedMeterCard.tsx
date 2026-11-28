@@ -52,8 +52,8 @@ export default function SharedMeterCard({
           display: 'inline-block',
           padding: '4px 10px',
           borderRadius: '12px',
-          backgroundColor: '#667eea15',
-          color: '#667eea',
+          backgroundColor: '#0d607315',
+          color: '#0d6073',
           fontSize: '12px',
           fontWeight: '600'
         }}>
@@ -89,8 +89,8 @@ export default function SharedMeterCard({
               alignItems: 'center',
               justifyContent: 'center',
               transition: 'all 0.2s',
-              backgroundColor: 'rgba(102, 126, 234, 0.1)',
-              color: '#667eea'
+              backgroundColor: 'rgba(13, 96, 115, 0.1)',
+              color: '#0d6073'
             }}
           >
             <Edit2 size={14} />
@@ -123,7 +123,7 @@ export default function SharedMeterCard({
           background-color: #f9fafb;
         }
         .sm-btn-edit:hover {
-          background-color: rgba(102, 126, 234, 0.2) !important;
+          background-color: rgba(13, 96, 115, 0.2) !important;
           transform: translateY(-1px);
         }
         .sm-btn-delete:hover {

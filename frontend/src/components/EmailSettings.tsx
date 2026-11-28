@@ -91,10 +91,10 @@ export default function EmailSettings() {
         <h1 style={{
           fontSize: '32px', fontWeight: '800', marginBottom: '6px',
           display: 'flex', alignItems: 'center', gap: '12px',
-          background: '#667eea',
+          background: '#0d6073',
           WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text'
         }}>
-          <Mail size={32} style={{ color: '#667eea' }} />
+          <Mail size={32} style={{ color: '#0d6073' }} />
           {t('emailSettings.title')}
         </h1>
         <p style={{ color: '#6b7280', fontSize: '15px', margin: 0 }}>{t('emailSettings.subtitle')}</p>
@@ -117,9 +117,9 @@ export default function EmailSettings() {
         }}>
           <div style={{
             width: '40px', height: '40px', borderRadius: '10px',
-            background: '#667eea',
+            background: '#0d6073',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
-            boxShadow: '0 2px 8px rgba(102, 126, 234, 0.3)', flexShrink: 0
+            boxShadow: '0 2px 8px rgba(13, 96, 115, 0.3)', flexShrink: 0
           }}>
             <Mail size={20} color="white" />
           </div>
@@ -258,7 +258,7 @@ export default function EmailSettings() {
                   <input
                     type="checkbox" checked={emailForm.is_enabled}
                     onChange={(e) => setEmailForm({ ...emailForm, is_enabled: e.target.checked })}
-                    style={{ width: '18px', height: '18px', accentColor: '#667eea', cursor: 'pointer' }}
+                    style={{ width: '18px', height: '18px', accentColor: '#0d6073', cursor: 'pointer' }}
                   />
                   <div>
                     <div style={{ fontWeight: '600', fontSize: '13px', color: '#1f2937' }}>{t('settings.enableErrorAlerts')}</div>
@@ -291,7 +291,7 @@ export default function EmailSettings() {
                   <input
                     type="checkbox" checked={emailForm.health_report_enabled}
                     onChange={(e) => setEmailForm({ ...emailForm, health_report_enabled: e.target.checked })}
-                    style={{ width: '18px', height: '18px', accentColor: '#667eea', cursor: 'pointer' }}
+                    style={{ width: '18px', height: '18px', accentColor: '#0d6073', cursor: 'pointer' }}
                   />
                   <div>
                     <div style={{ fontWeight: '600', fontSize: '13px', color: '#1f2937' }}>{t('settings.enableHealthReports')}</div>
@@ -410,10 +410,10 @@ export default function EmailSettings() {
               disabled={emailLoading}
               style={{
                 padding: '10px 20px',
-                background: '#667eea',
+                background: '#0d6073',
                 color: 'white', border: 'none', borderRadius: '8px',
                 fontSize: '13px', fontWeight: '700', cursor: emailLoading ? 'not-allowed' : 'pointer',
-                opacity: emailLoading ? 0.6 : 1, boxShadow: '0 2px 8px rgba(102, 126, 234, 0.35)',
+                opacity: emailLoading ? 0.6 : 1, boxShadow: '0 2px 8px rgba(13, 96, 115, 0.35)',
                 transition: 'all 0.2s'
               }}
             >
@@ -424,8 +424,8 @@ export default function EmailSettings() {
               disabled={emailTestLoading || !emailForm.smtp_host}
               style={{
                 padding: '10px 20px',
-                background: 'white', color: '#667eea',
-                border: '1px solid #667eea', borderRadius: '8px',
+                background: 'white', color: '#0d6073',
+                border: '1px solid #0d6073', borderRadius: '8px',
                 fontSize: '13px', fontWeight: '600', cursor: (emailTestLoading || !emailForm.smtp_host) ? 'not-allowed' : 'pointer',
                 opacity: (emailTestLoading || !emailForm.smtp_host) ? 0.5 : 1,
                 display: 'flex', alignItems: 'center', gap: '6px', transition: 'all 0.2s'

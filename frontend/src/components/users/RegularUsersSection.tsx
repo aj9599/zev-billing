@@ -179,7 +179,7 @@ export default function RegularUsersSection({
                       onClick={() => handleToggleActive(user)}
                       title={user.is_active ? t('users.deactivate') : t('users.activate')}
                     />
-                    <ActionBtn icon={KeyRound} color="#667eea" onClick={() => setPortalUser(user)} title={t('portal.admin.title')} />
+                    <ActionBtn icon={KeyRound} color="#0d6073" onClick={() => setPortalUser(user)} title={t('portal.admin.title')} />
                     <ActionBtn icon={Edit2} color="#3b82f6" onClick={() => handleEdit(user)} title={t('common.edit')} />
                     <ActionBtn icon={Trash2} color="#ef4444" onClick={() => handleDelete(user.id)} title={t('common.delete')} />
                   </div>

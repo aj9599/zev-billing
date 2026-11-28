@@ -51,7 +51,7 @@ export default function AutoBillingStepper({ currentStep }: AutoBillingStepperPr
                   left: '50%',
                   right: '-50%',
                   height: '2px',
-                  backgroundColor: isCompleted ? '#667eea' : '#e5e7eb',
+                  backgroundColor: isCompleted ? '#0d6073' : '#e5e7eb',
                   zIndex: 0,
                   transition: 'background-color 0.3s'
                 }} />
@@ -63,9 +63,9 @@ export default function AutoBillingStepper({ currentStep }: AutoBillingStepperPr
                 height: '36px',
                 borderRadius: '50%',
                 background: isCompleted
-                  ? '#667eea'
+                  ? '#0d6073'
                   : isCurrent
-                    ? '#667eea'
+                    ? '#0d6073'
                     : '#e5e7eb',
                 color: 'white',
                 display: 'flex',
@@ -75,7 +75,7 @@ export default function AutoBillingStepper({ currentStep }: AutoBillingStepperPr
                 position: 'relative',
                 zIndex: 1,
                 fontSize: '13px',
-                boxShadow: isCurrent ? '0 0 0 4px rgba(102, 126, 234, 0.2)' : 'none',
+                boxShadow: isCurrent ? '0 0 0 4px rgba(13, 96, 115, 0.2)' : 'none',
                 transition: 'all 0.3s'
               }}>
                 {isCompleted ? <Check size={16} /> : stepNumber}
@@ -87,7 +87,7 @@ export default function AutoBillingStepper({ currentStep }: AutoBillingStepperPr
                 fontSize: '10px',
                 textAlign: 'center',
                 fontWeight: isCurrent ? '700' : '500',
-                color: isCurrent ? '#667eea' : isCompleted ? '#667eea' : '#9ca3af',
+                color: isCurrent ? '#0d6073' : isCompleted ? '#0d6073' : '#9ca3af',
                 lineHeight: '1.3',
                 maxWidth: '80px',
                 transition: 'all 0.3s'

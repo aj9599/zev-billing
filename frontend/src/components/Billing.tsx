@@ -72,12 +72,12 @@ export default function Billing() {
               display: 'flex',
               alignItems: 'center',
               gap: '12px',
-              background: '#667eea',
+              background: '#0d6073',
               WebkitBackgroundClip: 'text',
               WebkitTextFillColor: 'transparent',
               backgroundClip: 'text'
             }}>
-              <FileText size={isMobile ? 24 : 36} style={{ color: '#667eea' }} aria-hidden="true" />
+              <FileText size={isMobile ? 24 : 36} style={{ color: '#0d6073' }} aria-hidden="true" />
               {t('billing.title')}
             </h1>
             <p style={{ color: '#6b7280', fontSize: isMobile ? '14px' : '16px', margin: 0 }}>
@@ -99,7 +99,7 @@ export default function Billing() {
                 gap: '8px',
                 padding: isMobile ? '8px 14px' : '10px 18px',
                 backgroundColor: 'white',
-                color: '#667eea',
+                color: '#0d6073',
                 border: '1px solid #e5e7eb',
                 borderRadius: '10px',
                 fontSize: '14px',
@@ -144,7 +144,7 @@ export default function Billing() {
                 alignItems: 'center',
                 gap: '8px',
                 padding: isMobile ? '8px 14px' : '10px 18px',
-                backgroundColor: '#667eea',
+                backgroundColor: '#0d6073',
                 color: 'white',
                 border: 'none',
                 borderRadius: '10px',
@@ -152,7 +152,7 @@ export default function Billing() {
                 fontWeight: '600',
                 cursor: 'pointer',
                 transition: 'all 0.2s',
-                boxShadow: '0 2px 8px rgba(102, 126, 234, 0.35)'
+                boxShadow: '0 2px 8px rgba(13, 96, 115, 0.35)'
               }}
             >
               <Plus size={18} aria-hidden="true" />
@@ -195,7 +195,7 @@ export default function Billing() {
                 outline: 'none',
                 backgroundColor: 'white'
               }}
-              onFocus={(e) => { e.target.style.borderColor = '#667eea'; e.target.style.boxShadow = '0 0 0 3px rgba(102,126,234,0.1)'; }}
+              onFocus={(e) => { e.target.style.borderColor = '#0d6073'; e.target.style.boxShadow = '0 0 0 3px rgba(13, 96, 115,0.1)'; }}
               onBlur={(e) => { e.target.style.borderColor = '#e5e7eb'; e.target.style.boxShadow = 'none'; }}
             />
           </div>
@@ -268,13 +268,13 @@ export default function Billing() {
           }
 
           .bl-btn-instructions:hover {
-            border-color: #667eea !important;
-            color: #764ba2 !important;
-            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.15) !important;
+            border-color: #0d6073 !important;
+            color: #0a4c5a !important;
+            box-shadow: 0 2px 8px rgba(13, 96, 115, 0.15) !important;
           }
 
           .bl-btn-create:hover {
-            box-shadow: 0 4px 14px rgba(102, 126, 234, 0.45) !important;
+            box-shadow: 0 4px 14px rgba(13, 96, 115, 0.45) !important;
             transform: translateY(-1px);
           }
 

@@ -237,7 +237,7 @@ export default function SharedMeterFormModal({
                   cursor: 'pointer',
                   transition: 'border-color 0.2s'
                 }}
-                onFocus={(e) => e.target.style.borderColor = '#667eea'}
+                onFocus={(e) => e.target.style.borderColor = '#0d6073'}
                 onBlur={(e) => e.target.style.borderColor = '#e5e7eb'}
               >
                 <option value="">{t('sharedMeters.selectBuilding')}</option>
@@ -288,7 +288,7 @@ export default function SharedMeterFormModal({
                   cursor: formData.building_id ? 'pointer' : 'not-allowed',
                   transition: 'border-color 0.2s'
                 }}
-                onFocus={(e) => formData.building_id && (e.target.style.borderColor = '#667eea')}
+                onFocus={(e) => formData.building_id && (e.target.style.borderColor = '#0d6073')}
                 onBlur={(e) => e.target.style.borderColor = '#e5e7eb'}
               >
                 <option value="">{t('sharedMeters.selectMeter')}</option>
@@ -339,10 +339,10 @@ export default function SharedMeterFormModal({
                       alignItems: 'start',
                       gap: '10px',
                       padding: '12px',
-                      border: `1px solid ${formData.split_type === type ? '#667eea' : '#e5e7eb'}`,
+                      border: `1px solid ${formData.split_type === type ? '#0d6073' : '#e5e7eb'}`,
                       borderRadius: '10px',
                       cursor: 'pointer',
-                      backgroundColor: formData.split_type === type ? '#667eea08' : 'white',
+                      backgroundColor: formData.split_type === type ? '#0d607308' : 'white',
                       transition: 'all 0.2s'
                     }}
                   >
@@ -352,7 +352,7 @@ export default function SharedMeterFormModal({
                       value={type}
                       checked={formData.split_type === type}
                       onChange={(e) => setFormData({ ...formData, split_type: e.target.value as any })}
-                      style={{ marginTop: '2px', cursor: 'pointer', accentColor: '#667eea' }}
+                      style={{ marginTop: '2px', cursor: 'pointer', accentColor: '#0d6073' }}
                     />
                     <div style={{ flex: 1 }}>
                       <strong style={{
@@ -414,10 +414,10 @@ export default function SharedMeterFormModal({
                       alignItems: 'start',
                       gap: '10px',
                       padding: '12px',
-                      border: `1px solid ${formData.pricing_mode === mode ? '#667eea' : '#e5e7eb'}`,
+                      border: `1px solid ${formData.pricing_mode === mode ? '#0d6073' : '#e5e7eb'}`,
                       borderRadius: '10px',
                       cursor: 'pointer',
-                      backgroundColor: formData.pricing_mode === mode ? '#667eea08' : 'white',
+                      backgroundColor: formData.pricing_mode === mode ? '#0d607308' : 'white',
                       transition: 'all 0.2s'
                     }}
                   >
@@ -427,7 +427,7 @@ export default function SharedMeterFormModal({
                       value={mode}
                       checked={formData.pricing_mode === mode}
                       onChange={(e) => setFormData({ ...formData, pricing_mode: e.target.value as any })}
-                      style={{ marginTop: '2px', cursor: 'pointer', accentColor: '#667eea' }}
+                      style={{ marginTop: '2px', cursor: 'pointer', accentColor: '#0d6073' }}
                     />
                     <div style={{ flex: 1 }}>
                       <strong style={{ fontSize: '13px', display: 'block', marginBottom: '2px', color: '#1f2937' }}>
@@ -476,7 +476,7 @@ export default function SharedMeterFormModal({
                     fontSize: '14px',
                     transition: 'border-color 0.2s'
                   }}
-                  onFocus={(e) => e.target.style.borderColor = '#667eea'}
+                  onFocus={(e) => e.target.style.borderColor = '#0d6073'}
                   onBlur={(e) => e.target.style.borderColor = '#e5e7eb'}
                 />
               </div>
@@ -518,7 +518,7 @@ export default function SharedMeterFormModal({
                       fontSize: '14px',
                       transition: 'border-color 0.2s'
                     }}
-                    onFocus={(e) => e.target.style.borderColor = '#667eea'}
+                    onFocus={(e) => e.target.style.borderColor = '#0d6073'}
                     onBlur={(e) => e.target.style.borderColor = '#e5e7eb'}
                   />
                 </div>
@@ -549,7 +549,7 @@ export default function SharedMeterFormModal({
                       fontSize: '14px',
                       transition: 'border-color 0.2s'
                     }}
-                    onFocus={(e) => e.target.style.borderColor = '#667eea'}
+                    onFocus={(e) => e.target.style.borderColor = '#0d6073'}
                     onBlur={(e) => e.target.style.borderColor = '#e5e7eb'}
                   />
                 </div>
@@ -613,7 +613,7 @@ export default function SharedMeterFormModal({
             style={{
               flex: 1,
               padding: '10px',
-              background: isFormValid ? '#667eea' : '#d1d5db',
+              background: isFormValid ? '#0d6073' : '#d1d5db',
               color: 'white',
               border: 'none',
               borderRadius: '10px',
@@ -625,7 +625,7 @@ export default function SharedMeterFormModal({
               justifyContent: 'center',
               gap: '8px',
               transition: 'all 0.2s',
-              boxShadow: isFormValid ? '0 2px 8px rgba(102, 126, 234, 0.35)' : 'none'
+              boxShadow: isFormValid ? '0 2px 8px rgba(13, 96, 115, 0.35)' : 'none'
             }}
           >
             {saving && <Loader size={14} style={{ animation: 'sm-spin 1s linear infinite' }} />}

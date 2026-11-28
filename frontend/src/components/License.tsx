@@ -75,7 +75,7 @@ export default function License() {
     return <div style={{ padding: 24, color: '#6b7280' }}>{t('common.loading')}</div>;
   }
 
-  const tierColor = status.tier === 'pro' ? '#10b981' : status.tier === 'custom' ? '#8b5cf6' : status.tier === 'trial' ? '#667eea' : '#9ca3af';
+  const tierColor = status.tier === 'pro' ? '#10b981' : status.tier === 'custom' ? '#8b5cf6' : status.tier === 'trial' ? '#0d6073' : '#9ca3af';
   const tierLabel = status.tier === 'pro' ? t('license.tierPro') : status.tier === 'custom' ? t('license.tierCustom') : status.tier === 'trial' ? t('license.tierTrial') : t('license.tierFree');
   const fmtLimit = (n: number) => (n < 0 ? '∞' : String(n));
   const msg = statusMessage(status);
@@ -89,8 +89,8 @@ export default function License() {
     <div style={{ width: '100%', maxWidth: '100%' }}>
       {/* Header */}
       <div className="app-fade-in" style={{ marginBottom: 24 }}>
-        <h1 style={{ fontSize: 32, fontWeight: 800, marginBottom: 6, display: 'flex', alignItems: 'center', gap: 12, color: '#667eea' }}>
-          <KeyRound size={32} style={{ color: '#667eea' }} />
+        <h1 style={{ fontSize: 32, fontWeight: 800, marginBottom: 6, display: 'flex', alignItems: 'center', gap: 12, color: '#0d6073' }}>
+          <KeyRound size={32} style={{ color: '#0d6073' }} />
           {t('license.title')}
         </h1>
         <p style={{ color: '#6b7280', fontSize: 15, margin: 0 }}>{t('license.subtitle')}</p>
@@ -109,7 +109,7 @@ export default function License() {
             </h2>
             <p style={{ fontSize: 13, color: '#9ca3af', margin: 0 }}>
               {status.tier === 'trial' && (
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#667eea', fontWeight: 600 }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#0d6073', fontWeight: 600 }}>
                   <Sparkles size={14} /> {t('license.trialDaysLeft').replace('{days}', String(status.trial_days_left))}
                 </span>
               )}
@@ -199,7 +199,7 @@ export default function License() {
           )}
 
           <div style={{ marginTop: 16 }}>
-            <button onClick={activate} disabled={busy || !keyInput.trim()} style={{ background: '#667eea', color: 'white', border: 'none', borderRadius: 8, padding: '10px 18px', fontWeight: 600, fontSize: 14, cursor: busy || !keyInput.trim() ? 'not-allowed' : 'pointer', opacity: busy || !keyInput.trim() ? 0.6 : 1, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+            <button onClick={activate} disabled={busy || !keyInput.trim()} style={{ background: '#0d6073', color: 'white', border: 'none', borderRadius: 8, padding: '10px 18px', fontWeight: 600, fontSize: 14, cursor: busy || !keyInput.trim() ? 'not-allowed' : 'pointer', opacity: busy || !keyInput.trim() ? 0.6 : 1, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
               <KeyRound size={16} /> {t('license.activateButton')}
             </button>
           </div>

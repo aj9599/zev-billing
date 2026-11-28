@@ -206,7 +206,7 @@ export default function Dashboard() {
             onClick={() => { setLoading(true); loadData(); }}
             style={{
               padding: '10px 20px',
-              backgroundColor: '#667eea',
+              backgroundColor: '#0d6073',
               color: 'white',
               border: 'none',
               borderRadius: '8px',
@@ -242,12 +242,12 @@ export default function Dashboard() {
           display: 'flex',
           alignItems: 'center',
           gap: '12px',
-          background: '#667eea',
+          background: '#0d6073',
           WebkitBackgroundClip: 'text',
           WebkitTextFillColor: 'transparent',
           backgroundClip: 'text'
         }}>
-          <LayoutDashboard className="dashboard-icon" size={32} style={{ color: '#667eea' }} />
+          <LayoutDashboard className="dashboard-icon" size={32} style={{ color: '#0d6073' }} />
           {t('dashboard.title')}
         </h1>
         <p className="dashboard-subtitle" style={{ color: '#6b7280', fontSize: '15px', margin: 0 }}>
@@ -405,7 +405,7 @@ export default function Dashboard() {
                     fontSize: '12px',
                     fontWeight: energyFlowPeriod === p ? '700' : '500',
                     backgroundColor: energyFlowPeriod === p ? (p === 'live' ? '#dcfce7' : 'white') : 'transparent',
-                    color: energyFlowPeriod === p ? (p === 'live' ? '#15803d' : '#667eea') : '#6b7280',
+                    color: energyFlowPeriod === p ? (p === 'live' ? '#15803d' : '#0d6073') : '#6b7280',
                     cursor: 'pointer',
                     transition: 'all 0.2s ease',
                     boxShadow: energyFlowPeriod === p ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
@@ -1035,7 +1035,7 @@ export default function Dashboard() {
             animationDelay: '0.3s'
           }}>
             <h2 style={{ fontSize: '16px', fontWeight: '700', margin: '0 0 4px 0', color: '#374151', display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <DollarSign size={18} color="#667eea" />
+              <DollarSign size={18} color="#0d6073" />
               {t('dashboard.costOverview')}
             </h2>
             <p style={{ fontSize: '12px', color: '#9ca3af', margin: '0 0 16px 0' }}>{t('dashboard.costOverviewSubtitle')}</p>
@@ -1182,7 +1182,7 @@ export default function Dashboard() {
                     onClick={() => setSearchQuery('')}
                     style={{
                       padding: '8px 16px',
-                      backgroundColor: '#667eea',
+                      backgroundColor: '#0d6073',
                       color: 'white',
                       border: 'none',
                       borderRadius: '8px',
@@ -1336,13 +1336,13 @@ export default function Dashboard() {
         }
 
         .search-input:focus {
-          border-color: #667eea !important;
-          box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+          border-color: #0d6073 !important;
+          box-shadow: 0 0 0 3px rgba(13, 96, 115, 0.1);
         }
 
         .period-select:focus {
-          border-color: #667eea !important;
-          box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+          border-color: #0d6073 !important;
+          box-shadow: 0 0 0 3px rgba(13, 96, 115, 0.1);
         }
 
         .ef-pill:hover {

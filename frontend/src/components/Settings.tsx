@@ -41,7 +41,7 @@ export default function Settings() {
   };
 
   const securityTips = [
-    { Icon: Lock, title: t('settings.useStrongPasswords'), desc: t('settings.useStrongPasswordsDesc'), color: '#667eea' },
+    { Icon: Lock, title: t('settings.useStrongPasswords'), desc: t('settings.useStrongPasswordsDesc'), color: '#0d6073' },
     { Icon: RefreshCw, title: t('settings.changeRegularly'), desc: t('settings.changeRegularlyDesc'), color: '#10b981' },
     { Icon: Ban, title: t('settings.neverShare'), desc: t('settings.neverShareDesc'), color: '#ef4444' },
     { Icon: Database, title: t('settings.backupData'), desc: t('settings.backupDataDesc'), color: '#f59e0b' },
@@ -59,12 +59,12 @@ export default function Settings() {
           display: 'flex',
           alignItems: 'center',
           gap: '12px',
-          background: '#667eea',
+          background: '#0d6073',
           WebkitBackgroundClip: 'text',
           WebkitTextFillColor: 'transparent',
           backgroundClip: 'text'
         }}>
-          <SettingsIcon size={36} style={{ color: '#667eea' }} />
+          <SettingsIcon size={36} style={{ color: '#0d6073' }} />
           {t('settings.title')}
         </h1>
         <p style={{ color: '#6b7280', fontSize: '16px', margin: 0 }}>
@@ -119,11 +119,11 @@ export default function Settings() {
               width: '40px',
               height: '40px',
               borderRadius: '10px',
-              background: '#667eea',
+              background: '#0d6073',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              boxShadow: '0 2px 8px rgba(102, 126, 234, 0.3)',
+              boxShadow: '0 2px 8px rgba(13, 96, 115, 0.3)',
               flexShrink: 0
             }}>
               <Lock size={20} color="white" />
@@ -180,8 +180,8 @@ export default function Settings() {
                   }}
                   placeholder={t('settings.enterCurrentPassword')}
                   onFocus={(e) => {
-                    e.currentTarget.style.borderColor = '#667eea';
-                    e.currentTarget.style.boxShadow = '0 0 0 3px rgba(102, 126, 234, 0.1)';
+                    e.currentTarget.style.borderColor = '#0d6073';
+                    e.currentTarget.style.boxShadow = '0 0 0 3px rgba(13, 96, 115, 0.1)';
                   }}
                   onBlur={(e) => {
                     e.currentTarget.style.borderColor = '#e5e7eb';
@@ -223,8 +223,8 @@ export default function Settings() {
                   }}
                   placeholder={t('settings.enterNewPassword')}
                   onFocus={(e) => {
-                    e.currentTarget.style.borderColor = '#667eea';
-                    e.currentTarget.style.boxShadow = '0 0 0 3px rgba(102, 126, 234, 0.1)';
+                    e.currentTarget.style.borderColor = '#0d6073';
+                    e.currentTarget.style.boxShadow = '0 0 0 3px rgba(13, 96, 115, 0.1)';
                   }}
                   onBlur={(e) => {
                     e.currentTarget.style.borderColor = '#e5e7eb';
@@ -278,8 +278,8 @@ export default function Settings() {
                   }}
                   placeholder={t('settings.confirmNewPassword')}
                   onFocus={(e) => {
-                    e.currentTarget.style.borderColor = '#667eea';
-                    e.currentTarget.style.boxShadow = '0 0 0 3px rgba(102, 126, 234, 0.1)';
+                    e.currentTarget.style.borderColor = '#0d6073';
+                    e.currentTarget.style.boxShadow = '0 0 0 3px rgba(13, 96, 115, 0.1)';
                   }}
                   onBlur={(e) => {
                     e.currentTarget.style.borderColor = '#e5e7eb';
@@ -295,7 +295,7 @@ export default function Settings() {
                 style={{
                   width: '100%',
                   padding: '12px',
-                  background: '#667eea',
+                  background: '#0d6073',
                   color: 'white',
                   border: 'none',
                   borderRadius: '10px',
@@ -303,7 +303,7 @@ export default function Settings() {
                   fontWeight: '700',
                   cursor: 'pointer',
                   transition: 'all 0.2s',
-                  boxShadow: '0 2px 8px rgba(102, 126, 234, 0.35)',
+                  boxShadow: '0 2px 8px rgba(13, 96, 115, 0.35)',
                   letterSpacing: '0.3px'
                 }}
               >
@@ -337,11 +337,11 @@ export default function Settings() {
               width: '40px',
               height: '40px',
               borderRadius: '10px',
-              background: '#667eea',
+              background: '#0d6073',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              boxShadow: '0 2px 8px rgba(102, 126, 234, 0.3)',
+              boxShadow: '0 2px 8px rgba(13, 96, 115, 0.3)',
               flexShrink: 0
             }}>
               <Shield size={20} color="white" />
@@ -429,7 +429,7 @@ export default function Settings() {
         }
         .st-btn-submit:hover {
           transform: translateY(-1px);
-          box-shadow: 0 4px 12px rgba(102, 126, 234, 0.45) !important;
+          box-shadow: 0 4px 12px rgba(13, 96, 115, 0.45) !important;
         }
         .st-tip-row:hover {
           background-color: #f3f4f6 !important;

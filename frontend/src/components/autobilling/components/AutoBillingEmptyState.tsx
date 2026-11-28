@@ -15,11 +15,11 @@ export default function AutoBillingEmptyState() {
     }}>
       <div style={{
         width: '64px', height: '64px', borderRadius: '16px',
-        background: 'linear-gradient(135deg, #667eea15, #764ba215)',
+        background: 'linear-gradient(135deg, #0d607315, #0a4c5a15)',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
         margin: '0 auto 20px'
       }}>
-        <Calendar size={32} style={{ color: '#667eea' }} />
+        <Calendar size={32} style={{ color: '#0d6073' }} />
       </div>
       <p style={{ fontSize: '16px', marginBottom: '8px', fontWeight: '600', color: '#374151' }}>
         {t('autoBilling.noConfigs')}

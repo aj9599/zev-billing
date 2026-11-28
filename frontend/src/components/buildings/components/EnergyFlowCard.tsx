@@ -251,7 +251,7 @@ function FloorMap({ floors, isMobile }: { floors: FloorConfig[]; isMobile: boole
         gap: '6px',
         marginBottom: '8px'
       }}>
-        <Layers size={13} color="#667eea" />
+        <Layers size={13} color="#0d6073" />
         <span style={{ fontSize: '12px', fontWeight: '600', color: '#374151' }}>
           Apartments
         </span>
@@ -269,7 +269,7 @@ function FloorMap({ floors, isMobile }: { floors: FloorConfig[]; isMobile: boole
               padding: isMobile ? '6px 8px' : '6px 10px',
               backgroundColor: isAttic ? '#fffbeb' : isUnderground ? '#f3f4f6' : '#f8fafc',
               borderRadius: '6px',
-              borderLeft: `3px solid ${isAttic ? '#f59e0b' : isUnderground ? '#9ca3af' : '#667eea'}`
+              borderLeft: `3px solid ${isAttic ? '#f59e0b' : isUnderground ? '#9ca3af' : '#0d6073'}`
             }}>
               {/* Floor label */}
               <span style={{

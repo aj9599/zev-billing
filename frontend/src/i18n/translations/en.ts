@@ -3046,4 +3046,11 @@ export const en: Translations = {
   'login.enterUsername': 'Enter your username',
   'login.enterPassword': 'Enter your password',
   'login.poweredBy': 'Powered by AJ',
+  'login.welcome': 'Welcome back.',
+  'login.claimTitle': 'Solar power in the building, billed fairly.',
+  'login.claimText': 'Meters, chargers and invoices of your self-consumption community in one place.',
+  'login.showPassword': 'Show',
+  'login.hidePassword': 'Hide',
+  'login.tenantHint': 'Are you a resident? You can see your consumption through the personal portal link you received from the management.',
+  'login.sceneLabel': 'Apartment building with solar roof',
 };

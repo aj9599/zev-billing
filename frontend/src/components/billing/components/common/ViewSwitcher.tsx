@@ -28,7 +28,7 @@ export default function ViewSwitcher({ currentView, onViewChange }: ViewSwitcher
           onClick={() => onViewChange(id)}
           style={{
             padding: '8px 16px',
-            background: currentView === id ? '#667eea' : 'transparent',
+            background: currentView === id ? '#0d6073' : 'transparent',
             color: currentView === id ? 'white' : '#6b7280',
             border: 'none',
             borderRadius: '8px',
@@ -39,7 +39,7 @@ export default function ViewSwitcher({ currentView, onViewChange }: ViewSwitcher
             display: 'flex',
             alignItems: 'center',
             gap: '6px',
-            boxShadow: currentView === id ? '0 2px 6px rgba(102, 126, 234, 0.3)' : 'none'
+            boxShadow: currentView === id ? '0 2px 6px rgba(13, 96, 115, 0.3)' : 'none'
           }}
         >
           <Icon size={14} />

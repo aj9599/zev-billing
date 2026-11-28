@@ -90,7 +90,7 @@ export default function TenantPortal() {
       <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#f3f4f6', padding: 16 }}>
         <div style={{ background: 'white', borderRadius: 18, padding: 32, width: '100%', maxWidth: 400, boxShadow: '0 10px 40px rgba(0,0,0,0.12)' }}>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: 20 }}>
-            <div style={{ width: 52, height: 52, borderRadius: 14, background: 'linear-gradient(135deg, #667eea, #764ba2)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
+            <div style={{ width: 52, height: 52, borderRadius: 14, background: 'linear-gradient(135deg, #0d6073, #0a4c5a)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
               <KeyRound size={26} color="white" />
             </div>
             <h1 style={{ fontSize: 20, fontWeight: 800, margin: 0, color: '#1f2937' }}>{t('portal.title')}</h1>
@@ -112,7 +112,7 @@ export default function TenantPortal() {
             <button
               type="submit"
               disabled={busy || !code.trim()}
-              style={{ width: '100%', marginTop: 16, padding: '11px', borderRadius: 10, border: 'none', background: busy ? '#9ca3af' : 'linear-gradient(135deg, #667eea, #764ba2)', color: 'white', fontSize: 14, fontWeight: 600, cursor: busy ? 'not-allowed' : 'pointer' }}
+              style={{ width: '100%', marginTop: 16, padding: '11px', borderRadius: 10, border: 'none', background: busy ? '#9ca3af' : 'linear-gradient(135deg, #0d6073, #0a4c5a)', color: 'white', fontSize: 14, fontWeight: 600, cursor: busy ? 'not-allowed' : 'pointer' }}
             >
               {busy ? t('portal.signingIn') : t('portal.signIn')}
             </button>
@@ -169,7 +169,7 @@ export default function TenantPortal() {
             {invoices.length === 0 && <Empty text={t('portal.noInvoices')} />}
             {invoices.map((inv) => (
               <div key={inv.id} style={cardStyle}>
-                <FileText size={18} color="#667eea" style={{ flexShrink: 0 }} />
+                <FileText size={18} color="#0d6073" style={{ flexShrink: 0 }} />
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 14, fontWeight: 700, color: '#1f2937' }}>{inv.invoice_number}</div>
                   <div style={{ fontSize: 12, color: '#9ca3af' }}>{fmtDate(inv.period_start)} – {fmtDate(inv.period_end)}</div>
@@ -228,7 +228,7 @@ const cardStyle: React.CSSProperties = {
 };
 const iconBtnStyle: React.CSSProperties = {
   width: 32, height: 32, borderRadius: 8, border: '1px solid #e5e7eb', background: 'white',
-  display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#667eea', flexShrink: 0,
+  display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: '#0d6073', flexShrink: 0,
 };
 
 function Empty({ text }: { text: string }) {

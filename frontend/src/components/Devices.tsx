@@ -562,11 +562,11 @@ export default function Devices() {
   const filteredDevices = selectedBuildingId ? devices.filter((d) => d.building_id === selectedBuildingId) : devices;
   const pillStyle = (active: boolean): React.CSSProperties => ({
     padding: isMobile ? '8px 14px' : '8px 18px', borderRadius: '20px',
-    border: active ? '1.5px solid #667eea' : '1.5px solid #e5e7eb',
-    backgroundColor: active ? '#667eea' : 'white', color: active ? 'white' : '#6b7280',
+    border: active ? '1.5px solid #0d6073' : '1.5px solid #e5e7eb',
+    backgroundColor: active ? '#0d6073' : 'white', color: active ? 'white' : '#6b7280',
     fontSize: '13px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s',
     display: 'inline-flex', alignItems: 'center', gap: '6px', whiteSpace: 'nowrap',
-    boxShadow: active ? '0 2px 8px rgba(102,126,234,0.3)' : '0 1px 3px rgba(0,0,0,0.04)',
+    boxShadow: active ? '0 2px 8px rgba(13, 96, 115,0.3)' : '0 1px 3px rgba(0,0,0,0.04)',
   });
   const countBadge = (active: boolean): React.CSSProperties => ({
     display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: '20px', height: '20px',
@@ -577,7 +577,7 @@ export default function Devices() {
   const infoBox = (bg: string, border: string, Icon: React.ComponentType<any>, title: string, text: string) => (
     <div style={{ background: bg, border: `1px solid ${border}`, borderRadius: '12px', padding: '14px', marginBottom: '12px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 700, fontSize: '14px', color: '#111827', marginBottom: '6px' }}>
-        <Icon size={16} color="#667eea" /> {title}
+        <Icon size={16} color="#0d6073" /> {title}
       </div>
       <p style={{ margin: 0, fontSize: '13px', color: '#4b5563', lineHeight: 1.5, whiteSpace: 'pre-line' }}>{text}</p>
     </div>
@@ -596,18 +596,18 @@ export default function Devices() {
           <h1 style={{
             fontSize: isMobile ? '24px' : '32px', fontWeight: 800, marginBottom: '6px',
             display: 'flex', alignItems: 'center', gap: isMobile ? '8px' : '12px',
-            background: '#667eea',
+            background: '#0d6073',
             WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
           }}>
-            <Power size={isMobile ? 24 : 32} style={{ color: '#667eea' }} /> {t('devices.title')}
+            <Power size={isMobile ? 24 : 32} style={{ color: '#0d6073' }} /> {t('devices.title')}
           </h1>
           <p style={{ color: '#6b7280', fontSize: isMobile ? '13px' : '15px', margin: 0 }}>{t('devices.subtitle')}</p>
         </div>
         <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
-          <button onClick={() => setShowInstructions(true)} style={{ display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: 'white', color: '#667eea', border: '1px solid #e5e7eb', borderRadius: '10px', padding: '10px 16px', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}>
+          <button onClick={() => setShowInstructions(true)} style={{ display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: 'white', color: '#0d6073', border: '1px solid #e5e7eb', borderRadius: '10px', padding: '10px 16px', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}>
             <HelpCircle size={16} /> {!isMobile && t('devices.setupInstructions')}
           </button>
-          <button onClick={openCreate} style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: '#667eea', color: 'white', border: 'none', borderRadius: '10px', padding: '10px 16px', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}>
+          <button onClick={openCreate} style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: '#0d6073', color: 'white', border: 'none', borderRadius: '10px', padding: '10px 16px', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}>
             <Plus size={16} /> {t('devices.add')}
           </button>
         </div>
@@ -615,7 +615,7 @@ export default function Devices() {
 
       {/* Stat cards */}
       <div className="app-fade-in" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '12px', marginBottom: '20px', animationDelay: '0.05s' }}>
-        <StatCard icon={Power} color="#667eea" label={t('devices.statTotal')} value={devices.length} />
+        <StatCard icon={Power} color="#0d6073" label={t('devices.statTotal')} value={devices.length} />
         <StatCard icon={Activity} color="#3b82f6" label={t('devices.statAuto')} value={autoCount} />
         <StatCard icon={Wifi} color="#0ea5e9" label={t('devices.statOnline')} value={onlineCount} sublabel={`${devices.length - onlineCount} ${t('devices.offline')}`} />
         <StatCard icon={Zap} color="#10b981" label={t('devices.statOn')} value={onCount} />
@@ -1226,7 +1226,7 @@ export default function Devices() {
           <div style={{ backgroundColor: 'white', borderRadius: '16px', width: '100%', maxWidth: '720px', padding: '24px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
               <h2 style={{ fontSize: '20px', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <HelpCircle size={20} color="#667eea" /> {t('devices.instructions.title')}
+                <HelpCircle size={20} color="#0d6073" /> {t('devices.instructions.title')}
               </h2>
               <button onClick={() => setShowInstructions(false)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}><X size={22} /></button>
             </div>
@@ -1238,7 +1238,7 @@ export default function Devices() {
             {infoBox('#f3f4f6', '#e5e7eb', Clock, t('devices.instructions.scheduleTitle'), t('devices.instructions.scheduleText'))}
             {infoBox('#f3f4f6', '#e5e7eb', Target, t('devices.instructions.guaranteeTitle'), t('devices.instructions.guaranteeText'))}
 
-            <button onClick={() => setShowInstructions(false)} style={{ width: '100%', marginTop: '6px', padding: '12px', backgroundColor: '#667eea', color: 'white', border: 'none', borderRadius: '10px', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}>{t('common.close')}</button>
+            <button onClick={() => setShowInstructions(false)} style={{ width: '100%', marginTop: '6px', padding: '12px', backgroundColor: '#0d6073', color: 'white', border: 'none', borderRadius: '10px', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}>{t('common.close')}</button>
           </div>
         </div>
       )}

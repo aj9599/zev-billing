@@ -150,12 +150,12 @@ export default function Buildings() {
             display: 'flex',
             alignItems: 'center',
             gap: isMobile ? '8px' : '12px',
-            background: '#667eea',
+            background: '#0d6073',
             WebkitBackgroundClip: 'text',
             WebkitTextFillColor: 'transparent',
             backgroundClip: 'text'
           }}>
-            <Building size={isMobile ? 24 : 32} style={{ color: '#667eea' }} />
+            <Building size={isMobile ? 24 : 32} style={{ color: '#0d6073' }} />
             {t('buildings.title')}
           </h1>
           <p style={{ color: '#6b7280', fontSize: isMobile ? '13px' : '15px', margin: 0 }}>
@@ -172,7 +172,7 @@ export default function Buildings() {
               gap: '8px',
               padding: isMobile ? '8px 14px' : '8px 16px',
               backgroundColor: 'white',
-              color: '#667eea',
+              color: '#0d6073',
               border: '1px solid #e5e7eb',
               borderRadius: '8px',
               fontSize: '13px',
@@ -192,7 +192,7 @@ export default function Buildings() {
               alignItems: 'center',
               gap: '8px',
               padding: isMobile ? '8px 14px' : '8px 16px',
-              background: '#667eea',
+              background: '#0d6073',
               color: 'white',
               border: 'none',
               borderRadius: '8px',
@@ -200,7 +200,7 @@ export default function Buildings() {
               fontWeight: '600',
               cursor: 'pointer',
               transition: 'all 0.2s',
-              boxShadow: '0 2px 8px rgba(102, 126, 234, 0.3)'
+              boxShadow: '0 2px 8px rgba(13, 96, 115, 0.3)'
             }}
           >
             <Plus size={16} />
@@ -297,7 +297,7 @@ export default function Buildings() {
             textTransform: 'uppercase',
             letterSpacing: '0.5px'
           }}>
-            <Folder size={16} color="#667eea" />
+            <Folder size={16} color="#0d6073" />
             {t('buildings.complexes')}
           </h2>
           {filteredComplexes.map(complex => (
@@ -333,7 +333,7 @@ export default function Buildings() {
               textTransform: 'uppercase',
               letterSpacing: '0.5px'
             }}>
-              <Home size={16} color="#667eea" />
+              <Home size={16} color="#0d6073" />
               {t('buildings.standaloneBuildings')}
             </h2>
           )}
@@ -375,11 +375,11 @@ export default function Buildings() {
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flex: 1, minWidth: 0 }}>
                       {isExpanded ? (
-                        <ChevronDown size={18} color="#667eea" />
+                        <ChevronDown size={18} color="#0d6073" />
                       ) : (
-                        <ChevronRight size={18} color="#667eea" />
+                        <ChevronRight size={18} color="#0d6073" />
                       )}
-                      <Home size={18} color="#667eea" style={{ flexShrink: 0 }} />
+                      <Home size={18} color="#0d6073" style={{ flexShrink: 0 }} />
                       <div style={{ minWidth: 0, flex: 1 }}>
                         <h3 style={{
                           fontSize: isMobile ? '15px' : '16px',
@@ -548,13 +548,13 @@ export default function Buildings() {
         }
 
         .b-btn-primary:hover {
-          box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4) !important;
+          box-shadow: 0 4px 12px rgba(13, 96, 115, 0.4) !important;
           transform: translateY(-1px);
         }
 
         .b-btn-secondary:hover {
           background-color: #f9fafb !important;
-          border-color: #667eea !important;
+          border-color: #0d6073 !important;
         }
 
         .b-search-input::placeholder {

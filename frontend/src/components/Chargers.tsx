@@ -429,8 +429,8 @@ export default function Chargers() {
                   transition: 'border-color 0.2s, box-shadow 0.2s'
                 }}
                 onFocus={(e) => {
-                  e.target.style.borderColor = '#667eea';
-                  e.target.style.boxShadow = '0 0 0 3px rgba(102,126,234,0.1)';
+                  e.target.style.borderColor = '#0d6073';
+                  e.target.style.boxShadow = '0 0 0 3px rgba(13, 96, 115,0.1)';
                 }}
                 onBlur={(e) => {
                   e.target.style.borderColor = '#e5e7eb';

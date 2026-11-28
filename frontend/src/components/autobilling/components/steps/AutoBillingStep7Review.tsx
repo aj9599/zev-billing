@@ -75,7 +75,7 @@ export default function AutoBillingStep7Review({
         backgroundColor: '#f8f9fa',
         borderRadius: '8px'
       }}>
-        <h4 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '12px', color: '#667EEA' }}>
+        <h4 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '12px', color: '#0d6073' }}>
           {t('autoBilling.modal.configurationSummary')}
         </h4>
         <ul style={{ margin: 0, paddingLeft: '20px', fontSize: '14px', lineHeight: '1.8' }}>
@@ -154,7 +154,7 @@ export default function AutoBillingStep7Review({
             borderRadius: '6px',
             textAlign: 'center'
           }}>
-            <div style={{ fontSize: '24px', fontWeight: '700', color: '#667EEA' }}>
+            <div style={{ fontSize: '24px', fontWeight: '700', color: '#0d6073' }}>
               {sharedMeterCount}
             </div>
             <div style={{ fontSize: '13px', color: '#6c757d' }}>
@@ -167,7 +167,7 @@ export default function AutoBillingStep7Review({
             borderRadius: '6px',
             textAlign: 'center'
           }}>
-            <div style={{ fontSize: '24px', fontWeight: '700', color: '#667EEA' }}>
+            <div style={{ fontSize: '24px', fontWeight: '700', color: '#0d6073' }}>
               {customItemCount}
             </div>
             <div style={{ fontSize: '13px', color: '#6c757d' }}>

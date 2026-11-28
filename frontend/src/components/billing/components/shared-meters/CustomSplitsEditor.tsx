@@ -83,7 +83,7 @@ export default function CustomSplitsEditor({
                   textAlign: 'right',
                   transition: 'border-color 0.2s'
                 }}
-                onFocus={(e) => e.target.style.borderColor = '#667eea'}
+                onFocus={(e) => e.target.style.borderColor = '#0d6073'}
                 onBlur={(e) => e.target.style.borderColor = '#e5e7eb'}
               />
               <span style={{ fontSize: '13px', fontWeight: '600', color: '#9ca3af' }}>

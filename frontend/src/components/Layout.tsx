@@ -96,7 +96,7 @@ export default function Layout({ onLogout }: LayoutProps) {
         left: 0,
         right: 0,
         height: '60px',
-        backgroundColor: '#1a1a1a',
+        backgroundColor: '#08343e',
         color: 'white',
         alignItems: 'center',
         justifyContent: 'space-between',
@@ -105,8 +105,8 @@ export default function Layout({ onLogout }: LayoutProps) {
         boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <Logo size={50} />
-          <h1 style={{ fontSize: '20px', fontWeight: 'bold', margin: 0 }}>ZEV Billing</h1>
+          <Logo size={50} onDark />
+          <h1 style={{ fontSize: '20px', fontWeight: 'bold', margin: 0 }}>{t('login.title')}</h1>
           {tierBadge && (
             <Link
               to="/license"
@@ -165,7 +165,7 @@ export default function Layout({ onLogout }: LayoutProps) {
         top: 0,
         bottom: 0,
         width: '250px',
-        backgroundColor: '#1a1a1a',
+        backgroundColor: '#08343e',
         color: 'white',
         padding: '20px',
         display: 'flex',
@@ -181,10 +181,10 @@ export default function Layout({ onLogout }: LayoutProps) {
           gap: '12px', 
           marginBottom: '30px' 
         }}>
-          <Logo size={60} />
+          <Logo size={60} onDark />
           <div>
             <h1 style={{ fontSize: '24px', fontWeight: 'bold', margin: 0 }}>
-              ZEV Billing
+              {t('login.title')}
             </h1>
             {tierBadge && (
               <Link
@@ -221,13 +221,13 @@ export default function Layout({ onLogout }: LayoutProps) {
                   padding: '12px 16px',
                   marginBottom: '4px',
                   borderRadius: '8px',
-                  backgroundColor: isActive ? '#333' : 'transparent',
+                  backgroundColor: isActive ? '#11586a' : 'transparent',
                   color: 'white',
                   textDecoration: 'none',
                   transition: 'background-color 0.2s'
                 }}
                 onMouseEnter={(e) => {
-                  if (!isActive) e.currentTarget.style.backgroundColor = '#2a2a2a';
+                  if (!isActive) e.currentTarget.style.backgroundColor = '#0d4552';
                 }}
                 onMouseLeave={(e) => {
                   if (!isActive) e.currentTarget.style.backgroundColor = 'transparent';
@@ -252,7 +252,7 @@ export default function Layout({ onLogout }: LayoutProps) {
                 padding: '12px 16px',
                 marginBottom: '4px',
                 borderRadius: '8px',
-                backgroundColor: settingsOpen || ['/logs', '/csv-upload', '/email-settings', '/settings'].includes(location.pathname) ? '#333' : 'transparent',
+                backgroundColor: settingsOpen || ['/logs', '/csv-upload', '/email-settings', '/settings'].includes(location.pathname) ? '#11586a' : 'transparent',
                 color: 'white',
                 border: 'none',
                 textDecoration: 'none',
@@ -262,7 +262,7 @@ export default function Layout({ onLogout }: LayoutProps) {
               }}
               onMouseEnter={(e) => {
                 if (!settingsOpen && !['/logs', '/csv-upload', '/email-settings', '/settings'].includes(location.pathname)) {
-                  e.currentTarget.style.backgroundColor = '#2a2a2a';
+                  e.currentTarget.style.backgroundColor = '#0d4552';
                 }
               }}
               onMouseLeave={(e) => {
@@ -297,14 +297,14 @@ export default function Layout({ onLogout }: LayoutProps) {
                         padding: '10px 16px',
                         marginBottom: '2px',
                         borderRadius: '8px',
-                        backgroundColor: isActive ? '#444' : 'transparent',
+                        backgroundColor: isActive ? '#1a6a7d' : 'transparent',
                         color: isActive ? '#fff' : '#d1d5db',
                         textDecoration: 'none',
                         transition: 'background-color 0.2s',
                         fontSize: '13px'
                       }}
                       onMouseEnter={(e) => {
-                        if (!isActive) e.currentTarget.style.backgroundColor = '#333';
+                        if (!isActive) e.currentTarget.style.backgroundColor = '#11586a';
                       }}
                       onMouseLeave={(e) => {
                         if (!isActive) e.currentTarget.style.backgroundColor = 'transparent';
@@ -325,7 +325,7 @@ export default function Layout({ onLogout }: LayoutProps) {
           display: 'flex', 
           gap: '8px', 
           padding: '8px', 
-          backgroundColor: '#2a2a2a',
+          backgroundColor: '#0d4552',
           borderRadius: '8px',
           marginBottom: '12px',
           flexShrink: 0
@@ -335,9 +335,9 @@ export default function Layout({ onLogout }: LayoutProps) {
             style={{
               flex: 1,
               padding: '8px',
-              backgroundColor: language === 'en' ? '#667eea' : 'transparent',
+              backgroundColor: language === 'en' ? '#0d6073' : 'transparent',
               color: 'white',
-              border: language === 'en' ? '2px solid #667eea' : '1px solid #444',
+              border: language === 'en' ? '2px solid #0d6073' : '1px solid #1a6a7d',
               borderRadius: '6px',
               fontSize: '13px',
               fontWeight: '600',
@@ -352,9 +352,9 @@ export default function Layout({ onLogout }: LayoutProps) {
             style={{
               flex: 1,
               padding: '8px',
-              backgroundColor: language === 'de' ? '#667eea' : 'transparent',
+              backgroundColor: language === 'de' ? '#0d6073' : 'transparent',
               color: 'white',
-              border: language === 'de' ? '2px solid #667eea' : '1px solid #444',
+              border: language === 'de' ? '2px solid #0d6073' : '1px solid #1a6a7d',
               borderRadius: '6px',
               fontSize: '13px',
               fontWeight: '600',
@@ -376,13 +376,13 @@ export default function Layout({ onLogout }: LayoutProps) {
             borderRadius: '8px',
             backgroundColor: 'transparent',
             color: 'white',
-            border: '1px solid #333',
+            border: '1px solid #11586a',
             width: '100%',
             fontSize: '14px',
             cursor: 'pointer',
             flexShrink: 0
           }}
-          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#2a2a2a'}
+          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = '#0d4552'}
           onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
         >
           <LogOut size={20} />
@@ -412,7 +412,7 @@ export default function Layout({ onLogout }: LayoutProps) {
         }
 
         /* Tablet and smaller - Switch to mobile layout earlier */
-        @media (max-width: 1280px) {
+        @media (max-width: 900px) {
           .mobile-header {
             display: flex !important;
           }
@@ -465,7 +465,7 @@ export default function Layout({ onLogout }: LayoutProps) {
         }
 
         /* Prevent horizontal scroll on all mobile sizes */
-        @media (max-width: 1280px) {
+        @media (max-width: 900px) {
           html, body {
             overflow-x: hidden;
             width: 100%;

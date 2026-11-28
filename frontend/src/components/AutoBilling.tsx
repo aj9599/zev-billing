@@ -182,11 +182,11 @@ export default function AutoBilling() {
   const filteredConfigs = selectedBuildingId ? configs.filter((c) => c.building_ids.includes(selectedBuildingId)) : configs;
   const pillStyle = (active: boolean): React.CSSProperties => ({
     padding: isMobile ? '8px 14px' : '8px 18px', borderRadius: '20px',
-    border: active ? '1.5px solid #667eea' : '1.5px solid #e5e7eb',
-    backgroundColor: active ? '#667eea' : 'white', color: active ? 'white' : '#6b7280',
+    border: active ? '1.5px solid #0d6073' : '1.5px solid #e5e7eb',
+    backgroundColor: active ? '#0d6073' : 'white', color: active ? 'white' : '#6b7280',
     fontSize: '13px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s',
     display: 'inline-flex', alignItems: 'center', gap: '6px', whiteSpace: 'nowrap',
-    boxShadow: active ? '0 2px 8px rgba(102,126,234,0.3)' : '0 1px 3px rgba(0,0,0,0.04)',
+    boxShadow: active ? '0 2px 8px rgba(13, 96, 115,0.3)' : '0 1px 3px rgba(0,0,0,0.04)',
   });
   const countBadge = (active: boolean): React.CSSProperties => ({
     display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: '20px', height: '20px',

@@ -21,8 +21,8 @@ export default function CustomItemsHeader({ onAddNew, itemCount }: CustomItemsHe
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
         <div style={{
           width: '36px', height: '36px', borderRadius: '10px',
-          backgroundColor: '#667eea15',
-          color: '#667eea',
+          backgroundColor: '#0d607315',
+          color: '#0d6073',
           display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0
         }}>
           <DollarSign size={18} />
@@ -55,7 +55,7 @@ export default function CustomItemsHeader({ onAddNew, itemCount }: CustomItemsHe
           alignItems: 'center',
           gap: '8px',
           padding: '10px 18px',
-          background: '#667eea',
+          background: '#0d6073',
           color: 'white',
           border: 'none',
           borderRadius: '10px',
@@ -63,7 +63,7 @@ export default function CustomItemsHeader({ onAddNew, itemCount }: CustomItemsHe
           fontWeight: '600',
           cursor: 'pointer',
           transition: 'all 0.2s',
-          boxShadow: '0 2px 8px rgba(102, 126, 234, 0.35)'
+          boxShadow: '0 2px 8px rgba(13, 96, 115, 0.35)'
         }}
       >
         <Plus size={18} />
@@ -73,7 +73,7 @@ export default function CustomItemsHeader({ onAddNew, itemCount }: CustomItemsHe
       <style>{`
         .ci-btn-create:hover {
           transform: translateY(-1px);
-          box-shadow: 0 4px 12px rgba(102, 126, 234, 0.45) !important;
+          box-shadow: 0 4px 12px rgba(13, 96, 115, 0.45) !important;
         }
       `}</style>
     </div>

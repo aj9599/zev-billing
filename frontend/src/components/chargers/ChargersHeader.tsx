@@ -33,12 +33,12 @@ export default function ChargersHeader({
             display: 'flex',
             alignItems: 'center',
             gap: '12px',
-            background: '#667eea',
+            background: '#0d6073',
             WebkitBackgroundClip: 'text',
             WebkitTextFillColor: 'transparent',
             backgroundClip: 'text'
           }}>
-            <Car size={isMobile ? 24 : 32} style={{ color: '#667eea' }} />
+            <Car size={isMobile ? 24 : 32} style={{ color: '#0d6073' }} />
             {t('chargers.title')}
           </h1>
           <p style={{ color: '#9ca3af', fontSize: '14px', margin: 0 }}>
@@ -77,7 +77,7 @@ export default function ChargersHeader({
               gap: '8px',
               padding: isMobile ? '8px 14px' : '10px 18px',
               backgroundColor: 'white',
-              color: '#667eea',
+              color: '#0d6073',
               border: '1.5px solid #e5e7eb',
               borderRadius: '10px',
               fontSize: '14px',
@@ -97,7 +97,7 @@ export default function ChargersHeader({
               alignItems: 'center',
               gap: '8px',
               padding: isMobile ? '8px 14px' : '10px 18px',
-              background: '#667eea',
+              background: '#0d6073',
               color: 'white',
               border: 'none',
               borderRadius: '10px',
@@ -105,7 +105,7 @@ export default function ChargersHeader({
               fontWeight: '600',
               cursor: 'pointer',
               transition: 'all 0.2s',
-              boxShadow: '0 2px 8px rgba(102, 126, 234, 0.3)'
+              boxShadow: '0 2px 8px rgba(13, 96, 115, 0.3)'
             }}
           >
             <Plus size={16} />
@@ -119,11 +119,11 @@ export default function ChargersHeader({
           transform: translateY(-1px);
         }
         .ch-btn-instructions:hover {
-          border-color: #667eea !important;
+          border-color: #0d6073 !important;
           background-color: #f5f3ff !important;
         }
         .ch-btn-add:hover {
-          box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4) !important;
+          box-shadow: 0 4px 12px rgba(13, 96, 115, 0.4) !important;
           transform: translateY(-1px);
         }
       `}</style>
