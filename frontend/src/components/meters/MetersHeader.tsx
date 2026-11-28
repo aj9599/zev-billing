@@ -126,7 +126,7 @@ export default function MetersHeader({
                     }}
                 >
                     <Plus size={16} />
-                    {isMobile ? '+' : t('meters.addMeter')}
+                    {isMobile ? t('common.add') : t('meters.addMeter')}
                 </button>
             </div>
         </div>

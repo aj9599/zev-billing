@@ -1004,7 +1004,7 @@ export default function Dashboard() {
       {/* ─── Status: data health, system health, costs ─────────────── */}
       <div style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(300px, 100%), 1fr))',
         gap: '16px',
         marginTop: '24px',
         marginBottom: '24px'

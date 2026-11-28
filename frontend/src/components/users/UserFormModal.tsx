@@ -515,7 +515,8 @@ function TypeCard({ selected, onClick, icon, label, color }: {
       onClick={onClick}
       style={{
         flex: 1,
-        padding: '12px',
+        minWidth: 0,
+        padding: '12px 8px',
         border: `2px solid ${selected ? color : 'var(--gray-200)'}`,
         backgroundColor: selected ? `${color}08` : 'var(--surface)',
         borderRadius: '10px',
@@ -524,7 +525,9 @@ function TypeCard({ selected, onClick, icon, label, color }: {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: '8px'
+        flexWrap: 'wrap',
+        textAlign: 'center',
+        gap: '4px 8px'
       }}
       onMouseEnter={(e) => { if (!selected) e.currentTarget.style.borderColor = 'var(--gray-300)'; }}
       onMouseLeave={(e) => { if (!selected) e.currentTarget.style.borderColor = 'var(--gray-200)'; }}

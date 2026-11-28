@@ -872,20 +872,9 @@ NGINX_EOF
 ln -sf /etc/nginx/sites-available/zev-billing /etc/nginx/sites-enabled/
 rm -f /etc/nginx/sites-enabled/default
 
-# Compress scripts, styles and API answers. Debian's nginx.conf has
-# "gzip on;" but only for HTML; these directives are commented out there.
-# Same content as backend/nginx_gzip.go (the in-app update keeps it current).
-cat > /etc/nginx/conf.d/zev-billing-gzip.conf << 'GZIP_EOF'
-# Written by ZEV Billing (installer and in-app update). Safe to delete.
-gzip_vary on;
-gzip_proxied any;
-gzip_comp_level 5;
-gzip_min_length 1024;
-gzip_types text/plain text/css text/javascript application/javascript application/json application/manifest+json image/svg+xml;
-GZIP_EOF
-if ! nginx -t 2>/dev/null; then
-    print_warning "nginx compression settings clash with the existing config, skipping them"
-    rm -f /etc/nginx/conf.d/zev-billing-gzip.conf
+# Compress scripts, styles and API answers (see enable-compression.sh).
+if [ -f "$INSTALL_DIR/enable-compression.sh" ]; then
+    bash "$INSTALL_DIR/enable-compression.sh" || true
 fi
 
 # Test nginx configuration
@@ -1126,6 +1115,11 @@ fi
 chmod -R 755 dist
 
 echo "✓ Frontend rebuilt"
+
+# Compression for scripts, styles and API answers (no-op if already on)
+if [ -f "$SCRIPT_DIR/enable-compression.sh" ]; then
+    sudo bash "$SCRIPT_DIR/enable-compression.sh"
+fi
 
 echo ""
 echo "Starting services..."

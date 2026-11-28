@@ -144,7 +144,7 @@ export default function EmailSettings() {
             </div>
           )}
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(400px, 1fr))', gap: '24px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(400px, 100%), 1fr))', gap: '24px' }}>
             {/* Left Column: SMTP Config */}
             <div>
               <h3 style={{ fontSize: '14px', fontWeight: '700', color: 'var(--gray-700)', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '6px', margin: '0 0 16px 0' }}>

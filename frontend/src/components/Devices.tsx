@@ -666,7 +666,7 @@ export default function Devices() {
           <p style={{ marginTop: '12px' }}>{t('devices.emptyBuilding')}</p>
         </div>
       ) : (
-        <div className="app-fade-in" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(310px, 1fr))', gap: '18px', marginTop: '16px', animationDelay: '0.1s' }}>
+        <div className="app-fade-in" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(310px, 100%), 1fr))', gap: '18px', marginTop: '16px', animationDelay: '0.1s' }}>
           {filteredDevices.map((d) => {
             const s = status[d.id];
             const state = s?.state || 'unknown';

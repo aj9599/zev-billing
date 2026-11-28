@@ -98,7 +98,7 @@ export default function UsersHeader({
           }}
         >
           <Plus size={16} />
-          {isMobile ? '+' : t('users.addUser')}
+          {isMobile ? t('common.add') : t('users.addUser')}
         </button>
       </div>
     </div>

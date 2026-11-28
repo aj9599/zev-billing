@@ -102,7 +102,7 @@ export default function Layout({ onLogout }: LayoutProps) {
         alignItems: 'center',
         justifyContent: 'space-between',
         padding: '0 20px',
-        zIndex: 1001,
+        zIndex: 990, // below dialogs (zIndex 1000+)
         boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -154,7 +154,7 @@ export default function Layout({ onLogout }: LayoutProps) {
             right: 0,
             bottom: 0,
             backgroundColor: 'rgba(0,0,0,0.5)',
-            zIndex: 999
+            zIndex: 970
           }}
         />
       )}
@@ -172,7 +172,7 @@ export default function Layout({ onLogout }: LayoutProps) {
         display: 'flex',
         flexDirection: 'column',
         overflowY: 'auto',
-        zIndex: 1000,
+        zIndex: 980,
         transition: 'transform 0.3s ease',
         WebkitOverflowScrolling: 'touch'
       }}>

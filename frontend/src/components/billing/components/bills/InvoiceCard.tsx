@@ -171,7 +171,9 @@ export default function InvoiceCard({
 
       <div style={{
         display: 'grid',
-        gridTemplateColumns: '1fr 1fr 1fr',
+        // Spelled out so the global phone rule (which stacks "1fr 1fr" grids)
+        // keeps the three actions in one row.
+        gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr)',
         gap: '8px',
         borderTop: '1px solid var(--gray-100)',
         paddingTop: '12px'

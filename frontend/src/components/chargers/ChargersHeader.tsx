@@ -97,7 +97,7 @@ export default function ChargersHeader({
             }}
           >
             <Plus size={16} />
-            {!isMobile && t('chargers.addCharger')}
+            {isMobile ? t('common.add') : t('chargers.addCharger')}
           </button>
         </div>
       </div>

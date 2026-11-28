@@ -559,7 +559,7 @@ export default function Buildings() {
 
         @media (max-width: 480px) {
           .b-stats-grid {
-            grid-template-columns: 1fr !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
           }
         }
       `}</style>

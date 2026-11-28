@@ -294,13 +294,6 @@ export default function Billing() {
               width: 100% !important;
               justify-content: center !important;
             }
-            .button-group-header {
-              width: 100%;
-            }
-            .button-group-header button {
-              flex: 1;
-              justify-content: center;
-            }
             .mobile-cards {
               width: 100%;
               display: flex;
