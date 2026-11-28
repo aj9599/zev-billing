@@ -24,7 +24,7 @@ export default function InstructionsModal({ onClose, isMobile }: InstructionsMod
       padding: '20px'
     }}>
       <div style={{
-        backgroundColor: 'white',
+        backgroundColor: 'var(--surface)',
         borderRadius: '12px',
         padding: isMobile ? '20px' : '30px',
         maxWidth: '700px',
@@ -211,7 +211,7 @@ export default function InstructionsModal({ onClose, isMobile }: InstructionsMod
             width: '100%',
             marginTop: '24px',
             padding: '12px',
-            backgroundColor: '#007bff',
+            backgroundColor: 'var(--bs-blue)',
             color: 'white',
             border: 'none',
             borderRadius: '6px',

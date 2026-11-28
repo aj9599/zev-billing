@@ -81,7 +81,7 @@ export default function License() {
   const msg = statusMessage(status);
 
   const cardStyle: React.CSSProperties = {
-    backgroundColor: 'white', borderRadius: 14, border: '1px solid var(--gray-200)',
+    backgroundColor: 'var(--surface)', borderRadius: 14, border: '1px solid var(--gray-200)',
     boxShadow: '0 1px 3px rgba(0,0,0,0.06)', overflow: 'hidden',
   };
 
@@ -119,7 +119,7 @@ export default function License() {
           </div>
           {/* Remove license — moved up, next to the plan */}
           {status.key_masked && (
-            <button onClick={deactivate} disabled={busy} style={{ background: 'white', color: 'var(--red-600)', border: '1px solid var(--red-200)', borderRadius: 8, padding: '8px 14px', fontWeight: 600, fontSize: 13, cursor: busy ? 'not-allowed' : 'pointer', display: 'inline-flex', alignItems: 'center', gap: 7 }}>
+            <button onClick={deactivate} disabled={busy} style={{ background: 'var(--surface)', color: 'var(--red-600)', border: '1px solid var(--red-200)', borderRadius: 8, padding: '8px 14px', fontWeight: 600, fontSize: 13, cursor: busy ? 'not-allowed' : 'pointer', display: 'inline-flex', alignItems: 'center', gap: 7 }}>
               <Trash2 size={15} /> {t('license.removeButton')}
             </button>
           )}

@@ -50,7 +50,7 @@ const InvoiceDeleteModal = memo(({
       <div
         onClick={(e) => e.stopPropagation()}
         style={{
-          backgroundColor: 'white',
+          backgroundColor: 'var(--surface)',
           borderRadius: '16px',
           padding: '32px',
           maxWidth: '460px',

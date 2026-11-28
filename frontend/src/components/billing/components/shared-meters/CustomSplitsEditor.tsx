@@ -23,7 +23,7 @@ export default function CustomSplitsEditor({
 
   return (
     <div style={{
-      backgroundColor: 'white',
+      backgroundColor: 'var(--surface)',
       borderRadius: '12px',
       border: '1px solid var(--gray-200)',
       padding: '16px',

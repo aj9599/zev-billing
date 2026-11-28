@@ -210,7 +210,7 @@ export default function E3dcHistoryModal({ charger, onClose, t }: E3dcHistoryMod
       >
         {/* Header */}
         <div style={{
-          padding: '18px 22px', backgroundColor: 'white', borderBottom: '1px solid #f0f0f0',
+          padding: '18px 22px', backgroundColor: 'var(--surface)', borderBottom: '1px solid var(--neutral-150)',
           display: 'flex', justifyContent: 'space-between', alignItems: 'center'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -270,7 +270,7 @@ export default function E3dcHistoryModal({ charger, onClose, t }: E3dcHistoryMod
           <div style={{ padding: '16px 22px', backgroundColor: 'var(--amber-50)', borderBottom: '1px solid var(--amber-200)' }}>
             <div style={{
               display: 'flex', gap: 10, padding: '12px 14px', marginBottom: 14,
-              backgroundColor: 'var(--amber-100)', border: '1px solid #fcd34d', borderRadius: 10,
+              backgroundColor: 'var(--amber-100)', border: '1px solid var(--amber-300)', borderRadius: 10,
               fontSize: 12.5, color: 'var(--amber-800)', alignItems: 'flex-start', lineHeight: 1.5
             }}>
               <AlertTriangle size={16} style={{ marginTop: 1, flexShrink: 0 }} />
@@ -334,8 +334,8 @@ export default function E3dcHistoryModal({ charger, onClose, t }: E3dcHistoryMod
         {/* Summary */}
         {sessions.length > 0 && (
           <div style={{
-            display: 'flex', gap: 18, padding: '12px 22px', backgroundColor: 'white',
-            borderBottom: '1px solid #f0f0f0', fontSize: 13, color: 'var(--gray-700)', flexWrap: 'wrap'
+            display: 'flex', gap: 18, padding: '12px 22px', backgroundColor: 'var(--surface)',
+            borderBottom: '1px solid var(--neutral-150)', fontSize: 13, color: 'var(--gray-700)', flexWrap: 'wrap'
           }}>
             <span><strong>{sessions.length}</strong> {t('chargers.history.sessions')}</span>
             <span style={{ color: 'var(--gray-800)' }}><Battery size={12} style={{ verticalAlign: -1 }} /> {totals.total.toFixed(1)} kWh</span>
@@ -349,7 +349,7 @@ export default function E3dcHistoryModal({ charger, onClose, t }: E3dcHistoryMod
           {importMsg && (
             <div style={{
               display: 'flex', gap: 8, padding: '10px 14px', marginBottom: 14, borderRadius: 10,
-              background: 'var(--indigo-50)', border: '1px solid var(--indigo-200)', color: '#3730a3', fontSize: 13, alignItems: 'center'
+              background: 'var(--indigo-50)', border: '1px solid var(--indigo-200)', color: 'var(--indigo-800)', fontSize: 13, alignItems: 'center'
             }}>
               <Upload size={15} style={{ flexShrink: 0 }} /> {importMsg}
             </div>
@@ -384,7 +384,7 @@ export default function E3dcHistoryModal({ charger, onClose, t }: E3dcHistoryMod
               const dur = fmtDuration(s.start_time, s.end_time);
               return (
                 <div key={s.id} style={{
-                  padding: 14, backgroundColor: 'white', borderRadius: 12, border: '1px solid var(--gray-200)'
+                  padding: 14, backgroundColor: 'var(--surface)', borderRadius: 12, border: '1px solid var(--gray-200)'
                 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, marginBottom: 10 }}>
                     <div>
@@ -437,8 +437,8 @@ export default function E3dcHistoryModal({ charger, onClose, t }: E3dcHistoryMod
                         onChange={(e) => requestAssign(s, e.target.value)}
                         style={{
                           fontSize: 12, fontWeight: 600, color: 'var(--violet-800)',
-                          border: '1px solid #e9d5ff', borderRadius: 7, padding: '3px 6px',
-                          backgroundColor: 'white', cursor: savingId === s.id ? 'wait' : 'pointer', maxWidth: 200
+                          border: '1px solid var(--purple-200)', borderRadius: 7, padding: '3px 6px',
+                          backgroundColor: 'var(--surface)', cursor: savingId === s.id ? 'wait' : 'pointer', maxWidth: 200
                         }}
                       >
                         <option value="">{t('chargers.history.unassigned')}</option>
@@ -474,7 +474,7 @@ export default function E3dcHistoryModal({ charger, onClose, t }: E3dcHistoryMod
             }}
           >
             <div onClick={(e) => e.stopPropagation()} style={{
-              backgroundColor: 'white', borderRadius: 14, padding: 22, maxWidth: 400, width: '100%',
+              backgroundColor: 'var(--surface)', borderRadius: 14, padding: 22, maxWidth: 400, width: '100%',
               boxShadow: '0 20px 60px rgba(0,0,0,0.25)'
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
@@ -500,7 +500,7 @@ export default function E3dcHistoryModal({ charger, onClose, t }: E3dcHistoryMod
                 <button
                   onClick={() => setPendingAssign(null)}
                   style={{
-                    padding: '10px 16px', borderRadius: 9, backgroundColor: 'white', color: 'var(--gray-500)',
+                    padding: '10px 16px', borderRadius: 9, backgroundColor: 'var(--surface)', color: 'var(--gray-500)',
                     border: '1px solid var(--gray-200)', fontSize: 13.5, fontWeight: 600, cursor: 'pointer'
                   }}
                 >
@@ -519,5 +519,5 @@ export default function E3dcHistoryModal({ charger, onClose, t }: E3dcHistoryMod
 
 const dateInputStyle: React.CSSProperties = {
   width: '100%', padding: '8px 10px', border: '1px solid var(--gray-200)',
-  borderRadius: 8, fontSize: 13, color: 'var(--gray-800)', backgroundColor: 'white', outline: 'none'
+  borderRadius: 8, fontSize: 13, color: 'var(--gray-800)', backgroundColor: 'var(--surface)', outline: 'none'
 };

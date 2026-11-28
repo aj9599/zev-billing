@@ -131,12 +131,12 @@ export default function Bills({
                     role="status"
                     aria-live="polite"
                     style={{
-                        backgroundColor: 'white',
+                        backgroundColor: 'var(--surface)',
                         borderRadius: '12px',
                         boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
                         padding: '60px 20px',
                         textAlign: 'center',
-                        color: '#999'
+                        color: 'var(--neutral-400)'
                     }}
                 >
                     {t('billing.noInvoices')}

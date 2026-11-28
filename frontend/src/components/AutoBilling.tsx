@@ -183,7 +183,7 @@ export default function AutoBilling() {
   const pillStyle = (active: boolean): React.CSSProperties => ({
     padding: isMobile ? '8px 14px' : '8px 18px', borderRadius: '20px',
     border: active ? '1.5px solid #0d6073' : '1.5px solid #e5e7eb',
-    backgroundColor: active ? '#0d6073' : 'white', color: active ? 'white' : '#6b7280',
+    backgroundColor: active ? '#0d6073' : 'var(--surface)', color: active ? 'white' : '#6b7280',
     fontSize: '13px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s',
     display: 'inline-flex', alignItems: 'center', gap: '6px', whiteSpace: 'nowrap',
     boxShadow: active ? '0 2px 8px rgba(13, 96, 115,0.3)' : '0 1px 3px rgba(0,0,0,0.04)',
@@ -243,7 +243,7 @@ export default function AutoBilling() {
           )}
 
           {filteredConfigs.length === 0 ? (
-            <div className="app-fade-in" style={{ textAlign: 'center', padding: '40px', color: 'var(--gray-400)', backgroundColor: 'white', borderRadius: '12px', border: '1px solid var(--gray-200)' }}>
+            <div className="app-fade-in" style={{ textAlign: 'center', padding: '40px', color: 'var(--gray-400)', backgroundColor: 'var(--surface)', borderRadius: '12px', border: '1px solid var(--gray-200)' }}>
               {t('autoBilling.emptyBuilding')}
             </div>
           ) : (

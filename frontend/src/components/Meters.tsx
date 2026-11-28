@@ -330,7 +330,7 @@ export default function Meters() {
             {/* Search bar */}
             <div className="m-fade-in" style={{ animationDelay: '0.1s', marginBottom: '16px' }}>
                 <div style={{
-                    backgroundColor: 'white',
+                    backgroundColor: 'var(--surface)',
                     padding: isMobile ? '12px' : '12px 16px',
                     borderRadius: '12px',
                     boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
@@ -484,7 +484,7 @@ export default function Meters() {
 
             {filteredMeters.length === 0 && (
                 <div className="m-fade-in" style={{
-                    backgroundColor: 'white',
+                    backgroundColor: 'var(--surface)',
                     borderRadius: '12px',
                     padding: '60px 20px',
                     textAlign: 'center',
@@ -621,7 +621,7 @@ function StatsCard({ icon: Icon, label, value, color }: {
 }) {
     return (
         <div className="m-stats-card" style={{
-            backgroundColor: 'white',
+            backgroundColor: 'var(--surface)',
             padding: '16px',
             borderRadius: '12px',
             boxShadow: '0 1px 3px rgba(0,0,0,0.08)'

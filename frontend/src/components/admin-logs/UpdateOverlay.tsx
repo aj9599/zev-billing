@@ -31,7 +31,7 @@ export const UpdateOverlay = ({ show, progress, message, error, onDismissError }
       backdropFilter: 'blur(4px)'
     }}>
       <div style={{
-        backgroundColor: 'white',
+        backgroundColor: 'var(--surface)',
         borderRadius: '20px',
         padding: '48px',
         maxWidth: '500px',

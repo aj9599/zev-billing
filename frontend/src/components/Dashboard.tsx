@@ -174,13 +174,13 @@ export default function Dashboard() {
       <div className="dashboard-container">
         <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
           {/* Shimmer loading skeleton */}
-          <div className="shimmer" style={{ height: '60px', borderRadius: '12px', background: '#f0f0f0' }} />
+          <div className="shimmer" style={{ height: '60px', borderRadius: '12px', background: 'var(--neutral-150)' }} />
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
             {[1,2,3,4].map(i => (
-              <div key={i} className="shimmer" style={{ height: '120px', borderRadius: '12px', background: '#f0f0f0' }} />
+              <div key={i} className="shimmer" style={{ height: '120px', borderRadius: '12px', background: 'var(--neutral-150)' }} />
             ))}
           </div>
-          <div className="shimmer" style={{ height: '200px', borderRadius: '12px', background: '#f0f0f0' }} />
+          <div className="shimmer" style={{ height: '200px', borderRadius: '12px', background: 'var(--neutral-150)' }} />
         </div>
       </div>
     );
@@ -287,7 +287,7 @@ export default function Dashboard() {
 
       {/* ─── Energy Flow Diagram (Interactive) ─────────────────────── */}
       <div className="fade-in" style={{
-        backgroundColor: 'white',
+        backgroundColor: 'var(--surface)',
         borderRadius: '12px',
         boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
         padding: '24px',
@@ -326,7 +326,7 @@ export default function Dashboard() {
                     borderRadius: '6px',
                     fontSize: '12px',
                     fontWeight: energyFlowPeriod === p ? '700' : '500',
-                    backgroundColor: energyFlowPeriod === p ? (p === 'live' ? 'var(--green-100)' : 'white') : 'transparent',
+                    backgroundColor: energyFlowPeriod === p ? (p === 'live' ? 'var(--green-100)' : 'var(--surface)') : 'transparent',
                     color: energyFlowPeriod === p ? (p === 'live' ? 'var(--green-700)' : 'var(--brand)') : 'var(--gray-500)',
                     cursor: 'pointer',
                     transition: 'all 0.2s ease',
@@ -356,7 +356,7 @@ export default function Dashboard() {
                 borderRadius: '8px',
                 fontSize: '12px',
                 outline: 'none',
-                backgroundColor: 'white',
+                backgroundColor: 'var(--surface)',
                 cursor: 'pointer',
                 color: 'var(--gray-700)',
                 fontWeight: '500'
@@ -373,7 +373,7 @@ export default function Dashboard() {
         {/* Energy flow diagram */}
         {energyFlowLoading && !energyFlowData && !energyFlowLiveData ? (
           <div style={{ display: 'flex', justifyContent: 'center', padding: '40px 0' }}>
-            <div className="shimmer" style={{ width: '100%', height: '160px', borderRadius: '12px', background: '#f0f0f0' }} />
+            <div className="shimmer" style={{ width: '100%', height: '160px', borderRadius: '12px', background: 'var(--neutral-150)' }} />
           </div>
         ) : (energyFlowData || energyFlowLiveData) ? (() => {
           // Unified values - live mode uses kW (power), historical uses kWh (energy)
@@ -463,7 +463,7 @@ export default function Dashboard() {
                 <div style={{
                   position: 'absolute', top: '0', right: '0',
                   backgroundColor: selfConsPctVal >= 60 ? 'var(--green-100)' : selfConsPctVal >= 30 ? 'var(--amber-100)' : 'var(--red-100)',
-                  color: selfConsPctVal >= 60 ? 'var(--green-700)' : selfConsPctVal >= 30 ? '#a16207' : 'var(--red-700)',
+                  color: selfConsPctVal >= 60 ? 'var(--green-700)' : selfConsPctVal >= 30 ? 'var(--yellow-700)' : 'var(--red-700)',
                   padding: '4px 12px',
                   borderRadius: '20px',
                   fontSize: '12px',
@@ -814,7 +814,7 @@ export default function Dashboard() {
 
       {/* ─── Building Consumption Section ──────────────────────────── */}
       <div className="consumption-controls fade-in" style={{
-        backgroundColor: 'white',
+        backgroundColor: 'var(--surface)',
         padding: '16px 20px',
         borderRadius: '12px',
         boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
@@ -866,7 +866,7 @@ export default function Dashboard() {
             if (filteredBuildings.length === 0 && searchQuery) {
               return (
                 <div style={{
-                  backgroundColor: 'white',
+                  backgroundColor: 'var(--surface)',
                   padding: '48px 20px',
                   borderRadius: '12px',
                   boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
@@ -904,7 +904,7 @@ export default function Dashboard() {
                     borderRadius: '8px',
                     fontSize: '13px',
                     color: 'var(--sky-700)',
-                    border: '1px solid #bae6fd'
+                    border: '1px solid var(--sky-200)'
                   }}>
                     {t('dashboard.showingBuildings')
                       .replace('{count}', filteredBuildings.length.toString())
@@ -920,7 +920,7 @@ export default function Dashboard() {
                       key={building.building_id}
                       className="building-card"
                       style={{
-                        backgroundColor: 'white',
+                        backgroundColor: 'var(--surface)',
                         borderRadius: '12px',
                         boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
                         overflow: 'hidden',
@@ -940,7 +940,7 @@ export default function Dashboard() {
                           borderBottom: isExpanded ? '1px solid var(--gray-100)' : 'none',
                           transition: 'background-color 0.15s ease'
                         }}
-                        onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = '#fafafa'; }}
+                        onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--neutral-50)'; }}
                         onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'transparent'; }}
                       >
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -985,7 +985,7 @@ export default function Dashboard() {
         </div>
       ) : (
         <div style={{
-          backgroundColor: 'white',
+          backgroundColor: 'var(--surface)',
           padding: '48px 20px',
           borderRadius: '12px',
           boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
@@ -1011,7 +1011,7 @@ export default function Dashboard() {
         {/* System Health */}
         {systemHealth && (
           <div className="fade-in" style={{
-            backgroundColor: 'white',
+            backgroundColor: 'var(--surface)',
             borderRadius: '12px',
             boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
             padding: '20px',
@@ -1064,7 +1064,7 @@ export default function Dashboard() {
               const chip = (icon: React.ReactNode, label: string, value: string) => (
                 <div style={{
                   flex: '1 1 90px', padding: '10px 12px', backgroundColor: 'var(--gray-50)',
-                  borderRadius: '8px', border: '1px solid #f0f0f0'
+                  borderRadius: '8px', border: '1px solid var(--neutral-150)'
                 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--gray-400)', fontSize: '11px', fontWeight: 600, marginBottom: '4px' }}>
                     {icon}{label}
@@ -1136,7 +1136,7 @@ export default function Dashboard() {
         {/* Cost Overview */}
         {costOverview && costOverview.buildings.length > 0 && (
           <div className="fade-in" style={{
-            backgroundColor: 'white',
+            backgroundColor: 'var(--surface)',
             borderRadius: '12px',
             boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
             padding: '20px',
@@ -1222,7 +1222,7 @@ export default function Dashboard() {
         }
 
         .shimmer {
-          background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%) !important;
+          background: linear-gradient(90deg, var(--neutral-150) 25%, #e0e0e0 50%, var(--neutral-150) 75%) !important;
           background-size: 200% 100% !important;
           animation: shimmerAnim 1.5s infinite;
         }

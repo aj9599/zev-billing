@@ -72,7 +72,7 @@ export default function AutoBillingStep7Review({
       <div style={{
         marginBottom: '24px',
         padding: '20px',
-        backgroundColor: '#f8f9fa',
+        backgroundColor: 'var(--bs-gray-100)',
         borderRadius: '8px'
       }}>
         <h4 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '12px', color: 'var(--brand)' }}>
@@ -88,7 +88,7 @@ export default function AutoBillingStep7Review({
           </li>
           <li>
             <strong>{t('billConfig.step5.buildings')}:</strong> {buildingIds.length}
-            <span style={{ color: '#6c757d', marginLeft: '8px' }}>
+            <span style={{ color: 'var(--bs-gray-600)', marginLeft: '8px' }}>
               ({getBuildingNames()})
             </span>
           </li>
@@ -115,7 +115,7 @@ export default function AutoBillingStep7Review({
               {chargerId && (() => {
                 const c = chargers.find(ch => ch.id === chargerId);
                 return c ? (
-                  <span style={{ color: '#6c757d', marginLeft: '8px' }}>
+                  <span style={{ color: 'var(--bs-gray-600)', marginLeft: '8px' }}>
                     ({c.name})
                   </span>
                 ) : null;
@@ -141,7 +141,7 @@ export default function AutoBillingStep7Review({
       <div style={{
         marginBottom: '24px',
         padding: '20px',
-        backgroundColor: '#e7f3ff',
+        backgroundColor: 'var(--info-bg)',
         borderRadius: '8px'
       }}>
         <h4 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '12px', color: 'var(--blue-800)' }}>
@@ -150,27 +150,27 @@ export default function AutoBillingStep7Review({
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
           <div style={{
             padding: '12px',
-            backgroundColor: 'white',
+            backgroundColor: 'var(--surface)',
             borderRadius: '6px',
             textAlign: 'center'
           }}>
             <div style={{ fontSize: '24px', fontWeight: '700', color: 'var(--brand)' }}>
               {sharedMeterCount}
             </div>
-            <div style={{ fontSize: '13px', color: '#6c757d' }}>
+            <div style={{ fontSize: '13px', color: 'var(--bs-gray-600)' }}>
               {t('autoBilling.review.sharedMeters')}
             </div>
           </div>
           <div style={{
             padding: '12px',
-            backgroundColor: 'white',
+            backgroundColor: 'var(--surface)',
             borderRadius: '6px',
             textAlign: 'center'
           }}>
             <div style={{ fontSize: '24px', fontWeight: '700', color: 'var(--brand)' }}>
               {customItemCount}
             </div>
-            <div style={{ fontSize: '13px', color: '#6c757d' }}>
+            <div style={{ fontSize: '13px', color: 'var(--bs-gray-600)' }}>
               {t('autoBilling.review.customItems')}
             </div>
           </div>
@@ -184,7 +184,7 @@ export default function AutoBillingStep7Review({
           padding: '16px',
           backgroundColor: 'var(--green-50)',
           borderRadius: '8px',
-          border: '1px solid #86efac'
+          border: '1px solid var(--green-300)'
         }}>
           <h4 style={{ fontSize: '14px', fontWeight: '600', marginBottom: '8px', color: 'var(--green-800)' }}>
             {t('billConfig.step5.senderInfo')}
@@ -204,7 +204,7 @@ export default function AutoBillingStep7Review({
           padding: '16px',
           backgroundColor: 'var(--green-50)',
           borderRadius: '8px',
-          border: '1px solid #86efac'
+          border: '1px solid var(--green-300)'
         }}>
           <h4 style={{ fontSize: '14px', fontWeight: '600', marginBottom: '8px', color: 'var(--green-800)' }}>
             {t('billConfig.step5.bankingInfo')}
@@ -222,13 +222,13 @@ export default function AutoBillingStep7Review({
         <div style={{
           marginTop: '20px',
           padding: '16px',
-          backgroundColor: '#fff3cd',
+          backgroundColor: 'var(--warn-bg)',
           borderRadius: '8px',
-          border: '1px solid #ffc107'
+          border: '1px solid var(--warn-line)'
         }}>
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-            <AlertTriangle size={20} style={{ color: '#856404', flexShrink: 0, marginTop: '2px' }} />
-            <div style={{ fontSize: '14px', color: '#856404' }}>
+            <AlertTriangle size={20} style={{ color: 'var(--warn-text)', flexShrink: 0, marginTop: '2px' }} />
+            <div style={{ fontSize: '14px', color: 'var(--warn-text)' }}>
               <strong style={{ display: 'block', marginBottom: '4px' }}>
                 {t('autoBilling.missingRequiredFields')}
               </strong>
@@ -248,7 +248,7 @@ export default function AutoBillingStep7Review({
           padding: '16px',
           backgroundColor: '#d4edda',
           borderRadius: '8px',
-          border: '1px solid #28a745',
+          border: '1px solid var(--bs-green)',
           display: 'flex',
           alignItems: 'center',
           gap: '12px'

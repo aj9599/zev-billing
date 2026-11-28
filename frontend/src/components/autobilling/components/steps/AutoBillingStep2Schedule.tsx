@@ -35,7 +35,7 @@ export default function AutoBillingStep2Schedule({
       </h3>
 
       {/* Configuration Name */}
-      <div style={{ padding: '20px', backgroundColor: '#f8f9fa', borderRadius: '8px', marginBottom: '24px' }}>
+      <div style={{ padding: '20px', backgroundColor: 'var(--bs-gray-100)', borderRadius: '8px', marginBottom: '24px' }}>
         <label style={{ display: 'block', fontWeight: '600', marginBottom: '12px', fontSize: '15px' }}>
           {t('autoBilling.configName')} *
         </label>
@@ -46,7 +46,7 @@ export default function AutoBillingStep2Schedule({
           style={{
             width: '100%',
             padding: '12px',
-            border: '1px solid #ced4da',
+            border: '1px solid var(--bs-gray-400)',
             borderRadius: '6px',
             fontSize: '15px'
           }}
@@ -59,7 +59,7 @@ export default function AutoBillingStep2Schedule({
         {t('autoBilling.modal.billingSchedule')}
       </h3>
 
-      <div style={{ padding: '20px', backgroundColor: '#f8f9fa', borderRadius: '8px' }}>
+      <div style={{ padding: '20px', backgroundColor: 'var(--bs-gray-100)', borderRadius: '8px' }}>
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '16px' }}>
           {/* Frequency */}
           <div>
@@ -69,7 +69,7 @@ export default function AutoBillingStep2Schedule({
             <select
               value={frequency}
               onChange={(e) => onFrequencyChange(e.target.value as any)}
-              style={{ width: '100%', padding: '10px', border: '1px solid #ddd', borderRadius: '6px' }}
+              style={{ width: '100%', padding: '10px', border: '1px solid var(--neutral-300)', borderRadius: '6px' }}
             >
               <option value="monthly">{t('autoBilling.frequency.monthly')}</option>
               <option value="quarterly">{t('autoBilling.frequency.quarterly')}</option>
@@ -89,9 +89,9 @@ export default function AutoBillingStep2Schedule({
               max="28"
               value={generationDay}
               onChange={(e) => onGenerationDayChange(parseInt(e.target.value))}
-              style={{ width: '100%', padding: '10px', border: '1px solid #ddd', borderRadius: '6px' }}
+              style={{ width: '100%', padding: '10px', border: '1px solid var(--neutral-300)', borderRadius: '6px' }}
             />
-            <small style={{ fontSize: '12px', color: '#666' }}>{t('autoBilling.generationDayHelp')}</small>
+            <small style={{ fontSize: '12px', color: 'var(--neutral-600)' }}>{t('autoBilling.generationDayHelp')}</small>
           </div>
         </div>
 
@@ -104,9 +104,9 @@ export default function AutoBillingStep2Schedule({
             type="date"
             value={firstExecutionDate}
             onChange={(e) => onFirstExecutionDateChange(e.target.value)}
-            style={{ width: '100%', padding: '10px', border: '1px solid #ddd', borderRadius: '6px' }}
+            style={{ width: '100%', padding: '10px', border: '1px solid var(--neutral-300)', borderRadius: '6px' }}
           />
-          <small style={{ fontSize: '12px', color: '#666' }}>{t('autoBilling.firstExecutionDateHelp')}</small>
+          <small style={{ fontSize: '12px', color: 'var(--neutral-600)' }}>{t('autoBilling.firstExecutionDateHelp')}</small>
         </div>
       </div>
 
@@ -126,7 +126,7 @@ export default function AutoBillingStep2Schedule({
             style={{ width: '18px', height: '18px', cursor: 'pointer', marginTop: '2px' }}
           />
           <div style={{ flex: 1 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600, color: '#3730a3', fontSize: '14px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600, color: 'var(--indigo-800)', fontSize: '14px' }}>
               <Mail size={14} />
               {t('autoBilling.autoEmail.toggle')}
             </div>
@@ -141,13 +141,13 @@ export default function AutoBillingStep2Schedule({
       <div style={{
         marginTop: '20px',
         padding: '16px',
-        backgroundColor: '#fff3cd',
+        backgroundColor: 'var(--warn-bg)',
         borderRadius: '8px',
-        border: '1px solid #ffc107'
+        border: '1px solid var(--warn-line)'
       }}>
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-          <Lightbulb size={20} style={{ color: '#856404', flexShrink: 0, marginTop: '2px' }} />
-          <div style={{ fontSize: '14px', color: '#856404' }}>
+          <Lightbulb size={20} style={{ color: 'var(--warn-text)', flexShrink: 0, marginTop: '2px' }} />
+          <div style={{ fontSize: '14px', color: 'var(--warn-text)' }}>
             <strong style={{ display: 'block', marginBottom: '4px' }}>
               {t('autoBilling.scheduleInfo.title')}
             </strong>

@@ -153,7 +153,7 @@ export default function ChargerCard({
             <div
                 className="charger-card"
                 style={{
-                    backgroundColor: 'white',
+                    backgroundColor: 'var(--surface)',
                     borderRadius: '20px',
                     padding: '20px',
                     boxShadow: '0 2px 8px rgba(0,0,0,0.06)',
@@ -283,7 +283,7 @@ export default function ChargerCard({
                 <div style={{
                     display: 'flex', alignItems: 'center', gap: '16px',
                     padding: '16px', backgroundColor: 'var(--gray-50)',
-                    borderRadius: '14px', border: '1px solid #f0f0f0'
+                    borderRadius: '14px', border: '1px solid var(--neutral-150)'
                 }}>
                     {/* Compact Power Gauge */}
                     <div style={{
@@ -449,7 +449,7 @@ export default function ChargerCard({
                         style={{
                             display: 'flex', alignItems: 'center', gap: '5px',
                             padding: '5px 12px', borderRadius: '8px',
-                            border: '1px solid var(--gray-200)', backgroundColor: 'white',
+                            border: '1px solid var(--gray-200)', backgroundColor: 'var(--surface)',
                             fontSize: '12px', fontWeight: '500', color: 'var(--gray-500)',
                             cursor: 'pointer', transition: 'all 0.15s'
                         }}
@@ -459,7 +459,7 @@ export default function ChargerCard({
                             e.currentTarget.style.color = 'var(--gray-700)';
                         }}
                         onMouseLeave={(e) => {
-                            e.currentTarget.style.backgroundColor = 'white';
+                            e.currentTarget.style.backgroundColor = 'var(--surface)';
                             e.currentTarget.style.borderColor = 'var(--gray-200)';
                             e.currentTarget.style.color = 'var(--gray-500)';
                         }}

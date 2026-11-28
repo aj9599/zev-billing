@@ -32,7 +32,7 @@ export default function CardSortControl({ value, onChange, typeLabel, isMobile }
                     fontSize: isMobile ? '15px' : '13px',
                     fontWeight: 600,
                     color: 'var(--gray-700)',
-                    backgroundColor: 'white',
+                    backgroundColor: 'var(--surface)',
                     cursor: 'pointer',
                     outline: 'none'
                 }}

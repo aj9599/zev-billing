@@ -130,7 +130,7 @@ export default function SharedMeterFormModal({
       animation: 'sm-fadeIn 0.2s ease-out'
     }}>
       <div style={{
-        backgroundColor: 'white',
+        backgroundColor: 'var(--surface)',
         borderRadius: '20px',
         maxWidth: '600px',
         width: '100%',
@@ -198,7 +198,7 @@ export default function SharedMeterFormModal({
           <form id="shared-meter-form" onSubmit={handleSubmit}>
             {/* Building Selection */}
             <div style={{
-              backgroundColor: 'white',
+              backgroundColor: 'var(--surface)',
               borderRadius: '12px',
               border: '1px solid var(--gray-200)',
               padding: '16px',
@@ -233,7 +233,7 @@ export default function SharedMeterFormModal({
                   border: '1px solid var(--gray-200)',
                   borderRadius: '8px',
                   fontSize: '14px',
-                  backgroundColor: 'white',
+                  backgroundColor: 'var(--surface)',
                   cursor: 'pointer',
                   transition: 'border-color 0.2s'
                 }}
@@ -249,7 +249,7 @@ export default function SharedMeterFormModal({
 
             {/* Meter Selection */}
             <div style={{
-              backgroundColor: 'white',
+              backgroundColor: 'var(--surface)',
               borderRadius: '12px',
               border: '1px solid var(--gray-200)',
               padding: '16px',
@@ -284,7 +284,7 @@ export default function SharedMeterFormModal({
                   border: '1px solid var(--gray-200)',
                   borderRadius: '8px',
                   fontSize: '14px',
-                  backgroundColor: formData.building_id ? 'white' : 'var(--gray-100)',
+                  backgroundColor: formData.building_id ? 'var(--surface)' : 'var(--gray-100)',
                   cursor: formData.building_id ? 'pointer' : 'not-allowed',
                   transition: 'border-color 0.2s'
                 }}
@@ -313,7 +313,7 @@ export default function SharedMeterFormModal({
 
             {/* Split Type Selection */}
             <div style={{
-              backgroundColor: 'white',
+              backgroundColor: 'var(--surface)',
               borderRadius: '12px',
               border: '1px solid var(--gray-200)',
               padding: '16px',
@@ -342,7 +342,7 @@ export default function SharedMeterFormModal({
                       border: `1px solid ${formData.split_type === type ? 'var(--brand)' : 'var(--gray-200)'}`,
                       borderRadius: '10px',
                       cursor: 'pointer',
-                      backgroundColor: formData.split_type === type ? '#0d607308' : 'white',
+                      backgroundColor: formData.split_type === type ? '#0d607308' : 'var(--surface)',
                       transition: 'all 0.2s'
                     }}
                   >
@@ -388,7 +388,7 @@ export default function SharedMeterFormModal({
 
             {/* Pricing Mode Selection */}
             <div style={{
-              backgroundColor: 'white',
+              backgroundColor: 'var(--surface)',
               borderRadius: '12px',
               border: '1px solid var(--gray-200)',
               padding: '16px',
@@ -417,7 +417,7 @@ export default function SharedMeterFormModal({
                       border: `1px solid ${formData.pricing_mode === mode ? 'var(--brand)' : 'var(--gray-200)'}`,
                       borderRadius: '10px',
                       cursor: 'pointer',
-                      backgroundColor: formData.pricing_mode === mode ? '#0d607308' : 'white',
+                      backgroundColor: formData.pricing_mode === mode ? '#0d607308' : 'var(--surface)',
                       transition: 'all 0.2s'
                     }}
                   >
@@ -445,7 +445,7 @@ export default function SharedMeterFormModal({
             {/* Prices (conditional on pricing mode) */}
             {formData.pricing_mode === 'single' && (
               <div style={{
-                backgroundColor: 'white',
+                backgroundColor: 'var(--surface)',
                 borderRadius: '12px',
                 border: '1px solid var(--gray-200)',
                 padding: '16px'
@@ -484,7 +484,7 @@ export default function SharedMeterFormModal({
 
             {formData.pricing_mode === 'solar_grid_custom' && (
               <div style={{
-                backgroundColor: 'white',
+                backgroundColor: 'var(--surface)',
                 borderRadius: '12px',
                 border: '1px solid var(--gray-200)',
                 padding: '16px',
@@ -582,7 +582,7 @@ export default function SharedMeterFormModal({
           display: 'flex',
           gap: '10px',
           flexShrink: 0,
-          backgroundColor: 'white'
+          backgroundColor: 'var(--surface)'
         }}>
           <button
             type="button"
@@ -591,7 +591,7 @@ export default function SharedMeterFormModal({
             style={{
               flex: 1,
               padding: '10px',
-              backgroundColor: 'white',
+              backgroundColor: 'var(--surface)',
               color: 'var(--gray-700)',
               border: '1px solid var(--gray-200)',
               borderRadius: '10px',
@@ -602,7 +602,7 @@ export default function SharedMeterFormModal({
               opacity: saving ? 0.6 : 1
             }}
             onMouseEnter={(e) => !saving && (e.currentTarget.style.backgroundColor = 'var(--gray-50)')}
-            onMouseLeave={(e) => !saving && (e.currentTarget.style.backgroundColor = 'white')}
+            onMouseLeave={(e) => !saving && (e.currentTarget.style.backgroundColor = 'var(--surface)')}
           >
             {t('common.cancel')}
           </button>

@@ -84,18 +84,18 @@ export default function MeterCard({
         <div
             style={{
                 background: isVirtual
-                    ? 'linear-gradient(135deg, #fdf2f8 0%, #ffffff 55%)'
+                    ? 'linear-gradient(135deg, #fdf2f8 0%, var(--surface) 55%)'
                     : isNonMid
-                        ? 'linear-gradient(135deg, var(--amber-50) 0%, #ffffff 55%)'
-                        : 'white',
+                        ? 'linear-gradient(135deg, var(--amber-50) 0%, var(--surface) 55%)'
+                        : 'var(--surface)',
                 borderRadius: '16px',
                 padding: '24px',
                 boxShadow: '0 4px 6px rgba(0,0,0,0.07)',
                 border: isVirtual
                     ? '1px dashed #f472b6'
                     : isNonMid
-                        ? '1px solid #fcd34d'
-                        : '1px solid #f0f0f0',
+                        ? '1px solid var(--amber-300)'
+                        : '1px solid var(--neutral-150)',
                 // Green accent strip down the left edge marks billing-valid meters.
                 borderLeft: isMid ? '4px solid var(--green-500)' : undefined,
                 position: 'relative',
@@ -345,7 +345,7 @@ export default function MeterCard({
                         gap: '6px',
                         padding: '4px 12px',
                         backgroundColor: 'var(--green-100)',
-                        border: '1px solid #86efac',
+                        border: '1px solid var(--green-300)',
                         borderRadius: '12px',
                         marginTop: '8px'
                     }}>
@@ -364,7 +364,7 @@ export default function MeterCard({
                         gap: '6px',
                         padding: '4px 12px',
                         backgroundColor: 'var(--amber-100)',
-                        border: '1px solid #fcd34d',
+                        border: '1px solid var(--amber-300)',
                         borderRadius: '12px',
                         marginTop: '8px'
                     }}>

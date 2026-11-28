@@ -67,7 +67,7 @@ export default function RegularUsersSection({
 
       {/* Desktop Table */}
       <div className="desktop-table" style={{
-        backgroundColor: 'white',
+        backgroundColor: 'var(--surface)',
         borderRadius: '12px',
         boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
         overflow: 'hidden'
@@ -236,7 +236,7 @@ export default function RegularUsersSection({
           />
         ))}
         {regularUsers.length === 0 && (
-          <div style={{ backgroundColor: 'white', padding: '40px 20px', textAlign: 'center', color: 'var(--gray-400)', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.08)' }}>
+          <div style={{ backgroundColor: 'var(--surface)', padding: '40px 20px', textAlign: 'center', color: 'var(--gray-400)', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.08)' }}>
             {showArchive ? t('users.noArchivedRegularUsers') : t('users.noRegularUsers')}
           </div>
         )}

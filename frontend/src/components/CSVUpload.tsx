@@ -377,7 +377,7 @@ export default function CSVUpload() {
       <div className="app-fade-in" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '30px', marginBottom: '30px', animationDelay: '0.05s' }}>
         {/* Charger Selection Card */}
         <div style={{ 
-          backgroundColor: 'white', 
+          backgroundColor: 'var(--surface)', 
           borderRadius: '20px', 
           padding: '40px',
           boxShadow: '0 8px 30px rgba(0,0,0,0.08)',
@@ -437,7 +437,7 @@ export default function CSVUpload() {
                 borderRadius: '12px',
                 border: '2px solid var(--gray-200)',
                 fontSize: '15px',
-                backgroundColor: 'white',
+                backgroundColor: 'var(--surface)',
                 cursor: 'pointer',
                 transition: 'all 0.3s ease'
               }}
@@ -462,12 +462,12 @@ export default function CSVUpload() {
               padding: '16px',
               backgroundColor: 'var(--green-50)',
               borderRadius: '12px',
-              border: '2px solid #86efac'
+              border: '2px solid var(--green-300)'
             }}>
               <h3 style={{ fontSize: '14px', fontWeight: '600', marginBottom: '8px', color: 'var(--emerald-800)' }}>
                 {t('csvUpload.selectedChargerDetails')}
               </h3>
-              <div style={{ fontSize: '13px', color: '#047857' }}>
+              <div style={{ fontSize: '13px', color: 'var(--emerald-700)' }}>
                 <p><strong>{t('csvUpload.chargerName')}:</strong> {selectedChargerData.name}</p>
                 <p><strong>{t('csvUpload.chargerBrand')}:</strong> {selectedChargerData.brand}</p>
                 <p><strong>{t('csvUpload.chargerType')}:</strong> {selectedChargerData.connection_type}</p>
@@ -478,7 +478,7 @@ export default function CSVUpload() {
 
         {/* File Upload Card */}
         <div style={{ 
-          backgroundColor: 'white', 
+          backgroundColor: 'var(--surface)', 
           borderRadius: '20px', 
           padding: '40px',
           boxShadow: '0 8px 30px rgba(0,0,0,0.08)',
@@ -628,7 +628,7 @@ export default function CSVUpload() {
             <div style={{
               display: 'flex', gap: '10px', alignItems: 'flex-start',
               padding: '14px 16px', marginBottom: '16px', borderRadius: '12px',
-              backgroundColor: 'var(--indigo-50)', border: '1px solid var(--indigo-200)', color: '#3730a3', fontSize: '14px'
+              backgroundColor: 'var(--indigo-50)', border: '1px solid var(--indigo-200)', color: 'var(--indigo-800)', fontSize: '14px'
             }}>
               <FileSpreadsheet size={18} style={{ flexShrink: 0, marginTop: 2 }} />
               <span>{t('csvUpload.e3dcInfo')}</span>
@@ -682,7 +682,7 @@ export default function CSVUpload() {
       {/* CSV Editor */}
       {showPreview && csvData.length > 0 && (
         <div className="app-fade-in" style={{
-          backgroundColor: 'white',
+          backgroundColor: 'var(--surface)',
           borderRadius: '20px',
           padding: '40px',
           boxShadow: '0 8px 30px rgba(0,0,0,0.08)',
@@ -768,7 +768,7 @@ export default function CSVUpload() {
                 {csvData.map((row, rowIdx) => (
                   <tr key={rowIdx} style={{ 
                     borderBottom: '1px solid var(--gray-100)',
-                    backgroundColor: editingRow === rowIdx ? 'var(--sky-50)' : 'white'
+                    backgroundColor: editingRow === rowIdx ? 'var(--sky-50)' : 'var(--surface)'
                   }}>
                     <td style={{ 
                       padding: '12px',
@@ -891,7 +891,7 @@ export default function CSVUpload() {
 
       {/* Instructions Card */}
       <div className="app-fade-in" style={{
-        backgroundColor: 'white',
+        backgroundColor: 'var(--surface)',
         borderRadius: '20px',
         padding: '40px',
         animationDelay: '0.1s',

@@ -43,7 +43,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
         ref={modalRef}
         tabIndex={-1}
         style={{
-          backgroundColor: 'white',
+          backgroundColor: 'var(--surface)',
           borderRadius: '20px',
           maxWidth: '700px',
           maxHeight: '90vh',
@@ -103,7 +103,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
         }}>
           {/* What is Billing */}
           <div style={{
-            backgroundColor: 'white',
+            backgroundColor: 'var(--surface)',
             padding: '18px',
             borderRadius: '12px',
             marginBottom: '14px',
@@ -120,7 +120,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
           </div>
 
           {/* How Billing Works */}
-          <div style={{ backgroundColor: 'white', padding: '18px', borderRadius: '12px', marginBottom: '14px', border: '1px solid var(--gray-200)' }}>
+          <div style={{ backgroundColor: 'var(--surface)', padding: '18px', borderRadius: '12px', marginBottom: '14px', border: '1px solid var(--gray-200)' }}>
             <h3 style={{ fontSize: '15px', fontWeight: '600', marginBottom: '10px', color: 'var(--gray-800)' }}>
               {t('billing.instructions.howBillingWorks')}
             </h3>
@@ -133,7 +133,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
           </div>
 
           {/* How to Use */}
-          <div style={{ backgroundColor: 'white', padding: '18px', borderRadius: '12px', marginBottom: '14px', border: '1px solid var(--gray-200)' }}>
+          <div style={{ backgroundColor: 'var(--surface)', padding: '18px', borderRadius: '12px', marginBottom: '14px', border: '1px solid var(--gray-200)' }}>
             <h3 style={{ fontSize: '15px', fontWeight: '600', marginBottom: '10px', color: 'var(--gray-800)' }}>
               {t('billing.instructions.howToUse')}
             </h3>
@@ -149,7 +149,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
 
           {/* Important */}
           <div style={{
-            backgroundColor: 'white', padding: '18px', borderRadius: '12px', marginBottom: '14px',
+            backgroundColor: 'var(--surface)', padding: '18px', borderRadius: '12px', marginBottom: '14px',
             border: '1px solid #f59e0b30'
           }}>
             <h3 style={{
@@ -171,7 +171,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
 
           {/* Invoice Contents */}
           <div style={{
-            backgroundColor: 'white', padding: '18px', borderRadius: '12px', marginBottom: '14px',
+            backgroundColor: 'var(--surface)', padding: '18px', borderRadius: '12px', marginBottom: '14px',
             border: '1px solid #10b98130'
           }}>
             <h3 style={{
@@ -192,7 +192,7 @@ export default function InstructionsModal({ onClose }: InstructionsModalProps) {
 
           {/* Tips */}
           <div style={{
-            backgroundColor: 'white', padding: '18px', borderRadius: '12px',
+            backgroundColor: 'var(--surface)', padding: '18px', borderRadius: '12px',
             border: '1px solid #0d607320'
           }}>
             <h3 style={{

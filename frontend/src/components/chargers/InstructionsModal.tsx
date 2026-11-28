@@ -21,7 +21,7 @@ export default function InstructionsModal({ onClose, t }: InstructionsModalProps
       padding: '20px'
     }}>
       <div className="modal-content instructions-modal" style={{
-        backgroundColor: 'white', 
+        backgroundColor: 'var(--surface)', 
         borderRadius: '12px', 
         padding: '30px',
         maxWidth: '800px', 
@@ -102,7 +102,7 @@ export default function InstructionsModal({ onClose, t }: InstructionsModalProps
             </ol>
 
             <div style={{ 
-              backgroundColor: '#fff', 
+              backgroundColor: 'var(--surface)', 
               padding: '12px', 
               borderRadius: '6px', 
               marginTop: '10px', 
@@ -206,13 +206,13 @@ export default function InstructionsModal({ onClose, t }: InstructionsModalProps
                 <strong>Loxone WebSocket:</strong> {t('chargers.instructions.troubleshootingLoxoneUuids')}
               </li>
               <li>
-                {t('chargers.instructions.troubleshootingService')} <code style={{ backgroundColor: '#fff', padding: '2px 6px', borderRadius: '4px' }}>sudo systemctl status zev-billing</code>
+                {t('chargers.instructions.troubleshootingService')} <code style={{ backgroundColor: 'var(--surface)', padding: '2px 6px', borderRadius: '4px' }}>sudo systemctl status zev-billing</code>
               </li>
               <li>
-                {t('chargers.instructions.troubleshootingLogs')} <code style={{ backgroundColor: '#fff', padding: '2px 6px', borderRadius: '4px' }}>journalctl -u zev-billing -f</code>
+                {t('chargers.instructions.troubleshootingLogs')} <code style={{ backgroundColor: 'var(--surface)', padding: '2px 6px', borderRadius: '4px' }}>journalctl -u zev-billing -f</code>
               </li>
               <li>
-                {t('chargers.instructions.troubleshootingNetwork')} <code style={{ backgroundColor: '#fff', padding: '2px 6px', borderRadius: '4px' }}>ping YOUR_LOXONE_IP</code>
+                {t('chargers.instructions.troubleshootingNetwork')} <code style={{ backgroundColor: 'var(--surface)', padding: '2px 6px', borderRadius: '4px' }}>ping YOUR_LOXONE_IP</code>
               </li>
               <li>{t('chargers.instructions.troubleshootingMonitor')}</li>
             </ul>
@@ -225,7 +225,7 @@ export default function InstructionsModal({ onClose, t }: InstructionsModalProps
             width: '100%', 
             marginTop: '24px', 
             padding: '12px',
-            backgroundColor: '#007bff', 
+            backgroundColor: 'var(--bs-blue)', 
             color: 'white', 
             border: 'none',
             borderRadius: '6px', 

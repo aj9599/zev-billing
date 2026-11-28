@@ -50,7 +50,7 @@ export default function BillsHeader({ onCreateBill }: BillsHeaderProps) {
       disabled={downloading !== ''}
       style={{
         display: 'flex', alignItems: 'center', gap: '6px',
-        padding: '8px 12px', background: 'white', color: 'var(--gray-700)',
+        padding: '8px 12px', background: 'var(--surface)', color: 'var(--gray-700)',
         border: '1px solid var(--gray-200)', borderRadius: '10px',
         fontSize: '13px', fontWeight: 600,
         cursor: downloading !== '' ? 'not-allowed' : 'pointer',
@@ -84,7 +84,7 @@ export default function BillsHeader({ onCreateBill }: BillsHeaderProps) {
           value={year}
           onChange={(e) => setYear(Number(e.target.value))}
           title={t('billing.reportYear')}
-          style={{ padding: '8px 10px', borderRadius: '10px', border: '1px solid var(--gray-200)', fontSize: '13px', backgroundColor: 'white', cursor: 'pointer' }}
+          style={{ padding: '8px 10px', borderRadius: '10px', border: '1px solid var(--gray-200)', fontSize: '13px', backgroundColor: 'var(--surface)', cursor: 'pointer' }}
         >
           {years.map((y) => <option key={y} value={y}>{y}</option>)}
         </select>

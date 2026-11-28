@@ -49,7 +49,7 @@ export default function ComplexCard({
       <div
         onClick={() => onToggleExpand(complex.id)}
         style={{
-          backgroundColor: 'white',
+          backgroundColor: 'var(--surface)',
           borderRadius: '12px',
           padding: isMobile ? '14px 16px' : '16px 24px',
           boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
@@ -173,7 +173,7 @@ export default function ComplexCard({
             <div
               key={building.id}
               style={{
-                backgroundColor: 'white',
+                backgroundColor: 'var(--surface)',
                 borderRadius: '12px',
                 boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
                 marginBottom: '8px',

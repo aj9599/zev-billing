@@ -119,7 +119,7 @@ export default function ConfigStep5Review({
 
   const fieldStyle: React.CSSProperties = {
     padding: '10px',
-    border: '1px solid #ced4da',
+    border: '1px solid var(--bs-gray-400)',
     borderRadius: '6px',
     fontSize: '14px'
   };
@@ -134,7 +134,7 @@ export default function ConfigStep5Review({
       <div style={{
         marginBottom: '24px',
         padding: '20px',
-        backgroundColor: '#f8f9fa',
+        backgroundColor: 'var(--bs-gray-100)',
         borderRadius: '8px'
       }}>
         <h4 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '12px', color: 'var(--brand)' }}>
@@ -184,7 +184,7 @@ export default function ConfigStep5Review({
           <select
             value={selectedProfileId}
             onChange={(e) => applyProfile(e.target.value)}
-            style={{ ...fieldStyle, flex: '1 1 200px', minWidth: '180px', backgroundColor: 'white' }}
+            style={{ ...fieldStyle, flex: '1 1 200px', minWidth: '180px', backgroundColor: 'var(--surface)' }}
           >
             <option value="">{t('billConfig.step5.selectProfile')}</option>
             {profiles.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
@@ -248,7 +248,7 @@ export default function ConfigStep5Review({
               style={{
                 width: '100%',
                 padding: '10px',
-                border: '1px solid #ced4da',
+                border: '1px solid var(--bs-gray-400)',
                 borderRadius: '6px',
                 fontSize: '15px'
               }}
@@ -271,7 +271,7 @@ export default function ConfigStep5Review({
               style={{
                 width: '100%',
                 padding: '10px',
-                border: '1px solid #ced4da',
+                border: '1px solid var(--bs-gray-400)',
                 borderRadius: '6px',
                 fontSize: '15px'
               }}
@@ -295,7 +295,7 @@ export default function ConfigStep5Review({
                 style={{
                   width: '100%',
                   padding: '10px',
-                  border: '1px solid #ced4da',
+                  border: '1px solid var(--bs-gray-400)',
                   borderRadius: '6px',
                   fontSize: '15px'
                 }}
@@ -318,7 +318,7 @@ export default function ConfigStep5Review({
                 style={{
                   width: '100%',
                   padding: '10px',
-                  border: '1px solid #ced4da',
+                  border: '1px solid var(--bs-gray-400)',
                   borderRadius: '6px',
                   fontSize: '15px'
                 }}
@@ -351,7 +351,7 @@ export default function ConfigStep5Review({
               style={{
                 width: '100%',
                 padding: '10px',
-                border: '1px solid #ced4da',
+                border: '1px solid var(--bs-gray-400)',
                 borderRadius: '6px',
                 fontSize: '15px'
               }}
@@ -374,7 +374,7 @@ export default function ConfigStep5Review({
               style={{
                 width: '100%',
                 padding: '10px',
-                border: '1px solid #ced4da',
+                border: '1px solid var(--bs-gray-400)',
                 borderRadius: '6px',
                 fontSize: '15px'
               }}
@@ -397,7 +397,7 @@ export default function ConfigStep5Review({
               style={{
                 width: '100%',
                 padding: '10px',
-                border: '1px solid #ced4da',
+                border: '1px solid var(--bs-gray-400)',
                 borderRadius: '6px',
                 fontSize: '15px'
               }}

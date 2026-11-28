@@ -101,7 +101,7 @@ export default function CustomItems({ onSave, selectedBuildingId }: CustomItemsP
       <div style={{
         textAlign: 'center',
         padding: '40px',
-        color: '#666'
+        color: 'var(--neutral-600)'
       }}>
         <p style={{ marginTop: '10px', fontSize: '14px' }}>{t('customItems.loading')}</p>
       </div>
@@ -119,7 +119,7 @@ export default function CustomItems({ onSave, selectedBuildingId }: CustomItemsP
           textAlign: 'center',
           padding: '80px 20px',
           color: 'var(--gray-500)',
-          backgroundColor: '#f8f9fa',
+          backgroundColor: 'var(--bs-gray-100)',
           borderRadius: '12px',
           border: '2px dashed var(--gray-300)'
         }}>

@@ -20,8 +20,8 @@ export default function ConfigStepper({ currentStep, totalSteps }: ConfigStepper
   return (
     <div style={{
       padding: '20px 30px',
-      borderBottom: '1px solid #dee2e6',
-      backgroundColor: '#f8f9fa'
+      borderBottom: '1px solid var(--bs-gray-300)',
+      backgroundColor: 'var(--bs-gray-100)'
     }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', position: 'relative' }}>
         {Array.from({ length: totalSteps }, (_, i) => i + 1).map(step => (
@@ -43,7 +43,7 @@ export default function ConfigStepper({ currentStep, totalSteps }: ConfigStepper
                 left: '50%',
                 right: '-50%',
                 height: '2px',
-                backgroundColor: currentStep > step ? '#28a745' : '#dee2e6',
+                backgroundColor: currentStep > step ? 'var(--bs-green)' : 'var(--bs-gray-300)',
                 zIndex: 0
               }} />
             )}
@@ -54,8 +54,8 @@ export default function ConfigStepper({ currentStep, totalSteps }: ConfigStepper
               height: '40px',
               borderRadius: '50%',
               backgroundColor: currentStep >= step 
-                ? (currentStep > step ? '#28a745' : 'var(--brand)')
-                : '#dee2e6',
+                ? (currentStep > step ? 'var(--bs-green)' : 'var(--brand)')
+                : 'var(--bs-gray-300)',
               color: 'white',
               display: 'flex',
               alignItems: 'center',
@@ -73,7 +73,7 @@ export default function ConfigStepper({ currentStep, totalSteps }: ConfigStepper
               fontSize: '11px',
               textAlign: 'center',
               fontWeight: currentStep === step ? '600' : 'normal',
-              color: currentStep === step ? 'var(--brand)' : '#6c757d',
+              color: currentStep === step ? 'var(--brand)' : 'var(--bs-gray-600)',
               lineHeight: '1.3'
             }}>
               {steps[step - 1]}

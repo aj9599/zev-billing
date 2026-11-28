@@ -22,7 +22,7 @@ export const DebugInfoCards = ({ debugInfo }: DebugInfoCardsProps) => {
         width: '100%'
       }}>
         <div className="debug-card" style={{
-          backgroundColor: 'white', 
+          backgroundColor: 'var(--surface)', 
           padding: '24px', 
           borderRadius: '16px',
           boxShadow: '0 4px 12px rgba(0,0,0,0.08)', 
@@ -41,7 +41,7 @@ export const DebugInfoCards = ({ debugInfo }: DebugInfoCardsProps) => {
         </div>
 
         <div className="debug-card" style={{
-          backgroundColor: 'white', 
+          backgroundColor: 'var(--surface)', 
           padding: '24px', 
           borderRadius: '16px',
           boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
@@ -60,7 +60,7 @@ export const DebugInfoCards = ({ debugInfo }: DebugInfoCardsProps) => {
         </div>
 
         <div className="debug-card" style={{
-          backgroundColor: 'white', 
+          backgroundColor: 'var(--surface)', 
           padding: '24px', 
           borderRadius: '16px',
           boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
@@ -79,7 +79,7 @@ export const DebugInfoCards = ({ debugInfo }: DebugInfoCardsProps) => {
         </div>
 
         <div className="debug-card" style={{
-          backgroundColor: 'white', 
+          backgroundColor: 'var(--surface)', 
           padding: '24px', 
           borderRadius: '16px',
           boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
@@ -99,7 +99,7 @@ export const DebugInfoCards = ({ debugInfo }: DebugInfoCardsProps) => {
 
         {debugInfo.udp_listeners && debugInfo.udp_listeners.length > 0 && (
           <div className="debug-card" style={{
-            backgroundColor: 'white', 
+            backgroundColor: 'var(--surface)', 
             padding: '24px', 
             borderRadius: '16px',
             boxShadow: '0 4px 12px rgba(0,0,0,0.08)', 
@@ -119,17 +119,17 @@ export const DebugInfoCards = ({ debugInfo }: DebugInfoCardsProps) => {
         )}
 
         <div className="debug-card" style={{
-          backgroundColor: 'white', 
+          backgroundColor: 'var(--surface)', 
           padding: '24px', 
           borderRadius: '16px',
           boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
-          border: `2px solid ${debugInfo.recent_errors && debugInfo.recent_errors > 0 ? '#dc3545' : 'var(--emerald-500)'}`,
+          border: `2px solid ${debugInfo.recent_errors && debugInfo.recent_errors > 0 ? 'var(--bs-red)' : 'var(--emerald-500)'}`,
           transition: 'all 0.3s ease'
         }}
         onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-4px)'}
         onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}>
           <div style={{ fontSize: '14px', color: 'var(--gray-500)', marginBottom: '8px', fontWeight: '500' }}>{t('logs.recentErrors')}</div>
-          <div style={{ fontSize: '28px', fontWeight: '800', color: debugInfo.recent_errors && debugInfo.recent_errors > 0 ? '#dc3545' : 'var(--emerald-500)' }}>
+          <div style={{ fontSize: '28px', fontWeight: '800', color: debugInfo.recent_errors && debugInfo.recent_errors > 0 ? 'var(--bs-red)' : 'var(--emerald-500)' }}>
             {debugInfo.recent_errors || 0}
           </div>
           <div style={{ fontSize: '12px', color: 'var(--gray-500)' }}>

@@ -144,7 +144,7 @@ const emptyForm = (): FormState => ({
   guarantee_by: '18:00',
 });
 
-const card: React.CSSProperties = { backgroundColor: 'white', borderRadius: '12px', padding: '16px', border: '1px solid var(--gray-200)' };
+const card: React.CSSProperties = { backgroundColor: 'var(--surface)', borderRadius: '12px', padding: '16px', border: '1px solid var(--gray-200)' };
 const label: React.CSSProperties = { display: 'block', fontSize: '12px', fontWeight: 600, color: 'var(--gray-500)', marginBottom: '4px' };
 const input: React.CSSProperties = { width: '100%', padding: '8px 10px', borderRadius: '8px', border: '1px solid var(--gray-300)', fontSize: '14px', boxSizing: 'border-box' };
 
@@ -494,7 +494,7 @@ export default function Devices() {
             const setWindow = (patch: Partial<ScheduleWindow>) =>
               setWindows(windows.map((x, i) => (i === idx ? { ...x, ...patch } : x)));
             return (
-              <div key={idx} style={{ border: '1px solid var(--gray-200)', borderRadius: '10px', padding: '12px', background: '#fafafa' }}>
+              <div key={idx} style={{ border: '1px solid var(--gray-200)', borderRadius: '10px', padding: '12px', background: 'var(--neutral-50)' }}>
                 <div style={{ display: 'flex', alignItems: 'flex-end', gap: '12px' }}>
                   <div style={{ flex: 1 }}>
                     <label style={label}>{t('devices.from')}</label>
@@ -514,7 +514,7 @@ export default function Devices() {
                     const on = wnd.days.includes(day);
                     return (
                       <button key={day} onClick={() => setWindow({ days: on ? wnd.days.filter((x) => x !== day) : [...wnd.days, day] })}
-                        style={{ padding: '5px 10px', borderRadius: '8px', border: '1px solid var(--gray-300)', background: on ? 'var(--emerald-500)' : 'white', color: on ? 'white' : 'var(--gray-500)', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}>
+                        style={{ padding: '5px 10px', borderRadius: '8px', border: '1px solid var(--gray-300)', background: on ? 'var(--emerald-500)' : 'var(--surface)', color: on ? 'white' : 'var(--gray-500)', fontSize: '12px', fontWeight: 600, cursor: 'pointer' }}>
                         {t(`devices.day.${day}`)}
                       </button>
                     );
@@ -563,7 +563,7 @@ export default function Devices() {
   const pillStyle = (active: boolean): React.CSSProperties => ({
     padding: isMobile ? '8px 14px' : '8px 18px', borderRadius: '20px',
     border: active ? '1.5px solid #0d6073' : '1.5px solid #e5e7eb',
-    backgroundColor: active ? '#0d6073' : 'white', color: active ? 'white' : '#6b7280',
+    backgroundColor: active ? '#0d6073' : 'var(--surface)', color: active ? 'white' : '#6b7280',
     fontSize: '13px', fontWeight: 600, cursor: 'pointer', transition: 'all 0.2s',
     display: 'inline-flex', alignItems: 'center', gap: '6px', whiteSpace: 'nowrap',
     boxShadow: active ? '0 2px 8px rgba(13, 96, 115,0.3)' : '0 1px 3px rgba(0,0,0,0.04)',
@@ -599,7 +599,7 @@ export default function Devices() {
           <p style={{ color: 'var(--gray-500)', fontSize: isMobile ? '13px' : '15px', margin: 0 }}>{t('devices.subtitle')}</p>
         </div>
         <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
-          <button onClick={() => setShowInstructions(true)} style={{ display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: 'white', color: 'var(--brand)', border: '1px solid var(--gray-200)', borderRadius: '10px', padding: '10px 16px', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}>
+          <button onClick={() => setShowInstructions(true)} style={{ display: 'flex', alignItems: 'center', gap: '8px', backgroundColor: 'var(--surface)', color: 'var(--brand)', border: '1px solid var(--gray-200)', borderRadius: '10px', padding: '10px 16px', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}>
             <HelpCircle size={16} /> {!isMobile && t('devices.setupInstructions')}
           </button>
           <button onClick={openCreate} style={{ display: 'flex', alignItems: 'center', gap: '6px', backgroundColor: 'var(--brand)', color: 'white', border: 'none', borderRadius: '10px', padding: '10px 16px', fontSize: '14px', fontWeight: 600, cursor: 'pointer' }}>
@@ -682,7 +682,7 @@ export default function Devices() {
             return (
               <div key={d.id} style={{
                 position: 'relative', borderRadius: '16px', overflow: 'hidden',
-                background: isOn ? 'linear-gradient(150deg,var(--emerald-50) 0%,#ffffff 55%)' : '#ffffff',
+                background: isOn ? 'linear-gradient(150deg,var(--emerald-50) 0%,var(--surface) 55%)' : 'var(--surface)',
                 border: `1px solid ${isOn ? '#a7f3d0' : 'var(--gray-200)'}`,
                 boxShadow: isOn ? '0 8px 24px rgba(16,185,129,0.16)' : '0 1px 3px rgba(0,0,0,0.06)',
                 transition: 'all .3s ease',
@@ -694,7 +694,7 @@ export default function Devices() {
                     <div style={{
                       width: '46px', height: '46px', borderRadius: '13px', flexShrink: 0,
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      background: isOn ? 'var(--emerald-500)' : offline ? 'var(--red-100)' : '#f1f5f9',
+                      background: isOn ? 'var(--emerald-500)' : offline ? 'var(--red-100)' : 'var(--slate-100)',
                       color: isOn ? '#fff' : offline ? 'var(--red-600)' : 'var(--slate-500)',
                       animation: isOn ? 'dev-pulse 2.2s ease-in-out infinite' : 'none',
                     }}>
@@ -790,13 +790,13 @@ export default function Devices() {
                   )}
 
                   {/* segmented mode control */}
-                  <div style={{ display: 'flex', gap: '0', marginTop: '14px', background: '#f1f5f9', borderRadius: '11px', padding: '3px' }}>
+                  <div style={{ display: 'flex', gap: '0', marginTop: '14px', background: 'var(--slate-100)', borderRadius: '11px', padding: '3px' }}>
                     {(['on', 'off', 'auto'] as const).map((m) => {
                       const active = mode === m;
                       return (
                         <button key={m} onClick={() => control(d, m)} style={{
                           flex: 1, padding: '8px 0', border: 'none', borderRadius: '8px', cursor: 'pointer', fontSize: '13px', fontWeight: 700,
-                          background: active ? '#ffffff' : 'transparent',
+                          background: active ? 'var(--surface)' : 'transparent',
                           color: active ? modeColor[m] : 'var(--slate-400)',
                           boxShadow: active ? '0 1px 3px rgba(0,0,0,0.12)' : 'none',
                           transition: 'all .15s',
@@ -808,7 +808,7 @@ export default function Devices() {
                   {/* footer */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '12px' }}>
                     <button onClick={() => openSchedule(d)} title={t('devices.editSchedule')}
-                      style={{ ...iconBtn, color: parseSchedule(d).length > 0 ? 'var(--sky-500)' : 'var(--gray-500)', borderColor: parseSchedule(d).length > 0 ? '#bae6fd' : 'var(--gray-200)' }}>
+                      style={{ ...iconBtn, color: parseSchedule(d).length > 0 ? 'var(--sky-500)' : 'var(--gray-500)', borderColor: parseSchedule(d).length > 0 ? 'var(--sky-200)' : 'var(--gray-200)' }}>
                       <Clock size={15} />
                     </button>
                     <button onClick={() => openGuarantee(d)} title={t('devices.editGuarantee')}
@@ -939,7 +939,7 @@ export default function Devices() {
                       };
                       const segBtn = (active: boolean): React.CSSProperties => ({
                         flex: 1, padding: '8px 0', border: 'none', borderRadius: '8px', cursor: 'pointer', fontSize: '13px', fontWeight: 700,
-                        background: active ? '#ffffff' : 'transparent', color: active ? '#10b981' : '#94a3b8',
+                        background: active ? 'var(--surface)' : 'transparent', color: active ? '#10b981' : '#94a3b8',
                         boxShadow: active ? '0 1px 3px rgba(0,0,0,0.12)' : 'none',
                       });
                       const relayChip = (active: boolean): React.CSSProperties => ({
@@ -963,7 +963,7 @@ export default function Devices() {
                           {multi && (
                             <div>
                               <label style={label}>{t('devices.shellyControlMode')}</label>
-                              <div style={{ display: 'flex', gap: '0', background: '#f1f5f9', borderRadius: '11px', padding: '3px' }}>
+                              <div style={{ display: 'flex', gap: '0', background: 'var(--slate-100)', borderRadius: '11px', padding: '3px' }}>
                                 <button type="button" style={segBtn(!form.shelly_staged)} onClick={() => setForm({ ...form, shelly_staged: false })}>{t('devices.shellySingle')}</button>
                                 <button type="button" style={segBtn(form.shelly_staged)} onClick={() => setForm({ ...form, shelly_staged: true })}>{t('devices.shellyStaged')}</button>
                               </div>
@@ -985,7 +985,7 @@ export default function Devices() {
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                               <label style={label}>{t('devices.stages')}</label>
                               {form.shelly_stages.map((st, idx) => (
-                                <div key={idx} style={{ border: '1px solid var(--gray-200)', borderRadius: '10px', padding: '10px', background: '#fafafa' }}>
+                                <div key={idx} style={{ border: '1px solid var(--gray-200)', borderRadius: '10px', padding: '10px', background: 'var(--neutral-50)' }}>
                                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                                     <strong style={{ fontSize: '13px', color: 'var(--slate-600)' }}>{t('devices.stage')} {idx + 1}</strong>
                                     {form.shelly_stages.length > 1 && (
@@ -1218,7 +1218,7 @@ export default function Devices() {
       {/* Setup instructions */}
       {showInstructions && (
         <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '24px', zIndex: 2000, overflowY: 'auto' }}>
-          <div style={{ backgroundColor: 'white', borderRadius: '16px', width: '100%', maxWidth: '720px', padding: '24px' }}>
+          <div style={{ backgroundColor: 'var(--surface)', borderRadius: '16px', width: '100%', maxWidth: '720px', padding: '24px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
               <h2 style={{ fontSize: '20px', fontWeight: 800, margin: 0, display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <HelpCircle size={20} color="#0d6073" /> {t('devices.instructions.title')}
@@ -1243,11 +1243,11 @@ export default function Devices() {
 
 const btn = (color: string, active: boolean): React.CSSProperties => ({
   padding: '7px 12px', borderRadius: '8px', border: active ? `2px solid ${color}` : '1px solid #e5e7eb',
-  background: active ? color : 'white', color: active ? 'white' : color, fontSize: '13px', fontWeight: 600, cursor: 'pointer',
+  background: active ? color : 'var(--surface)', color: active ? 'white' : color, fontSize: '13px', fontWeight: 600, cursor: 'pointer',
 });
 
 const iconBtn: React.CSSProperties = {
-  padding: '7px', borderRadius: '8px', border: '1px solid var(--gray-200)', background: 'white', color: 'var(--gray-500)', cursor: 'pointer',
+  padding: '7px', borderRadius: '8px', border: '1px solid var(--gray-200)', background: 'var(--surface)', color: 'var(--gray-500)', cursor: 'pointer',
   display: 'inline-flex', alignItems: 'center',
 };
 
@@ -1279,7 +1279,7 @@ function GuaranteeFields({ hours, by, onHours, onBy }: {
   const displayValue = unit === 'h' ? hours : Math.round(hours * 60);
   const unitBtn = (u: 'h' | 'm'): React.CSSProperties => ({
     padding: '6px 12px', border: 'none', borderRadius: '7px', cursor: 'pointer', fontSize: '12px', fontWeight: 700,
-    background: unit === u ? '#ffffff' : 'transparent',
+    background: unit === u ? 'var(--surface)' : 'transparent',
     color: unit === u ? '#8b5cf6' : '#94a3b8',
     boxShadow: unit === u ? '0 1px 2px rgba(0,0,0,0.12)' : 'none',
   });
@@ -1294,7 +1294,7 @@ function GuaranteeFields({ hours, by, onHours, onBy }: {
               const v = Number(e.target.value) || 0;
               onHours(unit === 'h' ? v : v / 60);
             }} />
-          <div style={{ display: 'flex', background: '#f1f5f9', borderRadius: '9px', padding: '3px', flexShrink: 0 }}>
+          <div style={{ display: 'flex', background: 'var(--slate-100)', borderRadius: '9px', padding: '3px', flexShrink: 0 }}>
             <button type="button" style={unitBtn('h')} onClick={() => setUnit('h')}>{t('devices.unitHours')}</button>
             <button type="button" style={unitBtn('m')} onClick={() => setUnit('m')}>{t('devices.unitMinutes')}</button>
           </div>
@@ -1313,7 +1313,7 @@ function StatCard({ icon: Icon, label, value, color, sublabel }: {
   label: string; value: number | string; color: string; sublabel?: string;
 }) {
   return (
-    <div style={{ backgroundColor: 'white', padding: '16px', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.08)' }}>
+    <div style={{ backgroundColor: 'var(--surface)', padding: '16px', borderRadius: '12px', boxShadow: '0 1px 3px rgba(0,0,0,0.08)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <div>
           <div style={{ fontSize: '12px', color: 'var(--gray-500)', fontWeight: 500, marginBottom: '4px' }}>{label}</div>

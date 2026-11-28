@@ -96,7 +96,7 @@ const inputStyle = (isMobile: boolean, mono?: boolean): React.CSSProperties => (
     fontSize: isMobile ? '16px' : '14px',
     transition: 'border-color 0.2s, box-shadow 0.2s',
     outline: 'none',
-    backgroundColor: 'white',
+    backgroundColor: 'var(--surface)',
     ...(mono ? { fontFamily: 'monospace' } : {})
 });
 
@@ -143,7 +143,7 @@ function CustomCheckbox({ checked, onChange, label }: { checked: boolean; onChan
                     height: '20px',
                     borderRadius: '6px',
                     border: checked ? '2px solid var(--brand)' : '2px solid var(--gray-300)',
-                    backgroundColor: checked ? 'var(--brand)' : 'white',
+                    backgroundColor: checked ? 'var(--brand)' : 'var(--surface)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -314,7 +314,7 @@ export default function MeterFormModal({
             animation: 'mfm-fadeIn 0.2s ease-out'
         }}>
             <div style={{
-                backgroundColor: 'white',
+                backgroundColor: 'var(--surface)',
                 borderRadius: '16px',
                 width: '90%',
                 maxWidth: '700px',
@@ -418,7 +418,7 @@ export default function MeterFormModal({
                     <form id="meter-form" onSubmit={onSubmit}>
                         {/* Basic Info Section */}
                         <div style={{
-                            backgroundColor: 'white',
+                            backgroundColor: 'var(--surface)',
                             borderRadius: '12px',
                             padding: isMobile ? '16px' : '20px',
                             border: '1px solid var(--gray-200)',
@@ -501,7 +501,7 @@ export default function MeterFormModal({
                         {/* Apartment Section (only for apartment meters) */}
                         {formData.meter_type === 'apartment_meter' && (
                             <div style={{
-                                backgroundColor: 'white',
+                                backgroundColor: 'var(--surface)',
                                 borderRadius: '12px',
                                 padding: isMobile ? '16px' : '20px',
                                 border: '1px solid var(--gray-200)',
@@ -671,7 +671,7 @@ export default function MeterFormModal({
 
                         {/* Connection Type Section */}
                         <div style={{
-                            backgroundColor: 'white',
+                            backgroundColor: 'var(--surface)',
                             borderRadius: '12px',
                             padding: isMobile ? '16px' : '20px',
                             border: '1px solid var(--gray-200)',
@@ -714,7 +714,7 @@ export default function MeterFormModal({
 
                         {/* Connection Configuration Section */}
                         <div style={{
-                            backgroundColor: 'white',
+                            backgroundColor: 'var(--surface)',
                             borderRadius: '12px',
                             padding: isMobile ? '16px' : '20px',
                             border: '1px solid var(--gray-200)',
@@ -1402,13 +1402,13 @@ export default function MeterFormModal({
                                         padding: '12px 14px',
                                         borderRadius: '10px',
                                         marginBottom: '16px',
-                                        border: '1px solid #fbcfe8',
+                                        border: '1px solid var(--pink-200)',
                                         display: 'flex',
                                         alignItems: 'center',
                                         gap: '10px'
                                     }}>
                                         <Calculator size={18} color="#db2777" />
-                                        <p style={{ fontSize: '13px', color: '#9d174d', margin: 0, fontWeight: '500' }}>
+                                        <p style={{ fontSize: '13px', color: 'var(--pink-800)', margin: 0, fontWeight: '500' }}>
                                             {t('meters.virtualMeterDescription')}
                                         </p>
                                     </div>
@@ -1430,7 +1430,7 @@ export default function MeterFormModal({
                                                     cursor: 'pointer',
                                                     fontSize: '13px',
                                                     fontWeight: 600,
-                                                    color: mode === m ? 'white' : '#9d174d',
+                                                    color: mode === m ? 'white' : 'var(--pink-800)',
                                                     backgroundColor: mode === m ? 'var(--pink-600)' : 'transparent'
                                                 }}
                                             >
@@ -1444,7 +1444,7 @@ export default function MeterFormModal({
                                                     gap: '4px',
                                                     padding: '4px',
                                                     backgroundColor: '#fdf2f8',
-                                                    border: '1px solid #fbcfe8',
+                                                    border: '1px solid var(--pink-200)',
                                                     borderRadius: '10px'
                                                 }}>
                                                     {tab('power', t('meters.virtualModePower'))}
@@ -1612,7 +1612,7 @@ export default function MeterFormModal({
                                                         padding: '10px',
                                                         marginTop: '4px',
                                                         marginBottom: '14px',
-                                                        backgroundColor: 'white',
+                                                        backgroundColor: 'var(--surface)',
                                                         color: 'var(--pink-600)',
                                                         border: '1px dashed #f9a8d4',
                                                         borderRadius: '8px',
@@ -1671,10 +1671,10 @@ export default function MeterFormModal({
                                                             backgroundColor: '#fdf2f8',
                                                             padding: '14px',
                                                             borderRadius: '10px',
-                                                            border: '1px solid #fbcfe8',
+                                                            border: '1px solid var(--pink-200)',
                                                             marginBottom: '14px'
                                                         }}>
-                                                            <div style={{ fontSize: '11px', fontWeight: 700, color: '#9d174d', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '8px' }}>
+                                                            <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--pink-800)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '8px' }}>
                                                                 {t('meters.virtualLivePreview')}
                                                             </div>
                                                             {/* Expression with meter names + channel */}
@@ -1695,7 +1695,7 @@ export default function MeterFormModal({
                                                                             flexDirection: 'column',
                                                                             alignItems: 'flex-start',
                                                                             padding: '3px 10px',
-                                                                            backgroundColor: 'white',
+                                                                            backgroundColor: 'var(--surface)',
                                                                             border: '1px solid #f9a8d4',
                                                                             borderRadius: '8px',
                                                                             fontSize: '13px',
@@ -1703,7 +1703,7 @@ export default function MeterFormModal({
                                                                             color: 'var(--gray-800)'
                                                                         }}>
                                                                             {tm.name}
-                                                                            <span style={{ fontSize: '10px', fontWeight: 600, color: '#9d174d' }}>{tm.channel}</span>
+                                                                            <span style={{ fontSize: '10px', fontWeight: 600, color: 'var(--pink-800)' }}>{tm.channel}</span>
                                                                         </span>
                                                                     </span>
                                                                 ))}
@@ -1726,7 +1726,7 @@ export default function MeterFormModal({
                                                                     = {(mode === 'power' ? sum : Math.max(0, sum)).toFixed(3)} kWh
                                                                 </span>
                                                             </div>
-                                                            <p style={{ fontSize: '11px', color: '#9d174d', margin: '8px 0 0 0' }}>
+                                                            <p style={{ fontSize: '11px', color: 'var(--pink-800)', margin: '8px 0 0 0' }}>
                                                                 {mode === 'power' ? t('meters.virtualLivePowerNote') : t('meters.virtualPreviewNote')}
                                                             </p>
                                                         </div>
@@ -1759,7 +1759,7 @@ export default function MeterFormModal({
                                         padding: '12px 14px',
                                         borderRadius: '10px',
                                         marginBottom: '16px',
-                                        border: '1px solid #e9d5ff',
+                                        border: '1px solid var(--purple-200)',
                                         display: 'flex',
                                         alignItems: 'center',
                                         gap: '10px'
@@ -2540,7 +2540,7 @@ export default function MeterFormModal({
 
                         {/* Options Section */}
                         <div style={{
-                            backgroundColor: 'white',
+                            backgroundColor: 'var(--surface)',
                             borderRadius: '12px',
                             padding: isMobile ? '16px' : '20px',
                             border: '1px solid var(--gray-200)',
@@ -2627,7 +2627,7 @@ export default function MeterFormModal({
                     display: 'flex',
                     gap: '12px',
                     flexShrink: 0,
-                    backgroundColor: 'white'
+                    backgroundColor: 'var(--surface)'
                 }}>
                     <button
                         type="button"
@@ -2635,7 +2635,7 @@ export default function MeterFormModal({
                         style={{
                             flex: 1,
                             padding: '12px',
-                            backgroundColor: 'white',
+                            backgroundColor: 'var(--surface)',
                             color: 'var(--gray-700)',
                             border: '1px solid var(--gray-200)',
                             borderRadius: '10px',
@@ -2649,7 +2649,7 @@ export default function MeterFormModal({
                             e.currentTarget.style.borderColor = 'var(--gray-300)';
                         }}
                         onMouseLeave={(e) => {
-                            e.currentTarget.style.backgroundColor = 'white';
+                            e.currentTarget.style.backgroundColor = 'var(--surface)';
                             e.currentTarget.style.borderColor = 'var(--gray-200)';
                         }}
                     >

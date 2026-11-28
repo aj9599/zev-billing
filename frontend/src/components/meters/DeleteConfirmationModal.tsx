@@ -51,7 +51,7 @@ const DeleteConfirmationModal = memo(({
             padding: '20px'
         }}>
             <div style={{
-                backgroundColor: 'white',
+                backgroundColor: 'var(--surface)',
                 borderRadius: '16px',
                 padding: '32px',
                 maxWidth: '550px',
@@ -130,7 +130,7 @@ const DeleteConfirmationModal = memo(({
                                             <div style={{
                                                 fontSize: '12px',
                                                 marginTop: '4px',
-                                                color: '#78350f'
+                                                color: 'var(--amber-900)'
                                             }}>
                                                 {t('meters.dataRange') || 'Data from'}{' '}
                                                 {new Date(deletionImpact.oldest_reading).toLocaleDateString()}{' '}

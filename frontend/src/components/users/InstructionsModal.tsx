@@ -13,7 +13,7 @@ export default function InstructionsModal({ onClose, t }: InstructionsModalProps
       justifyContent: 'center', zIndex: 2000, padding: '20px'
     }}>
       <div style={{
-        backgroundColor: 'white', borderRadius: '12px', padding: '30px',
+        backgroundColor: 'var(--surface)', borderRadius: '12px', padding: '30px',
         maxWidth: '700px', maxHeight: '90vh', overflow: 'auto', width: '100%'
       }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
@@ -89,7 +89,7 @@ export default function InstructionsModal({ onClose, t }: InstructionsModalProps
 
         <button onClick={onClose} style={{
           width: '100%', marginTop: '24px', padding: '12px',
-          backgroundColor: '#007bff', color: 'white', border: 'none',
+          backgroundColor: 'var(--bs-blue)', color: 'white', border: 'none',
           borderRadius: '6px', fontSize: '14px', fontWeight: '500', cursor: 'pointer'
         }}>
           {t('common.close')}

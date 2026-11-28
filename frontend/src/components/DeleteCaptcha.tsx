@@ -139,7 +139,7 @@ export default function DeleteCaptcha({ onValidationChange }: DeleteCaptchaProps
     if (!hasAnswered) {
       return {
         ...baseStyle,
-        backgroundColor: '#ffffff',
+        backgroundColor: 'var(--surface)',
         borderColor: '#cbd5e1',
         color: '#1e293b'
       };
@@ -238,7 +238,7 @@ export default function DeleteCaptcha({ onValidationChange }: DeleteCaptchaProps
         </p>
         
         <div style={{
-          backgroundColor: '#ffffff',
+          backgroundColor: 'var(--surface)',
           padding: '24px',
           borderRadius: '12px',
           marginBottom: '20px',

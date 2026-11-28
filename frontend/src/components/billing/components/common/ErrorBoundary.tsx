@@ -43,17 +43,17 @@ export default class ErrorBoundary extends Component<Props, State> {
           style={{
             padding: '40px',
             textAlign: 'center',
-            backgroundColor: '#fff3cd',
+            backgroundColor: 'var(--warn-bg)',
             borderRadius: '12px',
-            border: '2px solid #ffc107',
+            border: '2px solid var(--warn-line)',
             margin: '20px'
           }}
         >
           <AlertTriangle size={48} color="#856404" style={{ marginBottom: '16px' }} />
-          <h2 style={{ fontSize: '24px', fontWeight: '600', marginBottom: '12px', color: '#856404' }}>
+          <h2 style={{ fontSize: '24px', fontWeight: '600', marginBottom: '12px', color: 'var(--warn-text)' }}>
             {this.props.fallbackMessage || 'Something went wrong'}
           </h2>
-          <p style={{ fontSize: '14px', color: '#856404', marginBottom: '20px' }}>
+          <p style={{ fontSize: '14px', color: 'var(--warn-text)', marginBottom: '20px' }}>
             {this.state.error?.message || 'An unexpected error occurred'}
           </p>
           <button

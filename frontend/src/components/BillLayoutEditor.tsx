@@ -99,7 +99,7 @@ export default function BillLayoutEditor({
       zIndex: 1000, padding: '20px'
     }}>
       <div style={{
-        backgroundColor: 'white', borderRadius: '14px',
+        backgroundColor: 'var(--surface)', borderRadius: '14px',
         maxWidth: '880px', width: '100%', maxHeight: '90vh',
         display: 'flex', flexDirection: 'column',
         boxShadow: '0 25px 50px -12px rgba(0,0,0,0.25)'
@@ -150,7 +150,7 @@ export default function BillLayoutEditor({
               onChange={(e) => setBuildingId(e.target.value ? Number(e.target.value) : null)}
               style={{
                 width: '100%', padding: '10px 12px', border: '1px solid var(--gray-200)',
-                borderRadius: '8px', fontSize: '14px', outline: 'none', backgroundColor: 'white'
+                borderRadius: '8px', fontSize: '14px', outline: 'none', backgroundColor: 'var(--surface)'
               }}
             >
               {eligibleBuildings.length === 0 && (
@@ -218,7 +218,7 @@ export default function BillLayoutEditor({
                     type="color"
                     value={form.primary_color}
                     onChange={(e) => setForm({ ...form, primary_color: e.target.value })}
-                    style={{ width: 44, height: 38, padding: 0, border: '1px solid var(--gray-200)', borderRadius: 8, cursor: 'pointer', background: 'white' }}
+                    style={{ width: 44, height: 38, padding: 0, border: '1px solid var(--gray-200)', borderRadius: 8, cursor: 'pointer', background: 'var(--surface)' }}
                   />
                   <input
                     type="text"
@@ -275,12 +275,12 @@ export default function BillLayoutEditor({
           {/* Mini preview */}
           <div style={{
             marginTop: '16px', borderRadius: 10,
-            border: '1px solid var(--gray-200)', overflow: 'hidden', backgroundColor: '#fafafa'
+            border: '1px solid var(--gray-200)', overflow: 'hidden', backgroundColor: 'var(--neutral-50)'
           }}>
             <div style={{ padding: '8px 12px', fontSize: 11, color: 'var(--gray-500)', borderBottom: '1px solid var(--gray-200)', backgroundColor: 'var(--gray-100)', fontWeight: 600 }}>
               {t('billLayout.preview')}
             </div>
-            <div style={{ padding: '20px 24px', backgroundColor: 'white' }}>
+            <div style={{ padding: '20px 24px', backgroundColor: 'var(--surface)' }}>
               <div style={{ borderBottom: `2px solid ${form.primary_color}`, paddingBottom: 8, marginBottom: 12 }}>
                 <h1 style={{ margin: 0, fontSize: 20, color: form.primary_color }}>
                   {form.title || t('billLayout.previewTitleFallback')}
@@ -311,12 +311,12 @@ export default function BillLayoutEditor({
         <div style={{
           padding: '16px 24px', borderTop: '1px solid var(--gray-100)',
           display: 'flex', justifyContent: 'space-between', gap: 12,
-          backgroundColor: '#fafafa'
+          backgroundColor: 'var(--neutral-50)'
         }}>
           <button
             onClick={handleReset}
             style={{
-              padding: '10px 18px', backgroundColor: 'white', color: 'var(--gray-500)',
+              padding: '10px 18px', backgroundColor: 'var(--surface)', color: 'var(--gray-500)',
               border: '1px solid var(--gray-200)', borderRadius: 10, cursor: 'pointer',
               fontSize: 13, fontWeight: 600
             }}
@@ -327,7 +327,7 @@ export default function BillLayoutEditor({
             <button
               onClick={onClose}
               style={{
-                padding: '10px 18px', backgroundColor: 'white', color: 'var(--gray-700)',
+                padding: '10px 18px', backgroundColor: 'var(--surface)', color: 'var(--gray-700)',
                 border: '1px solid var(--gray-200)', borderRadius: 10, cursor: 'pointer',
                 fontSize: 13, fontWeight: 600
               }}

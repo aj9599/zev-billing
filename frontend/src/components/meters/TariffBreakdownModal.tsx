@@ -91,7 +91,7 @@ export default function TariffBreakdownModal({ meter, onClose }: TariffBreakdown
                 {/* Header */}
                 <div style={{
                     display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                    padding: '20px 24px', backgroundColor: 'white', borderBottom: '1px solid #f0f0f0'
+                    padding: '20px 24px', backgroundColor: 'var(--surface)', borderBottom: '1px solid var(--neutral-150)'
                 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                         <div style={{
@@ -122,7 +122,7 @@ export default function TariffBreakdownModal({ meter, onClose }: TariffBreakdown
                     {/* Date range */}
                     <div style={{
                         display: 'flex', gap: '10px', alignItems: 'flex-end', marginBottom: '16px',
-                        padding: '16px', backgroundColor: 'white', borderRadius: '10px', border: '1px solid var(--gray-200)'
+                        padding: '16px', backgroundColor: 'var(--surface)', borderRadius: '10px', border: '1px solid var(--gray-200)'
                     }}>
                         <div style={{ flex: 1 }}>
                             <label style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px', fontSize: '12px', color: 'var(--gray-500)', fontWeight: 500 }}>
@@ -186,7 +186,7 @@ export default function TariffBreakdownModal({ meter, onClose }: TariffBreakdown
                             </div>
 
                             {/* Per-interval table */}
-                            <div style={{ border: '1px solid var(--gray-200)', borderRadius: '10px', overflow: 'hidden', backgroundColor: 'white' }}>
+                            <div style={{ border: '1px solid var(--gray-200)', borderRadius: '10px', overflow: 'hidden', backgroundColor: 'var(--surface)' }}>
                                 <div style={{ maxHeight: '320px', overflowY: 'auto' }}>
                                     <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
                                         <thead style={{ position: 'sticky', top: 0, backgroundColor: 'var(--gray-50)', zIndex: 1 }}>
@@ -226,7 +226,7 @@ export default function TariffBreakdownModal({ meter, onClose }: TariffBreakdown
 
 function SummaryCard({ label, value, color, icon }: { label: string; value: string; color: string; icon: React.ReactNode }) {
     return (
-        <div style={{ padding: '14px', backgroundColor: 'white', borderRadius: '10px', border: '1px solid var(--gray-200)' }}>
+        <div style={{ padding: '14px', backgroundColor: 'var(--surface)', borderRadius: '10px', border: '1px solid var(--gray-200)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px', fontSize: '12px', color: 'var(--gray-500)', fontWeight: 500 }}>
                 {icon} {label}
             </div>
@@ -237,7 +237,7 @@ function SummaryCard({ label, value, color, icon }: { label: string; value: stri
 
 const inputStyle: React.CSSProperties = {
     width: '100%', padding: '9px 12px', border: '1px solid var(--gray-200)', borderRadius: '8px',
-    fontSize: '14px', color: 'var(--gray-800)', backgroundColor: 'white', outline: 'none'
+    fontSize: '14px', color: 'var(--gray-800)', backgroundColor: 'var(--surface)', outline: 'none'
 };
 
 const thStyle: React.CSSProperties = {

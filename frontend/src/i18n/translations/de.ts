@@ -3051,6 +3051,8 @@ export const de: Translations = {
   'login.claimTitle': 'Solarstrom im Haus, fair abgerechnet.',
   'login.claimText': 'Zähler, Ladestationen und Rechnungen Ihres Zusammenschlusses zum Eigenverbrauch an einem Ort.',
   'login.showPassword': 'Anzeigen',
+  'theme.toDark': 'Dunkles Design',
+  'theme.toLight': 'Helles Design',
   'login.hidePassword': 'Verbergen',
   'login.tenantHint': 'Bewohnerin oder Bewohner? Ihren Verbrauch sehen Sie über den persönlichen Portal-Link, den Sie von der Verwaltung erhalten.',
   'login.sceneLabel': 'Mehrfamilienhaus mit Solardach',

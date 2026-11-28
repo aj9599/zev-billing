@@ -56,7 +56,7 @@ export default function BuildingVisualization({
         border: '2px solid var(--slate-200)',
         overflow: 'hidden',
         boxShadow: '0 4px 12px rgba(0,0,0,0.06)',
-        backgroundColor: 'white'
+        backgroundColor: 'var(--surface)'
       }}>
         {hasFloors ? (
           <>
@@ -200,7 +200,7 @@ export default function BuildingVisualization({
                   alignItems: 'center',
                   gap: '6px',
                   padding: '4px 12px',
-                  backgroundColor: 'white',
+                  backgroundColor: 'var(--surface)',
                   borderRadius: '20px',
                   border: '1px solid var(--amber-400)',
                   boxShadow: '0 1px 3px rgba(0,0,0,0.06)'

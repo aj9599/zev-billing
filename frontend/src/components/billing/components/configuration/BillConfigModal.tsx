@@ -437,7 +437,7 @@ export default function BillConfigModal({
       padding: '20px'
     }}>
       <div style={{
-        backgroundColor: 'white',
+        backgroundColor: 'var(--surface)',
         borderRadius: '12px',
         maxWidth: '900px',
         width: '100%',
@@ -449,7 +449,7 @@ export default function BillConfigModal({
         {/* Header */}
         <div style={{
           padding: '24px 30px',
-          borderBottom: '1px solid #dee2e6',
+          borderBottom: '1px solid var(--bs-gray-300)',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center'
@@ -580,17 +580,17 @@ export default function BillConfigModal({
         {/* Footer */}
         <div style={{
           padding: '20px 30px',
-          borderTop: '1px solid #dee2e6',
+          borderTop: '1px solid var(--bs-gray-300)',
           display: 'flex',
           justifyContent: 'space-between',
           gap: '12px',
-          backgroundColor: '#f8f9fa'
+          backgroundColor: 'var(--bs-gray-100)'
         }}>
           <button
             onClick={onClose}
             style={{
               padding: '12px 24px',
-              backgroundColor: '#6c757d',
+              backgroundColor: 'var(--bs-gray-600)',
               color: 'white',
               border: 'none',
               borderRadius: '6px',
@@ -608,7 +608,7 @@ export default function BillConfigModal({
                 onClick={() => setStep(step - 1)}
                 style={{
                   padding: '12px 24px',
-                  backgroundColor: 'white',
+                  backgroundColor: 'var(--surface)',
                   color: 'var(--brand)',
                   border: '1px solid var(--brand)',
                   borderRadius: '6px',
@@ -631,7 +631,7 @@ export default function BillConfigModal({
                 disabled={!canProceed()}
                 style={{
                   padding: '12px 24px',
-                  backgroundColor: canProceed() ? 'var(--brand)' : '#ced4da',
+                  backgroundColor: canProceed() ? 'var(--brand)' : 'var(--bs-gray-400)',
                   color: 'white',
                   border: 'none',
                   borderRadius: '6px',
@@ -652,7 +652,7 @@ export default function BillConfigModal({
                 disabled={!canProceed() || generating}
                 style={{
                   padding: '12px 24px',
-                  backgroundColor: (canProceed() && !generating) ? '#28a745' : '#ced4da',
+                  backgroundColor: (canProceed() && !generating) ? 'var(--bs-green)' : 'var(--bs-gray-400)',
                   color: 'white',
                   border: 'none',
                   borderRadius: '6px',

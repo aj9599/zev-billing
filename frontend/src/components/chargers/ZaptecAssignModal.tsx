@@ -124,7 +124,7 @@ export default function ZaptecAssignModal({ charger, onClose, t }: Props) {
       display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16
     }} onClick={onClose}>
       <div style={{
-        backgroundColor: 'white', borderRadius: 16, width: '100%', maxWidth: 560, maxHeight: '90vh',
+        backgroundColor: 'var(--surface)', borderRadius: 16, width: '100%', maxWidth: 560, maxHeight: '90vh',
         overflowY: 'auto', boxShadow: '0 20px 50px rgba(0,0,0,0.25)'
       }} onClick={(e) => e.stopPropagation()}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '18px 20px', borderBottom: '1px solid var(--gray-100)' }}>
@@ -202,7 +202,7 @@ export default function ZaptecAssignModal({ charger, onClose, t }: Props) {
                           .replace('{user}', labelFor(token))}</span>
                       </div>
                       <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
-                        <button onClick={() => setConfirming(false)} disabled={busy} style={{ ...btn('white', 'var(--gray-700)'), flex: 1, border: '1px solid var(--gray-300)' }}>
+                        <button onClick={() => setConfirming(false)} disabled={busy} style={{ ...btn('var(--surface)', 'var(--gray-700)'), flex: 1, border: '1px solid var(--gray-300)' }}>
                           {t('common.cancel')}
                         </button>
                         <button onClick={doAssign} disabled={busy} style={{ ...btn('var(--violet-600)', 'white'), flex: 1 }}>
@@ -218,7 +218,7 @@ export default function ZaptecAssignModal({ charger, onClose, t }: Props) {
 
           {error && <div style={{ color: 'var(--red-700)', fontSize: 13 }}>{error}</div>}
           {done && (
-            <div style={{ display: 'flex', gap: 8, color: '#047857', fontSize: 13 }}>
+            <div style={{ display: 'flex', gap: 8, color: 'var(--emerald-700)', fontSize: 13 }}>
               <CheckCircle size={16} style={{ flexShrink: 0 }} /> {done}
             </div>
           )}
@@ -266,7 +266,7 @@ const labelStyle: React.CSSProperties = {
 
 const inputStyle: React.CSSProperties = {
   width: '100%', padding: '8px 10px', border: '1px solid var(--gray-200)',
-  borderRadius: 8, fontSize: 13, color: 'var(--gray-800)', backgroundColor: 'white', outline: 'none'
+  borderRadius: 8, fontSize: 13, color: 'var(--gray-800)', backgroundColor: 'var(--surface)', outline: 'none'
 };
 
 const btn = (bg: string, fg: string): React.CSSProperties => ({

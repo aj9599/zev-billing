@@ -63,7 +63,7 @@ export default function RoofSection({ hasSolar, atticApartments, isMobile }: Roo
             alignItems: 'center',
             gap: '6px',
             padding: '4px 10px',
-            backgroundColor: 'white',
+            backgroundColor: 'var(--surface)',
             borderRadius: '20px',
             border: '1px solid var(--amber-400)',
             boxShadow: '0 1px 3px rgba(0,0,0,0.06)'

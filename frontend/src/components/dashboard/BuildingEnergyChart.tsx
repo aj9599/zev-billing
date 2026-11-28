@@ -20,8 +20,10 @@ interface SeriesDef {
   hatch?: boolean;
 }
 
-const INK = '#1f2937';
-const INK2 = '#6b7280';
+// SVG attributes cannot hold var(); the dark theme overrides them in CSS.
+const INK = 'var(--ink)';
+const INK2 = 'var(--ink-2)';
+const TICK = '#6b7280';
 const GRID = '#eef0f3';
 const AXIS = '#d1d5db';
 
@@ -241,13 +243,13 @@ export default function BuildingEnergyChart({ building, period }: Props) {
               </defs>
               <CartesianGrid vertical={false} stroke={GRID} />
               {daily ? (
-                <XAxis dataKey="t" type="category" tickFormatter={dayLabel} tick={{ fontSize: 12, fill: INK2 }}
+                <XAxis dataKey="t" type="category" tickFormatter={dayLabel} tick={{ fontSize: 12, fill: TICK }}
                   axisLine={{ stroke: AXIS }} tickLine={false} minTickGap={12} />
               ) : (
                 <XAxis dataKey="t" type="number" scale="time" domain={['dataMin', 'dataMax']} ticks={ticks}
-                  tickFormatter={hhmm} tick={{ fontSize: 12, fill: INK2 }} axisLine={{ stroke: AXIS }} tickLine={false} />
+                  tickFormatter={hhmm} tick={{ fontSize: 12, fill: TICK }} axisLine={{ stroke: AXIS }} tickLine={false} />
               )}
-              <YAxis domain={yAxis.domain} ticks={yAxis.ticks} allowDataOverflow tick={{ fontSize: 12, fill: INK2 }} axisLine={false} tickLine={false} width={48}
+              <YAxis domain={yAxis.domain} ticks={yAxis.ticks} allowDataOverflow tick={{ fontSize: 12, fill: TICK }} axisLine={false} tickLine={false} width={48}
                 tickFormatter={(v: number) => fmtNum(Math.abs(v), Math.abs(v) < 10 && v % 1 !== 0 ? 1 : 0)} />
               <ReferenceLine y={0} stroke={AXIS} />
               <Tooltip content={renderTooltip} cursor={daily ? { fill: 'rgba(17,24,39,0.04)' } : { stroke: '#9ca3af', strokeWidth: 1 }} />
@@ -295,13 +297,16 @@ export default function BuildingEnergyChart({ building, period }: Props) {
 
       <style>{`
         .bec-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 1px;
-          background: #eef0f3; border: 1px solid #eef0f3; border-radius: 10px; overflow: hidden; margin-bottom: 16px; }
-        .bec-kpi { background: #fff; padding: 10px 14px; }
+          background: var(--line-soft); border: 1px solid var(--line-soft); border-radius: 10px; overflow: hidden; margin-bottom: 16px; }
+        .bec-kpi { background: var(--surface); padding: 10px 14px; }
         .bec-kpi b { display: block; font-size: 20px; line-height: 1.25; color: ${INK}; white-space: nowrap; }
         .bec-kpi span { font-size: 12px; color: ${INK2}; }
-        .bec-chip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--gray-200); background: #fff;
+        .bec-chip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--gray-200); background: var(--surface);
           border-radius: 999px; padding: 0 12px; min-height: 30px; font-size: 12px; font-weight: 500; font-family: inherit; cursor: pointer; }
         .bec-chip-static { cursor: default; color: ${INK}; }
+        :root[data-theme="dark"] .bec-chart .recharts-area-curve,
+        :root[data-theme="dark"] .bec-chart .recharts-rectangle { stroke: var(--surface); }
+        :root[data-theme="dark"] .bec-chart .recharts-reference-line line { stroke: var(--gray-300); }
         @media (max-width: 640px) {
           .bec-chart { height: 280px !important; }
           .bec-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
@@ -317,8 +322,8 @@ const hatchSwatch = (c: string): React.CSSProperties => ({
   border: `1px solid ${c}`,
 });
 const tipBox: React.CSSProperties = {
-  background: 'rgba(255,255,255,0.97)', border: '1px solid var(--gray-200)', borderRadius: 10,
+  background: 'var(--surface)', border: '1px solid var(--gray-200)', borderRadius: 10,
   padding: '10px 12px', fontSize: 12, boxShadow: '0 6px 20px rgba(0,0,0,0.12)', minWidth: 200,
 };
 const tipRow: React.CSSProperties = { display: 'flex', justifyContent: 'space-between', gap: 14, alignItems: 'center', margin: '2px 0', whiteSpace: 'nowrap' };
-const tipHr: React.CSSProperties = { border: 0, borderTop: '1px solid #eef0f3', margin: '6px 0' };
+const tipHr: React.CSSProperties = { border: 0, borderTop: '1px solid var(--line-soft)', margin: '6px 0' };

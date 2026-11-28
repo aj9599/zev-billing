@@ -88,7 +88,7 @@ export default function TenantPortal() {
   if (!token || !me) {
     return (
       <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--gray-100)', padding: 16 }}>
-        <div style={{ background: 'white', borderRadius: 18, padding: 32, width: '100%', maxWidth: 400, boxShadow: '0 10px 40px rgba(0,0,0,0.12)' }}>
+        <div style={{ background: 'var(--surface)', borderRadius: 18, padding: 32, width: '100%', maxWidth: 400, boxShadow: '0 10px 40px rgba(0,0,0,0.12)' }}>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: 20 }}>
             <div style={{ width: 52, height: 52, borderRadius: 14, background: 'linear-gradient(135deg, var(--brand), var(--brand-strong))', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
               <KeyRound size={26} color="white" />
@@ -132,14 +132,14 @@ export default function TenantPortal() {
   return (
     <div style={{ minHeight: '100vh', background: 'var(--gray-100)' }}>
       {/* Header */}
-      <div style={{ background: 'white', borderBottom: '1px solid var(--gray-200)', padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <div style={{ background: 'var(--surface)', borderBottom: '1px solid var(--gray-200)', padding: '16px 20px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
           <h1 style={{ fontSize: 18, fontWeight: 800, margin: 0, color: 'var(--gray-800)' }}>{me.name}</h1>
           <p style={{ fontSize: 12.5, color: 'var(--gray-500)', margin: '2px 0 0', display: 'flex', alignItems: 'center', gap: 6 }}>
             <Building2 size={13} /> {[me.building, me.apartment].filter(Boolean).join(' · ') || t('portal.title')}
           </p>
         </div>
-        <button onClick={logout} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 9, border: '1px solid var(--gray-200)', background: 'white', color: 'var(--gray-500)', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+        <button onClick={logout} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 9, border: '1px solid var(--gray-200)', background: 'var(--surface)', color: 'var(--gray-500)', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
           <LogOut size={15} /> {t('portal.logout')}
         </button>
       </div>
@@ -152,7 +152,7 @@ export default function TenantPortal() {
             onClick={() => setTab(key)}
             style={{
               display: 'flex', alignItems: 'center', gap: 7, padding: '9px 15px', borderRadius: '10px 10px 0 0', border: 'none',
-              background: tab === key ? 'white' : 'transparent', color: tab === key ? 'var(--indigo-700)' : 'var(--gray-500)',
+              background: tab === key ? 'var(--surface)' : 'transparent', color: tab === key ? 'var(--indigo-700)' : 'var(--gray-500)',
               fontSize: 13.5, fontWeight: 600, cursor: 'pointer', whiteSpace: 'nowrap',
               boxShadow: tab === key ? '0 -1px 4px rgba(0,0,0,0.04)' : 'none',
             }}
@@ -224,10 +224,10 @@ export default function TenantPortal() {
 
 const cardStyle: React.CSSProperties = {
   display: 'flex', alignItems: 'center', gap: 12, padding: 14,
-  background: 'white', borderRadius: 12, border: '1px solid var(--gray-200)',
+  background: 'var(--surface)', borderRadius: 12, border: '1px solid var(--gray-200)',
 };
 const iconBtnStyle: React.CSSProperties = {
-  width: 32, height: 32, borderRadius: 8, border: '1px solid var(--gray-200)', background: 'white',
+  width: 32, height: 32, borderRadius: 8, border: '1px solid var(--gray-200)', background: 'var(--surface)',
   display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: 'var(--brand)', flexShrink: 0,
 };
 

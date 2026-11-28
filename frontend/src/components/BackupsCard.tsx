@@ -73,7 +73,7 @@ export default function BackupsCard({ t }: { t: (key: string) => string }) {
 
   return (
     <div className="settings-card" style={{
-      backgroundColor: 'white', borderRadius: '14px', border: '1px solid var(--gray-200)',
+      backgroundColor: 'var(--surface)', borderRadius: '14px', border: '1px solid var(--gray-200)',
       boxShadow: '0 1px 3px rgba(0,0,0,0.06)', overflow: 'hidden', animation: 'st-fadeSlideIn 0.4s ease-out both'
     }}>
       {/* Header */}
@@ -154,7 +154,7 @@ export default function BackupsCard({ t }: { t: (key: string) => string }) {
             {backups.map((b) => (
               <div key={b.name} style={{
                 display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px',
-                borderRadius: 10, border: '1px solid #f0f0f0', backgroundColor: '#fafafa'
+                borderRadius: 10, border: '1px solid var(--neutral-150)', backgroundColor: 'var(--neutral-50)'
               }}>
                 <HardDrive size={16} color={b.auto ? '#f59e0b' : '#9ca3af'} style={{ flexShrink: 0 }} />
                 <div style={{ flex: 1, minWidth: 0 }}>
@@ -177,7 +177,7 @@ export default function BackupsCard({ t }: { t: (key: string) => string }) {
                   onClick={() => download(b.name)}
                   title={t('common.download') || 'Download'}
                   style={{
-                    width: 30, height: 30, borderRadius: 8, border: '1px solid var(--gray-200)', backgroundColor: 'white',
+                    width: 30, height: 30, borderRadius: 8, border: '1px solid var(--gray-200)', backgroundColor: 'var(--surface)',
                     display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0, color: 'var(--gray-500)'
                   }}
                 >

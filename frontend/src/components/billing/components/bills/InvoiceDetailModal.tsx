@@ -74,7 +74,7 @@ export default function InvoiceDetailModal({
         ref={modalRef}
         tabIndex={-1}
         style={{
-          backgroundColor: 'white',
+          backgroundColor: 'var(--surface)',
           borderRadius: '20px',
           width: '90%',
           maxWidth: '800px',
@@ -143,7 +143,7 @@ export default function InvoiceDetailModal({
           }}>
             {invoice.user && (
               <div style={{
-                backgroundColor: 'white', padding: '16px', borderRadius: '12px', border: '1px solid var(--gray-200)'
+                backgroundColor: 'var(--surface)', padding: '16px', borderRadius: '12px', border: '1px solid var(--gray-200)'
               }}>
                 <h3 style={{ fontSize: '12px', fontWeight: '600', color: 'var(--gray-500)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '8px' }}>
                   {t('billing.billTo')}
@@ -163,7 +163,7 @@ export default function InvoiceDetailModal({
               </div>
             )}
             <div style={{
-              backgroundColor: 'white', padding: '16px', borderRadius: '12px', border: '1px solid var(--gray-200)'
+              backgroundColor: 'var(--surface)', padding: '16px', borderRadius: '12px', border: '1px solid var(--gray-200)'
             }}>
               <h3 style={{ fontSize: '12px', fontWeight: '600', color: 'var(--gray-500)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '8px' }}>
                 {t('billing.periodLabel')}
@@ -176,7 +176,7 @@ export default function InvoiceDetailModal({
 
           {/* Line Items */}
           <div style={{
-            backgroundColor: 'white', borderRadius: '12px', border: '1px solid var(--gray-200)', overflow: 'hidden'
+            backgroundColor: 'var(--surface)', borderRadius: '12px', border: '1px solid var(--gray-200)', overflow: 'hidden'
           }}>
             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
               <thead>

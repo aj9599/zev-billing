@@ -140,7 +140,7 @@ export default function BuildingLayout({
   return (
     <div
       style={{
-        backgroundColor: 'white',
+        backgroundColor: 'var(--surface)',
         borderRadius: '16px',
         border: `3px dashed ${
           dragType === dragTypes.PALETTE_FLOOR ? 'var(--green-500)' : 'var(--gray-200)'

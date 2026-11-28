@@ -381,7 +381,7 @@ export const SystemHealthCharts = ({ healthHistory }: SystemHealthChartsProps) =
         key={chartKey}
         className="shc-chart-card"
         style={{
-          backgroundColor: 'white',
+          backgroundColor: 'var(--surface)',
           borderRadius: '14px',
           border: '1px solid var(--gray-200)',
           boxShadow: '0 1px 3px rgba(0,0,0,0.06)',
@@ -459,7 +459,7 @@ export const SystemHealthCharts = ({ healthHistory }: SystemHealthChartsProps) =
               left: `calc(${chartPadding} + ${tooltipLeft}px + ${tooltipAlign === 'right' ? '12px' : '0px'})`,
               top: `calc(${chartPadding} + ${tooltipTop}px - 20px)`,
               transform: tooltipAlign === 'left' ? 'translateX(calc(-100% - 12px))' : 'none',
-              backgroundColor: 'white',
+              backgroundColor: 'var(--surface)',
               border: `1px solid ${colors.border}30`,
               borderRadius: '10px',
               padding: '8px 12px',

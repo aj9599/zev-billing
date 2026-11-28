@@ -86,8 +86,106 @@
   --indigo-200: #c7d2fe;
   --purple-500: #a855f7;
   --pink-600: #db2777;
+  --bs-gray-600: #6c757d;
+  --bs-gray-400: #ced4da;
+  --bs-gray-300: #dee2e6;
+  --bs-gray-200: #e9ecef;
+  --bs-gray-100: #f8f9fa;
+  --neutral-150: #f0f0f0;
+  --neutral-50: #fafafa;
+  --neutral-100: #f5f5f5;
+  --neutral-300: #dddddd;
+  --neutral-600: #666666;
+  --neutral-800: #333333;
+  --neutral-400: #999999;
+  --neutral-350: #cccccc;
+  --neutral-200: #eeeeee;
+  --warn-text: #856404;
+  --warn-bg: #fff3cd;
+  --warn-line: #ffc107;
+  --info-bg: #e7f3ff;
+  --info-text: #004a99;
+  --bs-red: #dc3545;
+  --bs-blue: #007bff;
+  --bs-green: #28a745;
+  --slate-100: #f1f5f9;
+  --green-300: #86efac;
+  --amber-300: #fcd34d;
+  --purple-200: #e9d5ff;
+  --purple-100: #f3e8ff;
+  --pink-200: #fbcfe8;
+  --sky-200: #bae6fd;
+  --yellow-50: #fefce8;
+  --sky-900: #0c4a6e;
+  --pink-800: #9d174d;
+  --green-900: #1b5e20;
+  --emerald-700: #047857;
+  --indigo-800: #3730a3;
+  --amber-900: #78350f;
+  --yellow-700: #a16207;
 
 }
+
+
+/* ── Dark theme ────────────────────────────────────────────────────────
+   Set on <html data-theme="dark"> by theme.ts: follows the system unless
+   the user picked a theme with the sun/moon toggle. Only the variables
+   change; 500/600 accents stay so white text on them keeps its contrast. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --brand: #1a8aa1;
+  --brand-strong: #147185;
+  --brand-soft: #15343b;
+  --brand-rgb: 26, 138, 161;
+  --ink: #e4eaed;
+  --ink-2: #9aa8ae;
+  --ink-3: #6f7f86;
+  --line: #2c373c;
+  --line-soft: #242e33;
+  --surface: #182024;
+  --bg: #0f1417;
+  --good: #22c55e;
+  --warn: #f59e0b;
+  --bad: #ef4444;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+
+  --gray-50: #1c2428;  --gray-100: #222b30; --gray-200: #2c373c; --gray-300: #3a464c;
+  --gray-400: #6f7e85; --gray-500: #95a3a9; --gray-600: #aab6bc; --gray-700: #c3cdd2;
+  --gray-800: #dfe6e9; --gray-900: #eef2f4;
+  --slate-50: #1c2428; --slate-100: #222b30; --slate-200: #2c373c; --slate-400: #6f7f88;
+  --slate-500: #97a6b8; --slate-600: #b0bccb;
+  --neutral-50: #1c2428; --neutral-100: #1f282c; --neutral-150: #2a3439; --neutral-200: #2c373c;
+  --neutral-300: #3a464c; --neutral-350: #46535a; --neutral-400: #7c8a91; --neutral-600: #a5b1b7;
+  --neutral-800: #dbe3e6;
+  --bs-gray-100: #1c2428; --bs-gray-200: #2a3439; --bs-gray-300: #2f3a40; --bs-gray-400: #3d4a50;
+  --bs-gray-600: #9aa8ae;
+
+  --emerald-50: #0f251e; --emerald-100: #12342a; --emerald-700: #34d399; --emerald-800: #6ee7b7;
+  --green-50: #0f2417; --green-100: #133020; --green-200: #1b4a2e; --green-300: #23663c;
+  --green-700: #4ade80; --green-800: #86efac; --green-900: #bbf7d0;
+  --amber-50: #2a2110; --amber-100: #33280f; --amber-200: #4a3a12; --amber-300: #6b5414;
+  --amber-700: #fbbf24; --amber-800: #fcd34d; --amber-900: #fde68a;
+  --yellow-50: #262210; --yellow-700: #facc15;
+  --blue-50: #121e33; --blue-100: #16264a; --blue-200: #1e3a6b; --blue-800: #93c5fd;
+  --red-50: #2a1416; --red-100: #3a181b; --red-200: #5a2227; --red-700: #fca5a5; --red-800: #fecaca;
+  --sky-50: #0f2130; --sky-100: #102a3d; --sky-200: #164160; --sky-700: #7dd3fc; --sky-900: #bae6fd;
+  --indigo-50: #1a1d3a; --indigo-200: #2f3570; --indigo-700: #a5b4fc; --indigo-800: #c7d2fe;
+  --violet-800: #c4b5fd;
+  --purple-100: #2a1b3d; --purple-200: #3b2757;
+  --pink-200: #4d1f35; --pink-800: #fbcfe8;
+  --warn-text: #fcd34d; --warn-bg: #33280f; --warn-line: #a07a10;
+  --info-bg: #132338; --info-text: #93c5fd;
+}
+:root[data-theme="dark"] img:not([src$=".svg"]) { filter: brightness(0.92); }
+/* Charts draw their grid and axis colours as SVG attributes, which cannot
+   hold variables; CSS wins over those attributes. */
+:root[data-theme="dark"] .recharts-cartesian-grid line { stroke: var(--line) !important; }
+:root[data-theme="dark"] .recharts-cartesian-axis-tick text,
+:root[data-theme="dark"] .recharts-legend-item-text { fill: var(--ink-2) !important; }
+:root[data-theme="dark"] .recharts-cartesian-axis-line,
+:root[data-theme="dark"] .recharts-cartesian-axis-tick-line { stroke: var(--line) !important; }
+:root[data-theme="dark"] .recharts-default-tooltip { background: var(--surface) !important; border-color: var(--line) !important; color: var(--ink); }
+:root[data-theme="dark"] .recharts-tooltip-cursor { fill: rgba(255, 255, 255, 0.06); }
 
 * {
   margin: 0;
@@ -257,10 +355,10 @@ table {
   }
 }
 /* Segmented control (dashboard period / chart view) */
-.bec-seg { display: inline-flex; background: #f3f4f6; border-radius: 10px; padding: 3px; gap: 2px; }
-.bec-seg button { border: 0; background: none; color: #6b7280; font-size: 13px; font-weight: 600;
+.bec-seg { display: inline-flex; background: var(--gray-100); border-radius: 10px; padding: 3px; gap: 2px; }
+.bec-seg button { border: 0; background: none; color: var(--ink-2); font-size: 13px; font-weight: 600;
   padding: 0 14px; min-height: 32px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
-.bec-seg button[aria-pressed="true"] { background: #fff; color: #1f2937; box-shadow: 0 1px 2px rgba(0,0,0,0.12); }
+.bec-seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,0.12); }
 .bec-seg button:focus-visible, .bec-chip:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 
 /* ── Shared building blocks ─────────────────────────────────────────── */
@@ -308,3 +406,12 @@ table {
 @media (max-width: 768px) {
   .page-title { font-size: 22px !important; }
 }
+
+/* Sun/moon theme toggle */
+.theme-toggle { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; padding: 0;
+  border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2); cursor: pointer;
+  transition: background 0.15s, color 0.15s; }
+.theme-toggle:hover { color: var(--ink); background: var(--gray-50); }
+.theme-toggle-ondark { border-color: #1a6a7d; background: transparent; color: #fff; }
+.theme-toggle-ondark:hover { background: #0d4552; color: #fff; }
+.theme-toggle:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }

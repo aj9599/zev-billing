@@ -105,7 +105,7 @@ export default function AutoBillingInstructionsModal({
       animation: 'abi-fadeIn 0.2s ease-out'
     }}>
       <div style={{
-        backgroundColor: 'white',
+        backgroundColor: 'var(--surface)',
         borderRadius: '20px',
         maxWidth: '700px',
         maxHeight: '90vh',
@@ -163,7 +163,7 @@ export default function AutoBillingInstructionsModal({
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             {sections.map((section, index) => (
               <div key={index} style={{
-                backgroundColor: 'white',
+                backgroundColor: 'var(--surface)',
                 borderRadius: '12px',
                 border: '1px solid var(--gray-200)',
                 padding: '16px',
@@ -194,7 +194,7 @@ export default function AutoBillingInstructionsModal({
           padding: '16px 24px',
           borderTop: '1px solid var(--gray-100)',
           flexShrink: 0,
-          backgroundColor: 'white'
+          backgroundColor: 'var(--surface)'
         }}>
           <button
             onClick={onClose}

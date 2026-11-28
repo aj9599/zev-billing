@@ -11,8 +11,8 @@ export default function GenericStepper({ currentStep, steps }: GenericStepperPro
   return (
     <div style={{
       padding: '20px 30px',
-      borderBottom: '1px solid #dee2e6',
-      backgroundColor: '#f8f9fa'
+      borderBottom: '1px solid var(--bs-gray-300)',
+      backgroundColor: 'var(--bs-gray-100)'
     }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', position: 'relative' }}>
         {steps.map((label, index) => {
@@ -36,7 +36,7 @@ export default function GenericStepper({ currentStep, steps }: GenericStepperPro
                   left: '50%',
                   right: '-50%',
                   height: '2px',
-                  backgroundColor: currentStep > stepNumber ? '#28a745' : '#dee2e6',
+                  backgroundColor: currentStep > stepNumber ? 'var(--bs-green)' : 'var(--bs-gray-300)',
                   zIndex: 0
                 }} />
               )}
@@ -47,8 +47,8 @@ export default function GenericStepper({ currentStep, steps }: GenericStepperPro
                 height: '40px',
                 borderRadius: '50%',
                 backgroundColor: currentStep >= stepNumber
-                  ? (currentStep > stepNumber ? '#28a745' : 'var(--brand)')
-                  : '#dee2e6',
+                  ? (currentStep > stepNumber ? 'var(--bs-green)' : 'var(--brand)')
+                  : 'var(--bs-gray-300)',
                 color: 'white',
                 display: 'flex',
                 alignItems: 'center',
@@ -66,7 +66,7 @@ export default function GenericStepper({ currentStep, steps }: GenericStepperPro
                 fontSize: '11px',
                 textAlign: 'center',
                 fontWeight: currentStep === stepNumber ? '600' : 'normal',
-                color: currentStep === stepNumber ? 'var(--brand)' : '#6c757d',
+                color: currentStep === stepNumber ? 'var(--brand)' : 'var(--bs-gray-600)',
                 lineHeight: '1.3'
               }}>
                 {label}

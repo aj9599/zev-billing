@@ -61,7 +61,7 @@ export default function InvoiceTable({
 
   return (
     <div style={{
-      backgroundColor: 'white',
+      backgroundColor: 'var(--surface)',
       borderRadius: '12px',
       border: '1px solid var(--gray-200)',
       overflow: 'hidden',
@@ -137,11 +137,11 @@ export default function InvoiceTable({
                 key={invoice.id}
                 style={{
                   borderTop: idx > 0 ? '1px solid var(--gray-100)' : 'none',
-                  backgroundColor: isArchived ? 'var(--gray-50)' : 'white',
+                  backgroundColor: isArchived ? 'var(--gray-50)' : 'var(--surface)',
                   transition: 'background-color 0.15s'
                 }}
                 onMouseEnter={(e) => { if (!isArchived) e.currentTarget.style.backgroundColor = 'var(--gray-50)'; }}
-                onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = isArchived ? '#f9fafb' : 'white'; }}
+                onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = isArchived ? '#f9fafb' : 'var(--surface)'; }}
               >
                 <td style={{
                   padding: '14px 16px',

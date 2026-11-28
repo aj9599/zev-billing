@@ -226,7 +226,7 @@ export default function Users() {
         }
 
         .u-table-row:hover {
-          background-color: #fafafa;
+          background-color: var(--neutral-50);
         }
 
         .u-btn-primary:hover {
@@ -285,7 +285,7 @@ function StatsCard({ icon: Icon, label, value, color }: {
 }) {
   return (
     <div className="u-stats-card" style={{
-      backgroundColor: 'white',
+      backgroundColor: 'var(--surface)',
       padding: '16px',
       borderRadius: '12px',
       boxShadow: '0 1px 3px rgba(0,0,0,0.08)'

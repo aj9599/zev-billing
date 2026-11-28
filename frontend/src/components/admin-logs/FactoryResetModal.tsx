@@ -39,7 +39,7 @@ export const FactoryResetModal = ({
       padding: '20px'
     }}>
       <div style={{
-        backgroundColor: 'white',
+        backgroundColor: 'var(--surface)',
         borderRadius: '20px',
         padding: '32px',
         maxWidth: '600px',

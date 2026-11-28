@@ -63,8 +63,8 @@ export default function ZaptecHistorySyncModal({ charger, onClose, onDone, t }: 
       }}>
         {/* Header */}
         <div style={{
-          padding: '18px 22px', backgroundColor: 'white',
-          borderBottom: '1px solid #f0f0f0',
+          padding: '18px 22px', backgroundColor: 'var(--surface)',
+          borderBottom: '1px solid var(--neutral-150)',
           display: 'flex', justifyContent: 'space-between', alignItems: 'center'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -113,7 +113,7 @@ export default function ZaptecHistorySyncModal({ charger, onClose, onDone, t }: 
 
           {/* Date range */}
           <div style={{
-            padding: 16, backgroundColor: 'white', borderRadius: 10,
+            padding: 16, backgroundColor: 'var(--surface)', borderRadius: 10,
             border: '1px solid var(--gray-200)'
           }}>
             <label style={{
@@ -202,8 +202,8 @@ export default function ZaptecHistorySyncModal({ charger, onClose, onDone, t }: 
 
         {/* Footer */}
         <div style={{
-          padding: '14px 22px', backgroundColor: 'white',
-          borderTop: '1px solid #f0f0f0', display: 'flex', gap: 10
+          padding: '14px 22px', backgroundColor: 'var(--surface)',
+          borderTop: '1px solid var(--neutral-150)', display: 'flex', gap: 10
         }}>
           <button
             onClick={handleSync}
@@ -227,7 +227,7 @@ export default function ZaptecHistorySyncModal({ charger, onClose, onDone, t }: 
             disabled={running}
             style={{
               padding: '11px 20px', borderRadius: 10,
-              backgroundColor: 'white', color: 'var(--gray-500)',
+              backgroundColor: 'var(--surface)', color: 'var(--gray-500)',
               border: '1px solid var(--gray-200)',
               fontSize: 14, fontWeight: 600,
               cursor: running ? 'not-allowed' : 'pointer'
@@ -243,6 +243,6 @@ export default function ZaptecHistorySyncModal({ charger, onClose, onDone, t }: 
 
 const inputStyle: React.CSSProperties = {
   width: '100%', padding: '9px 11px', border: '1px solid var(--gray-200)',
-  borderRadius: 8, fontSize: 14, color: 'var(--gray-800)', backgroundColor: 'white',
+  borderRadius: 8, fontSize: 14, color: 'var(--gray-800)', backgroundColor: 'var(--surface)',
   outline: 'none'
 };

@@ -140,12 +140,12 @@ export default function AutoBillingStep1Selection({
         <div style={{
           maxHeight: '200px',
           overflowY: 'auto',
-          border: '1px solid #dee2e6',
+          border: '1px solid var(--bs-gray-300)',
           borderRadius: '6px',
-          backgroundColor: 'white'
+          backgroundColor: 'var(--surface)'
         }}>
           {buildings.length === 0 ? (
-            <div style={{ padding: '30px', textAlign: 'center', color: '#6c757d' }}>
+            <div style={{ padding: '30px', textAlign: 'center', color: 'var(--bs-gray-600)' }}>
               <Building size={48} style={{ margin: '0 auto 12px', opacity: 0.3 }} />
               <p>{t('autoBilling.noBuildingsAvailable')}</p>
             </div>
@@ -158,12 +158,12 @@ export default function AutoBillingStep1Selection({
                   alignItems: 'center',
                   padding: '12px 16px',
                   cursor: 'pointer',
-                  borderBottom: '1px solid #f0f0f0',
+                  borderBottom: '1px solid var(--neutral-150)',
                   transition: 'background-color 0.2s',
-                  backgroundColor: building.is_group ? 'var(--sky-50)' : 'white'
+                  backgroundColor: building.is_group ? 'var(--sky-50)' : 'var(--surface)'
                 }}
                 onMouseOver={(e) => e.currentTarget.style.backgroundColor = building.is_group ? '#e0f2fe' : '#f8f9fa'}
-                onMouseOut={(e) => e.currentTarget.style.backgroundColor = building.is_group ? '#f0f9ff' : 'white'}
+                onMouseOut={(e) => e.currentTarget.style.backgroundColor = building.is_group ? '#f0f9ff' : 'var(--surface)'}
               >
                 <input
                   type="checkbox"
@@ -216,8 +216,8 @@ export default function AutoBillingStep1Selection({
                     gap: '8px',
                     padding: '12px 14px',
                     borderRadius: '8px',
-                    border: active ? '2px solid var(--brand)' : '1px solid #dee2e6',
-                    backgroundColor: active ? '#eef0ff' : 'white',
+                    border: active ? '2px solid var(--brand)' : '1px solid var(--bs-gray-300)',
+                    backgroundColor: active ? '#eef0ff' : 'var(--surface)',
                     color: active ? '#3b41a8' : '#495057',
                     fontWeight: active ? 600 : 500,
                     fontSize: '14px',
@@ -231,7 +231,7 @@ export default function AutoBillingStep1Selection({
               );
             })}
           </div>
-          <p style={{ fontSize: '12px', color: '#6c757d', margin: '8px 2px 0' }}>
+          <p style={{ fontSize: '12px', color: 'var(--bs-gray-600)', margin: '8px 2px 0' }}>
             {t('billConfig.step1.contentHint')}
           </p>
         </div>
@@ -278,9 +278,9 @@ export default function AutoBillingStep1Selection({
                 width: '100%',
                 padding: '10px 12px',
                 borderRadius: '6px',
-                border: '1px solid #dee2e6',
+                border: '1px solid var(--bs-gray-300)',
                 fontSize: '14px',
-                backgroundColor: 'white'
+                backgroundColor: 'var(--surface)'
               }}
             >
               <option value="">{t('billConfig.step1.selectRecipientPlaceholder')}</option>
@@ -324,9 +324,9 @@ export default function AutoBillingStep1Selection({
                     width: '100%',
                     padding: '10px 12px',
                     borderRadius: '6px',
-                    border: '1px solid #dee2e6',
+                    border: '1px solid var(--bs-gray-300)',
                     fontSize: '14px',
-                    backgroundColor: 'white'
+                    backgroundColor: 'var(--surface)'
                   }}
                 >
                   <option value="">{t('billConfig.step1.selectChargerPlaceholder')}</option>
@@ -374,12 +374,12 @@ export default function AutoBillingStep1Selection({
         <div style={{
           maxHeight: '350px',
           overflowY: 'auto',
-          border: '1px solid #dee2e6',
+          border: '1px solid var(--bs-gray-300)',
           borderRadius: '6px',
-          backgroundColor: 'white'
+          backgroundColor: 'var(--surface)'
         }}>
           {selectedBuildingIds.length === 0 ? (
-            <div style={{ padding: '30px', textAlign: 'center', color: '#6c757d' }}>
+            <div style={{ padding: '30px', textAlign: 'center', color: 'var(--bs-gray-600)' }}>
               <Home size={48} style={{ margin: '0 auto 12px', opacity: 0.3 }} />
               <p>{t('billConfig.step1.selectBuildingFirst')}</p>
             </div>
@@ -390,11 +390,11 @@ export default function AutoBillingStep1Selection({
 
               if (apartments.length === 0) {
                 return (
-                  <div key={buildingId} style={{ padding: '20px', borderBottom: '2px solid #e9ecef' }}>
+                  <div key={buildingId} style={{ padding: '20px', borderBottom: '2px solid var(--bs-gray-200)' }}>
                     <div style={{ fontWeight: '600', marginBottom: '8px', color: 'var(--brand)' }}>
                       {building?.name}
                     </div>
-                    <div style={{ color: '#6c757d', fontSize: '14px', fontStyle: 'italic' }}>
+                    <div style={{ color: 'var(--bs-gray-600)', fontSize: '14px', fontStyle: 'italic' }}>
                       {t('billConfig.step1.noApartmentsFound')}
                     </div>
                   </div>
@@ -402,14 +402,14 @@ export default function AutoBillingStep1Selection({
               }
 
               return (
-                <div key={buildingId} style={{ borderBottom: '2px solid #e9ecef' }}>
+                <div key={buildingId} style={{ borderBottom: '2px solid var(--bs-gray-200)' }}>
                   <div style={{
                     padding: '12px 16px',
-                    backgroundColor: '#f8f9fa',
+                    backgroundColor: 'var(--bs-gray-100)',
                     fontWeight: '600',
                     color: 'var(--brand)',
                     fontSize: '14px',
-                    borderBottom: '1px solid #dee2e6'
+                    borderBottom: '1px solid var(--bs-gray-300)'
                   }}>
                     {building?.name} ({apartments.length} {apartments.length === 1 ? t('billConfig.step1.apartment') : t('billConfig.step1.apartments')})
                   </div>
@@ -427,13 +427,13 @@ export default function AutoBillingStep1Selection({
                           alignItems: 'center',
                           padding: '12px 16px',
                           cursor: hasUser ? 'pointer' : 'not-allowed',
-                          borderBottom: '1px solid #f0f0f0',
+                          borderBottom: '1px solid var(--neutral-150)',
                           transition: 'background-color 0.2s',
                           opacity: hasUser ? (isActive ? 1 : 0.6) : 0.4,
-                          backgroundColor: isSelected ? '#e7f3ff' : 'white'
+                          backgroundColor: isSelected ? 'var(--info-bg)' : 'var(--surface)'
                         }}
                         onMouseOver={(e) => hasUser && (e.currentTarget.style.backgroundColor = isSelected ? '#d0e7ff' : '#f8f9fa')}
-                        onMouseOut={(e) => hasUser && (e.currentTarget.style.backgroundColor = isSelected ? '#e7f3ff' : 'white')}
+                        onMouseOut={(e) => hasUser && (e.currentTarget.style.backgroundColor = isSelected ? '#e7f3ff' : 'var(--surface)')}
                       >
                         <input
                           type="checkbox"
@@ -455,19 +455,19 @@ export default function AutoBillingStep1Selection({
                             </span>
                           </div>
                           {hasUser ? (
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: '#6c757d', paddingLeft: '22px' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: 'var(--bs-gray-600)', paddingLeft: '22px' }}>
                               <UserIcon size={12} />
                               <span>
                                 {apartment.user?.first_name} {apartment.user?.last_name}
                                 {!isActive && (
-                                  <span style={{ color: '#dc3545', marginLeft: '6px', fontWeight: '500' }}>
+                                  <span style={{ color: 'var(--bs-red)', marginLeft: '6px', fontWeight: '500' }}>
                                     ({t('billConfig.step1.archived')})
                                   </span>
                                 )}
                               </span>
                             </div>
                           ) : (
-                            <div style={{ fontSize: '13px', color: '#dc3545', paddingLeft: '22px', fontStyle: 'italic' }}>
+                            <div style={{ fontSize: '13px', color: 'var(--bs-red)', paddingLeft: '22px', fontStyle: 'italic' }}>
                               {t('billConfig.step1.noUserAssigned')}
                             </div>
                           )}
@@ -487,10 +487,10 @@ export default function AutoBillingStep1Selection({
       {!isBuildingScope && selectedApartments.size > 0 && (
         <div style={{
           padding: '16px',
-          backgroundColor: '#e7f3ff',
+          backgroundColor: 'var(--info-bg)',
           borderRadius: '6px',
           fontSize: '14px',
-          color: '#004a99'
+          color: 'var(--info-text)'
         }}>
           <strong>{t('billConfig.step1.selectedSummary')}:</strong> {selectedApartments.size} {selectedApartments.size === 1 ? t('billConfig.step1.apartment') : t('billConfig.step1.apartments')} ({getActiveUsersCount()} {t('billConfig.step1.users')})
         </div>
@@ -500,10 +500,10 @@ export default function AutoBillingStep1Selection({
       {isBuildingScope && recipientUserId && (
         <div style={{
           padding: '16px',
-          backgroundColor: '#e7f3ff',
+          backgroundColor: 'var(--info-bg)',
           borderRadius: '6px',
           fontSize: '14px',
-          color: '#004a99'
+          color: 'var(--info-text)'
         }}>
           <strong>{t('billConfig.step1.selectedSummary')}:</strong>{' '}
           {billingMode === 'charger'

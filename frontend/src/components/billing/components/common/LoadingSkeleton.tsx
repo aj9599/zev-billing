@@ -5,7 +5,7 @@
 export function TableSkeleton() {
     return (
       <div style={{
-        backgroundColor: 'white',
+        backgroundColor: 'var(--surface)',
         borderRadius: '12px',
         border: '1px solid var(--gray-200)',
         overflow: 'hidden',
@@ -38,7 +38,7 @@ export function TableSkeleton() {
   export function CardSkeleton() {
     return (
       <div style={{
-        backgroundColor: 'white',
+        backgroundColor: 'var(--surface)',
         borderRadius: '12px',
         padding: '16px',
         marginBottom: '10px',
