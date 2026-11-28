@@ -1,12 +1,12 @@
 import { useState, useEffect } from 'react';
 import * as React from 'react';
-import { AreaChart, Area, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, ReferenceLine } from 'recharts';
-import { Users, Building, Zap, Car, Sun, Battery, BatteryCharging, Flame, LayoutDashboard, Home, Eye, EyeOff, ChevronDown, ChevronRight, Activity, DollarSign, Wifi, WifiOff, AlertTriangle, CheckCircle2, Clock, Gauge } from 'lucide-react';
+import { Users, Building, Zap, Car, Sun, Battery, BatteryCharging, LayoutDashboard, ChevronDown, ChevronRight, Activity, DollarSign, Wifi, WifiOff, AlertTriangle, CheckCircle2, Clock, Gauge } from 'lucide-react';
 import { api } from '../api/client';
 import type { DashboardStats, SelfConsumptionData, SystemHealth, CostOverview, EnergyFlowData, EnergyFlowLiveData } from '../types';
 import { useTranslation } from '../i18n';
 import { pollWhileVisible } from '../utils/polling';
 import DataHealthCard from './DataHealthCard';
+import BuildingEnergyChart from './dashboard/BuildingEnergyChart';
 
 // ─── Local interfaces ────────────────────────────────────────────────
 
@@ -28,145 +28,7 @@ interface BuildingConsumption {
   meters: MeterData[];
 }
 
-// ─── Color palette ───────────────────────────────────────────────────
-
-const APARTMENT_COLORS = [
-  '#10b981', '#8b5cf6', '#ec4899', '#06b6d4', '#14b8a6', '#6366f1',
-  '#a855f7', '#ef4444', '#84cc16', '#22c55e', '#0ea5e9',
-];
-
-const CHARGER_COLORS = [
-  '#ff3366', '#ff6b35', '#ff8c42', '#ffa94d', '#ffbd59',
-  '#f77f00', '#fcbf49', '#e63946', '#d62828', '#c1121f',
-  '#780000', '#9d4edd', '#7209b7', '#560bad', '#3a0ca3',
-];
-
-const FIXED_COLORS: Record<string, string> = {
-  'solar_meter': '#fbbf24',
-  'total_meter': '#3b82f6',
-  'heating_meter': '#ef4444',
-  'house_meter': '#14b8a6',
-  'battery_meter': '#a855f7',
-  'other': '#f97316',
-  'default': '#6b7280'
-};
-
-const apartmentColorMap = new Map<number, string>();
-const chargerColorMap = new Map<string, string>();
-
 // ─── Utility functions ───────────────────────────────────────────────
-
-function getMeterColor(meterType: string, meterId?: number, userName?: string): string {
-  if (meterType === 'apartment_meter' && meterId !== undefined) {
-    if (!apartmentColorMap.has(meterId)) {
-      const colorIndex = apartmentColorMap.size % APARTMENT_COLORS.length;
-      apartmentColorMap.set(meterId, APARTMENT_COLORS[colorIndex]);
-    }
-    return apartmentColorMap.get(meterId)!;
-  }
-
-  if (meterType === 'charger' && meterId !== undefined && userName) {
-    const key = `${meterId}_${userName}`;
-    if (!chargerColorMap.has(key)) {
-      const colorIndex = chargerColorMap.size % CHARGER_COLORS.length;
-      chargerColorMap.set(key, CHARGER_COLORS[colorIndex]);
-    }
-    return chargerColorMap.get(key)!;
-  }
-
-  return FIXED_COLORS[meterType] || FIXED_COLORS.default;
-}
-
-function getMeterDisplayName(meter: MeterData, t: any): string {
-  if (meter.meter_type === 'charger') {
-    const userName = meter.user_name || t('dashboard.unknownUser');
-    const userMatch = userName.match(/^User (\d+)$/);
-    const displayUser = userMatch ? `User ${userMatch[1]}` : userName;
-    return `${meter.meter_name} - ${displayUser}`;
-  }
-
-  if (meter.user_name) {
-    return `${meter.meter_name} (${meter.user_name})`;
-  }
-  return meter.meter_name;
-}
-
-function getMeterUniqueKey(meter: MeterData): string {
-  if (meter.meter_type === 'charger' && meter.user_name) {
-    return `charger_${meter.meter_id}_${meter.user_name}`;
-  }
-  return `meter_${meter.meter_id}`;
-}
-
-function getMeterTypeIcon(meterType: string, t: any): { Icon: any; label: string } {
-  switch (meterType) {
-    case 'charger':
-      return { Icon: Car, label: t('dashboard.meterTypes.charger') };
-    case 'solar_meter':
-      return { Icon: Sun, label: t('dashboard.meterTypes.solar') };
-    case 'apartment_meter':
-      return { Icon: Home, label: t('dashboard.meterTypes.apartment') };
-    case 'total_meter':
-      return { Icon: Zap, label: t('dashboard.meterTypes.total') };
-    case 'heating_meter':
-      return { Icon: Flame, label: t('meters.heatingMeter') };
-    case 'house_meter':
-      return { Icon: Home, label: t('meters.houseMeter') };
-    case 'battery_meter':
-      return { Icon: Battery, label: t('meters.batteryMeter') };
-    case 'other':
-      return { Icon: Zap, label: t('meters.other') };
-    default:
-      return { Icon: Zap, label: meterType.replace(/_/g, ' ') };
-  }
-}
-
-function roundToNearest15Minutes(timestamp: string): Date {
-  const date = new Date(timestamp);
-  const minutes = date.getMinutes();
-
-  let roundedMinutes: number;
-  if (minutes < 8) {
-    roundedMinutes = 0;
-  } else if (minutes < 23) {
-    roundedMinutes = 15;
-  } else if (minutes < 38) {
-    roundedMinutes = 30;
-  } else if (minutes < 53) {
-    roundedMinutes = 45;
-  } else {
-    const rounded = new Date(date);
-    rounded.setHours(rounded.getHours() + 1);
-    rounded.setMinutes(0);
-    rounded.setSeconds(0);
-    rounded.setMilliseconds(0);
-    return rounded;
-  }
-
-  const rounded = new Date(date);
-  rounded.setMinutes(roundedMinutes);
-  rounded.setSeconds(0);
-  rounded.setMilliseconds(0);
-
-  return rounded;
-}
-
-function formatTimeForPeriod(date: Date, period: string): string {
-  if (period === '1h') {
-    return date.toLocaleTimeString('de-CH', {
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  }
-
-  const day = date.getDate().toString().padStart(2, '0');
-  const month = (date.getMonth() + 1).toString().padStart(2, '0');
-  const time = date.toLocaleTimeString('de-CH', {
-    hour: '2-digit',
-    minute: '2-digit'
-  });
-  return `${day}.${month} ${time}`;
-}
 
 function formatKwh(value: number): string {
   if (value >= 1000) return `${(value / 1000).toFixed(1)} MWh`;
@@ -189,45 +51,6 @@ function timeAgo(dateStr: string | null): string {
   if (hours < 24) return `${hours}h`;
   return `${Math.floor(hours / 24)}d`;
 }
-
-// ─── Custom tooltip ──────────────────────────────────────────────────
-
-// Each point is the average power of the 15 minutes ENDING at its time.
-const CustomTooltip = ({ active, payload, label, period }: any) => {
-  if (active && payload && payload.length) {
-    const end = typeof label === 'number' ? new Date(label) : null;
-    const labelText = end
-      ? `${formatTimeForPeriod(new Date(end.getTime() - 15 * 60 * 1000), period || '24h')} – ${end.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' })}`
-      : label;
-    return (
-      <div style={{
-        backgroundColor: 'rgba(255,255,255,0.96)',
-        border: '1px solid #e5e7eb',
-        borderRadius: '8px',
-        padding: '12px',
-        fontSize: '12px',
-        boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
-        backdropFilter: 'blur(8px)'
-      }}>
-        <p style={{ fontWeight: '600', marginBottom: '6px', color: '#374151' }}>{labelText}</p>
-        {payload.map((entry: any, index: number) => {
-          const value = Math.abs(entry.value);
-          const displayValue = value >= 1000
-            ? `${(value / 1000).toFixed(2)} kW`
-            : `${value.toFixed(0)} W`;
-          const isSolar = entry.value < 0;
-          return (
-            <p key={index} style={{ color: entry.color, margin: '3px 0', display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: entry.color, display: 'inline-block', flexShrink: 0 }} />
-              {isSolar ? '~ ' : ''}{entry.name}: <strong>{displayValue}</strong>
-            </p>
-          );
-        })}
-      </div>
-    );
-  }
-  return null;
-};
 
 // ─── Main component ──────────────────────────────────────────────────
 
@@ -252,8 +75,6 @@ export default function Dashboard() {
   const [energyFlowLiveData, setEnergyFlowLiveData] = useState<EnergyFlowLiveData | null>(null);
   const [energyFlowLoading, setEnergyFlowLoading] = useState(false);
 
-  const [visibleMetersByBuilding, setVisibleMetersByBuilding] = useState<Map<number, Set<string>>>(new Map());
-  const visibilityInitialized = React.useRef(false);
   const buildingsInitialized = React.useRef(false);
 
   const loadData = React.useCallback(async () => {
@@ -280,18 +101,6 @@ export default function Dashboard() {
         buildingsInitialized.current = true;
       }
 
-      if (!visibilityInitialized.current) {
-        const initialVisibility = new Map<number, Set<string>>();
-        buildings.forEach(building => {
-          const visibleSet = new Set<string>();
-          building.meters?.forEach(meter => {
-            visibleSet.add(getMeterUniqueKey(meter));
-          });
-          initialVisibility.set(building.building_id, visibleSet);
-        });
-        setVisibleMetersByBuilding(initialVisibility);
-        visibilityInitialized.current = true;
-      }
 
     } catch (err) {
       console.error('Failed to load dashboard data:', err);
@@ -345,25 +154,6 @@ export default function Dashboard() {
     const stop = pollWhileVisible(loadEnergyFlow, refreshInterval);
     return () => { cancelled = true; stop(); };
   }, [energyFlowPeriod, energyFlowBuildingId]);
-
-  const toggleMeterVisibility = (buildingId: number, meterKey: string) => {
-    setVisibleMetersByBuilding(prev => {
-      const newMap = new Map(prev);
-      const buildingVisible = new Set(newMap.get(buildingId) || new Set<string>());
-      if (buildingVisible.has(meterKey)) {
-        buildingVisible.delete(meterKey);
-      } else {
-        buildingVisible.add(meterKey);
-      }
-      newMap.set(buildingId, buildingVisible);
-      return newMap;
-    });
-  };
-
-  const isMeterVisible = (buildingId: number, meterKey: string): boolean => {
-    const buildingVisible = visibleMetersByBuilding.get(buildingId);
-    return buildingVisible ? buildingVisible.has(meterKey) : true;
-  };
 
   const toggleBuildingExpanded = (buildingId: number) => {
     setExpandedBuildings(prev => {
@@ -1359,25 +1149,13 @@ export default function Dashboard() {
               transition: 'border-color 0.2s'
             }}
           />
-          <select
-            value={period}
-            onChange={(e) => setPeriod(e.target.value)}
-            className="period-select"
-            style={{
-              padding: '7px 12px',
-              border: '1px solid #e5e7eb',
-              borderRadius: '8px',
-              fontSize: '13px',
-              outline: 'none',
-              backgroundColor: 'white',
-              cursor: 'pointer'
-            }}
-          >
-            <option value="1h">{t('dashboard.lastHour')}</option>
-            <option value="24h">{t('dashboard.last24Hours')}</option>
-            <option value="7d">{t('dashboard.last7Days')}</option>
-            <option value="30d">{t('dashboard.last30Days')}</option>
-          </select>
+          <div className="bec-seg" role="group" aria-label={t('dashboard.consumptionByBuilding')}>
+            {(['1h', '24h', '7d', '30d'] as const).map(p => (
+              <button key={p} type="button" aria-pressed={period === p} onClick={() => setPeriod(p)}>
+                {t(`dashboard.chart.period${p}`)}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
@@ -1438,50 +1216,7 @@ export default function Dashboard() {
                 )}
                 {filteredBuildings.map((building) => {
                   const isExpanded = expandedBuildings.has(building.building_id);
-                  const timeMap = new Map<string, any>();
                   const meters = building.meters || [];
-
-                  meters.forEach(meter => {
-                    const readings = meter.data || [];
-
-                    readings.forEach(reading => {
-                      const roundedDate = roundToNearest15Minutes(reading.timestamp);
-                      const timestampKey = roundedDate.toISOString();
-                      const displayTime = formatTimeForPeriod(roundedDate, period);
-
-                      if (!timeMap.has(timestampKey)) {
-                        timeMap.set(timestampKey, {
-                          time: displayTime,
-                          timestamp: timestampKey,
-                          sortKey: roundedDate.getTime()
-                        });
-                      }
-
-                      const meterKey = getMeterUniqueKey(meter);
-                      const current = timeMap.get(timestampKey);
-
-                      // Battery meters emit two series at the same timestamps:
-                      // discharge (source "battery_meter") and charge
-                      // ("battery_meter_charge"). Combine them into one signed
-                      // value so they don't overwrite each other — discharge shows
-                      // negative (supplying the house, like solar generation),
-                      // charge positive (drawing power). Without this the charge
-                      // series (0 W while discharging) hid the discharge entirely.
-                      if (reading.source === 'battery_meter') {
-                        current[meterKey] = (current[meterKey] || 0) - reading.power;
-                      } else if (reading.source === 'battery_meter_charge') {
-                        current[meterKey] = (current[meterKey] || 0) + reading.power;
-                      } else {
-                        // Record every meter's reading so each meter gets its own
-                        // line/area — even ones that read 0 W at sample time (e.g. an
-                        // idle heating meter). Previously a 0 reading on a non-charger/
-                        // non-solar meter was dropped, hiding the meter from the chart.
-                        current[meterKey] = reading.power;
-                      }
-                    });
-                  });
-
-                  const chartData = Array.from(timeMap.values()).sort((a, b) => a.sortKey - b.sortKey);
 
                   return (
                     <div
@@ -1527,222 +1262,15 @@ export default function Dashboard() {
                           </h3>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '12px', color: '#9ca3af' }}>
-                          <span>{meters.length} {meters.length === 1 ? 'meter' : 'meters'}</span>
-                          {chartData.length > 0 && <span>{chartData.length} pts</span>}
+                          <span>{meters.length} {t('dashboard.chart.meters')}</span>
                         </div>
                       </div>
 
                       {/* Expanded content */}
                       {isExpanded && (
                         <div style={{ padding: '20px 24px' }}>
-                          {meters.length > 0 && (
-                            <div className="meter-legend" style={{
-                              display: 'flex',
-                              flexWrap: 'wrap',
-                              gap: '8px',
-                              marginBottom: '16px',
-                              padding: '10px',
-                              backgroundColor: '#f9fafb',
-                              borderRadius: '8px'
-                            }}>
-                              {meters.map(meter => {
-                                const uniqueKey = getMeterUniqueKey(meter);
-                                const isCharger = meter.meter_type === 'charger';
-                                const isSolar = meter.meter_type === 'solar_meter';
-                                const { Icon: TypeIcon, label: typeLabel } = getMeterTypeIcon(meter.meter_type, t);
-                                const color = getMeterColor(meter.meter_type, meter.meter_id, meter.user_name);
-                                const isVisible = isMeterVisible(building.building_id, uniqueKey);
-
-                                return (
-                                  <div
-                                    key={uniqueKey}
-                                    onClick={() => toggleMeterVisibility(building.building_id, uniqueKey)}
-                                    style={{
-                                      display: 'flex',
-                                      alignItems: 'center',
-                                      gap: '6px',
-                                      padding: '5px 10px',
-                                      backgroundColor: 'white',
-                                      borderRadius: '6px',
-                                      fontSize: '12px',
-                                      border: (isCharger || isSolar) ? `2px solid ${color}30` : '1px solid #e5e7eb',
-                                      cursor: 'pointer',
-                                      transition: 'all 0.15s ease',
-                                      opacity: isVisible ? 1 : 0.4,
-                                      textDecoration: isVisible ? 'none' : 'line-through',
-                                      userSelect: 'none'
-                                    }}
-                                    onMouseEnter={(e) => {
-                                      e.currentTarget.style.transform = 'translateY(-1px)';
-                                      e.currentTarget.style.boxShadow = '0 2px 8px rgba(0,0,0,0.1)';
-                                    }}
-                                    onMouseLeave={(e) => {
-                                      e.currentTarget.style.transform = 'translateY(0)';
-                                      e.currentTarget.style.boxShadow = 'none';
-                                    }}
-                                  >
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
-                                      {isVisible ? (
-                                        <Eye size={12} color={color} style={{ flexShrink: 0 }} />
-                                      ) : (
-                                        <EyeOff size={12} color="#9ca3af" style={{ flexShrink: 0 }} />
-                                      )}
-                                      <div style={{
-                                        width: '10px', height: '10px', borderRadius: '2px',
-                                        backgroundColor: isVisible ? color : '#d1d5db', flexShrink: 0,
-                                        border: (isCharger || isSolar) ? `1.5px solid ${isVisible ? color : '#9ca3af'}` : 'none'
-                                      }} />
-                                    </div>
-                                    <span style={{
-                                      fontWeight: (isCharger || isSolar) ? '600' : '500',
-                                      color: isVisible ? '#1f2937' : '#9ca3af'
-                                    }}>
-                                      {getMeterDisplayName(meter, t)}
-                                    </span>
-                                    <span style={{
-                                      color: isVisible ? '#6b7280' : '#9ca3af',
-                                      fontSize: '11px',
-                                      display: 'flex', alignItems: 'center', gap: '3px'
-                                    }}>
-                                      <TypeIcon size={11} />
-                                      {typeLabel}
-                                    </span>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          )}
-
-                          {chartData.length > 0 ? (() => {
-                            const visibleKeys = meters
-                              .filter(m => isMeterVisible(building.building_id, getMeterUniqueKey(m)))
-                              .map(m => getMeterUniqueKey(m));
-
-                            let yMin = 0;
-                            let yMax = 0;
-                            chartData.forEach(point => {
-                              visibleKeys.forEach(key => {
-                                const val = point[key];
-                                if (typeof val === 'number') {
-                                  if (val < yMin) yMin = val;
-                                  if (val > yMax) yMax = val;
-                                }
-                              });
-                            });
-
-                            const padding = Math.max((yMax - yMin) * 0.1, 100);
-                            const domainMin = Math.floor((yMin - padding) / 100) * 100;
-                            const domainMax = Math.ceil((yMax + padding) / 100) * 100;
-
-                            // Separate meters into area-renderable (apartment, solar, total) and line-only (charger)
-                            const areaMeters = meters.filter(m => m.meter_type !== 'charger');
-                            const lineMeters = meters.filter(m => m.meter_type === 'charger');
-
-                            // Use AreaChart if no chargers, else LineChart
-                            const useArea = lineMeters.length === 0;
-
-                            return (
-                              <div className="chart-container" style={{ width: '100%', height: '380px' }}>
-                                <ResponsiveContainer width="100%" height="100%">
-                                  {useArea ? (
-                                    <AreaChart data={chartData}>
-                                      <defs>
-                                        {areaMeters.map(meter => {
-                                          const uniqueKey = getMeterUniqueKey(meter);
-                                          const color = getMeterColor(meter.meter_type, meter.meter_id, meter.user_name);
-                                          return (
-                                            <linearGradient key={`grad-${uniqueKey}`} id={`grad-${uniqueKey}`} x1="0" y1="0" x2="0" y2="1">
-                                              <stop offset="5%" stopColor={color} stopOpacity={0.2}/>
-                                              <stop offset="95%" stopColor={color} stopOpacity={0.02}/>
-                                            </linearGradient>
-                                          );
-                                        })}
-                                      </defs>
-                                      <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                                      <XAxis dataKey="sortKey" type="number" scale="time" domain={['dataMin', 'dataMax']}
-                                        tickFormatter={(v: number) => formatTimeForPeriod(new Date(v), period)}
-                                        style={{ fontSize: '11px' }} stroke="#9ca3af"
-                                        angle={period !== '1h' ? -45 : 0}
-                                        textAnchor={period !== '1h' ? 'end' : 'middle'}
-                                        height={period !== '1h' ? 70 : 30}
-                                      />
-                                      <YAxis domain={[domainMin, domainMax]}
-                                        label={{ value: t('dashboard.powerUnit'), angle: -90, position: 'insideLeft', style: { fontSize: '11px' } }}
-                                        style={{ fontSize: '11px' }} stroke="#9ca3af"
-                                      />
-                                      <ReferenceLine y={0} stroke="#d1d5db" strokeDasharray="3 3" />
-                                      <Tooltip content={<CustomTooltip period={period} />} />
-                                      <Legend wrapperStyle={{ fontSize: '11px' }} />
-                                      {areaMeters.map(meter => {
-                                        const uniqueKey = getMeterUniqueKey(meter);
-                                        const color = getMeterColor(meter.meter_type, meter.meter_id, meter.user_name);
-                                        const isVisible = isMeterVisible(building.building_id, uniqueKey);
-                                        if (!isVisible) return null;
-                                        return (
-                                          <Area
-                                            key={uniqueKey}
-                                            type="stepBefore"
-                                            dataKey={uniqueKey}
-                                            stroke={color}
-                                            strokeWidth={2}
-                                            fill={`url(#grad-${uniqueKey})`}
-                                            name={getMeterDisplayName(meter, t)}
-                                            dot={false}
-                                            activeDot={{ r: 4, strokeWidth: 2 }}
-                                            isAnimationActive={false}
-                                          />
-                                        );
-                                      })}
-                                    </AreaChart>
-                                  ) : (
-                                    <LineChart data={chartData}>
-                                      <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-                                      <XAxis dataKey="sortKey" type="number" scale="time" domain={['dataMin', 'dataMax']}
-                                        tickFormatter={(v: number) => formatTimeForPeriod(new Date(v), period)}
-                                        style={{ fontSize: '11px' }} stroke="#9ca3af"
-                                        angle={period !== '1h' ? -45 : 0}
-                                        textAnchor={period !== '1h' ? 'end' : 'middle'}
-                                        height={period !== '1h' ? 70 : 30}
-                                      />
-                                      <YAxis domain={[domainMin, domainMax]}
-                                        label={{ value: t('dashboard.powerUnit'), angle: -90, position: 'insideLeft', style: { fontSize: '11px' } }}
-                                        style={{ fontSize: '11px' }} stroke="#9ca3af"
-                                      />
-                                      <ReferenceLine y={0} stroke="#d1d5db" strokeDasharray="3 3" />
-                                      <Tooltip content={<CustomTooltip period={period} />} />
-                                      <Legend wrapperStyle={{ fontSize: '11px' }} />
-                                      {meters.map(meter => {
-                                        const uniqueKey = getMeterUniqueKey(meter);
-                                        const isCharger = meter.meter_type === 'charger';
-                                        const isSolar = meter.meter_type === 'solar_meter';
-                                        const color = getMeterColor(meter.meter_type, meter.meter_id, meter.user_name);
-                                        const isVisible = isMeterVisible(building.building_id, uniqueKey);
-                                        if (!isVisible) return null;
-                                        return (
-                                          <Line
-                                            key={uniqueKey}
-                                            type="stepBefore"
-                                            dataKey={uniqueKey}
-                                            stroke={color}
-                                            strokeWidth={(isCharger || isSolar) ? 3 : 2}
-                                            strokeDasharray={isCharger ? '8 4' : undefined}
-                                            name={getMeterDisplayName(meter, t)}
-                                            dot={false}
-                                            activeDot={{ r: (isCharger || isSolar) ? 6 : 4 }}
-                                            isAnimationActive={false}
-                                          />
-                                        );
-                                      })}
-                                    </LineChart>
-                                  )}
-                                </ResponsiveContainer>
-                              </div>
-                            );
-                          })() : meters.length > 0 ? (
-                            <div style={{ textAlign: 'center', padding: '48px 20px', color: '#9ca3af' }}>
-                              {t('dashboard.noConsumptionData')}<br />
-                              <small>{t('dashboard.metersConfigured')}</small>
-                            </div>
+                          {meters.length > 0 ? (
+                            <BuildingEnergyChart building={building} period={period} />
                           ) : (
                             <div style={{ textAlign: 'center', padding: '48px 20px', color: '#9ca3af' }}>
                               {t('dashboard.noMetersConfigured')}<br />

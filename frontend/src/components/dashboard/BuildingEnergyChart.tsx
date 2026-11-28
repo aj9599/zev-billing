@@ -1,0 +1,324 @@
+import { useMemo, useState } from 'react';
+import { ComposedChart, Area, Bar, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
+import { useTranslation } from '../../i18n';
+import {
+  BALANCE_COLORS, buildBuildingEnergy, toDaily, totals,
+  type BuildingSeries, type Consumer, type Point,
+} from './buildingEnergy';
+
+type View = 'balance' | 'consumers';
+
+interface Props {
+  building: BuildingSeries;
+  period: string; // '1h' | '24h' | '7d' | '30d'
+}
+
+interface SeriesDef {
+  key: string;
+  name: string;
+  color: string;
+  hatch?: boolean;
+}
+
+const INK = '#1f2937';
+const INK2 = '#6b7280';
+const GRID = '#eef0f3';
+const AXIS = '#d1d5db';
+
+const pad2 = (n: number) => String(n).padStart(2, '0');
+const hhmm = (t: number) => { const d = new Date(t); return `${pad2(d.getHours())}:${pad2(d.getMinutes())}`; };
+const WD_DE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+const WD_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+function fmtNum(v: number, digits: number) {
+  return v.toLocaleString('de-CH', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
+export function fmtKwhValue(v: number) {
+  if (v >= 1000) return `${fmtNum(v / 1000, 2)} MWh`;
+  return `${fmtNum(v, v < 10 ? 1 : 0)} kWh`;
+}
+function fmtKwValue(v: number) {
+  return `${fmtNum(v, v < 1 ? 2 : 1)} kW`;
+}
+
+export default function BuildingEnergyChart({ building, period }: Props) {
+  const { t, language } = useTranslation();
+  const energy = useMemo(
+    () => buildBuildingEnergy(building, t('dashboard.chart.unmetered'), t('dashboard.chart.others')),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [building, language]
+  );
+  const canBalance = energy.hasGridMeter || energy.hasSolar;
+  const [view, setView] = useState<View>(canBalance ? 'balance' : 'consumers');
+  const [hidden, setHidden] = useState<Set<string>>(new Set());
+
+  const daily = period === '7d' || period === '30d';
+  const wd = language === 'de' ? WD_DE : WD_EN;
+  const dayLabel = (tm: number) => { const d = new Date(tm); return `${wd[d.getDay()]} ${d.getDate()}.${d.getMonth() + 1}.`; };
+
+  const consumers = energy.consumers;
+  const visibleConsumers = consumers.filter(c => !hidden.has(c.key));
+
+  const balancePos: SeriesDef[] = [
+    ...(energy.hasSolar ? [{ key: 'direct', name: t('dashboard.chart.solarDirect'), color: BALANCE_COLORS.solar }] : []),
+    ...(energy.hasBattery ? [{ key: 'dis', name: t('dashboard.chart.fromBattery'), color: BALANCE_COLORS.battery }] : []),
+    { key: 'grid', name: t('dashboard.chart.fromGrid'), color: BALANCE_COLORS.grid },
+  ];
+  const balanceNeg: SeriesDef[] = [
+    ...(energy.hasBattery ? [{ key: 'chg', name: t('dashboard.chart.toBattery'), color: BALANCE_COLORS.battery, hatch: true }] : []),
+    ...(energy.hasSolar ? [{ key: 'exp', name: t('dashboard.chart.toGrid'), color: BALANCE_COLORS.solar, hatch: true }] : []),
+  ];
+
+  const data = useMemo(() => {
+    const base: Point[] = daily ? toDaily(energy.points, consumers.map(c => c.key)) : energy.points;
+    // Negative copies for the surplus below the zero line.
+    return base.map((p): Point => ({ ...p, chgN: -p.chg, expN: -p.exp }));
+  }, [energy, daily, consumers]);
+
+  const sum = useMemo(() => totals(energy.points), [energy]);
+
+  // X ticks on whole hours (or quarter hours for the 1h view).
+  const ticks = useMemo(() => {
+    if (daily || data.length === 0) return undefined;
+    const first = data[0].t, last = data[data.length - 1].t;
+    const step = period === '1h' ? 15 * 60000 : 3 * 3600000;
+    const out: number[] = [];
+    const d = new Date(first);
+    if (period === '1h') d.setMinutes(Math.ceil(d.getMinutes() / 15) * 15, 0, 0);
+    else { d.setMinutes(0, 0, 0); d.setHours(Math.ceil((d.getHours() + (first > d.getTime() ? 1 : 0)) / 3) * 3); }
+    for (let x = d.getTime(); x <= last; x += step) if (x >= first) out.push(x);
+    return out;
+  }, [data, daily, period]);
+
+  // Y axis on round steps (1, 2, 2.5, 5 × 10^n), shared by both signs.
+  const yAxis = useMemo(() => {
+    let max = 0, min = 0;
+    for (const p of data) {
+      if (view === 'balance') {
+        max = Math.max(max, p.direct + p.dis + p.grid);
+        min = Math.min(min, -(p.chg + p.exp));
+      } else {
+        max = Math.max(max, visibleConsumers.reduce((s, c) => s + ((p[c.key] as number) || 0), 0), energy.hasSolar ? p.pv : 0);
+      }
+    }
+    const span = Math.max(max, -min, 0.1);
+    const raw = span / 4, pow = 10 ** Math.floor(Math.log10(raw)), m = raw / pow;
+    const step = (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * pow;
+    const lo = Math.floor(min / step) * step, hi = Math.max(step, Math.ceil(max / step) * step);
+    const ticks: number[] = [];
+    for (let v = lo; v <= hi + step / 1000; v += step) ticks.push(Math.round(v * 1000) / 1000);
+    return { domain: [lo, hi] as [number, number], ticks };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, view, hidden, energy]);
+
+  if (energy.points.length === 0) {
+    return (
+      <div style={{ textAlign: 'center', padding: '48px 20px', color: '#9ca3af' }}>
+        {t('dashboard.noConsumptionData')}<br />
+        <small>{t('dashboard.metersConfigured')}</small>
+      </div>
+    );
+  }
+
+  const unit = daily ? 'kWh' : 'kW';
+  const fmtVal = daily ? fmtKwhValue : fmtKwValue;
+  const hatchId = (k: string) => `hatch-${building.building_id}-${k}`;
+
+  const KPI: Array<[string, string]> = [
+    [fmtKwhValue(sum.load), t('dashboard.chart.consumption')],
+    ...(energy.hasSolar ? [
+      [fmtKwhValue(sum.pv), t('dashboard.chart.solarProduction')] as [string, string],
+      [sum.selfPct === null ? '–' : `${Math.round(sum.selfPct)} %`, t('dashboard.chart.selfConsumption')] as [string, string],
+      [sum.autarkyPct === null ? '–' : `${Math.round(sum.autarkyPct)} %`, t('dashboard.chart.autarky')] as [string, string],
+    ] : []),
+    ...(canBalance ? [[fmtKwhValue(sum.grid), t('dashboard.chart.gridImport')] as [string, string]] : []),
+    [fmtKwValue(sum.peak), t('dashboard.chart.peakLoad')],
+  ];
+
+  const renderTooltip = ({ active, payload, label }: any) => {
+    if (!active || !payload || !payload.length) return null;
+    const p = payload[0].payload as Point;
+    const title = daily
+      ? dayLabel(label) + ((p.slots ?? 96) < 90 ? ` (${t('dashboard.chart.partialDay')})` : '')
+      : `${hhmm(label - 15 * 60000)} – ${hhmm(label)}`;
+    const row = (name: string, value: number, color?: string, hatch?: boolean) => (
+      <div key={name} style={tipRow}>
+        <span style={{ display: 'flex', alignItems: 'center', gap: 6, color: INK2 }}>
+          {color && <i style={{ ...swatch, ...(hatch ? hatchSwatch(color) : { background: color }) }} />}
+          {name}
+        </span>
+        <b style={{ fontVariantNumeric: 'tabular-nums', color: INK }}>{fmtVal(value)}</b>
+      </div>
+    );
+    return (
+      <div style={tipBox}>
+        <div style={{ fontWeight: 600, marginBottom: 6, color: INK }}>{title}</div>
+        {view === 'balance' ? (
+          <>
+            {row(t('dashboard.chart.consumption'), p.load)}
+            {balancePos.map(s => row(s.name, p[s.key] as number, s.color))}
+            {(energy.hasSolar || energy.hasBattery) && <hr style={tipHr} />}
+            {energy.hasSolar && row(t('dashboard.chart.solarProduction'), p.pv)}
+            {balanceNeg.map(s => row(s.name, p[s.key] as number, s.color, true))}
+          </>
+        ) : (
+          <>
+            {[...visibleConsumers].sort((a, b) => (p[b.key] as number) - (p[a.key] as number))
+              .map(c => row(c.name, p[c.key] as number, c.color))}
+            <hr style={tipHr} />
+            {row(t('dashboard.chart.totalVisible'), visibleConsumers.reduce((s, c) => s + ((p[c.key] as number) || 0), 0))}
+            {energy.hasSolar && row(t('dashboard.chart.solarProduction'), p.pv, BALANCE_COLORS.solar)}
+          </>
+        )}
+      </div>
+    );
+  };
+
+  const stackShape = (s: SeriesDef | Consumer, stackId: string, dataKey: string, negative = false) => {
+    const fill = (s as SeriesDef).hatch ? `url(#${hatchId(s.key)})` : s.color;
+    if (daily) {
+      return (
+        <Bar key={dataKey} dataKey={dataKey} stackId={stackId} name={s.name} fill={fill}
+          stroke="#fff" strokeWidth={1} radius={negative ? [0, 0, 3, 3] : [3, 3, 0, 0]}
+          isAnimationActive={false} maxBarSize={36} />
+      );
+    }
+    return (
+      <Area key={dataKey} type="linear" dataKey={dataKey} stackId={stackId} name={s.name}
+        stroke="#fff" strokeWidth={1.25} fill={fill} fillOpacity={(s as SeriesDef).hatch ? 1 : 0.9}
+        dot={false} activeDot={false} isAnimationActive={false} />
+    );
+  };
+
+  const legendItems: Array<{ key: string; name: string; color: string; hatch?: boolean; line?: boolean; toggle?: boolean }> =
+    view === 'balance'
+      ? [...balancePos, ...balanceNeg]
+      : [
+          ...consumers.map(c => ({ key: c.key, name: c.name, color: c.color, toggle: true })),
+          ...(energy.hasSolar ? [{ key: 'pv', name: t('dashboard.chart.solarProduction'), color: BALANCE_COLORS.solar, line: true }] : []),
+        ];
+
+  const toggle = (key: string) => setHidden(prev => {
+    const next = new Set(prev);
+    next.has(key) ? next.delete(key) : next.add(key);
+    return next;
+  });
+
+  return (
+    <div>
+      {/* View switch */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 14 }}>
+        <div className="bec-seg" role="group">
+          {(['balance', 'consumers'] as View[]).map(v => (
+            <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}>
+              {t(v === 'balance' ? 'dashboard.chart.viewBalance' : 'dashboard.chart.viewConsumers')}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Key figures for the selected period */}
+      <div className="bec-kpis">
+        {KPI.map(([v, l]) => (
+          <div key={l} className="bec-kpi"><b>{v}</b><span>{l}</span></div>
+        ))}
+      </div>
+
+      {view === 'balance' && !canBalance ? (
+        <div style={{ padding: '32px 16px', textAlign: 'center', color: INK2, fontSize: 14 }}>{t('dashboard.chart.noBalance')}</div>
+      ) : (
+        <div className="bec-chart" style={{ position: 'relative', width: '100%', height: 340 }}>
+          <span style={{ position: 'absolute', top: 0, left: 4, fontSize: 11, color: INK2 }}>{unit}</span>
+          <ResponsiveContainer width="100%" height="100%">
+            <ComposedChart data={data} stackOffset="sign" margin={{ top: 18, right: 8, bottom: 0, left: -8 }} barCategoryGap="18%">
+              <defs>
+                {balanceNeg.map(s => (
+                  <pattern key={s.key} id={hatchId(s.key)} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(135)">
+                    <rect width="6" height="6" fill={s.color} fillOpacity={0.18} />
+                    <line x1="0" y1="0" x2="0" y2="6" stroke={s.color} strokeWidth={2.5} />
+                  </pattern>
+                ))}
+              </defs>
+              <CartesianGrid vertical={false} stroke={GRID} />
+              {daily ? (
+                <XAxis dataKey="t" type="category" tickFormatter={dayLabel} tick={{ fontSize: 12, fill: INK2 }}
+                  axisLine={{ stroke: AXIS }} tickLine={false} minTickGap={12} />
+              ) : (
+                <XAxis dataKey="t" type="number" scale="time" domain={['dataMin', 'dataMax']} ticks={ticks}
+                  tickFormatter={hhmm} tick={{ fontSize: 12, fill: INK2 }} axisLine={{ stroke: AXIS }} tickLine={false} />
+              )}
+              <YAxis domain={yAxis.domain} ticks={yAxis.ticks} allowDataOverflow tick={{ fontSize: 12, fill: INK2 }} axisLine={false} tickLine={false} width={48}
+                tickFormatter={(v: number) => fmtNum(Math.abs(v), Math.abs(v) < 10 && v % 1 !== 0 ? 1 : 0)} />
+              <ReferenceLine y={0} stroke={AXIS} />
+              <Tooltip content={renderTooltip} cursor={daily ? { fill: 'rgba(17,24,39,0.04)' } : { stroke: '#9ca3af', strokeWidth: 1 }} />
+
+              {view === 'balance' && balancePos.map(s => stackShape(s, 'bal', s.key))}
+              {view === 'balance' && balanceNeg.map(s => stackShape(s, 'bal', s.key === 'chg' ? 'chgN' : 'expN', true))}
+
+              {view === 'consumers' && visibleConsumers.map(c => stackShape(c, 'con', c.key))}
+              {view === 'consumers' && energy.hasSolar && !daily && (
+                <Line type="linear" dataKey="pv" name={t('dashboard.chart.solarProduction')} stroke={BALANCE_COLORS.solar}
+                  strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} isAnimationActive={false} />
+              )}
+              {view === 'consumers' && energy.hasSolar && daily && (
+                <Line type="monotone" dataKey="pv" name={t('dashboard.chart.solarProduction')} stroke={BALANCE_COLORS.solar}
+                  strokeWidth={2.5} dot={{ r: 3, fill: BALANCE_COLORS.solar }} isAnimationActive={false} />
+              )}
+            </ComposedChart>
+          </ResponsiveContainer>
+        </div>
+      )}
+
+      {/* Legend: also the show/hide control in the consumers view */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 8px', marginTop: 10 }}>
+        {legendItems.map(it => {
+          const off = it.toggle && hidden.has(it.key);
+          const sw = it.line
+            ? { width: 12, height: 3, borderRadius: 2, background: it.color }
+            : it.hatch ? hatchSwatch(it.color) : { background: it.color };
+          const content = (
+            <>
+              <i style={{ ...swatch, ...sw, opacity: off ? 0.25 : 1 }} />
+              {it.name}
+            </>
+          );
+          return it.toggle ? (
+            <button key={it.key} type="button" className="bec-chip" aria-pressed={!off} onClick={() => toggle(it.key)}
+              style={{ color: off ? '#9ca3af' : INK, textDecoration: off ? 'line-through' : 'none' }}>
+              {content}
+            </button>
+          ) : (
+            <span key={it.key} className="bec-chip bec-chip-static">{content}</span>
+          );
+        })}
+      </div>
+
+      <style>{`
+        .bec-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 1px;
+          background: #eef0f3; border: 1px solid #eef0f3; border-radius: 10px; overflow: hidden; margin-bottom: 16px; }
+        .bec-kpi { background: #fff; padding: 10px 14px; }
+        .bec-kpi b { display: block; font-size: 20px; line-height: 1.25; color: ${INK}; white-space: nowrap; }
+        .bec-kpi span { font-size: 12px; color: ${INK2}; }
+        .bec-chip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid #e5e7eb; background: #fff;
+          border-radius: 999px; padding: 0 12px; min-height: 30px; font-size: 12px; font-weight: 500; font-family: inherit; cursor: pointer; }
+        .bec-chip-static { cursor: default; color: ${INK}; }
+        @media (max-width: 640px) {
+          .bec-chart { height: 280px !important; }
+          .bec-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+        }
+      `}</style>
+    </div>
+  );
+}
+
+const swatch: React.CSSProperties = { width: 10, height: 10, borderRadius: 3, display: 'inline-block', flexShrink: 0 };
+const hatchSwatch = (c: string): React.CSSProperties => ({
+  background: `repeating-linear-gradient(135deg, ${c} 0 2px, transparent 2px 4px)`,
+  border: `1px solid ${c}`,
+});
+const tipBox: React.CSSProperties = {
+  background: 'rgba(255,255,255,0.97)', border: '1px solid #e5e7eb', borderRadius: 10,
+  padding: '10px 12px', fontSize: 12, boxShadow: '0 6px 20px rgba(0,0,0,0.12)', minWidth: 200,
+};
+const tipRow: React.CSSProperties = { display: 'flex', justifyContent: 'space-between', gap: 14, alignItems: 'center', margin: '2px 0', whiteSpace: 'nowrap' };
+const tipHr: React.CSSProperties = { border: 0, borderTop: '1px solid #eef0f3', margin: '6px 0' };

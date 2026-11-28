@@ -164,3 +164,9 @@ table {
     display: table;
   }
 }
+/* Segmented control (dashboard period / chart view) */
+.bec-seg { display: inline-flex; background: #f3f4f6; border-radius: 10px; padding: 3px; gap: 2px; }
+.bec-seg button { border: 0; background: none; color: #6b7280; font-size: 13px; font-weight: 600;
+  padding: 0 14px; min-height: 32px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+.bec-seg button[aria-pressed="true"] { background: #fff; color: #1f2937; box-shadow: 0 1px 2px rgba(0,0,0,0.12); }
+.bec-seg button:focus-visible, .bec-chip:focus-visible { outline: 2px solid #667eea; outline-offset: 2px; }

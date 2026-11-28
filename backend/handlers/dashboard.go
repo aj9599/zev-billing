@@ -653,6 +653,14 @@ func (h *DashboardHandler) GetConsumptionByBuilding(w http.ResponseWriter, r *ht
 				meterData.Data = append(meterData.Data, meterCounterSeries(exportRows).toSeries(startTime, now, "battery_meter_charge", 1)...)
 			}
 
+			// Grid meters: the export register is the energy fed into the grid.
+			// The dashboard's balance chart needs it per slot to split solar into
+			// self-consumed and exported. Only sent when the meter has an
+			// export register at all.
+			if mi.meterType == "total_meter" && hasExportEnergy(exportRows) {
+				meterData.Data = append(meterData.Data, meterCounterSeries(exportRows).toSeries(startTime, now, "total_meter_export", 1)...)
+			}
+
 			building.Meters = append(building.Meters, meterData)
 		}
 
