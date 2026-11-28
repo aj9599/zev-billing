@@ -299,7 +299,7 @@ export default function Layout({ onLogout }: LayoutProps) {
                         marginBottom: '2px',
                         borderRadius: '8px',
                         backgroundColor: isActive ? '#1a6a7d' : 'transparent',
-                        color: isActive ? '#fff' : 'var(--gray-300)',
+                        color: '#fff',
                         textDecoration: 'none',
                         transition: 'background-color 0.2s',
                         fontSize: '13px'

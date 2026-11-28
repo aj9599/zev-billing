@@ -72,6 +72,18 @@ export default defineConfig(({ mode }) => {
         }
       })
     ],
+    build: {
+      rollupOptions: {
+        output: {
+          // Libraries in their own chunks: they rarely change, so browsers
+          // keep them cached across app updates.
+          manualChunks: {
+            react: ['react', 'react-dom', 'react-router-dom'],
+            recharts: ['recharts'],
+          },
+        },
+      },
+    },
     server: {
       host: '0.0.0.0',  // Listen on all network interfaces
       port: 5173,
