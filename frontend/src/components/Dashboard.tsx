@@ -125,8 +125,14 @@ export default function Dashboard() {
   // Load energy flow data independently
   useEffect(() => {
     let cancelled = false;
+    // Only the first load after switching period/building shows the loading
+    // overlay; the background refreshes (every 5 s in live mode) swap the
+    // numbers in place, otherwise the diagram would blink on every update.
+    let firstLoad = true;
     const loadEnergyFlow = async () => {
-      setEnergyFlowLoading(true);
+      const showLoading = firstLoad;
+      firstLoad = false;
+      if (showLoading) setEnergyFlowLoading(true);
       try {
         if (energyFlowPeriod === 'live') {
           // Use live endpoint for real-time power data
@@ -145,12 +151,13 @@ export default function Dashboard() {
         }
       } catch (err) {
         console.error('Failed to load energy flow:', err);
-        if (!cancelled) {
+        // A single failed background refresh keeps the last values on screen.
+        if (!cancelled && showLoading) {
           setEnergyFlowData(null);
           setEnergyFlowLiveData(null);
         }
       } finally {
-        if (!cancelled) setEnergyFlowLoading(false);
+        if (!cancelled && showLoading) setEnergyFlowLoading(false);
       }
     };
     loadEnergyFlow();
@@ -817,7 +824,7 @@ export default function Dashboard() {
               {energyFlowLoading && (
                 <div style={{
                   position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
-                  backgroundColor: 'rgba(255,255,255,0.6)',
+                  backgroundColor: 'color-mix(in srgb, var(--surface) 60%, transparent)',
                   borderRadius: '12px',
                   display: 'flex', alignItems: 'center', justifyContent: 'center',
                   backdropFilter: 'blur(2px)'
