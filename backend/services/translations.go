@@ -85,6 +85,15 @@ type InvoiceTranslations struct {
 	// NEW: Proration description translations
 	Days     string
 	OfPeriod string
+
+	// Invoice status labels and layout extras (2.11.0)
+	StatusIssued   string
+	StatusPending  string
+	StatusPaid     string
+	StatusDraft    string
+	StatusArchived string
+	Phone          string
+	OfEnergyCost   string // percentage custom items: "5 % von CHF 120.00 Stromkosten"
 }
 
 // GetTranslations returns translations for the specified language
@@ -162,6 +171,13 @@ func GetTranslations(language string) InvoiceTranslations {
 			// Proration translations
 			Days:     "Tage",
 			OfPeriod: "des Zeitraums",
+			StatusIssued:   "Ausgestellt",
+			StatusPending:  "Ausstehend",
+			StatusPaid:     "Bezahlt",
+			StatusDraft:    "Entwurf",
+			StatusArchived: "Archiviert",
+			Phone:          "Tel.",
+			OfEnergyCost:   "Stromkosten",
 		}
 	case "fr": // French
 		return InvoiceTranslations{
@@ -235,6 +251,13 @@ func GetTranslations(language string) InvoiceTranslations {
 			// Proration translations
 			Days:     "jours",
 			OfPeriod: "de la période",
+			StatusIssued:   "Émise",
+			StatusPending:  "En attente",
+			StatusPaid:     "Payée",
+			StatusDraft:    "Brouillon",
+			StatusArchived: "Archivée",
+			Phone:          "Tél.",
+			OfEnergyCost:   "coûts d’électricité",
 		}
 	case "it": // Italian
 		return InvoiceTranslations{
@@ -308,6 +331,13 @@ func GetTranslations(language string) InvoiceTranslations {
 			// Proration translations
 			Days:     "giorni",
 			OfPeriod: "del periodo",
+			StatusIssued:   "Emessa",
+			StatusPending:  "In sospeso",
+			StatusPaid:     "Pagata",
+			StatusDraft:    "Bozza",
+			StatusArchived: "Archiviata",
+			Phone:          "Tel.",
+			OfEnergyCost:   "costi dell’elettricità",
 		}
 	default: // English
 		return InvoiceTranslations{
@@ -381,6 +411,13 @@ func GetTranslations(language string) InvoiceTranslations {
 			// Proration translations
 			Days:     "days",
 			OfPeriod: "of period",
+			StatusIssued:   "Issued",
+			StatusPending:  "Pending",
+			StatusPaid:     "Paid",
+			StatusDraft:    "Draft",
+			StatusArchived: "Archived",
+			Phone:          "Phone",
+			OfEnergyCost:   "electricity cost",
 		}
 	}
 }

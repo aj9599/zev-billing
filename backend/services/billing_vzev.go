@@ -547,7 +547,7 @@ func (bs *BillingService) generateVZEVInvoiceWithOptions(userPeriod UserPeriod, 
 	}
 
 	// Custom items with frequency and occupancy proration
-	customItems, customCost, _ := bs.getCustomLineItemsWithTranslations(buildingID, tr, userPeriod.ProrationFactor, fullStart, fullEnd, customItemIDs)
+	customItems, customCost, _ := bs.getCustomLineItemsWithTranslations(buildingID, tr, userPeriod.ProrationFactor, fullStart, fullEnd, customItemIDs, totalAmount, primary.Currency)
 	if len(customItems) > 0 {
 		items = append(items, customItems...)
 		totalAmount += customCost

@@ -315,9 +315,28 @@ export interface CustomLineItem {
   amount: number;
   frequency: 'once' | 'monthly' | 'quarterly' | 'yearly';
   category: 'meter_rent' | 'maintenance' | 'service' | 'other';
+  // 'fixed' = amount in CHF; 'percent' = amount is % of the invoice's electricity cost
+  amount_type?: 'fixed' | 'percent';
   is_active: boolean;
   created_at: string;
   updated_at: string;
+}
+
+// Per-building invoice layout (main page; the QR payment part stays standard).
+export interface BillLayout {
+  building_id?: number;
+  title: string;
+  intro_text: string;
+  footer_text: string;
+  primary_color: string;
+  logo_data: string;            // data:image/png|jpeg;base64,… or ''
+  logo_position: 'left' | 'right';
+  logo_size: 'small' | 'medium' | 'large';
+  contact_phone: string;
+  contact_email: string;
+  contact_website: string;
+  vat_number: string;
+  show_footer_line: boolean;
 }
 
 export interface ApartmentWithUser {

@@ -756,6 +756,13 @@ func RunMigrations(db *sql.DB) error {
 		return err
 	}
 
+	// Invoice branding (logo, contact lines, footer line) and percentage-based
+	// custom items. Pure column additions with neutral defaults: existing
+	// layouts and items behave exactly as before.
+	if err := runVersioned(db, "0031_invoice_branding", addInvoiceBrandingColumns); err != nil {
+		return err
+	}
+
 	// One-time cleanup of historical per-interval consumption spikes left by
 	// meters added with a large existing counter (before the spike cap existed).
 	if err := clampHistoricalConsumptionSpikes(db); err != nil {
@@ -1475,6 +1482,27 @@ func addMailTransportColumns(db *sql.DB) error {
 	} {
 		if _, err := db.Exec(stmt); err != nil && !contains(err.Error(), "duplicate column") {
 			return fmt.Errorf("mail transport columns: %v", err)
+		}
+	}
+	return nil
+}
+
+func addInvoiceBrandingColumns(db *sql.DB) error {
+	for _, stmt := range []string{
+		`ALTER TABLE bill_layouts ADD COLUMN logo_data TEXT NOT NULL DEFAULT ''`,
+		`ALTER TABLE bill_layouts ADD COLUMN logo_position TEXT NOT NULL DEFAULT 'left'`,
+		`ALTER TABLE bill_layouts ADD COLUMN logo_size TEXT NOT NULL DEFAULT 'medium'`,
+		`ALTER TABLE bill_layouts ADD COLUMN contact_phone TEXT NOT NULL DEFAULT ''`,
+		`ALTER TABLE bill_layouts ADD COLUMN contact_email TEXT NOT NULL DEFAULT ''`,
+		`ALTER TABLE bill_layouts ADD COLUMN contact_website TEXT NOT NULL DEFAULT ''`,
+		`ALTER TABLE bill_layouts ADD COLUMN vat_number TEXT NOT NULL DEFAULT ''`,
+		`ALTER TABLE bill_layouts ADD COLUMN show_footer_line INTEGER NOT NULL DEFAULT 0`,
+		// 'fixed' = amount in CHF (as before), 'percent' = amount is a
+		// percentage of the invoice's electricity cost.
+		`ALTER TABLE custom_line_items ADD COLUMN amount_type TEXT NOT NULL DEFAULT 'fixed'`,
+	} {
+		if _, err := db.Exec(stmt); err != nil && !contains(err.Error(), "duplicate column") {
+			return fmt.Errorf("invoice branding columns: %v", err)
 		}
 	}
 	return nil

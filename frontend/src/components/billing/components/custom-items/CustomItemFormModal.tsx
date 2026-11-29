@@ -27,8 +27,10 @@ export default function CustomItemFormModal({
     amount: 0,
     frequency: 'monthly' as 'once' | 'monthly' | 'quarterly' | 'yearly',
     category: 'other' as 'meter_rent' | 'maintenance' | 'service' | 'other',
+    amount_type: 'fixed' as 'fixed' | 'percent',
     is_active: true
   });
+  const isPercent = formData.amount_type === 'percent';
 
   useEffect(() => {
     if (editingItem) {
@@ -38,6 +40,7 @@ export default function CustomItemFormModal({
         amount: editingItem.amount,
         frequency: editingItem.frequency as any,
         category: editingItem.category as any,
+        amount_type: editingItem.amount_type === 'percent' ? 'percent' : 'fixed',
         is_active: editingItem.is_active
       });
     }
@@ -256,6 +259,53 @@ export default function CustomItemFormModal({
               )}
             </div>
 
+            {/* Amount type: fixed CHF or percent of the electricity cost */}
+            <div style={{
+              backgroundColor: 'var(--surface)',
+              borderRadius: '12px',
+              border: '1px solid var(--gray-200)',
+              padding: '16px',
+              marginBottom: '16px'
+            }}>
+              <label style={{
+                display: 'block',
+                marginBottom: '8px',
+                fontSize: '13px',
+                fontWeight: '600',
+                color: 'var(--gray-700)',
+                textTransform: 'uppercase',
+                letterSpacing: '0.5px'
+              }}>
+                {t('customItems.amountType')}
+              </label>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                {(['fixed', 'percent'] as const).map(kind => (
+                  <button
+                    key={kind}
+                    type="button"
+                    onClick={() => setFormData({ ...formData, amount_type: kind })}
+                    style={{
+                      padding: '10px 12px',
+                      borderRadius: '8px',
+                      fontSize: '13px',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      border: `1px solid ${formData.amount_type === kind ? 'var(--brand)' : 'var(--gray-200)'}`,
+                      backgroundColor: formData.amount_type === kind ? 'rgba(13, 96, 115, 0.08)' : 'var(--surface)',
+                      color: formData.amount_type === kind ? 'var(--brand)' : 'var(--gray-600)'
+                    }}
+                  >
+                    {kind === 'fixed' ? t('customItems.amountTypeFixed') : t('customItems.amountTypePercent')}
+                  </button>
+                ))}
+              </div>
+              {isPercent && (
+                <p style={{ fontSize: '11px', color: 'var(--gray-400)', marginTop: '8px', lineHeight: 1.5 }}>
+                  {t('customItems.percentHelp')}
+                </p>
+              )}
+            </div>
+
             {/* Amount and Category */}
             <div style={{
               backgroundColor: 'var(--surface)',
@@ -275,20 +325,20 @@ export default function CustomItemFormModal({
                     textTransform: 'uppercase',
                     letterSpacing: '0.5px'
                   }}>
-                    {t('customItems.amount')} (CHF) <span style={{ color: 'var(--red-500)' }}>*</span>
+                    {isPercent ? `${t('customItems.percent')} (%)` : `${t('customItems.amount')} (CHF)`} <span style={{ color: 'var(--red-500)' }}>*</span>
                   </label>
                   <input
                     type="number"
                     step="0.01"
                     min="0.01"
-                    max="999999"
+                    max={isPercent ? '100' : '999999'}
                     value={formData.amount || ''}
                     onChange={(e) => {
                       setFormData({ ...formData, amount: Number(e.target.value) });
                       if (errors.amount) setErrors({ ...errors, amount: '' });
                     }}
                     required
-                    placeholder="0.00"
+                    placeholder={isPercent ? '5' : '0.00'}
                     style={{
                       width: '100%',
                       padding: '10px 12px',
@@ -355,8 +405,8 @@ export default function CustomItemFormModal({
               </div>
             </div>
 
-            {/* Frequency */}
-            <div style={{
+            {/* Frequency (not used for percentages: they follow the invoice period) */}
+            {!isPercent && <div style={{
               backgroundColor: 'var(--surface)',
               borderRadius: '12px',
               border: '1px solid var(--gray-200)',
@@ -402,7 +452,7 @@ export default function CustomItemFormModal({
                 {formData.frequency === 'quarterly' && t('customItems.frequencyHelp.quarterly')}
                 {formData.frequency === 'yearly' && t('customItems.frequencyHelp.yearly')}
               </p>
-            </div>
+            </div>}
 
             {/* Active Status */}
             <div style={{

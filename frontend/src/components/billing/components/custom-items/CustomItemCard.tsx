@@ -108,11 +108,19 @@ export default function CustomItemCard({
             {getCategoryLabel(item.category)}
           </span>
           <span style={{ color: 'var(--gray-300)' }}>|</span>
-          <span>{getFrequencyLabel(item.frequency)}</span>
-          <span style={{ color: 'var(--gray-300)' }}>|</span>
-          <span style={{ fontWeight: '700', color: 'var(--gray-800)', fontSize: '13px' }}>
-            CHF {item.amount.toFixed(2)}
-          </span>
+          {item.amount_type === 'percent' ? (
+            <span style={{ fontWeight: '700', color: 'var(--gray-800)', fontSize: '13px' }}>
+              {item.amount.toLocaleString('de-CH', { maximumFractionDigits: 2 })} % {t('customItems.ofEnergyCost')}
+            </span>
+          ) : (
+            <>
+              <span>{getFrequencyLabel(item.frequency)}</span>
+              <span style={{ color: 'var(--gray-300)' }}>|</span>
+              <span style={{ fontWeight: '700', color: 'var(--gray-800)', fontSize: '13px' }}>
+                CHF {item.amount.toFixed(2)}
+              </span>
+            </>
+          )}
         </div>
       </div>
       <CardMenu items={[

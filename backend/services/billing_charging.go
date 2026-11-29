@@ -1342,7 +1342,7 @@ func (bs *BillingService) generateChargerOnlyInvoice(userPeriod UserPeriod, buil
 	}
 
 	if len(customItemIDs) > 0 {
-		customItems, customCost, err := bs.getCustomLineItemsWithTranslations(buildingID, tr, userPeriod.ProrationFactor, fullStart, fullEnd, customItemIDs)
+		customItems, customCost, err := bs.getCustomLineItemsWithTranslations(buildingID, tr, userPeriod.ProrationFactor, fullStart, fullEnd, customItemIDs, totalAmount, primary.Currency)
 		if err != nil {
 			log.Printf("  [CHARGER-ONLY] WARN: custom items lookup failed: %v", err)
 		} else if len(customItems) > 0 {

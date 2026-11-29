@@ -574,7 +574,7 @@ func (h *AutoBillingHandler) GetCustomItemsForBuildings(w http.ResponseWriter, r
 
 	query := `
 		SELECT cli.id, cli.building_id, cli.description, cli.amount, cli.frequency, cli.category, cli.is_active,
-		       b.name as building_name
+		       b.name as building_name, COALESCE(cli.amount_type, 'fixed')
 		FROM custom_line_items cli
 		JOIN buildings b ON cli.building_id = b.id
 		WHERE cli.building_id IN (` + strings.Join(placeholders, ",") + `)
@@ -593,11 +593,11 @@ func (h *AutoBillingHandler) GetCustomItemsForBuildings(w http.ResponseWriter, r
 	items := []map[string]interface{}{}
 	for rows.Next() {
 		var id, buildingID int
-		var description, frequency, category, buildingName string
+		var description, frequency, category, buildingName, amountType string
 		var amount float64
 		var isActive bool
 
-		if err := rows.Scan(&id, &buildingID, &description, &amount, &frequency, &category, &isActive, &buildingName); err != nil {
+		if err := rows.Scan(&id, &buildingID, &description, &amount, &frequency, &category, &isActive, &buildingName, &amountType); err != nil {
 			log.Printf("ERROR: Failed to scan custom item: %v", err)
 			continue
 		}
@@ -611,6 +611,7 @@ func (h *AutoBillingHandler) GetCustomItemsForBuildings(w http.ResponseWriter, r
 			"frequency":     frequency,
 			"category":      category,
 			"is_active":     isActive,
+			"amount_type":   amountType,
 		})
 	}
 

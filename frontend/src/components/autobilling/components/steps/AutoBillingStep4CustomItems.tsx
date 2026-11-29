@@ -215,9 +215,15 @@ export default function AutoBillingStep4CustomItems({
                     }}>
                       {building?.name}
                       <Dot size={16} style={{ color: 'var(--bs-gray-600)' }} />
-                      CHF {item.amount.toFixed(2)}
-                      <Dot size={16} style={{ color: 'var(--bs-gray-600)' }} />
-                      {getFrequencyLabel(item.frequency)}
+                      {item.amount_type === 'percent' ? (
+                        <>{item.amount} % {t('customItems.ofEnergyCost')}</>
+                      ) : (
+                        <>
+                          CHF {item.amount.toFixed(2)}
+                          <Dot size={16} style={{ color: 'var(--bs-gray-600)' }} />
+                          {getFrequencyLabel(item.frequency)}
+                        </>
+                      )}
                     </div>
                   </div>
                 </label>
