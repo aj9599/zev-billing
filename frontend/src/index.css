@@ -518,3 +518,7 @@ button.info-tip::after {
 /* Shared "⋯" card menu */
 .card-menu-btn:hover { background-color: var(--gray-100) !important; }
 .card-menu-item:not(:disabled):hover { background-color: var(--gray-50) !important; }
+
+/* Rotating loader icon */
+@keyframes zev-spin { to { transform: rotate(360deg); } }
+.spin { animation: zev-spin 1s linear infinite; }
