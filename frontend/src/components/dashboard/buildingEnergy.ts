@@ -64,7 +64,6 @@ export const BALANCE_COLORS = {
   grid: '#257de0',
 };
 
-const MAX_CONSUMERS = CONSUMER_COLORS.length;
 const CONSUMER_TYPES = ['apartment_meter', 'heating_meter', 'house_meter', 'other', 'charger'];
 
 const kw = (w: number) => w / 1000;
@@ -128,21 +127,36 @@ export function buildBuildingEnergy(b: BuildingSeries, restLabel: string, otherL
   const points = Array.from(slots.values()).sort((a, b) => a.t - b.t);
 
   // A house meter (e.g. E3DC "Hausverbrauch") measures the whole house, so
-  // chargers, boilers etc. behind it are already inside its value. Stacking
-  // both would count them twice. The house meter therefore only keeps what
-  // the other metered consumers don't explain.
-  const houseKeys = consumerMeters.filter(m => m.meter_type === 'house_meter').map(consumerKey);
+  // chargers, boilers etc. behind it are already inside its value; stacking
+  // both would count them twice.
+  //  - With a grid meter the house load is the energy balance
+  //    (grid import − export + solar + battery discharge − battery charge).
+  //    Everything the separate meters don't explain is shown as
+  //    "Hausverbrauch", so the house meter itself is not stacked at all.
+  //  - Without a grid meter the house meter is the best total we have; it
+  //    then only keeps what the other metered consumers don't explain.
+  const houseMeters = consumerMeters.filter(m => m.meter_type === 'house_meter');
+  const houseKeys = houseMeters.map(consumerKey);
   const otherKeys = consumerMeters.filter(m => m.meter_type !== 'house_meter').map(consumerKey);
-  if (houseKeys.length && otherKeys.length) {
+  const houseFromBalance = hasGridMeter && houseKeys.length > 0;
+  const val = (p: Point, k: string) => (p[k] as number | undefined) ?? 0;
+  if (houseFromBalance) {
+    for (const p of points) {
+      const house = houseKeys.reduce((sum, k) => sum + val(p, k), 0);
+      metered.set(p.t, (metered.get(p.t) ?? 0) - house);
+      for (const k of houseKeys) delete p[k];
+    }
+    for (const k of houseKeys) energyByKey.delete(k);
+    consumerMeters.splice(0, consumerMeters.length, ...consumerMeters.filter(m => m.meter_type !== 'house_meter'));
+  } else if (houseKeys.length && otherKeys.length) {
     for (const hk of houseKeys) energyByKey.set(hk, 0);
     for (const p of points) {
-      const val = (k: string) => (p[k] as number | undefined) ?? 0;
-      const house = houseKeys.reduce((s, k) => s + val(k), 0);
+      const house = houseKeys.reduce((sum, k) => sum + val(p, k), 0);
       if (house <= 0) continue;
-      const others = otherKeys.reduce((s, k) => s + val(k), 0);
+      const others = otherKeys.reduce((sum, k) => sum + val(p, k), 0);
       const scale = Math.max(0, house - others) / house;
       for (const hk of houseKeys) {
-        const v = val(hk) * scale;
+        const v = val(p, hk) * scale;
         p[hk] = v;
         energyByKey.set(hk, (energyByKey.get(hk) ?? 0) + v);
       }
@@ -165,22 +179,25 @@ export function buildBuildingEnergy(b: BuildingSeries, restLabel: string, otherL
     p.dis = Math.min(p.dis, p.load - p.direct);
     p.grid = Math.max(0, p.load - p.direct - p.dis);
     if (!hasGridMeter) p.exp = Math.max(0, p.pv - p.direct - p.chg);
-    const rest = Math.max(0, p.load - m);
+    const rest = Math.max(0, p.load - Math.max(0, m));
     p.__rest = rest;
     restEnergy += rest;
   }
 
+  // The house keeps its orange; the separate meters use the other colours.
+  const palette = houseFromBalance ? CONSUMER_COLORS.filter((_, i) => i !== 1) : CONSUMER_COLORS;
+  const maxShown = palette.length;
   // Consumers in a stable order (type, then name), so a colour belongs to the
   // meter and never moves when another one is hidden. Past the palette the
   // smallest ones fold into "Weitere".
   const typeRank = (t: string) => CONSUMER_TYPES.indexOf(t);
   consumerMeters.sort((a, b) => typeRank(a.meter_type) - typeRank(b.meter_type) || consumerName(a).localeCompare(consumerName(b)));
-  let shown = consumerMeters.filter(m => (energyByKey.get(consumerKey(m)) ?? 0) > 0 || consumerMeters.length <= MAX_CONSUMERS);
+  let shown = consumerMeters.filter(m => (energyByKey.get(consumerKey(m)) ?? 0) > 0 || consumerMeters.length <= maxShown);
   let folded: MeterSeries[] = [];
-  if (shown.length > MAX_CONSUMERS) {
+  if (shown.length > maxShown) {
     const keep = new Set(
       [...shown].sort((a, b) => (energyByKey.get(consumerKey(b)) ?? 0) - (energyByKey.get(consumerKey(a)) ?? 0))
-        .slice(0, MAX_CONSUMERS - 1).map(consumerKey)
+        .slice(0, maxShown - 1).map(consumerKey)
     );
     folded = shown.filter(m => !keep.has(consumerKey(m)));
     shown = shown.filter(m => keep.has(consumerKey(m)));
@@ -188,7 +205,7 @@ export function buildBuildingEnergy(b: BuildingSeries, restLabel: string, otherL
   const consumers: Consumer[] = shown.map((m, i) => ({
     key: consumerKey(m),
     name: m.meter_type === 'house_meter' && otherKeys.length && houseRestLabel ? `${consumerName(m)} · ${houseRestLabel}` : consumerName(m),
-    meterType: m.meter_type, color: CONSUMER_COLORS[i],
+    meterType: m.meter_type, color: palette[i],
   }));
   if (folded.length) {
     const keys = folded.map(consumerKey);
@@ -196,7 +213,10 @@ export function buildBuildingEnergy(b: BuildingSeries, restLabel: string, otherL
     consumers.push({ key: '__other', name: `${otherLabel} (${folded.length})`, meterType: 'other', color: OTHER_COLOR });
   }
   const totalLoad = points.reduce((s, p) => s + p.load, 0);
-  if (hasGridMeter && totalLoad > 0 && restEnergy / totalLoad > 0.02) {
+  if (houseFromBalance) {
+    // Total load minus all separately metered consumers = the house itself.
+    consumers.unshift({ key: '__rest', name: houseMeters[0].meter_name || restLabel, meterType: 'house_meter', color: CONSUMER_COLORS[1], rest: true });
+  } else if (hasGridMeter && totalLoad > 0 && restEnergy / totalLoad > 0.02) {
     consumers.push({ key: '__rest', name: restLabel, meterType: 'rest', color: '#d1d5db', rest: true });
   }
   for (const p of points) for (const c of consumers) if (p[c.key] === undefined) p[c.key] = 0;
