@@ -140,6 +140,11 @@ class ApiClient {
     return data;
   }
 
+  /** True when this browser came in through the mein-zev.ch portal. */
+  isRemoteSession(): boolean {
+    return document.cookie.split(';').some(c => c.trim() === 'zevr_remote=1');
+  }
+
   logout() {
     this.token = null;
     localStorage.removeItem('token');
@@ -966,6 +971,27 @@ class ApiClient {
     return response.json();
   }
 
+  // Remote access via mein-zev.ch
+  async getRemoteAccess(): Promise<RemoteAccessStatus> {
+    return this.request('/remote-access');
+  }
+
+  async updateRemoteAccess(body: { enabled?: boolean; portal_url?: string }): Promise<RemoteAccessStatus> {
+    return this.request('/remote-access', { method: 'PUT', body: JSON.stringify(body) });
+  }
+
+  async startRemotePairing(): Promise<RemoteAccessStatus> {
+    return this.request('/remote-access/pairing', { method: 'POST' });
+  }
+
+  async cancelRemotePairing(): Promise<RemoteAccessStatus> {
+    return this.request('/remote-access/pairing', { method: 'DELETE' });
+  }
+
+  async unpairRemoteAccess(): Promise<RemoteAccessStatus> {
+    return this.request('/remote-access', { method: 'DELETE' });
+  }
+
   async listBackups(): Promise<Array<{ name: string; size: number; modified: string; auto: boolean }>> {
     return this.request('/system/backups');
   }
@@ -1140,3 +1166,20 @@ class ApiClient {
 }
 
 export const api = new ApiClient();
+export interface RemoteAccessStatus {
+  portal_url: string;
+  enabled: boolean;
+  paired: boolean;
+  device_name: string;
+  hostname: string;
+  paired_at?: string;
+  last_heartbeat?: string;
+  last_error?: string;
+  has_tunnel: boolean;
+  tunnel_state: 'off' | 'starting' | 'running' | 'error' | 'missing';
+  tunnel_error?: string;
+  allowed_count: number;
+  pairing_code?: string;
+  pairing_expires?: string;
+  cloudflared_path?: string;
+}

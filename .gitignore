@@ -206,3 +206,6 @@ LICENSE_PRIVATE_KEY*
 
 # Operator-only license control console — local to the operator's machine, never published
 licenseadmin/
+
+# cloudflared that the app downloads for mein-zev.ch remote access
+backend/bin/

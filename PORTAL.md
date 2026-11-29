@@ -1,0 +1,64 @@
+# mein-zev.ch – Fernzugriff über das Portal
+
+Das Portal ist eine Website mit einem Login für alle ZEV-Anlagen. Wer angemeldet ist und eine
+Anlage öffnen darf, kommt mit einem Klick in die App auf dem jeweiligen Pi, von überall und ohne
+Port-Weiterleitung im Router.
+
+```
+Browser ──► mein-zev.ch (Portal, Firebase-Login)
+   │            │  stellt ein Ticket aus (60 s, nur einmal gültig)
+   ▼            ▼
+bachmatt.mein-zev.ch ──Cloudflare-Tunnel──► Pi (Gateway 127.0.0.1:8090) ──► App wie im Haus
+```
+
+- **Daten bleiben auf dem Pi.** Das Portal kennt nur Konten, Geräte, Rechte und den letzten Status.
+- **Kein offener Port im Haus.** Jeder Pi baut seinen Tunnel selbst nach aussen auf.
+- **Von aussen nur mit Portal-Login.** Ohne gültiges Ticket bzw. Sitzungs-Cookie leitet der Pi zurück
+  zum Portal. Wer im Portal den Zugang verliert, ist spätestens nach einer Minute auch auf dem Pi draussen.
+- **Im Haus bleibt alles gleich.** `http://<Pi-Adresse>` und das normale Login funktionieren immer,
+  auch ohne Internet und auch wenn das Portal ausfällt.
+
+Rollen im Portal: **Installateur** sieht und verwaltet alle Anlagen und Personen.
+**Besitzer** sieht die eigenen Anlagen und die, für die er freigeschaltet wurde. Wer eine Anlage
+öffnet, ist dort als Administrator angemeldet (Benutzer `portal:<e-mail>`, im Admin-Log sichtbar).
+
+Das Portal selbst ist nicht Teil dieses Repos; es läuft nur beim Installateur.
+
+---
+
+## Jeden Pi koppeln (auch den eigenen)
+
+Voraussetzung: Version mit «Fernzugriff» unter Einstellungen (ab 2.7.0).
+
+1. Im Haus die App öffnen → **Einstellungen › Fernzugriff** → «Mit mein-zev.ch koppeln».
+   Die App zeigt einen Code wie `K7Q-4M2` (10 Minuten gültig).
+2. Auf mein-zev.ch → **Gerät koppeln** → Code eingeben → Name und Adresse prüfen →
+   als Installateur optional die E-Mail des Besitzers eintragen → «Koppeln».
+3. Der Pi holt sich die Zugangsdaten, lädt beim ersten Mal das Tunnel-Programm `cloudflared`
+   herunter und ist nach etwa einer Minute unter `https://<adresse>.mein-zev.ch` erreichbar.
+
+Klappt der Download von cloudflared nicht (Hinweis in den Einstellungen): auf dem Pi einmal
+`sudo bash enable-portal-access.sh` ausführen.
+
+**Ausschalten:** Schalter «Fernzugriff erlauben» (Kopplung bleibt) oder «Entkoppeln» (Adresse und Tunnel
+werden gelöscht). Im Portal kann der Installateur bzw. Besitzer ein Gerät ebenfalls entkoppeln.
+
+## Personen einladen
+
+Portal → **Benutzer & Zugriffe** → «Person einladen» → E-Mail, Rolle und Anlagen wählen.
+Die Person registriert sich danach selbst auf mein-zev.ch mit genau dieser E-Mail (oder mit Google).
+Bei E-Mail/Passwort muss sie die Adresse zuerst über den Link in der Bestätigungsmail bestätigen;
+erst dann gilt die Einladung. Eine Einladungs-Mail verschickt das Portal (noch) nicht.
+
+## Was das Portal pro Gerät speichert
+
+Name, Adresse, Besitzer, Version, letzter Kontakt und eine kleine Status-Momentaufnahme
+(Solar/Verbrauch/Netz jetzt, Anzahl Zähler, Ladestationen, Mieter, offene Rechnungen und Betrag).
+Keine Zählerstände, keine Rechnungen, keine Mieterdaten.
+
+## Hinweise
+
+- Das Mieterportal `/portal` ist über die mein-zev.ch-Adresse vorerst nicht erreichbar
+  (dort braucht es ein Portal-Login). Für Mieter weiterhin DynDNS oder das Heimnetz nutzen (REMOTE_ACCESS.md).
+- Port 8090 ist auf dem Pi für das Gateway reserviert und nur lokal erreichbar
+  (ändern mit `REMOTE_GATEWAY_PORT`, dann aber auch im Cloudflare-Tunnel).

@@ -3,6 +3,7 @@ import { Lock, Key, Shield, CheckCircle, RefreshCw, Ban, Database, Activity, Set
 import { api } from '../api/client';
 import { useTranslation } from '../i18n';
 import BackupsCard from './BackupsCard';
+import RemoteAccessCard from './RemoteAccessCard';
 
 export default function Settings() {
   const { t } = useTranslation();
@@ -301,6 +302,9 @@ export default function Settings() {
             </form>
           </div>
         </div>
+
+        {/* Remote access (mein-zev.ch) */}
+        <RemoteAccessCard t={t} />
 
         {/* Backups Card */}
         <BackupsCard t={t} />

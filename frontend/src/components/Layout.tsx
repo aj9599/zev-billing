@@ -69,7 +69,13 @@ export default function Layout({ onLogout }: LayoutProps) {
   }, []);
 
   const handleLogout = () => {
+    const remote = api.isRemoteSession();
     api.logout();
+    if (remote) {
+      // Also end the mein-zev.ch session and go back to the portal.
+      window.location.href = '/__mein-zev/logout';
+      return;
+    }
     onLogout();
   };
 

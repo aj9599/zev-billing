@@ -22,6 +22,7 @@ import (
 	"github.com/aj9599/zev-billing/backend/database"
 	"github.com/aj9599/zev-billing/backend/handlers"
 	"github.com/aj9599/zev-billing/backend/middleware"
+	"github.com/aj9599/zev-billing/backend/remoteproto"
 	"github.com/aj9599/zev-billing/backend/services"
 	"github.com/gorilla/mux"
 	"github.com/rs/cors"
@@ -191,6 +192,16 @@ func main() {
 	licenseHandler := handlers.NewLicenseHandler(licenseService)
 	portalHandler := handlers.NewPortalHandler(db, cfg.JWTSecret)
 
+	// Remote access via the mein-zev.ch portal (tunnel + gateway + heartbeat).
+	remoteAccess := services.NewRemoteAccessService(db, cfg.JWTSecret, filepath.Dir(cfg.DatabasePath),
+		licenseService.DeviceID,
+		func() string { return currentVersion().Label },
+		dashboardHandler.LiveTotals)
+	remoteAccess.Start()
+	remoteAccess.ListenGateway(getRemoteGatewayPort())
+	defer remoteAccess.Stop()
+	remoteAccessHandler := handlers.NewRemoteAccessHandler(remoteAccess)
+
 	r := mux.NewRouter()
 
 	r.Use(recoverMiddleware)
@@ -232,6 +243,12 @@ func main() {
 	api.HandleFunc("/license", licenseHandler.GetStatus).Methods("GET")
 	api.HandleFunc("/license/activate", licenseHandler.Activate).Methods("POST")
 	api.HandleFunc("/license/deactivate", licenseHandler.Deactivate).Methods("POST")
+
+	api.HandleFunc("/remote-access", remoteAccessHandler.Get).Methods("GET")
+	api.HandleFunc("/remote-access", remoteAccessHandler.Update).Methods("PUT")
+	api.HandleFunc("/remote-access", remoteAccessHandler.Unpair).Methods("DELETE")
+	api.HandleFunc("/remote-access/pairing", remoteAccessHandler.StartPairing).Methods("POST")
+	api.HandleFunc("/remote-access/pairing", remoteAccessHandler.CancelPairing).Methods("DELETE")
 
 	api.HandleFunc("/auth/change-password", authHandler.ChangePassword).Methods("POST")
 	api.HandleFunc("/auth/refresh", authHandler.RefreshToken).Methods("POST")
@@ -1110,4 +1127,15 @@ func copyFile(src, dst string) error {
 
 	_, err = io.Copy(destFile, sourceFile)
 	return err
+}
+
+// getRemoteGatewayPort is the localhost port the mein-zev.ch tunnel connects to.
+func getRemoteGatewayPort() int {
+	if v := os.Getenv("REMOTE_GATEWAY_PORT"); v != "" {
+		var p int
+		if _, err := fmt.Sscanf(v, "%d", &p); err == nil && p > 0 && p < 65536 {
+			return p
+		}
+	}
+	return remoteproto.GatewayPort
 }
