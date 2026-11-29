@@ -15,15 +15,20 @@ export default defineConfig(({ mode }) => {
       react(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['favicon.svg'],
+        includeAssets: ['favicon.svg', 'apple-touch-icon-180x180.png'],
         manifest: {
-          name: 'ZEV Billing System',
+          id: '/',
+          name: 'ZEV Billing',
           short_name: 'ZEV Billing',
           description: 'ZEV Building Energy Management and Billing System',
-          theme_color: '#ffffff',
-          background_color: '#ffffff',
+          lang: 'de',
+          // Same dark petrol as the mobile header, so the phone's status bar
+          // blends into the app when it runs from the home screen.
+          theme_color: '#08343e',
+          background_color: '#f5f5f5',
           display: 'standalone',
-          orientation: 'portrait',
+          // Not locked to portrait: charts are easier to read turned sideways.
+          orientation: 'any',
           scope: '/',
           start_url: '/',
           icons: [
