@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { UsersIcon, CheckCircle, XCircle, Archive, Edit2, Trash2, MapPin, CreditCard, Home, Calendar, KeyRound } from 'lucide-react';
+import { UsersIcon, CheckCircle, XCircle, MapPin, CreditCard, Home, Calendar, KeyRound } from 'lucide-react';
 import type { User as UserType, Building as BuildingType } from '../../types';
 import { filterUsers, getBuildingName } from './utils/userUtils';
 import { formatRentPeriod } from './utils/dateUtils';
-import { ActionBtn, UserMobileCard } from './AdminUsersSection';
+import { UserMobileCard, userMenuItems } from './AdminUsersSection';
+import CardMenu from '../ui/CardMenu';
 import PortalLinkModal from './PortalLinkModal';
 
 interface RegularUsersSectionProps {
@@ -172,16 +173,10 @@ export default function RegularUsersSection({
                   {getBuildingName(user.building_id, buildings)}
                 </td>
                 <td style={{ ...tdStyle, textAlign: 'right' }}>
-                  <div style={{ display: 'flex', gap: '4px', justifyContent: 'flex-end' }}>
-                    <ActionBtn
-                      icon={Archive}
-                      color="#8b5cf6"
-                      onClick={() => handleToggleActive(user)}
-                      title={user.is_active ? t('users.deactivate') : t('users.activate')}
-                    />
-                    <ActionBtn icon={KeyRound} color="#0d6073" onClick={() => setPortalUser(user)} title={t('portal.admin.title')} />
-                    <ActionBtn icon={Edit2} color="#3b82f6" onClick={() => handleEdit(user)} title={t('common.edit')} />
-                    <ActionBtn icon={Trash2} color="#ef4444" onClick={() => handleDelete(user.id)} title={t('common.delete')} />
+                  <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                    <CardMenu items={userMenuItems(user, { handleToggleActive, handleEdit, handleDelete, t }, [
+                      { key: 'portal', label: t('portal.admin.title'), icon: <KeyRound size={15} />, onClick: () => setPortalUser(user) },
+                    ])} />
                   </div>
                 </td>
               </tr>
@@ -205,6 +200,7 @@ export default function RegularUsersSection({
             typeBadge={t('users.regular')}
             typeBadgeColor="#15803d"
             typeBadgeBg="#f0fdf4"
+            extraItems={[{ key: 'portal', label: t('portal.admin.title'), icon: <KeyRound size={15} />, onClick: () => setPortalUser(user) }]}
             extra={
               <>
                 {user.apartment_unit && (

@@ -1,5 +1,6 @@
 import { Edit2, Trash2, ChevronDown, ChevronRight, Folder } from 'lucide-react';
 import { useTranslation } from '../../../i18n';
+import CardMenu from '../../ui/CardMenu';
 import { api } from '../../../api/client';
 import { getBuildingsInComplex } from '../utils/buildingUtils';
 import EnergyFlowCard from './EnergyFlowCard';
@@ -107,64 +108,10 @@ export default function ComplexCard({
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: '6px', flexShrink: 0 }}>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              onEdit(complex);
-            }}
-            style={{
-              width: '32px',
-              height: '32px',
-              borderRadius: '8px',
-              border: 'none',
-              backgroundColor: 'rgba(59, 130, 246, 0.08)',
-              color: 'var(--blue-500)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
-              transition: 'all 0.2s',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = 'rgba(59, 130, 246, 0.15)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = 'rgba(59, 130, 246, 0.08)';
-            }}
-            title={t('common.edit')}
-          >
-            <Edit2 size={14} />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleDelete();
-            }}
-            style={{
-              width: '32px',
-              height: '32px',
-              borderRadius: '8px',
-              border: 'none',
-              backgroundColor: 'rgba(239, 68, 68, 0.08)',
-              color: 'var(--red-500)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
-              transition: 'all 0.2s',
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.backgroundColor = 'rgba(239, 68, 68, 0.15)';
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.backgroundColor = 'rgba(239, 68, 68, 0.08)';
-            }}
-            title={t('common.delete')}
-          >
-            <Trash2 size={14} />
-          </button>
-        </div>
+        <CardMenu items={[
+          { key: 'edit', label: t('common.edit'), icon: <Edit2 size={15} />, onClick: () => onEdit(complex) },
+          { key: 'delete', label: t('common.delete'), icon: <Trash2 size={15} />, onClick: handleDelete, danger: true },
+        ]} />
       </div>
 
       {isExpanded && (

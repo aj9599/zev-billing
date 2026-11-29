@@ -1,6 +1,7 @@
 import { User, Shield, CheckCircle, XCircle, Archive, Edit2, Trash2, Mail, Phone, Building } from 'lucide-react';
 import type { User as UserType, Building as BuildingType } from '../../types';
 import { filterUsers, getManagedBuildingsNames } from './utils/userUtils';
+import CardMenu, { type CardMenuItem } from '../ui/CardMenu';
 
 interface AdminUsersSectionProps {
   users: UserType[];
@@ -105,15 +106,8 @@ export default function AdminUsersSection({
                   {getManagedBuildingsNames(user.managed_buildings, buildings)}
                 </td>
                 <td style={{ ...tdStyle, textAlign: 'right' }}>
-                  <div style={{ display: 'flex', gap: '4px', justifyContent: 'flex-end' }}>
-                    <ActionBtn
-                      icon={Archive}
-                      color="#8b5cf6"
-                      onClick={() => handleToggleActive(user)}
-                      title={user.is_active ? t('users.deactivate') : t('users.activate')}
-                    />
-                    <ActionBtn icon={Edit2} color="#3b82f6" onClick={() => handleEdit(user)} title={t('common.edit')} />
-                    <ActionBtn icon={Trash2} color="#ef4444" onClick={() => handleDelete(user.id)} title={t('common.delete')} />
+                  <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                    <CardMenu items={userMenuItems(user, { handleToggleActive, handleEdit, handleDelete, t })} />
                   </div>
                 </td>
               </tr>
@@ -187,12 +181,13 @@ function ActionBtn({ icon: Icon, color, onClick, title }: { icon: any; color: st
   );
 }
 
-function UserMobileCard({ user, typeBadge, typeBadgeColor, typeBadgeBg, extra, handleToggleActive, handleEdit, handleDelete, t }: {
+function UserMobileCard({ user, typeBadge, typeBadgeColor, typeBadgeBg, extra, extraItems, handleToggleActive, handleEdit, handleDelete, t }: {
   user: UserType;
   typeBadge: string;
   typeBadgeColor: string;
   typeBadgeBg: string;
   extra?: React.ReactNode;
+  extraItems?: CardMenuItem[];
   handleToggleActive: (user: UserType) => void;
   handleEdit: (user: UserType) => void;
   handleDelete: (id: number) => void;
@@ -236,10 +231,8 @@ function UserMobileCard({ user, typeBadge, typeBadgeColor, typeBadgeBg, extra, h
           )}
           {extra}
         </div>
-        <div style={{ display: 'flex', gap: '4px', flexShrink: 0, marginLeft: '12px' }}>
-          <ActionBtn icon={Archive} color="#8b5cf6" onClick={() => handleToggleActive(user)} title={user.is_active ? t('users.deactivate') : t('users.activate')} />
-          <ActionBtn icon={Edit2} color="#3b82f6" onClick={() => handleEdit(user)} title={t('common.edit')} />
-          <ActionBtn icon={Trash2} color="#ef4444" onClick={() => handleDelete(user.id)} title={t('common.delete')} />
+        <div style={{ flexShrink: 0, marginLeft: '12px' }}>
+          <CardMenu items={userMenuItems(user, { handleToggleActive, handleEdit, handleDelete, t }, extraItems)} />
         </div>
       </div>
     </div>
@@ -262,4 +255,18 @@ const tdStyle: React.CSSProperties = {
   padding: '12px 16px'
 };
 
-export { ActionBtn, UserMobileCard };
+// Same "⋯" actions for every user row and card: edit, (de)activate, extras, delete.
+function userMenuItems(
+  user: UserType,
+  h: { handleToggleActive: (u: UserType) => void; handleEdit: (u: UserType) => void; handleDelete: (id: number) => void; t: (key: string) => string },
+  extra: CardMenuItem[] = []
+): CardMenuItem[] {
+  return [
+    { key: 'edit', label: h.t('common.edit'), icon: <Edit2 size={15} />, onClick: () => h.handleEdit(user) },
+    ...extra,
+    { key: 'active', label: user.is_active ? h.t('users.deactivate') : h.t('users.activate'), icon: <Archive size={15} />, onClick: () => h.handleToggleActive(user) },
+    { key: 'delete', label: h.t('common.delete'), icon: <Trash2 size={15} />, onClick: () => h.handleDelete(user.id), danger: true },
+  ];
+}
+
+export { ActionBtn, UserMobileCard, userMenuItems };

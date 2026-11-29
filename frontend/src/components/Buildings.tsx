@@ -1,5 +1,7 @@
 import { useState, useEffect } from 'react';
-import { Folder, Home, Building, Zap, Activity, ChevronDown, ChevronRight, Search, Plus, HelpCircle } from 'lucide-react';
+import { Folder, Home, Building, Zap, Activity, ChevronDown, ChevronRight, Search, Plus, HelpCircle, Edit2, Trash2 } from 'lucide-react';
+import { api } from '../api/client';
+import CardMenu from './ui/CardMenu';
 import { useTranslation } from '../i18n';
 import { useBuildingData } from './buildings/hooks/useBuildingData';
 import { useBuildingForm } from './buildings/hooks/useBuildingForm';
@@ -441,6 +443,13 @@ export default function Buildings() {
                           <Activity size={12} /> {buildingChargers.length}
                         </span>
                       )}
+                      <CardMenu items={[
+                        { key: 'edit', label: t('common.edit'), icon: <Edit2 size={15} />, onClick: () => handleEditBuilding(building) },
+                        { key: 'delete', label: t('common.delete'), icon: <Trash2 size={15} />, danger: true, onClick: async () => {
+                          if (!confirm(t('buildings.deleteConfirm'))) return;
+                          try { await api.deleteBuilding(building.id); loadData(); } catch { alert(t('buildings.deleteFailed')); }
+                        } },
+                      ]} />
                     </div>
                   </div>
 
@@ -455,6 +464,7 @@ export default function Buildings() {
                         onEdit={handleEditBuilding}
                         onDelete={loadData}
                         isMobile={isMobile}
+                        showActions={false}
                       />
                     </div>
                   )}

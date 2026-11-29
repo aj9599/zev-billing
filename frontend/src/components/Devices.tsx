@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Plus, Power, Edit2, Trash2, X, Zap, RefreshCw, Search, Clock, Wifi, Activity, Target, Plug, Building, HelpCircle } from 'lucide-react';
 import { api } from '../api/client';
 import { useTranslation } from '../i18n';
+import CardMenu from './ui/CardMenu';
 import type { Device, DeviceLiveStatus, LoxoneControl, Building as BuildingType } from '../types';
 
 type FormState = {
@@ -727,6 +728,14 @@ export default function Devices() {
                           : t(`devices.mode.${mode}`)}
                       </span>
                     </div>
+                    <div style={{ alignSelf: 'flex-start' }}>
+                      <CardMenu items={[
+                        { key: 'edit', label: t('common.edit'), icon: <Edit2 size={15} />, onClick: () => openEdit(d) },
+                        { key: 'schedule', label: t('devices.editSchedule'), icon: <Clock size={15} />, onClick: () => openSchedule(d) },
+                        { key: 'guarantee', label: t('devices.editGuarantee'), icon: <Target size={15} />, onClick: () => openGuarantee(d) },
+                        { key: 'delete', label: t('common.delete'), icon: <Trash2 size={15} />, onClick: () => remove(d), danger: true },
+                      ]} />
+                    </div>
                   </div>
 
                   {/* live grid power */}
@@ -805,20 +814,6 @@ export default function Devices() {
                     })}
                   </div>
 
-                  {/* footer */}
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '12px' }}>
-                    <button onClick={() => openSchedule(d)} title={t('devices.editSchedule')}
-                      style={{ ...iconBtn, color: parseSchedule(d).length > 0 ? 'var(--sky-500)' : 'var(--gray-500)', borderColor: parseSchedule(d).length > 0 ? 'var(--sky-200)' : 'var(--gray-200)' }}>
-                      <Clock size={15} />
-                    </button>
-                    <button onClick={() => openGuarantee(d)} title={t('devices.editGuarantee')}
-                      style={{ ...iconBtn, color: d.guarantee_hours > 0 ? 'var(--violet-500)' : 'var(--gray-500)', borderColor: d.guarantee_hours > 0 ? '#ddd6fe' : 'var(--gray-200)' }}>
-                      <Target size={15} />
-                    </button>
-                    <div style={{ flex: 1 }} />
-                    <button onClick={() => openEdit(d)} title={t('common.edit')} style={iconBtn}><Edit2 size={15} /></button>
-                    <button onClick={() => remove(d)} title={t('common.delete')} style={{ ...iconBtn, color: 'var(--red-600)' }}><Trash2 size={15} /></button>
-                  </div>
                 </div>
               </div>
             );
