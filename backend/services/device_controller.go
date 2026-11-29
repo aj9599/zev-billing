@@ -128,6 +128,7 @@ func (c *DeviceController) runtimeFor(id int) *deviceRuntime {
 
 // tick evaluates every active device once.
 func (c *DeviceController) tick() {
+	defer logPanic("device controller")
 	devices, err := c.loadDevices(0)
 	if err != nil {
 		log.Printf("DeviceController: failed to load devices: %v", err)

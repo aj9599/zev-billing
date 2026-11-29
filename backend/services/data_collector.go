@@ -27,6 +27,7 @@ type DataCollector struct {
 	lastCollection     time.Time
 	isCollecting       bool
 	collectingMu       sync.RWMutex
+	restartMu          sync.Mutex // serialises RestartUDPListeners
 }
 
 // Helper function to round time to nearest 15-minute interval
@@ -215,6 +216,11 @@ func (dc *DataCollector) Stop() {
 }
 
 func (dc *DataCollector) RestartUDPListeners() {
+	// One restart at a time: meter and charger saves both trigger this in a
+	// goroutine, and two overlapping restarts opened duplicate connections.
+	dc.restartMu.Lock()
+	defer dc.restartMu.Unlock()
+
 	log.Println("=== Restarting All Collectors ===")
 	
 	dc.loxoneCollector.RestartConnections()
@@ -534,6 +540,7 @@ func (dc *DataCollector) RescanE3DCBackfill(chargerID int, from, to time.Time) (
 }
 
 func (dc *DataCollector) collectAndSaveAllData() {
+	defer logPanic("15-min collection")
 	dc.collectingMu.Lock()
 	dc.isCollecting = true
 	dc.collectingMu.Unlock()
@@ -1213,7 +1220,7 @@ func (dc *DataCollector) saveMeterReading(meterID int, meterName string, current
 			}
 
 			_, interpErr := dc.db.Exec(`
-				INSERT INTO meter_readings (meter_id, reading_time, power_kwh, power_kwh_export, consumption_kwh, consumption_export)
+				INSERT OR IGNORE INTO meter_readings (meter_id, reading_time, power_kwh, power_kwh_export, consumption_kwh, consumption_export)
 				VALUES (?, ?, ?, ?, ?, ?)
 			`, meterID, point.time, point.value, exportValue, intervalConsumption, intervalExport)
 			if interpErr != nil {
@@ -1254,7 +1261,7 @@ func (dc *DataCollector) saveMeterReading(meterID int, meterName string, current
 
 	// Save current reading
 	_, err = dc.db.Exec(`
-		INSERT INTO meter_readings (meter_id, reading_time, power_kwh, power_kwh_export, consumption_kwh, consumption_export)
+		INSERT OR IGNORE INTO meter_readings (meter_id, reading_time, power_kwh, power_kwh_export, consumption_kwh, consumption_export)
 		VALUES (?, ?, ?, ?, ?, ?)
 	`, meterID, currentTime, reading, readingExport, consumption, consumptionExport)
 

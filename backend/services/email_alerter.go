@@ -202,6 +202,7 @@ func (ea *EmailAlerter) loadConfig() *EmailAlertConfig {
 // raise a fresh alert if it goes down again. Silent data gaps are a top cause
 // of billing errors, so surfacing them proactively is high value.
 func (ea *EmailAlerter) checkMeterOffline() {
+	defer logPanic("email alert: meter offline")
 	now := time.Now()
 	if !ea.lastMeterCheck.IsZero() && now.Sub(ea.lastMeterCheck) < meterCheckInterval {
 		return
@@ -276,6 +277,7 @@ func (ea *EmailAlerter) checkMeterOffline() {
 
 // checkForNewErrors polls admin_logs for new error/failed/offline entries.
 func (ea *EmailAlerter) checkForNewErrors() {
+	defer logPanic("email alert: errors")
 	// Use UTC for comparison since SQLite CURRENT_TIMESTAMP stores UTC
 	checkTimeStr := ea.lastCheckTime.UTC().Format("2006-01-02 15:04:05")
 
@@ -328,6 +330,7 @@ func (ea *EmailAlerter) checkForNewErrors() {
 
 // checkAndSendDigest sends buffered errors if rate limit has elapsed
 func (ea *EmailAlerter) checkAndSendDigest() {
+	defer logPanic("email alert: digest")
 	ea.mu.Lock()
 	if len(ea.errorBuffer) == 0 {
 		ea.mu.Unlock()

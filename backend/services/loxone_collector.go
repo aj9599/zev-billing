@@ -27,7 +27,7 @@ type LoxoneCollector struct {
 
 // NewLoxoneCollector creates a new Loxone collector instance
 func NewLoxoneCollector(db *sql.DB) *LoxoneCollector {
-	log.Println("ðŸ”§ LOXONE COLLECTOR: Initializing with session-based charger tracking")
+	log.Println("🔧 LOXONE COLLECTOR: Initializing with session-based charger tracking")
 	lc := &LoxoneCollector{
 		db:                db,
 		connections:       make(map[string]*loxone.WebSocketConnection),
@@ -35,14 +35,14 @@ func NewLoxoneCollector(db *sql.DB) *LoxoneCollector {
 		activeSessions:    make(map[int]*loxone.ActiveChargerSession),
 		processedSessions: make(map[string]bool),
 	}
-	log.Println("ðŸ”§ LOXONE COLLECTOR: Instance created successfully")
+	log.Println("🔧 LOXONE COLLECTOR: Instance created successfully")
 	return lc
 }
 
 // Start initializes and starts all Loxone connections
 func (lc *LoxoneCollector) Start() {
 	log.Println("===================================")
-	log.Println("ðŸš€ LOXONE WEBSOCKET COLLECTOR STARTING")
+	log.Println("🚀 LOXONE WEBSOCKET COLLECTOR STARTING")
 	log.Println("   Features: Session-based charger tracking, Auth health checks, keepalive")
 	log.Println("   Chargers: Database writes only after session completion (like Zaptec)")
 	log.Println("   Stats: Enhanced statistics persisted to database")
@@ -60,18 +60,18 @@ func (lc *LoxoneCollector) Start() {
 
 	lc.initializeConnections()
 
-	log.Printf("âœ… Loxone Collector initialized with %d WebSocket connections", len(lc.connections))
+	log.Printf("✅ Loxone Collector initialized with %d WebSocket connections", len(lc.connections))
 	lc.logToDatabase("Loxone Collector Ready", fmt.Sprintf("Initialized %d Loxone connections", len(lc.connections)))
 
 	go lc.monitorConnections()
 
-	log.Println("âœ… Loxone connection monitor started")
+	log.Println("✅ Loxone connection monitor started")
 	log.Println("===================================")
 }
 
 // Stop gracefully stops all Loxone connections
 func (lc *LoxoneCollector) Stop() {
-	log.Println("ðŸ—‘ï¸ STOPPING ALL LOXONE CONNECTIONS")
+	log.Println("🗑️ STOPPING ALL LOXONE CONNECTIONS")
 	lc.logToDatabase("Loxone Collector Stopping", "Closing all Loxone connections")
 
 	lc.mu.Lock()
@@ -92,7 +92,7 @@ func (lc *LoxoneCollector) Stop() {
 	lc.connections = make(map[string]*loxone.WebSocketConnection)
 	lc.mu.Unlock()
 
-	log.Println("âœ… All Loxone connections stopped")
+	log.Println("✅ All Loxone connections stopped")
 	lc.logToDatabase("Loxone Collector Stopped", "All connections closed")
 }
 
@@ -113,6 +113,12 @@ func (lc *LoxoneCollector) RestartConnections() {
 	lc.liveChargerData = make(map[int]*loxone.ChargerLiveData)
 	lc.activeSessions = make(map[int]*loxone.ActiveChargerSession)
 	lc.chargerMu.Unlock()
+
+	// Reload sessions still in progress from the database. Every meter/charger
+	// save triggers this restart; without the reload a car charging at that
+	// moment lost its running session (start energy, readings) and a new one
+	// started at the current counter value.
+	lc.loadActiveSessionsFromDatabase()
 
 	// Now create new connections
 	lc.initializeConnections()
@@ -383,7 +389,7 @@ func (lc *LoxoneCollector) loadChargerStatsFromDatabase(chargerID int, chargerNa
 		return nil
 	}
 
-	log.Printf("ðŸ“Š [%s] Loaded stats from charger_stats table: Last=%.3f, Weekly=%.3f, Monthly=%.3f, Yearly=%.3f kWh",
+	log.Printf("📊 [%s] Loaded stats from charger_stats table: Last=%.3f, Weekly=%.3f, Monthly=%.3f, Yearly=%.3f kWh",
 		chargerName, lastSessionEnergy, weeklyEnergy, monthlyEnergy, yearlyEnergy)
 
 	return liveData
@@ -544,7 +550,7 @@ func (lc *LoxoneCollector) loadProcessedSessions() {
 
 // initializeConnections scans database and creates connections for all Loxone devices
 func (lc *LoxoneCollector) initializeConnections() {
-	log.Println("ðŸ” SCANNING DATABASE FOR LOXONE API DEVICES...")
+	log.Println("🔍 SCANNING DATABASE FOR LOXONE API DEVICES...")
 
 	connectionDevices := make(map[string]*loxone.WebSocketConnection)
 
@@ -559,8 +565,8 @@ func (lc *LoxoneCollector) initializeConnections() {
 	for key, conn := range connectionDevices {
 		lc.connections[key] = conn
 		deviceCount := len(conn.Devices)
-		log.Println("â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€")
-		log.Printf("ðŸš€ STARTING CONNECTION: %s", key)
+		log.Println("────────────────────────────────────────────────────────────")
+		log.Printf("🚀 STARTING CONNECTION: %s", key)
 		log.Printf("   Devices on this connection: %d", deviceCount)
 		for _, dev := range conn.Devices {
 			log.Printf("      - %s: %s (ID: %d)", strings.ToUpper(dev.Type), dev.Name, dev.ID)
@@ -575,11 +581,11 @@ func (lc *LoxoneCollector) initializeConnections() {
 	}
 
 	if totalDevices == 0 {
-		log.Println("â„¹ï¸  NO LOXONE API DEVICES FOUND IN DATABASE")
+		log.Println("ℹ️  NO LOXONE API DEVICES FOUND IN DATABASE")
 		lc.logToDatabase("Loxone No Devices", "No Loxone API devices found in database")
 	} else {
-		log.Println("â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€")
-		log.Printf("âœ… INITIALIZED %d WEBSOCKET CONNECTIONS FOR %d DEVICES",
+		log.Println("────────────────────────────────────────────────────────────")
+		log.Printf("✅ INITIALIZED %d WEBSOCKET CONNECTIONS FOR %d DEVICES",
 			len(connectionDevices), totalDevices)
 		lc.logToDatabase("Loxone Devices Initialized",
 			fmt.Sprintf("Successfully initialized %d connections for %d devices",
@@ -595,7 +601,7 @@ func (lc *LoxoneCollector) loadMeters(connectionDevices map[string]*loxone.WebSo
 		WHERE is_active = 1 AND connection_type = 'loxone_api'
 	`)
 	if err != nil {
-		log.Printf("âŒ ERROR: Failed to query Loxone meters: %v", err)
+		log.Printf("❌ ERROR: Failed to query Loxone meters: %v", err)
 		lc.logToDatabase("Loxone Query Error", fmt.Sprintf("Failed to query meters: %v", err))
 		return
 	}
@@ -607,19 +613,19 @@ func (lc *LoxoneCollector) loadMeters(connectionDevices map[string]*loxone.WebSo
 		var name, connectionConfig string
 
 		if err := meterRows.Scan(&id, &name, &connectionConfig); err != nil {
-			log.Printf("âŒ ERROR: Failed to scan meter row: %v", err)
+			log.Printf("❌ ERROR: Failed to scan meter row: %v", err)
 			continue
 		}
 
 		meterCount++
-		log.Println("â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€")
-		log.Printf("ðŸ“Š FOUND LOXONE METER #%d", meterCount)
+		log.Println("────────────────────────────────────────────────────────────")
+		log.Printf("📊 FOUND LOXONE METER #%d", meterCount)
 		log.Printf("   Name: '%s'", name)
 		log.Printf("   ID: %d", id)
 
 		var config map[string]interface{}
 		if err := json.Unmarshal([]byte(connectionConfig), &config); err != nil {
-			log.Printf("âŒ ERROR: Failed to parse config for meter '%s': %v", name, err)
+			log.Printf("❌ ERROR: Failed to parse config for meter '%s': %v", name, err)
 			lc.logToDatabase("Loxone Config Error", fmt.Sprintf("Meter '%s': %v", name, err))
 			continue
 		}
@@ -648,37 +654,37 @@ func (lc *LoxoneCollector) loadMeters(connectionDevices map[string]*loxone.WebSo
 			}
 		}
 
-		log.Printf("   â”œâ”€ Connection Mode: %s", connectionMode)
+		log.Printf("   ├─ Connection Mode: %s", connectionMode)
 		if connectionMode == "remote" {
-			log.Printf("   â”œâ”€ MAC Address: %s", macAddress)
+			log.Printf("   ├─ MAC Address: %s", macAddress)
 		} else {
-			log.Printf("   â”œâ”€ Host: %s", host)
+			log.Printf("   ├─ Host: %s", host)
 		}
-		log.Printf("   â”œâ”€ Username: %s", username)
-		log.Printf("   â”œâ”€ Meter Type: %s", meterType)
-		log.Printf("   â”œâ”€ Mode: %s", loxoneMode)
-		log.Printf("   â”œâ”€ Device UUID: %s", deviceID)
+		log.Printf("   ├─ Username: %s", username)
+		log.Printf("   ├─ Meter Type: %s", meterType)
+		log.Printf("   ├─ Mode: %s", loxoneMode)
+		log.Printf("   ├─ Device UUID: %s", deviceID)
 		if (loxoneMode == "virtual_output_dual") && exportDeviceID != "" {
-			log.Printf("   â””â”€ Export UUID: %s", exportDeviceID)
+			log.Printf("   └─ Export UUID: %s", exportDeviceID)
 		} else if loxoneMode == "meter_block" {
-			log.Printf("   â””â”€ (Meter block: output1=Mrc, output8=Mrd)")
+			log.Printf("   └─ (Meter block: output1=Mrc, output8=Mrd)")
 		} else if loxoneMode == "energy_meter_block" {
-			log.Printf("   â””â”€ (Energy meter block: output1=Mr)")
+			log.Printf("   └─ (Energy meter block: output1=Mr)")
 		} else if loxoneMode == "battery_block" {
-			log.Printf("   â””â”€ (Battery block: output1=Mrd, output8=Mrc, output15=Slvl/SoC)")
+			log.Printf("   └─ (Battery block: output1=Mrd, output8=Mrc, output15=Slvl/SoC)")
 		} else {
-			log.Printf("   â””â”€ (Virtual output: single value)")
+			log.Printf("   └─ (Virtual output: single value)")
 		}
 
 		// Validate configuration based on connection mode
 		if connectionMode == "remote" {
 			if macAddress == "" || deviceID == "" {
-				log.Printf("   âš ï¸  WARNING: Incomplete remote config (missing MAC or device ID) - skipping")
+				log.Printf("   ⚠️  WARNING: Incomplete remote config (missing MAC or device ID) - skipping")
 				continue
 			}
 		} else {
 			if host == "" || deviceID == "" {
-				log.Printf("   âš ï¸  WARNING: Incomplete local config (missing host or device ID) - skipping")
+				log.Printf("   ⚠️  WARNING: Incomplete local config (missing host or device ID) - skipping")
 				continue
 			}
 		}
@@ -704,12 +710,12 @@ func (lc *LoxoneCollector) loadMeters(connectionDevices map[string]*loxone.WebSo
 			conn = loxone.NewWebSocketConnection(actualHost, username, password, macAddress, connectionMode == "remote", lc.db, lc)
 			connectionDevices[connKey] = conn
 			if connectionMode == "remote" {
-				log.Printf("   ðŸŒ Created new REMOTE WebSocket connection via Loxone Cloud DNS")
+				log.Printf("   🌍 Created new REMOTE WebSocket connection via Loxone Cloud DNS")
 			} else {
-				log.Printf("   ðŸ“¡ Created new LOCAL WebSocket connection for %s", host)
+				log.Printf("   📡 Created new LOCAL WebSocket connection for %s", host)
 			}
 		} else {
-			log.Printf("   â™»ï¸  Reusing existing WebSocket connection for %s", host)
+			log.Printf("   ♻️  Reusing existing WebSocket connection for %s", host)
 		}
 
 		device := &loxone.Device{
@@ -723,7 +729,7 @@ func (lc *LoxoneCollector) loadMeters(connectionDevices map[string]*loxone.WebSo
 		conn.Devices = append(conn.Devices, device)
 	}
 
-	log.Printf("âœ… Loaded %d Loxone meters", meterCount)
+	log.Printf("✅ Loaded %d Loxone meters", meterCount)
 }
 
 // loadChargers loads charger devices from database
@@ -734,7 +740,7 @@ func (lc *LoxoneCollector) loadChargers(connectionDevices map[string]*loxone.Web
 		WHERE is_active = 1 AND connection_type = 'loxone_api'
 	`)
 	if err != nil {
-		log.Printf("âŒ ERROR: Failed to query Loxone chargers: %v", err)
+		log.Printf("❌ ERROR: Failed to query Loxone chargers: %v", err)
 		lc.logToDatabase("Loxone Query Error", fmt.Sprintf("Failed to query chargers: %v", err))
 		return
 	}
@@ -746,20 +752,20 @@ func (lc *LoxoneCollector) loadChargers(connectionDevices map[string]*loxone.Web
 		var name, preset, connectionConfig string
 
 		if err := chargerRows.Scan(&id, &name, &preset, &connectionConfig); err != nil {
-			log.Printf("âŒ ERROR: Failed to scan charger row: %v", err)
+			log.Printf("❌ ERROR: Failed to scan charger row: %v", err)
 			continue
 		}
 
 		chargerCount++
-		log.Println("â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€")
-		log.Printf("ðŸ”Œ FOUND LOXONE CHARGER #%d", chargerCount)
+		log.Println("────────────────────────────────────────────────────────────")
+		log.Printf("🔌 FOUND LOXONE CHARGER #%d", chargerCount)
 		log.Printf("   Name: '%s'", name)
 		log.Printf("   ID: %d", id)
 		log.Printf("   Preset: %s", preset)
 
 		var config map[string]interface{}
 		if err := json.Unmarshal([]byte(connectionConfig), &config); err != nil {
-			log.Printf("âŒ ERROR: Failed to parse config for charger '%s': %v", name, err)
+			log.Printf("❌ ERROR: Failed to parse config for charger '%s': %v", name, err)
 			lc.logToDatabase("Loxone Config Error", fmt.Sprintf("Charger '%s': %v", name, err))
 			continue
 		}
@@ -771,7 +777,7 @@ func (lc *LoxoneCollector) loadChargers(connectionDevices map[string]*loxone.Web
 		username, _ := config["loxone_username"].(string)
 		password, _ := config["loxone_password"].(string)
 
-		// Check if this is single-block mode (WeidmÃ¼ller single UUID)
+		// Check if this is single-block mode (Weidmüller single UUID)
 		chargerBlockUUID, _ := config["loxone_charger_block_uuid"].(string)
 
 		// For backward compatibility, also check for multi-UUID mode
@@ -781,47 +787,47 @@ func (lc *LoxoneCollector) loadChargers(connectionDevices map[string]*loxone.Web
 		modeUUID, _ := config["loxone_mode_uuid"].(string)
 
 		// Log connection mode for chargers
-		log.Printf("   â”œâ”€ Connection Mode: %s", connectionMode)
+		log.Printf("   ├─ Connection Mode: %s", connectionMode)
 		if connectionMode == "remote" {
-			log.Printf("   â”œâ”€ MAC Address: %s", macAddress)
+			log.Printf("   ├─ MAC Address: %s", macAddress)
 		} else {
-			log.Printf("   â”œâ”€ Host: %s", host)
+			log.Printf("   ├─ Host: %s", host)
 		}
-		log.Printf("   â”œâ”€ Username: %s", username)
+		log.Printf("   ├─ Username: %s", username)
 
 		// Determine which mode we're using
 		if chargerBlockUUID != "" {
-			log.Printf("   â”œâ”€ Mode: Single-block (WeidmÃ¼ller) - SESSION TRACKING ENABLED")
-			log.Printf("   â””â”€ Charger Block UUID: %s", chargerBlockUUID)
+			log.Printf("   ├─ Mode: Single-block (Weidmüller) - SESSION TRACKING ENABLED")
+			log.Printf("   └─ Charger Block UUID: %s", chargerBlockUUID)
 
 			// Validate based on connection mode
 			if connectionMode == "remote" {
 				if macAddress == "" || chargerBlockUUID == "" {
-					log.Printf("   âš ï¸  WARNING: Incomplete remote config - missing MAC or block UUID - skipping")
+					log.Printf("   ⚠️  WARNING: Incomplete remote config - missing MAC or block UUID - skipping")
 					continue
 				}
 			} else {
 				if host == "" || chargerBlockUUID == "" {
-					log.Printf("   âš ï¸  WARNING: Incomplete local config - missing host or block UUID - skipping")
+					log.Printf("   ⚠️  WARNING: Incomplete local config - missing host or block UUID - skipping")
 					continue
 				}
 			}
 		} else {
-			log.Printf("   â”œâ”€ Mode: Multi-UUID (traditional)")
-			log.Printf("   â”œâ”€ Power UUID: %s", powerUUID)
-			log.Printf("   â”œâ”€ State UUID: %s", stateUUID)
-			log.Printf("   â”œâ”€ User ID UUID: %s", userIDUUID)
-			log.Printf("   â””â”€ Mode UUID: %s", modeUUID)
+			log.Printf("   ├─ Mode: Multi-UUID (traditional)")
+			log.Printf("   ├─ Power UUID: %s", powerUUID)
+			log.Printf("   ├─ State UUID: %s", stateUUID)
+			log.Printf("   ├─ User ID UUID: %s", userIDUUID)
+			log.Printf("   └─ Mode UUID: %s", modeUUID)
 
 			// Validate based on connection mode
 			if connectionMode == "remote" {
 				if macAddress == "" || powerUUID == "" || stateUUID == "" || userIDUUID == "" || modeUUID == "" {
-					log.Printf("   âš ï¸  WARNING: Incomplete remote config - missing MAC or UUIDs - skipping")
+					log.Printf("   ⚠️  WARNING: Incomplete remote config - missing MAC or UUIDs - skipping")
 					continue
 				}
 			} else {
 				if host == "" || powerUUID == "" || stateUUID == "" || userIDUUID == "" || modeUUID == "" {
-					log.Printf("   âš ï¸  WARNING: Incomplete local config - missing host or UUIDs - skipping")
+					log.Printf("   ⚠️  WARNING: Incomplete local config - missing host or UUIDs - skipping")
 					continue
 				}
 			}
@@ -850,15 +856,15 @@ func (lc *LoxoneCollector) loadChargers(connectionDevices map[string]*loxone.Web
 
 			// Log connection type
 			if connectionMode == "remote" {
-				log.Printf("   ðŸŒ Created new REMOTE WebSocket connection via Loxone Cloud DNS")
+				log.Printf("   🌍 Created new REMOTE WebSocket connection via Loxone Cloud DNS")
 			} else {
-				log.Printf("   ðŸ“¡ Created new LOCAL WebSocket connection for %s", host)
+				log.Printf("   📡 Created new LOCAL WebSocket connection for %s", host)
 			}
 		} else {
 			if connectionMode == "remote" {
-				log.Printf("   â™»ï¸  Reusing existing REMOTE WebSocket connection")
+				log.Printf("   ♻️  Reusing existing REMOTE WebSocket connection")
 			} else {
-				log.Printf("   â™»ï¸  Reusing existing LOCAL WebSocket connection for %s", host)
+				log.Printf("   ♻️  Reusing existing LOCAL WebSocket connection for %s", host)
 			}
 		}
 
@@ -879,7 +885,7 @@ func (lc *LoxoneCollector) loadChargers(connectionDevices map[string]*loxone.Web
 		dbData := lc.loadChargerStatsFromDatabase(id, name)
 		if dbData != nil {
 			lc.liveChargerData[id] = dbData
-			log.Printf("   ðŸ“Š Loaded persisted stats from database")
+			log.Printf("   📊 Loaded persisted stats from database")
 		} else {
 			lc.liveChargerData[id] = &loxone.ChargerLiveData{
 				ChargerID:   id,
@@ -891,7 +897,7 @@ func (lc *LoxoneCollector) loadChargers(connectionDevices map[string]*loxone.Web
 		lc.chargerMu.Unlock()
 	}
 
-	log.Printf("âœ… Loaded %d Loxone chargers", chargerCount)
+	log.Printf("✅ Loaded %d Loxone chargers", chargerCount)
 }
 
 // monitorConnections periodically checks connection health and auto-recovers stuck connections

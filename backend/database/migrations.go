@@ -309,7 +309,6 @@ func RunMigrations(db *sql.DB) error {
 			FOREIGN KEY (charger_id) REFERENCES chargers(id) ON DELETE CASCADE
 		)`,
 
-		`CREATE INDEX IF NOT EXISTS idx_charger_stats_charger_id ON charger_stats(charger_id)`,
 
 		// Active charger sessions table - stores sessions in progress (survive restarts)
 		`CREATE TABLE IF NOT EXISTS active_charger_sessions (
@@ -330,7 +329,6 @@ func RunMigrations(db *sql.DB) error {
 		)`,
 
 		`CREATE INDEX IF NOT EXISTS idx_active_sessions_charger ON active_charger_sessions(charger_id)`,
-		`CREATE INDEX IF NOT EXISTS idx_active_sessions_key ON active_charger_sessions(session_key)`,
 
 		`CREATE TABLE IF NOT EXISTS billing_settings (
 			id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -600,6 +598,8 @@ func RunMigrations(db *sql.DB) error {
 		`CREATE INDEX IF NOT EXISTS idx_invoices_user ON invoices(user_id)`,
 		`CREATE INDEX IF NOT EXISTS idx_invoices_building ON invoices(building_id)`,
 		`CREATE INDEX IF NOT EXISTS idx_health_history_timestamp ON health_history(timestamp)`,
+		// Invoice line items are always loaded per invoice.
+		`CREATE INDEX IF NOT EXISTS idx_invoice_items_invoice ON invoice_items(invoice_id)`,
 	}
 
 	for _, index := range indexes {
@@ -723,6 +723,17 @@ func RunMigrations(db *sql.DB) error {
 	// Charge mode reported by the energy manager (PVision) for "pvision_mode" billing.
 	if err := runVersioned(db, "0025_charger_pvision_mode", addChargerPVisionMode); err != nil {
 		return err
+	}
+
+	// Drop indexes that duplicated a UNIQUE constraint's own index.
+	if err := runVersioned(db, "0026_drop_duplicate_indexes", dropDuplicateIndexes); err != nil {
+		return err
+	}
+
+	// One reading per meter and real instant. Not fatal: if it fails the app
+	// still starts and the step is retried on the next boot.
+	if err := runVersioned(db, "0027_meter_readings_unique_instant", dedupeAndIndexMeterReadings); err != nil {
+		log.Printf("WARNING: meter_readings dedupe skipped, will retry next start: %v", err)
 	}
 
 	// One-time cleanup of historical per-interval consumption spikes left by
@@ -1971,5 +1982,105 @@ func addChargerPVisionMode(db *sql.DB) error {
 			return err
 		}
 	}
+	return nil
+}
+
+// dropDuplicateIndexes removes two indexes that only repeated the automatic
+// index of a UNIQUE column (charger_stats.charger_id,
+// active_charger_sessions.session_key). They cost writes and gave nothing.
+func dropDuplicateIndexes(db *sql.DB) error {
+	for _, name := range []string{"idx_charger_stats_charger_id", "idx_active_sessions_key"} {
+		if _, err := db.Exec(`DROP INDEX IF EXISTS ` + name); err != nil {
+			return fmt.Errorf("drop index %s: %v", name, err)
+		}
+	}
+	return nil
+}
+
+// dedupeAndIndexMeterReadings enforces one meter_readings row per meter and
+// real point in time.
+//
+// reading_time is stored as local time with its UTC offset ("…+01:00" in
+// winter, "…+02:00" in summer), so the same instant can appear as two
+// different strings, and nothing stopped a second row for the same quarter
+// hour. Billing sums consumption_kwh per interval, so such a duplicate counts
+// twice. This step:
+//  1. copies every duplicate (all but the first-written row, lowest id, per
+//     meter and instant) into meter_readings_duplicates_backup, so nothing is
+//     lost and it can be restored;
+//  2. deletes those duplicates from meter_readings;
+//  3. adds a UNIQUE index on (meter_id, datetime(reading_time)). datetime()
+//     normalises the offset to UTC, so the index compares real instants and
+//     also blocks duplicates written across a daylight-saving switch.
+//
+// The stored reading_time values themselves are not rewritten, so every
+// existing query and billing boundary keeps comparing exactly as before.
+// Rows whose reading_time can't be parsed (datetime() = NULL) are left alone.
+func dedupeAndIndexMeterReadings(db *sql.DB) error {
+	tx, err := db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	if _, err := tx.Exec(`CREATE TABLE IF NOT EXISTS meter_readings_duplicates_backup (
+		id INTEGER PRIMARY KEY,
+		meter_id INTEGER NOT NULL,
+		reading_time DATETIME NOT NULL,
+		power_kwh REAL NOT NULL,
+		power_kwh_export REAL DEFAULT 0,
+		consumption_kwh REAL DEFAULT 0,
+		consumption_export REAL DEFAULT 0,
+		created_at DATETIME,
+		kept_id INTEGER,
+		backed_up_at DATETIME DEFAULT CURRENT_TIMESTAMP
+	)`); err != nil {
+		return fmt.Errorf("create backup table: %v", err)
+	}
+
+	// One pass: number the rows of each (meter, instant) group by id; every
+	// row after the first is a duplicate.
+	res, err := tx.Exec(`
+		INSERT OR IGNORE INTO meter_readings_duplicates_backup
+			(id, meter_id, reading_time, power_kwh, power_kwh_export,
+			 consumption_kwh, consumption_export, created_at, kept_id)
+		SELECT id, meter_id, reading_time, power_kwh, power_kwh_export,
+		       consumption_kwh, consumption_export, created_at, keep_id
+		FROM (
+			SELECT mr.*,
+			       ROW_NUMBER() OVER w AS rn,
+			       MIN(mr.id) OVER w AS keep_id
+			FROM (SELECT *, datetime(reading_time) AS instant FROM meter_readings) mr
+			WHERE mr.instant IS NOT NULL
+			WINDOW w AS (PARTITION BY mr.meter_id, mr.instant ORDER BY mr.id)
+		)
+		WHERE rn > 1
+	`)
+	if err != nil {
+		return fmt.Errorf("back up duplicates: %v", err)
+	}
+	backedUp, _ := res.RowsAffected()
+
+	res, err = tx.Exec(`
+		DELETE FROM meter_readings
+		WHERE id IN (SELECT id FROM meter_readings_duplicates_backup)
+	`)
+	if err != nil {
+		return fmt.Errorf("delete duplicates: %v", err)
+	}
+	removed, _ := res.RowsAffected()
+
+
+	if _, err := tx.Exec(`
+		CREATE UNIQUE INDEX IF NOT EXISTS idx_meter_readings_unique_instant
+		ON meter_readings(meter_id, datetime(reading_time))
+	`); err != nil {
+		return fmt.Errorf("create unique index: %v", err)
+	}
+
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	log.Printf("✓ meter_readings: %d duplicate rows moved to meter_readings_duplicates_backup (%d removed); unique index on (meter_id, instant) ready", backedUp, removed)
 	return nil
 }

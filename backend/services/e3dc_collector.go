@@ -273,6 +273,7 @@ func (ec *E3DCCollector) seedMeter(st *e3dcMeterState) {
 }
 
 func (ec *E3DCCollector) pollAll() {
+	defer logPanic("E3/DC poll")
 	// Snapshot each unique device once, then fan the result out to every meter
 	// and charger that references it.
 	ec.mu.RLock()

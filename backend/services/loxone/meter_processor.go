@@ -109,10 +109,10 @@ func (conn *WebSocketConnection) processMeterData(device *Device, response Loxon
 		// Only log on the real 15-min collection, not the frequent live poll,
 		// to avoid flooding the journal.
 		if !conn.LivePollActive {
-			log.Printf("   📥 Import reading (output1/Mrc): %.3f kWh", importReading)
-			log.Printf("   ⚡ Live power (output0/Pf): %.1f W (%.3f kW)", livePowerW, livePowerW/1000)
+			debugf("   📥 Import reading (output1/Mrc): %.3f kWh", importReading)
+			debugf("   ⚡ Live power (output0/Pf): %.1f W (%.3f kW)", livePowerW, livePowerW/1000)
 			if supportsExport {
-				log.Printf("   📤 Export reading (output8/Mrd): %.3f kWh", exportReading)
+				debugf("   📤 Export reading (output8/Mrd): %.3f kWh", exportReading)
 			}
 		}
 
@@ -210,9 +210,9 @@ func (conn *WebSocketConnection) processMeterData(device *Device, response Loxon
 		// (from Pf or a counter delta), so a stale/zero value isn't treated fresh.
 
 		if !conn.LivePollActive {
-			log.Printf("   🔋 Battery SoC (output15/Slvl): %.1f%%", device.SocPct)
-			log.Printf("   🔋 Charge (output8/Mrc): %.3f kWh, Discharge (output1/Mrd): %.3f kWh", chargeReading, dischargeReading)
-			log.Printf("   ⚡ Battery power (output0/Pf): %.1f W", device.BatteryPowerW)
+			debugf("   🔋 Battery SoC (output15/Slvl): %.1f%%", device.SocPct)
+			debugf("   🔋 Charge (output8/Mrc): %.3f kWh, Discharge (output1/Mrd): %.3f kWh", chargeReading, dischargeReading)
+			debugf("   ⚡ Battery power (output0/Pf): %.1f W", device.BatteryPowerW)
 		}
 
 		reading = dischargeReading
@@ -245,7 +245,7 @@ func (conn *WebSocketConnection) processMeterData(device *Device, response Loxon
 					device.LivePowerW = powerW
 					device.LivePowerExpW = 0
 					device.LivePowerTime = time.Now()
-					log.Printf("   ⚡ Calculated live power: %.1f W (delta: %.4f kWh in %.1f sec)", powerW, energyDeltaKwh, timeDeltaHours*3600)
+					debugf("   ⚡ Calculated live power: %.1f W (delta: %.4f kWh in %.1f sec)", powerW, energyDeltaKwh, timeDeltaHours*3600)
 				}
 			}
 		}
@@ -253,7 +253,7 @@ func (conn *WebSocketConnection) processMeterData(device *Device, response Loxon
 		device.LastReading = reading
 		device.LastUpdate = time.Now()
 		device.ReadingGaps = 0
-		log.Printf("   📊 Reading (output1/Mr): %.3f kWh", reading)
+		debugf("   📊 Reading (output1/Mr): %.3f kWh", reading)
 
 	} else if device.LoxoneMode == "virtual_output_dual" {
 		// VIRTUAL OUTPUT DUAL MODE - Separate UUIDs for import and export
@@ -295,7 +295,7 @@ func (conn *WebSocketConnection) processMeterData(device *Device, response Loxon
 			buffer.ExportValue = currentValue
 			buffer.HasExport = true
 			buffer.LastUpdateTime = time.Now()
-			log.Printf("   📤 Export reading buffered: %.3f kWh", currentValue)
+			debugf("   📤 Export reading buffered: %.3f kWh", currentValue)
 
 			// For solar meters, allow zero export
 			if isSolarMeter && currentValue == 0 {
@@ -308,7 +308,7 @@ func (conn *WebSocketConnection) processMeterData(device *Device, response Loxon
 				buffer.ImportValue = currentValue
 				buffer.HasImport = true
 				buffer.LastUpdateTime = time.Now()
-				log.Printf("   📥 Import reading buffered: %.3f kWh", currentValue)
+				debugf("   📥 Import reading buffered: %.3f kWh", currentValue)
 			} else if isSolarMeter {
 				// For solar meters, allow zero import and try to load last value from DB
 				var lastImportFromDB float64
@@ -319,10 +319,10 @@ func (conn *WebSocketConnection) processMeterData(device *Device, response Loxon
 					`, device.ID).Scan(&lastImportFromDB)
 
 				if err == nil && lastImportFromDB > 0 {
-					log.Printf("   ☀️ Solar meter: Import is 0, using last DB value: %.3f kWh", lastImportFromDB)
+					debugf("   ☀️ Solar meter: Import is 0, using last DB value: %.3f kWh", lastImportFromDB)
 					buffer.ImportValue = lastImportFromDB
 				} else {
-					log.Printf("   ☀️ Solar meter: Import is 0, no previous value, using 0")
+					debugf("   ☀️ Solar meter: Import is 0, no previous value, using 0")
 					buffer.ImportValue = 0
 				}
 				buffer.HasImport = true
@@ -343,7 +343,7 @@ func (conn *WebSocketConnection) processMeterData(device *Device, response Loxon
 			importValue := buffer.ImportValue
 			exportValue := buffer.ExportValue
 
-			log.Printf("   ✅ Both readings available - Import: %.3f kWh, Export: %.3f kWh",
+			debugf("   ✅ Both readings available - Import: %.3f kWh, Export: %.3f kWh",
 				importValue, exportValue)
 
 			// Calculate live power from energy delta (for live dashboard display)
@@ -359,7 +359,7 @@ func (conn *WebSocketConnection) processMeterData(device *Device, response Loxon
 							device.LivePowerW = 0
 							device.LivePowerExpW = powerW // Solar production
 							device.LivePowerTime = time.Now()
-							log.Printf("   ⚡ Calculated solar live power: %.1f W (delta: %.4f kWh in %.1f sec)", powerW, energyDeltaKwh, timeDeltaHours*3600)
+							debugf("   ⚡ Calculated solar live power: %.1f W (delta: %.4f kWh in %.1f sec)", powerW, energyDeltaKwh, timeDeltaHours*3600)
 						}
 					} else {
 						// Grid/total meter: calculate from import and export
@@ -371,7 +371,7 @@ func (conn *WebSocketConnection) processMeterData(device *Device, response Loxon
 							device.LivePowerW = importPowerW
 							device.LivePowerExpW = exportPowerW
 							device.LivePowerTime = time.Now()
-							log.Printf("   ⚡ Calculated grid live power: import=%.1f W, export=%.1f W", importPowerW, exportPowerW)
+							debugf("   ⚡ Calculated grid live power: import=%.1f W, export=%.1f W", importPowerW, exportPowerW)
 						}
 					}
 				}
@@ -393,9 +393,9 @@ func (conn *WebSocketConnection) processMeterData(device *Device, response Loxon
 		} else {
 			// Still waiting for the other reading
 			if buffer.HasImport && !buffer.HasExport {
-				log.Printf("   ⏳ Waiting for export reading...")
+				debugf("   ⏳ Waiting for export reading...")
 			} else if buffer.HasExport && !buffer.HasImport {
-				log.Printf("   ⏳ Waiting for import reading...")
+				debugf("   ⏳ Waiting for import reading...")
 			}
 			conn.MeterBufferMu.Unlock()
 			return
@@ -433,7 +433,7 @@ func (conn *WebSocketConnection) processMeterData(device *Device, response Loxon
 					device.LivePowerW = powerW
 					device.LivePowerExpW = 0
 					device.LivePowerTime = time.Now()
-					log.Printf("   ⚡ Calculated live power: %.1f W (delta: %.4f kWh in %.1f sec)", powerW, energyDeltaKwh, timeDeltaHours*3600)
+					debugf("   ⚡ Calculated live power: %.1f W (delta: %.4f kWh in %.1f sec)", powerW, energyDeltaKwh, timeDeltaHours*3600)
 				}
 			}
 		}
@@ -441,7 +441,7 @@ func (conn *WebSocketConnection) processMeterData(device *Device, response Loxon
 		device.LastReading = reading
 		device.LastUpdate = time.Now()
 		device.ReadingGaps = 0
-		log.Printf("   📊 Reading: %.3f kWh", reading)
+		debugf("   📊 Reading: %.3f kWh", reading)
 	}
 
 	// FIX: When LivePollActive is true, we only update in-memory live power data.
@@ -517,7 +517,7 @@ func (conn *WebSocketConnection) processMeterData(device *Device, response Loxon
 			}
 
 			db.Exec(`
-                INSERT INTO meter_readings (meter_id, reading_time, power_kwh, power_kwh_export, consumption_kwh, consumption_export)
+                INSERT OR IGNORE INTO meter_readings (meter_id, reading_time, power_kwh, power_kwh_export, consumption_kwh, consumption_export)
                 VALUES (?, ?, ?, ?, ?, ?)
             `, device.ID, point.time, point.value,
 				exportValue,
@@ -560,7 +560,7 @@ func (conn *WebSocketConnection) processMeterData(device *Device, response Loxon
 	}
 
 	_, err = db.Exec(`
-        INSERT INTO meter_readings (meter_id, reading_time, power_kwh, power_kwh_export, consumption_kwh, consumption_export)
+        INSERT OR IGNORE INTO meter_readings (meter_id, reading_time, power_kwh, power_kwh_export, consumption_kwh, consumption_export)
         VALUES (?, ?, ?, ?, ?, ?)
     `, device.ID, currentTime, reading, device.LastReadingExport, consumption, consumptionExport)
 

@@ -250,6 +250,7 @@ func (mc *ModbusCollector) ReadAllMeters() map[int]struct{ Import, Export float6
 		wg.Add(1)
 		go func(c *ModbusClient) {
 			defer wg.Done()
+			defer logPanic("Modbus read " + c.meterName)
 			
 			importVal, exportVal, err := c.readValues()
 			if err != nil {
@@ -281,6 +282,16 @@ func (mc *ModbusCollector) ReadAllMeters() map[int]struct{ Import, Export float6
 		log.Printf("All Modbus meters read successfully (%d devices)", len(results))
 	case <-time.After(30 * time.Second):
 		log.Printf("WARNING: Modbus read timeout - some devices may not have responded")
+		// Late readers may still write into results; hand back a copy taken
+		// under the lock so the caller never reads the map concurrently
+		// (a concurrent map read/write is a fatal, unrecoverable crash).
+		resultsMu.Lock()
+		snapshot := make(map[int]struct{ Import, Export float64 }, len(results))
+		for k, v := range results {
+			snapshot[k] = v
+		}
+		resultsMu.Unlock()
+		return snapshot
 	}
 	
 	return results

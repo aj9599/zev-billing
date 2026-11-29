@@ -814,7 +814,7 @@ func (h *UserHandler) GetAdminUsersForBuildings(w http.ResponseWriter, r *http.R
 			// Check if any of the managed buildings match our relevant building IDs
 			for _, managedID := range managedBuildingIDs {
 				if allRelevantBuildingIDs[managedID] {
-					log.Printf("Ã¢Å“â€œ Admin user %s %s (ID: %d) manages building/complex %d",
+					log.Printf("✓ Admin user %s %s (ID: %d) manages building/complex %d",
 						u.FirstName, u.LastName, u.ID, managedID)
 					matchingUsers = append(matchingUsers, u)
 					break
