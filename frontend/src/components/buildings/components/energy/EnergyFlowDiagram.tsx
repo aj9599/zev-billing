@@ -1,5 +1,6 @@
 import { Sun, Building, Grid, ArrowRight, ArrowLeft, ArrowDown, ArrowUp } from 'lucide-react';
 import { useTranslation } from '../../../../i18n';
+import InfoTip from '../../../ui/InfoTip';
 
 interface EnergyFlowDiagramProps {
   consumption: {
@@ -265,7 +266,7 @@ export default function EnergyFlowDiagram({
               {Math.abs(gridPower).toFixed(2)} kW
             </span>
             <span style={{ fontSize: '10px', color: 'var(--green-500)' }}>
-              {t('buildings.energyFlow.feedIn')}
+              {t('buildings.energyFlow.feedIn')} <InfoTip term="feedIn" size={10} />
             </span>
           </>
         ) : isImporting ? (

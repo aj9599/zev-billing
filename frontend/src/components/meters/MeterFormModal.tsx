@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { X, Info, AlertCircle, Wifi, Rss, Cloud, Zap, Check, Plus, Trash2, Calculator, Cable, ShieldCheck } from 'lucide-react';
 import { useTranslation } from '../../i18n';
+import InfoTip from '../ui/InfoTip';
 import type { Meter, Building, User, LoxoneControl, SmartMeDevice, MeterLiveReading } from '../../types';
 import { api } from '../../api/client';
 import { pollWhileVisible } from '../../utils/polling';
@@ -1742,7 +1743,7 @@ export default function MeterFormModal({
                                                     border: '1px solid var(--gray-200)',
                                                     lineHeight: '1.6'
                                                 }}>
-                                                    <strong>{t('meters.virtualHowItWorks')}</strong><br />
+                                                    <strong>{t('meters.virtualHowItWorks')}</strong> <InfoTip term="virtualMeter" size={12} /><br />
                                                     {mode === 'power' ? t('meters.virtualModePowerHint') : t('meters.virtualHowItWorksDesc')}
                                                 </div>
                                             </>
@@ -2590,9 +2591,12 @@ export default function MeterFormModal({
                                     />
                                     <p style={{ ...helpTextStyle, marginTop: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                                         <ShieldCheck size={13} color={formData.is_mid_certified !== false ? '#16a34a' : '#d97706'} />
-                                        {formData.is_mid_certified !== false
-                                            ? t('meters.midCertifiedHelp')
-                                            : t('meters.midNotCertifiedHelp')}
+                                        <span>
+                                            {formData.is_mid_certified !== false
+                                                ? t('meters.midCertifiedHelp')
+                                                : t('meters.midNotCertifiedHelp')}
+                                            {' '}<InfoTip term="mid" size={12} />
+                                        </span>
                                     </p>
                                 </div>
                             )}

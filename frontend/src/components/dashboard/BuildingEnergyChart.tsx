@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ComposedChart, Area, Bar, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
 import { useTranslation } from '../../i18n';
+import InfoTip, { type GlossaryTerm } from '../ui/InfoTip';
 import {
   BALANCE_COLORS, buildBuildingEnergy, toDaily, totals,
   type BuildingSeries, type Consumer, type Point,
@@ -134,15 +135,15 @@ export default function BuildingEnergyChart({ building, period }: Props) {
   const fmtVal = daily ? fmtKwhValue : fmtKwValue;
   const hatchId = (k: string) => `hatch-${building.building_id}-${k}`;
 
-  const KPI: Array<[string, string]> = [
+  const KPI: Array<[string, string, GlossaryTerm?]> = [
     [fmtKwhValue(sum.load), t('dashboard.chart.consumption')],
     ...(energy.hasSolar ? [
       [fmtKwhValue(sum.pv), t('dashboard.chart.solarProduction')] as [string, string],
-      [sum.selfPct === null ? '–' : `${Math.round(sum.selfPct)} %`, t('dashboard.chart.selfConsumption')] as [string, string],
-      [sum.autarkyPct === null ? '–' : `${Math.round(sum.autarkyPct)} %`, t('dashboard.chart.autarky')] as [string, string],
+      [sum.selfPct === null ? '–' : `${Math.round(sum.selfPct)} %`, t('dashboard.chart.selfConsumption'), 'selfConsumption'] as [string, string, GlossaryTerm],
+      [sum.autarkyPct === null ? '–' : `${Math.round(sum.autarkyPct)} %`, t('dashboard.chart.autarky'), 'autarky'] as [string, string, GlossaryTerm],
     ] : []),
-    ...(canBalance ? [[fmtKwhValue(sum.grid), t('dashboard.chart.gridImport')] as [string, string]] : []),
-    [fmtKwValue(sum.peak), t('dashboard.chart.peakLoad')],
+    ...(canBalance ? [[fmtKwhValue(sum.grid), t('dashboard.chart.gridImport'), 'gridImport'] as [string, string, GlossaryTerm]] : []),
+    [fmtKwValue(sum.peak), t('dashboard.chart.peakLoad'), 'peakLoad'],
   ];
 
   const renderTooltip = ({ active, payload, label }: any) => {
@@ -229,8 +230,8 @@ export default function BuildingEnergyChart({ building, period }: Props) {
 
       {/* Key figures for the selected period */}
       <div className="bec-kpis">
-        {KPI.map(([v, l]) => (
-          <div key={l} className="bec-kpi"><b>{v}</b><span>{l}</span></div>
+        {KPI.map(([v, l, term]) => (
+          <div key={l} className="bec-kpi"><b>{v}</b><span>{l}{term && <> <InfoTip term={term} size={12} /></>}</span></div>
         ))}
       </div>
 
@@ -238,7 +239,7 @@ export default function BuildingEnergyChart({ building, period }: Props) {
         <div style={{ padding: '32px 16px', textAlign: 'center', color: INK2, fontSize: 14 }}>{t('dashboard.chart.noBalance')}</div>
       ) : (
         <div className="bec-chart" style={{ position: 'relative', width: '100%', height: 340 }}>
-          <span style={{ position: 'absolute', top: 0, left: 4, fontSize: 11, color: INK2 }}>{unit}</span>
+          <span style={{ position: 'absolute', top: 0, left: 4, fontSize: 11, color: INK2, zIndex: 1 }}>{unit} <InfoTip term="kw" size={11} /></span>
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={data} stackOffset="sign" margin={{ top: 18, right: 8, bottom: 0, left: -8 }} barCategoryGap="18%">
               <defs>

@@ -1,5 +1,6 @@
 import { X, Building, Home, FileText } from 'lucide-react';
 import { useTranslation } from '../../../i18n';
+import InfoTip from '../../ui/InfoTip';
 import { getAvailableBuildings } from '../utils/buildingUtils';
 import LegoApartmentBuilder from './apartments/LegoApartmentBuilder';
 import type { Building as BuildingType } from '../../../types';
@@ -184,6 +185,7 @@ export default function BuildingFormModal({
                 <span style={{ fontWeight: '600', fontSize: '14px', color: 'var(--gray-800)' }}>
                   {t('buildings.isComplex')}
                 </span>
+                <InfoTip term="complex" />
               </label>
             </div>
 

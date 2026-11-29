@@ -1,6 +1,7 @@
 import { Home, User as UserIcon, Building, Zap, Plug, Gauge, Layers } from 'lucide-react';
 import type { Building as BuildingType, ApartmentWithUser, BillingMode, BillContent, Charger, User } from '../../../../types';
 import { useTranslation } from '../../../../i18n';
+import InfoTip from '../../../ui/InfoTip';
 
 interface AutoBillingStep1SelectionProps {
   buildings: BuildingType[];
@@ -103,7 +104,7 @@ export default function AutoBillingStep1Selection({
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
             <Zap size={24} style={{ color: 'var(--indigo-700)' }} />
             <h4 style={{ fontSize: '16px', fontWeight: '600', margin: 0, color: 'var(--indigo-700)' }}>
-              {t('autoBilling.vzevMode.title')}
+              {t('autoBilling.vzevMode.title')} <InfoTip term="vzev" />
             </h4>
           </div>
           <p style={{ fontSize: '14px', margin: 0, color: 'var(--indigo-700)' }}>
@@ -123,7 +124,7 @@ export default function AutoBillingStep1Selection({
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
             <Plug size={24} style={{ color: 'var(--blue-800)' }} />
             <h4 style={{ fontSize: '16px', fontWeight: '600', margin: 0, color: 'var(--blue-800)' }}>
-              {t('autoBilling.zevMode.title')}
+              {t('autoBilling.zevMode.title')} <InfoTip term="zev" />
             </h4>
           </div>
           <p style={{ fontSize: '14px', margin: 0, color: 'var(--blue-800)' }}>

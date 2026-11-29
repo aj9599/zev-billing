@@ -10,6 +10,7 @@ import DataHealthCard from './DataHealthCard';
 // rest of the dashboard so the key figures show up first.
 const BuildingEnergyChart = lazy(() => import('./dashboard/BuildingEnergyChart'));
 import StatCard from './ui/StatCard';
+import InfoTip from './ui/InfoTip';
 import SetupChecklist from './dashboard/SetupChecklist';
 import CostPreviewCard from './dashboard/CostPreviewCard';
 
@@ -280,7 +281,7 @@ export default function Dashboard() {
           note={`${t('dashboard.solarMonth')}: ${formatKwh(stats?.month_solar ?? 0)}`}
           icon={<Sun size={20} />} color="#d48f00" />
         <StatCard className="fade-in" style={{ animationDelay: '0.1s' }}
-          label={t('dashboard.selfConsumptionRate')}
+          label={<>{t('dashboard.selfConsumptionRate')} <InfoTip term="selfConsumption" size={13} /></>}
           value={hasSolarToday ? `${selfConsPct.toFixed(0)} %` : '–'}
           note={hasSolarToday ? (
             <>
@@ -502,6 +503,7 @@ export default function Dashboard() {
                 }}>
                   <Activity size={13} />
                   {selfConsPctVal.toFixed(0)}% {t('dashboard.energyFlowSelfConsumed')}
+                  <InfoTip term="selfConsumption" size={12} />
                 </div>
               )}
 
@@ -690,9 +692,9 @@ export default function Dashboard() {
                     borderRadius: '8px', fontSize: '12px', color: 'var(--gray-500)',
                     display: 'flex', gap: '16px', justifyContent: 'center'
                   }}>
-                    <span>{t('dashboard.energyFlowGridImport')}: <strong style={{ color: 'var(--gray-600)' }}>{formatValue(gridImportVal)}</strong></span>
+                    <span>{t('dashboard.energyFlowGridImport')} <InfoTip term="gridImport" size={12} />: <strong style={{ color: 'var(--gray-600)' }}>{formatValue(gridImportVal)}</strong></span>
                     <span style={{ color: 'var(--gray-300)' }}>|</span>
-                    <span>{t('dashboard.energyFlowGridExport')}: <strong style={{ color: 'var(--emerald-500)' }}>{formatValue(gridExportVal)}</strong></span>
+                    <span>{t('dashboard.energyFlowGridExport')} <InfoTip term="feedIn" size={12} />: <strong style={{ color: 'var(--emerald-500)' }}>{formatValue(gridExportVal)}</strong></span>
                   </div>
                 )}
               </div>
@@ -813,9 +815,9 @@ export default function Dashboard() {
                     borderRadius: '8px', fontSize: '11px', color: 'var(--gray-500)',
                     display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap'
                   }}>
-                    <span>{t('dashboard.energyFlowGridImport')}: <strong style={{ color: 'var(--gray-600)' }}>{formatValue(gridImportVal)}</strong></span>
+                    <span>{t('dashboard.energyFlowGridImport')} <InfoTip term="gridImport" size={12} />: <strong style={{ color: 'var(--gray-600)' }}>{formatValue(gridImportVal)}</strong></span>
                     <span style={{ color: 'var(--gray-300)' }}>|</span>
-                    <span>{t('dashboard.energyFlowGridExport')}: <strong style={{ color: 'var(--emerald-500)' }}>{formatValue(gridExportVal)}</strong></span>
+                    <span>{t('dashboard.energyFlowGridExport')} <InfoTip term="feedIn" size={12} />: <strong style={{ color: 'var(--emerald-500)' }}>{formatValue(gridExportVal)}</strong></span>
                   </div>
                 )}
               </div>

@@ -1,6 +1,7 @@
 import { Home, User as UserIcon, Zap, Plug, Gauge, Layers } from 'lucide-react';
 import type { Building, ApartmentWithUser, User, Charger, BillingMode, BillContent } from '../../../../types';
 import { useTranslation } from '../../../../i18n';
+import InfoTip from '../../../ui/InfoTip';
 
 interface ConfigStep1SelectionProps {
   buildings: Building[];
@@ -80,7 +81,7 @@ export default function ConfigStep1Selection({
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
             <Zap size={24} color="#4338ca" />
             <h4 style={{ fontSize: '16px', fontWeight: '600', margin: 0, color: 'var(--indigo-700)' }}>
-              {t('billConfig.vzevMode.title')}
+              {t('billConfig.vzevMode.title')} <InfoTip term="vzev" />
             </h4>
           </div>
           <p style={{ fontSize: '14px', margin: 0, color: 'var(--indigo-700)' }}>
