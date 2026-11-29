@@ -2471,6 +2471,8 @@ export const de: Translations = {
   'autoBilling.emptyBuilding': 'Keine Abrechnungspläne für dieses Gebäude.',
 
   // Actions
+  'autoBilling.switchActive': 'Aktiv',
+  'autoBilling.switchPaused': 'Pausiert',
   'autoBilling.pause': 'Pausieren',
   'autoBilling.activate': 'Aktivieren',
 

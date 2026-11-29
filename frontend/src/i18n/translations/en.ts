@@ -2469,6 +2469,8 @@ export const en: Translations = {
   'autoBilling.emptyBuilding': 'No billing schedules for this building.',
 
   // Actions
+  'autoBilling.switchActive': 'Active',
+  'autoBilling.switchPaused': 'Paused',
   'autoBilling.pause': 'Pause',
   'autoBilling.activate': 'Activate',
 

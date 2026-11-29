@@ -1,4 +1,5 @@
-import { Clock, Building, Users, Edit2, Trash2, PlayCircle, PauseCircle, Palette, FlaskConical, Loader2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Clock, Building, Users, Edit2, Trash2, Palette, FlaskConical, Loader2, MoreHorizontal } from 'lucide-react';
 import { useTranslation } from '../../../i18n';
 import type { Building as BuildingType } from '../../../types';
 import type { AutoBillingConfig, ApartmentSelection } from '../hooks/useAutoBillingConfig';
@@ -55,6 +56,24 @@ export default function AutoBillingConfigCard({
     }
   };
 
+  // "⋯" menu with the less frequent actions (edit, layout, delete).
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onDown = (e: PointerEvent) => {
+      if (!menuRef.current?.contains(e.target as Node)) setMenuOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false); };
+    document.addEventListener('pointerdown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [menuOpen]);
+  const pick = (fn: () => void) => () => { setMenuOpen(false); fn(); };
+
   return (
     <div
       className="ab-config-card"
@@ -107,26 +126,29 @@ export default function AutoBillingConfigCard({
             </div>
           </div>
           <button
+            type="button"
+            role="switch"
+            aria-checked={config.is_active}
             onClick={() => onToggleActive(config)}
-            className="ab-btn-toggle"
-            style={{
-              padding: '6px 10px',
-              backgroundColor: config.is_active ? 'rgba(16, 185, 129, 0.1)' : 'rgba(156, 163, 175, 0.1)',
-              color: config.is_active ? 'var(--emerald-600)' : 'var(--gray-400)',
-              border: 'none',
-              borderRadius: '8px',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '5px',
-              transition: 'all 0.2s',
-              fontSize: '12px',
-              fontWeight: '600'
-            }}
+            className="ab-switch"
             title={config.is_active ? t('autoBilling.pause') : t('autoBilling.activate')}
+            style={{
+              display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0,
+              padding: '4px 0 4px 8px', minHeight: 0, border: 'none', background: 'transparent', cursor: 'pointer',
+              fontSize: '12px', fontWeight: 600, color: config.is_active ? 'var(--gray-600)' : 'var(--gray-400)'
+            }}
           >
-            {config.is_active ? <PauseCircle size={14} /> : <PlayCircle size={14} />}
-            {config.is_active ? t('autoBilling.pause') : t('autoBilling.activate')}
+            {config.is_active ? t('autoBilling.switchActive') : t('autoBilling.switchPaused')}
+            <span style={{
+              position: 'relative', width: '36px', height: '20px', borderRadius: '10px', flexShrink: 0,
+              backgroundColor: config.is_active ? 'var(--brand)' : 'var(--gray-300)', transition: 'background-color 0.2s'
+            }}>
+              <span style={{
+                position: 'absolute', top: '2px', left: config.is_active ? '18px' : '2px',
+                width: '16px', height: '16px', borderRadius: '50%', backgroundColor: '#fff',
+                boxShadow: '0 1px 2px rgba(0,0,0,0.2)', transition: 'left 0.2s'
+              }} />
+            </span>
           </button>
         </div>
       </div>
@@ -205,115 +227,81 @@ export default function AutoBillingConfigCard({
           </div>
         </div>
 
-        {/* Test run button — runs the auto-billing config now so the
-            user can verify the bill (and e-mail delivery) before the
-            scheduled run fires. Spans the full row so it stands out. */}
-        <button
-          onClick={() => onTestRun(config)}
-          disabled={testRunInProgress}
-          className="ab-btn-test"
-          style={{
-            width: '100%',
-            padding: '10px',
-            marginBottom: '8px',
-            background: testRunInProgress
-              ? 'rgba(245, 158, 11, 0.6)'
-              : 'linear-gradient(135deg, var(--amber-500) 0%, #ea580c 100%)',
-            color: 'white',
-            border: 'none',
-            borderRadius: '8px',
-            fontSize: '13px',
-            fontWeight: '700',
-            cursor: testRunInProgress ? 'wait' : 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '6px',
-            transition: 'all 0.2s',
-            boxShadow: '0 2px 6px rgba(245, 158, 11, 0.25)',
-            opacity: testRunInProgress ? 0.85 : 1
-          }}
-          title={t('autoBilling.testRunHelp')}
-        >
-          {testRunInProgress ? (
-            <Loader2 size={14} style={{ animation: 'ab-spin 1s linear infinite' }} />
-          ) : (
-            <FlaskConical size={14} />
+        {/* Main action: test run (petrol, like every primary button in the
+            app). Edit, layout and delete sit in the "⋯" menu next to it. */}
+        <div style={{ display: 'flex', gap: '8px', position: 'relative' }} ref={menuRef}>
+          <button
+            onClick={() => onTestRun(config)}
+            disabled={testRunInProgress}
+            className="ab-btn-test"
+            title={t('autoBilling.testRunHelp')}
+            style={{
+              flex: 1,
+              height: '40px',
+              padding: '0 14px',
+              backgroundColor: 'var(--brand)',
+              color: 'white',
+              border: 'none',
+              borderRadius: '9px',
+              fontSize: '14px',
+              fontWeight: 600,
+              cursor: testRunInProgress ? 'wait' : 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '7px',
+              opacity: testRunInProgress ? 0.75 : 1,
+              transition: 'all 0.2s'
+            }}
+          >
+            {testRunInProgress ? (
+              <Loader2 size={16} style={{ animation: 'ab-spin 1s linear infinite' }} />
+            ) : (
+              <FlaskConical size={16} />
+            )}
+            {testRunInProgress ? t('autoBilling.testRunRunning') : t('autoBilling.testRun')}
+          </button>
+          <button
+            type="button"
+            className="ab-btn-more"
+            aria-label={t('common.actions')}
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+            title={t('common.actions')}
+            onClick={() => setMenuOpen(o => !o)}
+            style={{
+              width: '40px', height: '40px', flexShrink: 0, padding: 0,
+              backgroundColor: menuOpen ? 'var(--gray-100)' : 'transparent',
+              color: 'var(--gray-600)',
+              border: '1px solid var(--gray-200)',
+              borderRadius: '9px',
+              cursor: 'pointer',
+              display: 'flex', alignItems: 'center', justifyContent: 'center'
+            }}
+          >
+            <MoreHorizontal size={18} />
+          </button>
+          {menuOpen && (
+            <div role="menu" className="ab-menu" style={{
+              position: 'absolute', right: 0, bottom: '48px', zIndex: 20,
+              width: '200px', padding: '6px',
+              backgroundColor: 'var(--surface)',
+              border: '1px solid var(--gray-200)',
+              borderRadius: '10px',
+              boxShadow: '0 8px 24px rgba(0,0,0,0.16)'
+            }}>
+              <button role="menuitem" onClick={pick(() => onEdit(config))} style={menuItemStyle('var(--gray-700)')}>
+                <Edit2 size={15} /> {t('common.edit')}
+              </button>
+              <button role="menuitem" onClick={pick(() => onEditLayout(config))} style={menuItemStyle('var(--gray-700)')}>
+                <Palette size={15} /> {t('autoBilling.editLayout')}
+              </button>
+              <div style={{ height: '1px', backgroundColor: 'var(--gray-200)', margin: '4px 2px' }} />
+              <button role="menuitem" onClick={pick(handleDelete)} style={menuItemStyle('var(--red-500)')}>
+                <Trash2 size={15} /> {t('common.delete')}
+              </button>
+            </div>
           )}
-          {testRunInProgress ? t('autoBilling.testRunRunning') : t('autoBilling.testRun')}
-        </button>
-
-        {/* Actions */}
-        <div style={{ display: 'flex', gap: '8px' }}>
-          <button
-            onClick={() => onEdit(config)}
-            className="ab-btn-edit"
-            style={{
-              flex: 1,
-              padding: '8px',
-              backgroundColor: 'rgba(13, 96, 115, 0.1)',
-              color: 'var(--brand)',
-              border: 'none',
-              borderRadius: '8px',
-              fontSize: '13px',
-              fontWeight: '600',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '6px',
-              transition: 'all 0.2s'
-            }}
-          >
-            <Edit2 size={14} />
-            {t('common.edit')}
-          </button>
-          <button
-            onClick={() => onEditLayout(config)}
-            className="ab-btn-layout"
-            style={{
-              flex: 1,
-              padding: '8px',
-              backgroundColor: 'rgba(168, 85, 247, 0.1)',
-              color: 'var(--purple-500)',
-              border: 'none',
-              borderRadius: '8px',
-              fontSize: '13px',
-              fontWeight: '600',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '6px',
-              transition: 'all 0.2s'
-            }}
-          >
-            <Palette size={14} />
-            {t('autoBilling.editLayout')}
-          </button>
-          <button
-            onClick={handleDelete}
-            className="ab-btn-delete"
-            style={{
-              flex: 1,
-              padding: '8px',
-              backgroundColor: 'rgba(239, 68, 68, 0.1)',
-              color: 'var(--red-500)',
-              border: 'none',
-              borderRadius: '8px',
-              fontSize: '13px',
-              fontWeight: '600',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '6px',
-              transition: 'all 0.2s'
-            }}
-          >
-            <Trash2 size={14} />
-            {t('common.delete')}
-          </button>
         </div>
       </div>
 
@@ -330,21 +318,20 @@ export default function AutoBillingConfigCard({
           box-shadow: 0 4px 12px rgba(0,0,0,0.08);
           transform: translateY(-1px);
         }
-        .ab-btn-toggle:hover {
-          opacity: 0.85;
-        }
-        .ab-btn-edit:hover {
-          background-color: rgba(13, 96, 115, 0.18) !important;
-        }
-        .ab-btn-delete:hover {
-          background-color: rgba(239, 68, 68, 0.18) !important;
-        }
-        .ab-btn-test:not(:disabled):hover {
-          filter: brightness(1.05);
-          transform: translateY(-1px);
-          box-shadow: 0 4px 10px rgba(245, 158, 11, 0.35) !important;
-        }
+        .ab-switch:hover { opacity: 0.85; }
+        .ab-btn-test:not(:disabled):hover { background-color: var(--brand-strong) !important; }
+        .ab-btn-more:hover { background-color: var(--gray-100) !important; }
+        .ab-menu button:hover { background-color: var(--gray-50) !important; }
       `}</style>
     </div>
   );
+}
+
+function menuItemStyle(color: string): React.CSSProperties {
+  return {
+    width: '100%', display: 'flex', alignItems: 'center', gap: '10px',
+    padding: '9px 10px', minHeight: '40px', border: 'none', borderRadius: '6px',
+    background: 'transparent', color, fontSize: '14px', fontWeight: 500,
+    cursor: 'pointer', textAlign: 'left'
+  };
 }
