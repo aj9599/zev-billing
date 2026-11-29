@@ -838,6 +838,14 @@ server {
             add_header Cache-Control "public, immutable";
         }
     }
+
+    # The page itself, the offline helper and the version file must never be
+    # cached long, otherwise browsers keep showing the old app after an update.
+    location = /index.html           { root $INSTALL_DIR/frontend/dist; add_header Cache-Control "no-cache"; }
+    location = /sw.js                { root $INSTALL_DIR/frontend/dist; add_header Cache-Control "no-cache"; }
+    location = /registerSW.js        { root $INSTALL_DIR/frontend/dist; add_header Cache-Control "no-cache"; }
+    location = /version.json         { root $INSTALL_DIR/frontend/dist; add_header Cache-Control "no-store"; }
+    location = /manifest.webmanifest { root $INSTALL_DIR/frontend/dist; add_header Cache-Control "no-cache"; default_type application/manifest+json; }
     
     # Backend API
     location /api/ {

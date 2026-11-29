@@ -164,6 +164,7 @@ server {
     location = /registerSW.js        { root $DIST; add_header Cache-Control "no-cache"; }
     location = /manifest.webmanifest { root $DIST; add_header Cache-Control "no-cache"; default_type application/manifest+json; }
     location = /index.html           { root $DIST; add_header Cache-Control "no-cache"; }
+    location = /version.json         { root $DIST; add_header Cache-Control "no-store"; }
 
     # Logins: at most 10 tries per minute per address.
     location = /api/auth/login {
