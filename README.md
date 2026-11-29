@@ -261,6 +261,15 @@ cd ../frontend && npm install && npm run build
 sudo systemctl start zev-billing.service
 ```
 
+**Check an installation**
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/aj9599/zev-billing/main/check-system.sh | sudo bash
+```
+
+Only reads: shows version and update state, service, database updates (migrations),
+nginx compression, remote-access port and free space, each with the fix if something is off.
+
 **Versions**
 
 The app shows its version as `Version 2.0.0 (Build 1049)` in the sidebar and in
