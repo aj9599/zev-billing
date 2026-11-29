@@ -52,10 +52,11 @@ export default defineConfig(({ mode }) => {
           ]
         },
         workbox: {
-          // Cache API calls
+          // Cache API calls. Tenant portal data is never cached, so nothing of
+          // one tenant stays on a shared device after logout.
           runtimeCaching: [
             {
-              urlPattern: /^https:\/\/.*\/api\/.*/i,
+              urlPattern: /^https:\/\/.*\/api\/(?!portal\/).*/i,
               handler: 'NetworkFirst',
               options: {
                 cacheName: 'api-cache',
