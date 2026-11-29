@@ -204,7 +204,7 @@ export function buildBuildingEnergy(b: BuildingSeries, restLabel: string, otherL
   }
   const consumers: Consumer[] = shown.map((m, i) => ({
     key: consumerKey(m),
-    name: m.meter_type === 'house_meter' && otherKeys.length && houseRestLabel ? `${consumerName(m)} · ${houseRestLabel}` : consumerName(m),
+    name: m.meter_type === 'house_meter' && otherKeys.length && houseRestLabel ? houseRestLabel : consumerName(m),
     meterType: m.meter_type, color: palette[i],
   }));
   if (folded.length) {
@@ -215,7 +215,7 @@ export function buildBuildingEnergy(b: BuildingSeries, restLabel: string, otherL
   const totalLoad = points.reduce((s, p) => s + p.load, 0);
   if (houseFromBalance) {
     // Total load minus all separately metered consumers = the house itself.
-    consumers.unshift({ key: '__rest', name: houseMeters[0].meter_name || restLabel, meterType: 'house_meter', color: CONSUMER_COLORS[1], rest: true });
+    consumers.unshift({ key: '__rest', name: houseRestLabel || restLabel, meterType: 'house_meter', color: CONSUMER_COLORS[1], rest: true });
   } else if (hasGridMeter && totalLoad > 0 && restEnergy / totalLoad > 0.02) {
     consumers.push({ key: '__rest', name: restLabel, meterType: 'rest', color: '#d1d5db', rest: true });
   }
