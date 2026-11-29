@@ -57,6 +57,8 @@ export default defineConfig(({ mode }) => {
           ]
         },
         workbox: {
+          // The mein-zev.ch gateway handles these itself (login/logout).
+          navigateFallbackDenylist: [/^\/__mein-zev\//],
           // Cache API calls. Tenant portal data is never cached, so nothing of
           // one tenant stays on a shared device after logout.
           runtimeCaching: [

@@ -206,3 +206,7 @@ LICENSE_PRIVATE_KEY*
 
 # Operator-only license control console — local to the operator's machine, never published
 licenseadmin/
+
+# mein-zev.ch portal binary and the cloudflared the app downloads next to its DB
+backend/mein-zev-portal
+backend/bin/

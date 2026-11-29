@@ -138,6 +138,12 @@ export default function Login({ onLogin }: LoginProps) {
             {loading ? t('login.signingIn') : t('login.signIn')}
           </button>
 
+          {api.isRemoteSession() && (
+            <a className="login-btn" href="/__mein-zev/login" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', marginTop: 10, background: 'transparent', color: 'var(--brand)', border: '1.5px solid var(--gray-200)' }}>
+              {t('login.viaPortal')}
+            </a>
+          )}
+
           <p className="login-portal">{t('login.tenantHint')}</p>
         </form>
       </section>
