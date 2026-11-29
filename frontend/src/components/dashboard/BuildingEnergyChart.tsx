@@ -65,6 +65,12 @@ export default function BuildingEnergyChart({ building, period }: Props) {
 
   const consumers = energy.consumers;
   const visibleConsumers = consumers.filter(c => !hidden.has(c.key));
+  // Overlay view: the "rest" is just total minus the metered ones, which the
+  // total area already shows, so only real meters get their own area.
+  const overlayConsumers = useMemo(() => {
+    const energyOf = (k: string) => energy.points.reduce((s, p) => s + ((p[k] as number) || 0), 0);
+    return visibleConsumers.filter(c => !c.rest).sort((a, b) => energyOf(b.key) - energyOf(a.key));
+  }, [visibleConsumers, energy]);
 
   const balancePos: SeriesDef[] = [
     ...(energy.hasSolar ? [{ key: 'direct', name: t('dashboard.chart.solarDirect'), color: BALANCE_COLORS.solar }] : []),
@@ -112,7 +118,9 @@ export default function BuildingEnergyChart({ building, period }: Props) {
         max = Math.max(max, p.direct + p.dis + p.grid);
         min = Math.min(min, -(p.chg + p.exp));
       } else {
-        max = Math.max(max, visibleConsumers.reduce((s, c) => s + ((p[c.key] as number) || 0), 0), energy.hasSolar ? p.pv : 0);
+        const stacked = daily ? visibleConsumers.reduce((s, c) => s + ((p[c.key] as number) || 0), 0) : 0;
+        const single = daily ? 0 : Math.max(p.load || 0, ...visibleConsumers.map(c => (p[c.key] as number) || 0));
+        max = Math.max(max, stacked, single, energy.hasSolar ? p.pv : 0);
       }
     }
     const span = Math.max(max, -min, 0.1);
@@ -123,7 +131,7 @@ export default function BuildingEnergyChart({ building, period }: Props) {
     for (let v = lo; v <= hi + step / 1000; v += step) ticks.push(Math.round(v * 1000) / 1000);
     return { domain: [lo, hi] as [number, number], ticks };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [data, view, hidden, energy]);
+  }, [data, view, daily, hidden, energy]);
 
   if (energy.points.length === 0) {
     return (
@@ -215,8 +223,8 @@ export default function BuildingEnergyChart({ building, period }: Props) {
     view === 'balance'
       ? [...balancePos, ...balanceNeg]
       : [
-          { key: 'load', name: t('dashboard.chart.houseTotal'), color: TOTAL_COLOR, line: true },
-          ...consumers.map(c => ({ key: c.key, name: c.name, color: c.color, toggle: true })),
+          { key: 'load', name: t('dashboard.chart.houseTotal'), color: TOTAL_COLOR, line: daily },
+          ...consumers.filter(c => daily || !c.rest).map(c => ({ key: c.key, name: c.name, color: c.color, toggle: true })),
           ...(energy.hasSolar ? [{ key: 'pv', name: t('dashboard.chart.solarProduction'), color: BALANCE_COLORS.solar, line: true }] : []),
         ];
 
@@ -277,11 +285,26 @@ export default function BuildingEnergyChart({ building, period }: Props) {
               {view === 'balance' && balancePos.map(s => stackShape(s, 'bal', '~' + s.key))}
               {view === 'balance' && balanceNeg.map(s => stackShape(s, 'bal', '~' + s.key, true))}
 
-              {view === 'consumers' && visibleConsumers.map(c => stackShape(c, 'con', '~' + c.key))}
-              {view === 'consumers' && (
+              {/* Days (bars): consumers stacked under the total line. */}
+              {view === 'consumers' && daily && visibleConsumers.map(c => stackShape(c, 'con', '~' + c.key))}
+              {view === 'consumers' && daily && (
                 <Line type="linear" dataKey="load" name={t('dashboard.chart.houseTotal')} stroke={TOTAL_COLOR}
                   strokeWidth={1.5} strokeDasharray="5 4" dot={false} activeDot={false} isAnimationActive={false} />
               )}
+              {/* 15-minute view: the total house load as a light area from zero,
+                  and every metered consumer as its own see-through area from
+                  zero on top of it (not stacked), so they can be read through
+                  each other. The biggest ones are drawn first. */}
+              {view === 'consumers' && !daily && (
+                <Area type="linear" dataKey="load" name={t('dashboard.chart.houseTotal')}
+                  stroke={TOTAL_COLOR} strokeWidth={1.5} fill={TOTAL_COLOR} fillOpacity={0.12}
+                  dot={false} activeDot={false} isAnimationActive={false} />
+              )}
+              {view === 'consumers' && !daily && overlayConsumers.map(c => (
+                <Area key={c.key} type="linear" dataKey={c.key} name={c.name}
+                  stroke={c.color} strokeWidth={2} fill={c.color} fillOpacity={0.3}
+                  dot={false} activeDot={false} isAnimationActive={false} />
+              ))}
               {view === 'consumers' && energy.hasSolar && !daily && (
                 <Line type="linear" dataKey="pv" name={t('dashboard.chart.solarProduction')} stroke={BALANCE_COLORS.solar}
                   strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} isAnimationActive={false} />
