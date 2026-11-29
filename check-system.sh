@@ -89,10 +89,12 @@ else
     fail "zev-billing läuft nicht"
     fix "Starten: sudo systemctl restart zev-billing ; Fehler ansehen: journalctl -u zev-billing -n 50"
 fi
-RESTARTS=$(systemctl show zev-billing -p NRestarts --value 2>/dev/null)
-if [ -n "$RESTARTS" ] && [ "$RESTARTS" -gt 3 ] 2>/dev/null; then
-    warn "Dienst ist $RESTARTS-mal neu gestartet (stürzt ab?)"
-    fix "journalctl -u zev-billing -n 100"
+# App updates end the process on purpose (exit 0) and systemd restarts it, so
+# count only real crashes: non-zero exit, signal or core dump.
+CRASHES=$(journalctl -u zev-billing --since "-24h" --no-pager 2>/dev/null | grep -c -E "Main process exited, code=(killed|dumped)|Main process exited, code=exited, status=[1-9]")
+if [ "${CRASHES:-0}" -gt 0 ]; then
+    warn "Dienst ist in den letzten 24 Std. ${CRASHES}-mal abgestürzt"
+    fix "journalctl -u zev-billing --since -24h | grep -B20 'Main process exited'"
 fi
 ERRORS=$(journalctl -u zev-billing --since "-1h" --no-pager 2>/dev/null | grep -c -E "panic|FATAL|Migration .*failed|migration .*failed")
 if [ "${ERRORS:-0}" -gt 0 ]; then
@@ -100,12 +102,26 @@ if [ "${ERRORS:-0}" -gt 0 ]; then
     fix "journalctl -u zev-billing --since -1h | grep -E 'panic|FATAL|failed'"
 fi
 
-PORT=$(grep -h -o -E 'BACKEND_PORT=[0-9]+' "$INSTALL_DIR/.zev-config" "$INSTALL_DIR"/*.conf 2>/dev/null | head -1 | cut -d= -f2)
+# The port the service really uses comes from its unit (SERVER_PORT),
+# .zev-config is only the installer's copy.
+PORT=$(systemctl show zev-billing -p Environment --value 2>/dev/null | grep -o -E 'SERVER_PORT=[0-9]+' | cut -d= -f2)
+[ -z "$PORT" ] && PORT=$(grep -h -o -E 'BACKEND_PORT=[0-9]+' "$INSTALL_DIR/.zev-config" 2>/dev/null | head -1 | cut -d= -f2)
 PORT=${PORT:-8080}
-if curl -fsS -m 5 "http://127.0.0.1:$PORT/api/health" >/dev/null 2>&1; then
+ANSWER=""
+for i in 1 2 3; do
+    if curl -fsS -m 10 "http://127.0.0.1:$PORT/api/health" >/dev/null 2>&1; then ANSWER=yes; break; fi
+    sleep 3
+done
+if [ -n "$ANSWER" ]; then
     ok "Programm antwortet (Port $PORT)"
 else
     fail "Programm antwortet nicht auf Port $PORT"
+    LISTEN=$(ss -tlnp 2>/dev/null | grep '"zev-billing"' | awk '{print $4}' | sed 's/.*://' | sort -u | tr '\n' ' ')
+    if [ -n "$LISTEN" ]; then
+        fix "zev-billing hört auf Port(s): $LISTEN"
+    else
+        fix "zev-billing hört auf keinem Port, Log ansehen: journalctl -u zev-billing -n 100"
+    fi
 fi
 
 # ------------------------------------------------------------------ database
