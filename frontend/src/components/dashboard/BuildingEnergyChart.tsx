@@ -200,9 +200,13 @@ export default function BuildingEnergyChart({ building, period }: Props) {
           isAnimationActive={false} maxBarSize={36} />
       );
     }
+    // Consumers: light see-through fill with a solid line along the top of
+    // each layer, so the individual consumers stay readable in the stack.
+    const outlined = stackId === 'con';
     return (
       <Area key={dataKey} type="linear" dataKey={dataKey} stackId={stackId} name={s.name}
-        stroke="none" fill={fill} fillOpacity={(s as SeriesDef).hatch ? 1 : 0.9}
+        stroke={outlined ? s.color : 'none'} strokeWidth={outlined ? 2 : 0}
+        fill={fill} fillOpacity={(s as SeriesDef).hatch ? 1 : outlined ? 0.28 : 0.9}
         dot={false} activeDot={false} isAnimationActive={false} />
     );
   };
@@ -276,7 +280,7 @@ export default function BuildingEnergyChart({ building, period }: Props) {
               {view === 'consumers' && visibleConsumers.map(c => stackShape(c, 'con', '~' + c.key))}
               {view === 'consumers' && (
                 <Line type="linear" dataKey="load" name={t('dashboard.chart.houseTotal')} stroke={TOTAL_COLOR}
-                  strokeWidth={1.5} strokeDasharray="4 3" dot={false} activeDot={false} isAnimationActive={false} />
+                  strokeWidth={1.5} strokeDasharray="5 4" dot={false} activeDot={false} isAnimationActive={false} />
               )}
               {view === 'consumers' && energy.hasSolar && !daily && (
                 <Line type="linear" dataKey="pv" name={t('dashboard.chart.solarProduction')} stroke={BALANCE_COLORS.solar}
