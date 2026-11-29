@@ -10,8 +10,23 @@ export interface SystemHealth {
     uptime: string;
   }
   
+  export interface VersionInfo {
+    version: string;
+    build: number;
+    commit: string;
+    label: string;
+  }
+
+  export interface ChangeEntry {
+    title: string;
+    date: string;
+  }
+
   export interface UpdateInfo {
     updates_available: boolean;
+    current?: VersionInfo;
+    remote?: VersionInfo;
+    changes?: ChangeEntry[];
     current_commit: string;
     remote_commit: string;
     commit_log: string;

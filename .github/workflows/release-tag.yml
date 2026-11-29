@@ -1,0 +1,40 @@
+# Creates a git tag and GitHub release (e.g. "v2.1.0") whenever the VERSION
+# file changes on main. The app itself reads VERSION + commit count directly,
+# so this is only for a readable history on GitHub.
+name: Release tag
+
+on:
+  push:
+    branches: [main]
+    paths: [VERSION]
+
+permissions:
+  contents: write
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Tag and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(head -n1 VERSION | tr -d '[:space:]')
+          BUILD=$(git rev-list --count HEAD)
+          TAG="v$VERSION"
+          if git rev-parse "$TAG" >/dev/null 2>&1; then
+            echo "Tag $TAG already exists, nothing to do."
+            exit 0
+          fi
+          PREV=$(git describe --tags --abbrev=0 2>/dev/null || true)
+          if [ -n "$PREV" ]; then
+            git log --no-merges --format='- %s' "$PREV..HEAD" | sed -E 's/ \(#[0-9]+\)$//' > notes.md
+          else
+            echo "Erste Version mit Versionsnummer." > notes.md
+          fi
+          git tag "$TAG"
+          git push origin "$TAG"
+          gh release create "$TAG" --title "Version $VERSION (Build $BUILD)" --notes-file notes.md

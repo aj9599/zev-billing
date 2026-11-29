@@ -113,8 +113,8 @@ func loggingMiddleware(next http.Handler) http.Handler {
 }
 
 func main() {
-	log.Println("Starting ZEV Billing System...")
 	log.SetFlags(log.LstdFlags | log.Lshortfile)
+	log.Printf("Starting ZEV Billing System, %s", currentVersion().Label)
 
 	cfg := config.Load()
 
@@ -231,6 +231,7 @@ func main() {
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(backupScheduler.Status())
 	}).Methods("POST")
+	api.HandleFunc("/system/version", versionHandler).Methods("GET")
 	api.HandleFunc("/system/update/check", checkUpdateHandler).Methods("GET")
 	api.HandleFunc("/system/update/apply", applyUpdateHandler).Methods("POST")
 	api.HandleFunc("/system/update/status", updateStatusHandler).Methods("GET")
@@ -726,25 +727,7 @@ func restoreBackupHandler(dbPath string) http.HandlerFunc {
 func checkUpdateHandler(w http.ResponseWriter, r *http.Request) {
 	log.Println("Checking for updates...")
 
-	// Try to detect repository path
-	repoPath := "/home/pi/zev-billing"
-	if _, err := os.Stat(repoPath); os.IsNotExist(err) {
-		// Try to find the repository root by looking for .git directory
-		if cwd, err := os.Getwd(); err == nil {
-			// If we're in the backend directory, go up one level
-			if filepath.Base(cwd) == "backend" {
-				repoPath = filepath.Dir(cwd)
-			} else {
-				repoPath = cwd
-			}
-
-			// Verify we found the right directory by checking for .git
-			if _, err := os.Stat(filepath.Join(repoPath, ".git")); os.IsNotExist(err) {
-				// Try going up one more level
-				repoPath = filepath.Dir(repoPath)
-			}
-		}
-	}
+	repoPath := findRepoPath()
 
 	// Fetch latest changes
 	fetchCmd := exec.Command("git", "-C", repoPath, "fetch", "origin", "main")
@@ -754,45 +737,41 @@ func checkUpdateHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Get current commit
-	currentCmd := exec.Command("git", "-C", repoPath, "rev-parse", "HEAD")
-	currentOutput, err := currentCmd.Output()
-	if err != nil {
-		log.Printf("Failed to get current commit: %v", err)
-		http.Error(w, "Failed to get current commit", http.StatusInternalServerError)
+	current := versionAt(repoPath, "HEAD")
+	remote := versionAt(repoPath, "origin/main")
+	if current.Commit == "" || remote.Commit == "" {
+		log.Printf("Failed to read commits (current=%q, remote=%q)", current.Commit, remote.Commit)
+		http.Error(w, "Failed to read current or remote version", http.StatusInternalServerError)
 		return
 	}
-	currentCommit := strings.TrimSpace(string(currentOutput))
 
-	// Get remote commit
-	remoteCmd := exec.Command("git", "-C", repoPath, "rev-parse", "origin/main")
-	remoteOutput, err := remoteCmd.Output()
-	if err != nil {
-		log.Printf("Failed to get remote commit: %v", err)
-		http.Error(w, "Failed to get remote commit", http.StatusInternalServerError)
-		return
-	}
-	remoteCommit := strings.TrimSpace(string(remoteOutput))
-
-	updatesAvailable := currentCommit != remoteCommit
+	updatesAvailable := current.Commit != remote.Commit
 
 	// Get commit log if updates available
 	var commitLog string
+	var changes []ChangeEntry
 	if updatesAvailable {
-		logCmd := exec.Command("git", "-C", repoPath, "log", "--oneline", currentCommit+".."+remoteCommit)
-		logOutput, err := logCmd.Output()
-		if err == nil {
+		logCmd := exec.Command("git", "-C", repoPath, "log", "--oneline", "HEAD..origin/main")
+		if logOutput, err := logCmd.Output(); err == nil {
 			commitLog = string(logOutput)
 		}
+		changes = changesBetween(repoPath, "HEAD", "origin/main")
+	}
+	if changes == nil {
+		changes = []ChangeEntry{}
 	}
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]interface{}{
 		"updates_available": updatesAvailable,
-		"current_commit":    currentCommit[:7],
-		"remote_commit":     remoteCommit[:7],
-		"commit_log":        commitLog,
-		"repo_path":         repoPath,
+		"current":           current,
+		"remote":            remote,
+		"changes":           changes,
+		// Kept for older frontends.
+		"current_commit": current.Commit,
+		"remote_commit":  remote.Commit,
+		"commit_log":     commitLog,
+		"repo_path":      repoPath,
 	})
 }
 
@@ -852,20 +831,7 @@ func applyUpdateHandler(w http.ResponseWriter, r *http.Request) {
 
 		time.Sleep(1 * time.Second)
 
-		// Try to detect repository path
-		repoPath := "/home/pi/zev-billing"
-		if _, err := os.Stat(repoPath); os.IsNotExist(err) {
-			if cwd, err := os.Getwd(); err == nil {
-				if filepath.Base(cwd) == "backend" {
-					repoPath = filepath.Dir(cwd)
-				} else {
-					repoPath = cwd
-				}
-				if _, err := os.Stat(filepath.Join(repoPath, ".git")); os.IsNotExist(err) {
-					repoPath = filepath.Dir(repoPath)
-				}
-			}
-		}
+		repoPath := findRepoPath()
 
 		// Try to detect home directory for log file
 		logFile := "./zev-billing-update.log"

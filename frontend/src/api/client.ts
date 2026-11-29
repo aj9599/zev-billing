@@ -7,6 +7,7 @@ import type {
   EmailAlertSettings, Device, DeviceLiveStatus, DeviceSwitchEvent, LoxoneControl,
   LicenseStatus, SmartMeDevice, MeterLiveReading, BillingProfile
 } from '../types';
+import type { UpdateInfo, VersionInfo } from '../components/admin-logs/types';
 
 const API_BASE = '/api';
 
@@ -976,13 +977,12 @@ class ApiClient {
   }
 
   // Update methods
-  async checkForUpdates(): Promise<{
-    updates_available: boolean;
-    current_commit: string;
-    remote_commit: string;
-    commit_log: string;
-  }> {
+  async checkForUpdates(): Promise<UpdateInfo> {
     return this.request('/system/update/check');
+  }
+
+  async getVersion(): Promise<VersionInfo> {
+    return this.request('/system/version');
   }
 
   async applyUpdate(): Promise<{ phase: string; message: string }> {
