@@ -64,6 +64,22 @@ und sehen dort die Karte «Mein Verbrauch». «Öffnen» bringt sie direkt in ih
   «Aktiver Benutzer» aus oder eine geänderte E-Mail beendet ihn sofort.
 - Die früheren Zugangscodes («Portalzugang») gibt es seit 2.9.0 nicht mehr; Mieter melden sich nur noch über mein-zev.ch an.
 
+## Rechnungen über info@mein-zev.ch verschicken
+
+Ab 2.10.0 gibt es unter **E-Mail-Einstellungen › Versand über** zwei Möglichkeiten:
+
+- **Eigener Mailserver**: wie bisher, mit eigenem SMTP-Postfach.
+- **Über mein-zev.ch**: Der Pi gibt Rechnungen (mit PDF), Fehlermeldungen und Gesundheitsberichte
+  an das Portal weiter, das Portal verschickt sie mit dem Absender `info@mein-zev.ch`
+  (Anzeigename = Absendername der automatischen Abrechnung). Auf dem Pi ist kein Passwort nötig,
+  er meldet sich mit seiner Kopplung an, wie beim Heartbeat. Antworten der Mieter gehen an die
+  «Antwortadresse» (leer = Empfänger für Systemmeldungen).
+
+Voraussetzung: Der Pi ist gekoppelt (der Schalter «Fernzugriff» darf aus sein) und auf dem Portal ist
+das Postfach eingerichtet (`set-mail.sh` im Portal-Ordner). Die Karte zeigt an, ob alles bereit ist;
+«Test-E-Mail senden» schickt eine Probe an den Empfänger für Systemmeldungen.
+Pro Pi gehen höchstens 100 Mails pro Stunde und 400 pro Tag über das Portal.
+
 ## Was das Portal pro Gerät speichert
 
 Name, Adresse, Besitzer, Version, letzter Kontakt und eine kleine Status-Momentaufnahme

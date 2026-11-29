@@ -711,4 +711,13 @@ export interface EmailAlertSettings {
   last_health_report_sent?: string;
   invoice_email_subject?: string;
   invoice_email_body?: string;
+  mail_transport?: 'own' | 'portal';
+  mail_reply_to?: string;
+}
+
+export interface PortalMailStatus {
+  paired: boolean;
+  available: boolean;
+  from?: string;
+  error?: string;
 }

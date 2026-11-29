@@ -1,11 +1,15 @@
 package handlers
 
 import (
+	"context"
 	"database/sql"
 	"encoding/json"
 	"fmt"
 	"log"
 	"net/http"
+	"net/mail"
+	"strings"
+	"time"
 
 	"github.com/aj9599/zev-billing/backend/services"
 )
@@ -27,13 +31,15 @@ func (h *EmailAlertHandler) GetSettings(w http.ResponseWriter, r *http.Request) 
 	var healthReportFrequency string
 	var lastAlertSent, lastHealthReportSent sql.NullString
 	var invoiceEmailSubject, invoiceEmailBody string
+	var mailTransport, mailReplyTo string
 
 	err := h.db.QueryRow(`
 		SELECT smtp_host, smtp_port, smtp_user, smtp_password, smtp_from,
 		       alert_recipient, is_enabled, rate_limit_minutes, last_alert_sent,
 		       health_report_enabled, health_report_frequency, health_report_day,
 		       health_report_hour, last_health_report_sent,
-		       invoice_email_subject, invoice_email_body
+		       invoice_email_subject, invoice_email_body,
+		       COALESCE(mail_transport, 'own'), COALESCE(mail_reply_to, '')
 		FROM email_alert_settings WHERE id = 1
 	`).Scan(
 		&smtpHost, &smtpPort, &smtpUser, &smtpPassword, &smtpFrom,
@@ -41,6 +47,7 @@ func (h *EmailAlertHandler) GetSettings(w http.ResponseWriter, r *http.Request) 
 		&healthReportEnabled, &healthReportFrequency, &healthReportDay,
 		&healthReportHour, &lastHealthReportSent,
 		&invoiceEmailSubject, &invoiceEmailBody,
+		&mailTransport, &mailReplyTo,
 	)
 	if err != nil {
 		log.Printf("[EMAIL-ALERT] Failed to read settings: %v", err)
@@ -71,6 +78,8 @@ func (h *EmailAlertHandler) GetSettings(w http.ResponseWriter, r *http.Request) 
 		"last_health_report_sent": lastHealthReportSent.String,
 		"invoice_email_subject":   invoiceEmailSubject,
 		"invoice_email_body":      invoiceEmailBody,
+		"mail_transport":          mailTransport,
+		"mail_reply_to":           mailReplyTo,
 	}
 
 	w.Header().Set("Content-Type", "application/json")
@@ -94,6 +103,8 @@ func (h *EmailAlertHandler) UpdateSettings(w http.ResponseWriter, r *http.Reques
 		HealthReportHour      int    `json:"health_report_hour"`
 		InvoiceEmailSubject   string `json:"invoice_email_subject"`
 		InvoiceEmailBody      string `json:"invoice_email_body"`
+		MailTransport         string `json:"mail_transport"`
+		MailReplyTo           string `json:"mail_reply_to"`
 	}
 
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
@@ -104,6 +115,17 @@ func (h *EmailAlertHandler) UpdateSettings(w http.ResponseWriter, r *http.Reques
 	// Default port
 	if req.SMTPPort == 0 {
 		req.SMTPPort = 587
+	}
+
+	if req.MailTransport != services.MailTransportPortal {
+		req.MailTransport = services.MailTransportOwn
+	}
+	req.MailReplyTo = strings.TrimSpace(req.MailReplyTo)
+	if req.MailReplyTo != "" {
+		if _, err := mail.ParseAddress(req.MailReplyTo); err != nil || strings.ContainsAny(req.MailReplyTo, "\r\n") {
+			http.Error(w, "Invalid reply-to address", http.StatusBadRequest)
+			return
+		}
 	}
 
 	// Default rate limit
@@ -121,13 +143,15 @@ func (h *EmailAlertHandler) UpdateSettings(w http.ResponseWriter, r *http.Reques
 				health_report_enabled = ?, health_report_frequency = ?,
 				health_report_day = ?, health_report_hour = ?,
 				invoice_email_subject = ?, invoice_email_body = ?,
+				mail_transport = ?, mail_reply_to = ?,
 				updated_at = CURRENT_TIMESTAMP
 			WHERE id = 1
 		`, req.SMTPHost, req.SMTPPort, req.SMTPUser, req.SMTPFrom,
 			req.AlertRecipient, req.IsEnabled, req.RateLimitMinutes,
 			req.HealthReportEnabled, req.HealthReportFrequency,
 			req.HealthReportDay, req.HealthReportHour,
-			req.InvoiceEmailSubject, req.InvoiceEmailBody)
+			req.InvoiceEmailSubject, req.InvoiceEmailBody,
+			req.MailTransport, req.MailReplyTo)
 		if err != nil {
 			log.Printf("[EMAIL-ALERT] Failed to update settings: %v", err)
 			http.Error(w, "Failed to update settings", http.StatusInternalServerError)
@@ -142,13 +166,15 @@ func (h *EmailAlertHandler) UpdateSettings(w http.ResponseWriter, r *http.Reques
 				health_report_enabled = ?, health_report_frequency = ?,
 				health_report_day = ?, health_report_hour = ?,
 				invoice_email_subject = ?, invoice_email_body = ?,
+				mail_transport = ?, mail_reply_to = ?,
 				updated_at = CURRENT_TIMESTAMP
 			WHERE id = 1
 		`, req.SMTPHost, req.SMTPPort, req.SMTPUser, req.SMTPPassword, req.SMTPFrom,
 			req.AlertRecipient, req.IsEnabled, req.RateLimitMinutes,
 			req.HealthReportEnabled, req.HealthReportFrequency,
 			req.HealthReportDay, req.HealthReportHour,
-			req.InvoiceEmailSubject, req.InvoiceEmailBody)
+			req.InvoiceEmailSubject, req.InvoiceEmailBody,
+			req.MailTransport, req.MailReplyTo)
 		if err != nil {
 			log.Printf("[EMAIL-ALERT] Failed to update settings: %v", err)
 			http.Error(w, "Failed to update settings", http.StatusInternalServerError)
@@ -205,4 +231,24 @@ func (h *EmailAlertHandler) TestHealthReport(w http.ResponseWriter, r *http.Requ
 		"status":  "success",
 		"message": "Health report sent successfully",
 	})
+}
+
+// PortalStatus tells the settings page whether mail through mein-zev.ch works:
+// the Pi must be paired and the portal must have its mailbox set up.
+func (h *EmailAlertHandler) PortalStatus(w http.ResponseWriter, r *http.Request) {
+	ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
+	defer cancel()
+	resp := map[string]interface{}{"paired": true, "available": false}
+	st, err := h.emailAlerter.PortalMailStatus(ctx)
+	switch {
+	case err == services.ErrNotPaired:
+		resp["paired"] = false
+	case err != nil:
+		resp["error"] = err.Error()
+	default:
+		resp["available"] = st.Available
+		resp["from"] = st.From
+	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(resp)
 }

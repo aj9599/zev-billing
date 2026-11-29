@@ -4,7 +4,7 @@ import type {
   BuildingConsumption, SharedMeterConfig, CustomLineItem,
   GenerateBillsRequest, GenerateBillsResult, MeterReplacement, MeterReplacementRequest,
   SelfConsumptionData, SystemHealth, DataHealth, CostOverview, EnergyFlowData, EnergyFlowLiveData, BuildingCostPreview,
-  EmailAlertSettings, Device, DeviceLiveStatus, DeviceSwitchEvent, LoxoneControl,
+  EmailAlertSettings, PortalMailStatus, Device, DeviceLiveStatus, DeviceSwitchEvent, LoxoneControl,
   LicenseStatus, SmartMeDevice, MeterLiveReading, BillingProfile,
   AnnualReport,
 } from '../types';
@@ -1070,6 +1070,10 @@ class ApiClient {
 
   async testEmailAlert(): Promise<{ status: string; message: string }> {
     return this.request('/settings/email-alerts/test', { method: 'POST' });
+  }
+
+  async getPortalMailStatus(): Promise<PortalMailStatus> {
+    return this.request('/settings/email-alerts/portal-status');
   }
 
   async testHealthReport(): Promise<{ status: string; message: string }> {

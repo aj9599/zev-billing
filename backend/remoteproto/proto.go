@@ -343,3 +343,41 @@ func NormalizeCode(s string) string {
 	}
 	return fmt.Sprintf("%s-%s", c[:3], c[3:])
 }
+
+// ---------------------------------------------------------------------------
+// Mail relay (Pi -> portal -> mailbox of the portal, e.g. info@mein-zev.ch)
+// ---------------------------------------------------------------------------
+
+// MailPath is where a paired Pi posts a MailRequest (device token as Bearer).
+const MailPath = "/api/device/mail"
+
+// MailStatusPath answers whether the portal can send mail for devices.
+const MailStatusPath = "/api/device/mail/status"
+
+// MaxMailBytes caps one MailRequest body (JSON, attachments base64 encoded).
+const MaxMailBytes = 12 << 20
+
+// MailRequest is one e-mail a Pi asks the portal to send. The portal sets the
+// From address itself (its own mailbox); the Pi only suggests a display name
+// and the address replies should go to.
+type MailRequest struct {
+	To          string           `json:"to"`
+	ReplyTo     string           `json:"reply_to,omitempty"`
+	FromName    string           `json:"from_name,omitempty"`
+	Subject     string           `json:"subject"`
+	HTML        string           `json:"html"`
+	Attachments []MailAttachment `json:"attachments,omitempty"`
+}
+
+// MailAttachment is a file sent with a MailRequest.
+type MailAttachment struct {
+	Name        string `json:"name"`
+	ContentType string `json:"content_type,omitempty"`
+	Data        []byte `json:"data"` // base64 in JSON
+}
+
+// MailStatus answers MailStatusPath.
+type MailStatus struct {
+	Available bool   `json:"available"`
+	From      string `json:"from,omitempty"` // e.g. info@mein-zev.ch
+}

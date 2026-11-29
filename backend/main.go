@@ -197,6 +197,7 @@ func main() {
 		licenseService.DeviceID,
 		func() string { return currentVersion().Label },
 		dashboardHandler.LiveTotals)
+	emailAlerter.SetPortalMailer(remoteAccess)
 	remoteAccess.Start()
 	remoteAccess.ListenGateway(getRemoteGatewayPort())
 	defer remoteAccess.Stop()
@@ -285,6 +286,7 @@ func main() {
 	api.HandleFunc("/settings/email-alerts", emailAlertHandler.UpdateSettings).Methods("PUT")
 	api.HandleFunc("/settings/email-alerts/test", emailAlertHandler.TestEmail).Methods("POST")
 	api.HandleFunc("/settings/email-alerts/test-health", emailAlertHandler.TestHealthReport).Methods("POST")
+	api.HandleFunc("/settings/email-alerts/portal-status", emailAlertHandler.PortalStatus).Methods("GET")
 
 	// User routes
 	api.HandleFunc("/users", userHandler.List).Methods("GET")

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Mail, Send, Server, Clock, Calendar, Heart, CheckCircle, Shield, FileText } from 'lucide-react';
 import { api } from '../api/client';
 import { useTranslation } from '../i18n';
-import type { EmailAlertSettings } from '../types';
+import type { EmailAlertSettings, PortalMailStatus } from '../types';
 
 export default function EmailSettings() {
   const { t } = useTranslation();
@@ -14,7 +14,11 @@ export default function EmailSettings() {
     health_report_enabled: false, health_report_frequency: 'weekly',
     health_report_day: 1, health_report_hour: 8,
     invoice_email_subject: '', invoice_email_body: '',
+    mail_transport: 'own', mail_reply_to: '',
   });
+  const [portalStatus, setPortalStatus] = useState<PortalMailStatus | null>(null);
+  const usesPortal = emailForm.mail_transport === 'portal';
+  const canTest = usesPortal ? !!portalStatus?.available : !!emailForm.smtp_host;
   const [emailLoading, setEmailLoading] = useState(false);
   const [emailTestLoading, setEmailTestLoading] = useState(false);
   const [emailHealthTestLoading, setEmailHealthTestLoading] = useState(false);
@@ -25,10 +29,21 @@ export default function EmailSettings() {
     loadEmailSettings();
   }, []);
 
+  useEffect(() => {
+    if (!usesPortal || portalStatus) return;
+    api.getPortalMailStatus().then(setPortalStatus).catch(() => setPortalStatus({ paired: true, available: false, error: 'unreachable' }));
+  }, [usesPortal, portalStatus]);
+
+  // Server errors arrive as JSON {message} or plain text; show the reason.
+  const reason = (err: unknown) => {
+    const raw = err instanceof Error ? err.message : '';
+    try { return JSON.parse(raw).message || raw; } catch { return raw; }
+  };
+
   const loadEmailSettings = async () => {
     try {
       const data = await api.getEmailAlertSettings();
-      setEmailForm(data);
+      setEmailForm({ ...data, mail_transport: data.mail_transport || 'own', mail_reply_to: data.mail_reply_to || '' });
     } catch {
       // Settings not configured yet, use defaults
     }
@@ -56,8 +71,9 @@ export default function EmailSettings() {
       await api.testEmailAlert();
       setEmailMessage(t('settings.testEmailSuccess'));
       setEmailMessageType('success');
-    } catch {
-      setEmailMessage(t('settings.testEmailFailed'));
+    } catch (err) {
+      const why = reason(err);
+      setEmailMessage(t('settings.testEmailFailed') + (why ? `: ${why}` : ''));
       setEmailMessageType('error');
     } finally {
       setEmailTestLoading(false);
@@ -71,8 +87,9 @@ export default function EmailSettings() {
       await api.testHealthReport();
       setEmailMessage(t('settings.testHealthReportSuccess'));
       setEmailMessageType('success');
-    } catch {
-      setEmailMessage(t('settings.testHealthReportFailed'));
+    } catch (err) {
+      const why = reason(err);
+      setEmailMessage(t('settings.testHealthReportFailed') + (why ? `: ${why}` : ''));
       setEmailMessageType('error');
     } finally {
       setEmailHealthTestLoading(false);
@@ -151,6 +168,48 @@ export default function EmailSettings() {
                 <Server size={14} /> {t('settings.smtpConfig')}
               </h3>
 
+              {/* Transport: own SMTP or mein-zev.ch */}
+              <div role="radiogroup" aria-label={t('settings.mailTransport')} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '16px' }}>
+                {(['own', 'portal'] as const).map((mode) => {
+                  const active = (emailForm.mail_transport || 'own') === mode;
+                  return (
+                    <button
+                      key={mode} type="button" role="radio" aria-checked={active}
+                      onClick={() => setEmailForm({ ...emailForm, mail_transport: mode })}
+                      style={{
+                        textAlign: 'left', padding: '10px 12px', borderRadius: '10px', cursor: 'pointer',
+                        border: active ? '2px solid var(--brand)' : '1px solid var(--gray-200)',
+                        background: active ? 'var(--brand-soft)' : 'var(--surface)',
+                        color: 'var(--gray-800)',
+                      }}
+                    >
+                      <div style={{ fontWeight: 700, fontSize: '13px' }}>
+                        {mode === 'own' ? t('settings.mailTransportOwn') : t('settings.mailTransportPortal')}
+                      </div>
+                      <div style={{ fontSize: '11px', color: 'var(--gray-500)', marginTop: '2px', lineHeight: 1.4 }}>
+                        {mode === 'own' ? t('settings.mailTransportOwnDesc') : t('settings.mailTransportPortalDesc')}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {usesPortal && (
+                <div style={{
+                  padding: '10px 12px', borderRadius: '8px', marginBottom: '12px', fontSize: '12px', lineHeight: 1.5,
+                  border: '1px solid var(--gray-200)',
+                  background: portalStatus?.available ? 'rgba(16, 185, 129, 0.08)' : 'var(--gray-50)',
+                  color: portalStatus?.available ? 'var(--emerald-600)' : 'var(--gray-600)',
+                }}>
+                  {!portalStatus ? t('settings.portalMailChecking')
+                    : !portalStatus.paired ? t('settings.portalMailNotPaired')
+                    : portalStatus.available ? t('settings.portalMailReady').replace('{from}', portalStatus.from || 'info@mein-zev.ch')
+                    : portalStatus.error ? t('settings.portalMailUnreachable')
+                    : t('settings.portalMailNotSetUp')}
+                </div>
+              )}
+
+              {!usesPortal && (<>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 100px', gap: '12px', marginBottom: '12px' }}>
                 <div>
                   <label style={{ display: 'block', marginBottom: '4px', fontWeight: '600', color: 'var(--gray-700)', fontSize: '12px' }}>
@@ -200,8 +259,25 @@ export default function EmailSettings() {
                 </div>
               </div>
 
+              </>)}
+
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '12px' }}>
+                {usesPortal ? (
                 <div>
+                  <label style={{ display: 'block', marginBottom: '4px', fontWeight: '600', color: 'var(--gray-700)', fontSize: '12px' }}>
+                    {t('settings.mailReplyTo')}
+                  </label>
+                  <input
+                    type="email" value={emailForm.mail_reply_to || ''}
+                    onChange={(e) => setEmailForm({ ...emailForm, mail_reply_to: e.target.value })}
+                    placeholder={t('settings.mailReplyToPlaceholder')}
+                    style={{ width: '100%', padding: '8px 10px', border: '1px solid var(--gray-200)', borderRadius: '8px', fontSize: '13px', outline: 'none' }}
+                  />
+                  <div style={{ marginTop: '4px', fontSize: '11px', color: 'var(--gray-400)', lineHeight: '1.45' }}>
+                    {t('settings.mailReplyToHelp')}
+                  </div>
+                </div>
+                ) : (                <div>
                   <label style={{ display: 'block', marginBottom: '4px', fontWeight: '600', color: 'var(--gray-700)', fontSize: '12px' }}>
                     {t('settings.smtpFrom')}
                   </label>
@@ -215,6 +291,7 @@ export default function EmailSettings() {
                     {t('settings.smtpFromHelp')}
                   </div>
                 </div>
+                )}
                 <div>
                   <label style={{ display: 'block', marginBottom: '4px', fontWeight: '600', color: 'var(--gray-700)', fontSize: '12px' }}>
                     {t('settings.alertRecipient')}
@@ -416,13 +493,13 @@ export default function EmailSettings() {
             </button>
             <button
               onClick={handleTestEmail}
-              disabled={emailTestLoading || !emailForm.smtp_host}
+              disabled={emailTestLoading || !canTest}
               style={{
                 padding: '10px 20px',
                 background: 'var(--surface)', color: 'var(--brand)',
                 border: '1px solid var(--brand)', borderRadius: '8px',
-                fontSize: '13px', fontWeight: '600', cursor: (emailTestLoading || !emailForm.smtp_host) ? 'not-allowed' : 'pointer',
-                opacity: (emailTestLoading || !emailForm.smtp_host) ? 0.5 : 1,
+                fontSize: '13px', fontWeight: '600', cursor: (emailTestLoading || !canTest) ? 'not-allowed' : 'pointer',
+                opacity: (emailTestLoading || !canTest) ? 0.5 : 1,
                 display: 'flex', alignItems: 'center', gap: '6px', transition: 'all 0.2s'
               }}
             >
@@ -431,13 +508,13 @@ export default function EmailSettings() {
             </button>
             <button
               onClick={handleTestHealthReport}
-              disabled={emailHealthTestLoading || !emailForm.smtp_host}
+              disabled={emailHealthTestLoading || !canTest}
               style={{
                 padding: '10px 20px',
                 background: 'var(--surface)', color: 'var(--emerald-500)',
                 border: '1px solid var(--emerald-500)', borderRadius: '8px',
-                fontSize: '13px', fontWeight: '600', cursor: (emailHealthTestLoading || !emailForm.smtp_host) ? 'not-allowed' : 'pointer',
-                opacity: (emailHealthTestLoading || !emailForm.smtp_host) ? 0.5 : 1,
+                fontSize: '13px', fontWeight: '600', cursor: (emailHealthTestLoading || !canTest) ? 'not-allowed' : 'pointer',
+                opacity: (emailHealthTestLoading || !canTest) ? 0.5 : 1,
                 display: 'flex', alignItems: 'center', gap: '6px', transition: 'all 0.2s'
               }}
             >

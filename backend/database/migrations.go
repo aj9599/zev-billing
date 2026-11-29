@@ -751,6 +751,11 @@ func RunMigrations(db *sql.DB) error {
 		return err
 	}
 
+	// Mail can go out through mein-zev.ch (portal mailbox) instead of own SMTP.
+	if err := runVersioned(db, "0030_mail_transport", addMailTransportColumns); err != nil {
+		return err
+	}
+
 	// One-time cleanup of historical per-interval consumption spikes left by
 	// meters added with a large existing counter (before the spike cap existed).
 	if err := clampHistoricalConsumptionSpikes(db); err != nil {
@@ -1458,6 +1463,20 @@ func addInvoiceEmailTemplateColumns(db *sql.DB) error {
 		}
 	}
 
+	return nil
+}
+
+// addMailTransportColumns adds mail_transport ("own" | "portal") and
+// mail_reply_to to email_alert_settings.
+func addMailTransportColumns(db *sql.DB) error {
+	for _, stmt := range []string{
+		`ALTER TABLE email_alert_settings ADD COLUMN mail_transport TEXT NOT NULL DEFAULT 'own'`,
+		`ALTER TABLE email_alert_settings ADD COLUMN mail_reply_to TEXT NOT NULL DEFAULT ''`,
+	} {
+		if _, err := db.Exec(stmt); err != nil && !contains(err.Error(), "duplicate column") {
+			return fmt.Errorf("mail transport columns: %v", err)
+		}
+	}
 	return nil
 }
 

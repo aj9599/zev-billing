@@ -305,7 +305,7 @@ func (s *AutoBillingScheduler) runConfig(id int, advanceSchedule bool) (*RunConf
 		AccountHolder: getStringFromNull(bankAccountHolder),
 	}
 
-	result.SMTPConfigured = s.emailAlerter != nil
+	result.SMTPConfigured = s.emailAlerter != nil && s.emailAlerter.Ready()
 
 	for _, invoice := range invoices {
 		result.InvoiceIDs = append(result.InvoiceIDs, invoice.ID)
@@ -346,7 +346,7 @@ func (s *AutoBillingScheduler) runConfig(id int, advanceSchedule bool) (*RunConf
 				// path or a local ./invoices fallback.
 				attachmentPath := resolveInvoicePDFPath(pdfPath)
 				subject, body := s.buildInvoiceEmail(fullInvoice)
-				if err := s.emailAlerter.SendEmailWithAttachment(recipient, subject, body, attachmentPath); err != nil {
+				if err := s.emailAlerter.SendEmailWithAttachmentFrom(recipient, getStringFromNull(senderName), subject, body, attachmentPath); err != nil {
 					result.EmailsFailed++
 					result.Warnings = append(result.Warnings, fmt.Sprintf("Invoice %d: e-mail to %s failed: %v", invoice.ID, recipient, err))
 					log.Printf("[AUTO-BILLING-EMAIL] Config %d invoice %d: failed to send to %s: %v", id, invoice.ID, recipient, err)

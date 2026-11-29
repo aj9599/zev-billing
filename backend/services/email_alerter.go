@@ -1,6 +1,7 @@
 package services
 
 import (
+	"context"
 	"crypto/tls"
 	"database/sql"
 	"encoding/base64"
@@ -15,6 +16,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/aj9599/zev-billing/backend/remoteproto"
 )
 
 // ErrorEntry represents a single error from admin_logs
@@ -40,6 +43,8 @@ type EmailAlertConfig struct {
 	SMTPUser              string
 	SMTPPassword          string
 	SMTPFrom              string
+	MailTransport         string // "own" (SMTP above) or "portal" (via mein-zev.ch)
+	MailReplyTo           string // where replies go; used as Reply-To
 	AlertRecipient        string
 	IsEnabled             bool
 	RateLimitMinutes      int
@@ -74,8 +79,86 @@ type EmailAlerter struct {
 	lastMeterCheck time.Time
 	offlineAlerted map[int]time.Time // meter id → last time we raised an offline alert
 
+	// Optional: sends mail through mein-zev.ch when MailTransport is "portal".
+	portal PortalMailer
+
 	// Lifecycle
 	stopChan chan struct{}
+}
+
+// Mail transports.
+const (
+	MailTransportOwn    = "own"
+	MailTransportPortal = "portal"
+)
+
+// PortalMailer sends mail through the mein-zev.ch portal (RemoteAccessService).
+type PortalMailer interface {
+	SendPortalMail(ctx context.Context, m remoteproto.MailRequest) error
+	PortalMailStatus(ctx context.Context) (remoteproto.MailStatus, error)
+}
+
+// SetPortalMailer wires the portal connection in (optional).
+func (ea *EmailAlerter) SetPortalMailer(p PortalMailer) { ea.portal = p }
+
+// PortalMailStatus reports whether mail through mein-zev.ch works right now.
+func (ea *EmailAlerter) PortalMailStatus(ctx context.Context) (remoteproto.MailStatus, error) {
+	if ea.portal == nil {
+		return remoteproto.MailStatus{}, ErrNotPaired
+	}
+	return ea.portal.PortalMailStatus(ctx)
+}
+
+// Ready tells whether mail can be sent with the current settings.
+func (ea *EmailAlerter) Ready() bool { return ea.canSend(ea.loadConfig()) }
+
+// usesPortal tells whether mail goes through mein-zev.ch.
+func (c *EmailAlertConfig) usesPortal() bool { return c.MailTransport == MailTransportPortal }
+
+// canSend tells whether the chosen transport is set up enough to try.
+func (ea *EmailAlerter) canSend(c *EmailAlertConfig) bool {
+	if c == nil {
+		return false
+	}
+	if c.usesPortal() {
+		return ea.portal != nil
+	}
+	return c.SMTPHost != ""
+}
+
+// notReadyError explains why canSend is false.
+func (ea *EmailAlerter) notReadyError(c *EmailAlertConfig) error {
+	if c != nil && c.usesPortal() {
+		return ErrNotPaired
+	}
+	return fmt.Errorf("SMTP is not configured")
+}
+
+// replyTo is the Reply-To address of outgoing mail ("" = none).
+func (c *EmailAlertConfig) replyTo() string {
+	if c.MailReplyTo != "" {
+		return c.MailReplyTo
+	}
+	if c.usesPortal() {
+		// The portal sends from its own mailbox; let replies reach the operator.
+		if c.SMTPFrom != "" {
+			return c.SMTPFrom
+		}
+		return c.AlertRecipient
+	}
+	return ""
+}
+
+// sendViaPortal hands a mail to mein-zev.ch.
+func (ea *EmailAlerter) sendViaPortal(c *EmailAlertConfig, to, fromName, subject, html string, atts []remoteproto.MailAttachment) error {
+	if ea.portal == nil {
+		return ErrNotPaired
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Second)
+	defer cancel()
+	return ea.portal.SendPortalMail(ctx, remoteproto.MailRequest{
+		To: to, ReplyTo: c.replyTo(), FromName: fromName, Subject: subject, HTML: html, Attachments: atts,
+	})
 }
 
 const (
@@ -161,12 +244,14 @@ func (ea *EmailAlerter) loadConfig() *EmailAlertConfig {
 
 	err := ea.db.QueryRow(`
 		SELECT smtp_host, smtp_port, smtp_user, smtp_password, smtp_from,
+		       COALESCE(mail_transport, 'own'), COALESCE(mail_reply_to, ''),
 		       alert_recipient, is_enabled, rate_limit_minutes, last_alert_sent,
 		       health_report_enabled, health_report_frequency, health_report_day,
 		       health_report_hour, last_health_report_sent
 		FROM email_alert_settings WHERE id = 1
 	`).Scan(
 		&cfg.SMTPHost, &cfg.SMTPPort, &cfg.SMTPUser, &cfg.SMTPPassword, &cfg.SMTPFrom,
+		&cfg.MailTransport, &cfg.MailReplyTo,
 		&cfg.AlertRecipient, &cfg.IsEnabled, &cfg.RateLimitMinutes, &lastAlert,
 		&cfg.HealthReportEnabled, &cfg.HealthReportFrequency, &cfg.HealthReportDay,
 		&cfg.HealthReportHour, &lastHealth,
@@ -339,7 +424,7 @@ func (ea *EmailAlerter) checkAndSendDigest() {
 	ea.mu.Unlock()
 
 	config := ea.loadConfig()
-	if config == nil || !config.IsEnabled || config.SMTPHost == "" || config.AlertRecipient == "" {
+	if config == nil || !config.IsEnabled || !ea.canSend(config) || config.AlertRecipient == "" {
 		return
 	}
 
@@ -439,7 +524,7 @@ func deduplicateErrors(errors []ErrorEntry) []DeduplicatedError {
 // checkAndSendHealthReport sends periodic health reports if due
 func (ea *EmailAlerter) checkAndSendHealthReport() {
 	config := ea.loadConfig()
-	if config == nil || !config.HealthReportEnabled || config.SMTPHost == "" || config.AlertRecipient == "" {
+	if config == nil || !config.HealthReportEnabled || !ea.canSend(config) || config.AlertRecipient == "" {
 		return
 	}
 
@@ -601,8 +686,11 @@ func (ea *EmailAlerter) SendTestEmail() error {
 	if config == nil {
 		return fmt.Errorf("email alert settings not configured")
 	}
-	if config.SMTPHost == "" || config.AlertRecipient == "" {
-		return fmt.Errorf("SMTP host and recipient must be configured")
+	if !ea.canSend(config) {
+		return ea.notReadyError(config)
+	}
+	if config.AlertRecipient == "" {
+		return fmt.Errorf("alert recipient must be configured")
 	}
 
 	subject := "ZEV Billing: Test Email"
@@ -624,8 +712,11 @@ func (ea *EmailAlerter) SendHealthReportNow() error {
 	if config == nil {
 		return fmt.Errorf("email alert settings not configured")
 	}
-	if config.SMTPHost == "" || config.AlertRecipient == "" {
-		return fmt.Errorf("SMTP host and recipient must be configured")
+	if !ea.canSend(config) {
+		return ea.notReadyError(config)
+	}
+	if config.AlertRecipient == "" {
+		return fmt.Errorf("alert recipient must be configured")
 	}
 	ea.sendHealthReport(config)
 	return nil
@@ -634,6 +725,9 @@ func (ea *EmailAlerter) SendHealthReportNow() error {
 // ========== EMAIL SENDING ==========
 
 func (ea *EmailAlerter) sendEmail(config *EmailAlertConfig, subject, body string) error {
+	if config.usesPortal() {
+		return ea.sendViaPortal(config, config.AlertRecipient, "ZEV Billing", subject, body, nil)
+	}
 	addr := fmt.Sprintf("%s:%d", config.SMTPHost, config.SMTPPort)
 
 	// Most providers refuse mail when From doesn't match the authenticated
@@ -648,7 +742,10 @@ func (ea *EmailAlerter) sendEmail(config *EmailAlertConfig, subject, body string
 	var msg strings.Builder
 	msg.WriteString(fmt.Sprintf("From: %s\r\n", from))
 	msg.WriteString(fmt.Sprintf("To: %s\r\n", config.AlertRecipient))
-	msg.WriteString(fmt.Sprintf("Subject: %s\r\n", subject))
+	if rt := config.replyTo(); rt != "" {
+		msg.WriteString(fmt.Sprintf("Reply-To: %s\r\n", rt))
+	}
+	msg.WriteString(fmt.Sprintf("Subject: %s\r\n", mime.QEncoding.Encode("utf-8", subject)))
 	msg.WriteString("MIME-Version: 1.0\r\n")
 	msg.WriteString("Content-Type: text/html; charset=UTF-8\r\n")
 	msg.WriteString("\r\n")
@@ -718,12 +815,31 @@ func (ea *EmailAlerter) sendEmailTLS(config *EmailAlertConfig, addr, from string
 // not configured or the file cannot be read. Used by auto-billing to deliver
 // generated invoice PDFs to tenants.
 func (ea *EmailAlerter) SendEmailWithAttachment(to, subject, htmlBody, attachmentPath string) error {
+	return ea.SendEmailWithAttachmentFrom(to, "", subject, htmlBody, attachmentPath)
+}
+
+// SendEmailWithAttachmentFrom is SendEmailWithAttachment with a sender display
+// name (used through mein-zev.ch, e.g. "ZEV Erlehuus <info@mein-zev.ch>").
+func (ea *EmailAlerter) SendEmailWithAttachmentFrom(to, fromName, subject, htmlBody, attachmentPath string) error {
 	if to == "" {
 		return fmt.Errorf("recipient email is empty")
 	}
 	cfg := ea.loadConfig()
-	if cfg == nil || cfg.SMTPHost == "" {
-		return fmt.Errorf("SMTP is not configured")
+	if !ea.canSend(cfg) {
+		return ea.notReadyError(cfg)
+	}
+	if cfg.usesPortal() {
+		var atts []remoteproto.MailAttachment
+		if attachmentPath != "" {
+			data, err := os.ReadFile(attachmentPath)
+			if err != nil {
+				return fmt.Errorf("read attachment: %v", err)
+			}
+			atts = append(atts, remoteproto.MailAttachment{
+				Name: filepath.Base(attachmentPath), ContentType: mime.TypeByExtension(filepath.Ext(attachmentPath)), Data: data,
+			})
+		}
+		return ea.sendViaPortal(cfg, to, fromName, subject, htmlBody, atts)
 	}
 	from := cfg.SMTPFrom
 	if from == "" {
@@ -751,7 +867,10 @@ func (ea *EmailAlerter) SendEmailWithAttachment(to, subject, htmlBody, attachmen
 	var msg strings.Builder
 	msg.WriteString(fmt.Sprintf("From: %s\r\n", from))
 	msg.WriteString(fmt.Sprintf("To: %s\r\n", to))
-	msg.WriteString(fmt.Sprintf("Subject: %s\r\n", subject))
+	if rt := cfg.replyTo(); rt != "" {
+		msg.WriteString(fmt.Sprintf("Reply-To: %s\r\n", rt))
+	}
+	msg.WriteString(fmt.Sprintf("Subject: %s\r\n", mime.QEncoding.Encode("utf-8", subject)))
 	msg.WriteString("MIME-Version: 1.0\r\n")
 	if attachData != nil {
 		msg.WriteString(fmt.Sprintf("Content-Type: multipart/mixed; boundary=%q\r\n\r\n", boundary))
