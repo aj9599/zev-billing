@@ -1471,8 +1471,47 @@ export default function MeterFormModal({
                                         const updateSources = (next: { meter_id: number; op: '+' | '-'; field?: 'import' | 'export' }[]) =>
                                             onConnectionConfigChange({ ...connectionConfig, virtual_sources: next });
 
+                                        // Template "Hausverbrauch total": grid + solar production + battery
+                                        // discharge − battery charge. In power mode each source counts as
+                                        // consumption +, production/feed-in −, battery charge +, so the
+                                        // house load is Netz (+), Solar (−), Batterie (−).
+                                        const sameBuilding = candidates.filter(m => m.building_id === formData.building_id);
+                                        const tplSources = [
+                                            ...sameBuilding.filter(m => m.meter_type === 'total_meter').map(m => ({ meter_id: m.id, op: '+' as const })),
+                                            ...sameBuilding.filter(m => m.meter_type === 'solar_meter').map(m => ({ meter_id: m.id, op: '-' as const })),
+                                            ...sameBuilding.filter(m => m.meter_type === 'battery_meter').map(m => ({ meter_id: m.id, op: '-' as const })),
+                                        ];
+                                        const canTemplate = sameBuilding.some(m => m.meter_type === 'total_meter');
+                                        const applyTemplate = () => {
+                                            onFormDataChange({
+                                                ...formData,
+                                                meter_type: 'house_meter',
+                                                name: formData.name?.trim() ? formData.name : t('meters.virtualTemplateHouseName'),
+                                            });
+                                            onConnectionConfigChange({ ...connectionConfig, virtual_mode: 'power', virtual_sources: tplSources });
+                                        };
+
                                         return (
                                             <>
+                                                {canTemplate && (
+                                                    <div style={{
+                                                        display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap',
+                                                        padding: '12px', marginBottom: '12px', borderRadius: '10px',
+                                                        border: '1px solid var(--gray-200)', backgroundColor: 'var(--gray-50)'
+                                                    }}>
+                                                        <div style={{ fontSize: '13px', color: 'var(--gray-600)', flex: '1 1 220px' }}>
+                                                            <strong style={{ color: 'var(--gray-800)' }}>{t('meters.virtualTemplateHouse')}</strong><br />
+                                                            {t('meters.virtualTemplateHouseHint')}
+                                                        </div>
+                                                        <button type="button" onClick={applyTemplate} style={{
+                                                            padding: '8px 14px', minHeight: '40px', borderRadius: '9px', cursor: 'pointer',
+                                                            border: '1px solid var(--brand)', backgroundColor: 'var(--surface)', color: 'var(--brand)',
+                                                            fontSize: '14px', fontWeight: 600
+                                                        }}>
+                                                            {t('meters.virtualTemplateApply')}
+                                                        </button>
+                                                    </div>
+                                                )}
                                                 {sources.length === 0 && (
                                                     <div style={{
                                                         padding: '12px',

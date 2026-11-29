@@ -1748,6 +1748,10 @@ func (dc *DataCollector) GetLiveMeterReadings(buildingID int) ([]MeterLiveReadin
 		// export column, so invert them to keep "charging +, discharging −".
 		if meterType == "battery_meter" {
 			reading.SignedPowerW = expW - impW
+		} else if meterType == "solar_meter" && dc.solarUsesMainRegister(meterID) {
+			// Production counted in the main register: show it as production (−),
+			// the same way the power-mode virtual meter integrates it.
+			reading.SignedPowerW = expW - impW
 		} else {
 			reading.SignedPowerW = impW - expW
 		}
