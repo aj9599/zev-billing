@@ -79,7 +79,7 @@ export function consumerName(m: MeterSeries): string {
 }
 
 /** Builds the 15-minute balance for one building. */
-export function buildBuildingEnergy(b: BuildingSeries, restLabel: string, otherLabel: string): BuildingEnergy {
+export function buildBuildingEnergy(b: BuildingSeries, restLabel: string, otherLabel: string, houseRestLabel = ''): BuildingEnergy {
   const meters = b.meters || [];
   const slots = new Map<number, Point>();
   const slot = (ts: string): Point => {
@@ -127,6 +127,29 @@ export function buildBuildingEnergy(b: BuildingSeries, restLabel: string, otherL
 
   const points = Array.from(slots.values()).sort((a, b) => a.t - b.t);
 
+  // A house meter (e.g. E3DC "Hausverbrauch") measures the whole house, so
+  // chargers, boilers etc. behind it are already inside its value. Stacking
+  // both would count them twice. The house meter therefore only keeps what
+  // the other metered consumers don't explain.
+  const houseKeys = consumerMeters.filter(m => m.meter_type === 'house_meter').map(consumerKey);
+  const otherKeys = consumerMeters.filter(m => m.meter_type !== 'house_meter').map(consumerKey);
+  if (houseKeys.length && otherKeys.length) {
+    for (const hk of houseKeys) energyByKey.set(hk, 0);
+    for (const p of points) {
+      const val = (k: string) => (p[k] as number | undefined) ?? 0;
+      const house = houseKeys.reduce((s, k) => s + val(k), 0);
+      if (house <= 0) continue;
+      const others = otherKeys.reduce((s, k) => s + val(k), 0);
+      const scale = Math.max(0, house - others) / house;
+      for (const hk of houseKeys) {
+        const v = val(hk) * scale;
+        p[hk] = v;
+        energyByKey.set(hk, (energyByKey.get(hk) ?? 0) + v);
+      }
+      metered.set(p.t, (metered.get(p.t) ?? 0) - house + house * scale);
+    }
+  }
+
   // Balance per slot. With a grid meter the load follows from the energy
   // balance at the grid connection; without one, from the consumer meters.
   let restEnergy = 0;
@@ -163,7 +186,9 @@ export function buildBuildingEnergy(b: BuildingSeries, restLabel: string, otherL
     shown = shown.filter(m => keep.has(consumerKey(m)));
   }
   const consumers: Consumer[] = shown.map((m, i) => ({
-    key: consumerKey(m), name: consumerName(m), meterType: m.meter_type, color: CONSUMER_COLORS[i],
+    key: consumerKey(m),
+    name: m.meter_type === 'house_meter' && otherKeys.length && houseRestLabel ? `${consumerName(m)} · ${houseRestLabel}` : consumerName(m),
+    meterType: m.meter_type, color: CONSUMER_COLORS[i],
   }));
   if (folded.length) {
     const keys = folded.map(consumerKey);

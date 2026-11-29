@@ -48,7 +48,7 @@ function fmtKwValue(v: number) {
 export default function BuildingEnergyChart({ building, period }: Props) {
   const { t, language } = useTranslation();
   const energy = useMemo(
-    () => buildBuildingEnergy(building, t('dashboard.chart.unmetered'), t('dashboard.chart.others')),
+    () => buildBuildingEnergy(building, t('dashboard.chart.unmetered'), t('dashboard.chart.others'), t('dashboard.chart.houseRest')),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [building, language]
   );

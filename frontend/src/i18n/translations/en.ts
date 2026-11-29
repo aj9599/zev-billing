@@ -492,6 +492,7 @@ export const en: Translations = {
   'dashboard.chart.toGrid': 'Fed into grid',
   'dashboard.chart.unmetered': 'Unassigned',
   'dashboard.chart.others': 'Others',
+  'dashboard.chart.houseRest': 'rest',
   'dashboard.chart.totalVisible': 'Total visible',
   'dashboard.chart.partialDay': 'partial day',
   'dashboard.chart.meters': 'meters',
