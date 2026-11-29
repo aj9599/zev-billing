@@ -493,6 +493,7 @@ export const de: Translations = {
   'dashboard.chart.toGrid': 'Ins Netz eingespeist',
   'dashboard.chart.unmetered': 'Nicht zugeordnet',
   'dashboard.chart.others': 'Weitere',
+  'dashboard.chart.houseRest': 'Rest',
   'dashboard.chart.totalVisible': 'Total sichtbar',
   'dashboard.chart.partialDay': 'unvollständiger Tag',
   'dashboard.chart.meters': 'Zähler',
