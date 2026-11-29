@@ -514,3 +514,7 @@ button.info-tip::after {
   position: absolute;
   inset: -10px;
 }
+
+/* Shared "⋯" card menu */
+.card-menu-btn:hover { background-color: var(--gray-100) !important; }
+.card-menu-item:not(:disabled):hover { background-color: var(--gray-50) !important; }

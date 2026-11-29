@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Eye, Download, Trash2, CheckCircle2, Circle } from 'lucide-react';
+import CardMenu from '../../../ui/CardMenu';
 import type { Invoice, User } from '../../../../types';
 import { useTranslation } from '../../../../i18n';
 import { formatDate, getStatusColor, paymentBadge } from '../../utils/billingUtils';
@@ -63,12 +64,19 @@ export default function InvoiceCard({
         boxSizing: 'border-box'
       }}
     >
-      <div style={{ marginBottom: '12px' }}>
+      <div style={{ marginBottom: '12px', position: 'relative' }}>
+        <div style={{ position: 'absolute', top: 0, right: 0 }}>
+          <CardMenu items={[
+            { key: 'pdf', label: t('billing.pdfBtn'), icon: <Download size={15} />, onClick: () => onDownload(invoice) },
+            { key: 'delete', label: t('billing.deleteBtn'), icon: <Trash2 size={15} />, onClick: () => onDelete(invoice.id), danger: true },
+          ]} />
+        </div>
         <div style={{
           fontSize: '12px',
           fontFamily: 'monospace',
           color: 'var(--gray-400)',
-          marginBottom: '4px'
+          marginBottom: '4px',
+          paddingRight: '52px'
         }}>
           {invoice.invoice_number}
         </div>
@@ -77,6 +85,7 @@ export default function InvoiceCard({
           fontSize: '16px',
           fontWeight: '600',
           marginBottom: '8px',
+          paddingRight: '52px',
           color: 'var(--gray-800)'
         }}>
           {userName}
@@ -153,12 +162,12 @@ export default function InvoiceCard({
         style={{
           width: '100%',
           marginBottom: '8px',
-          padding: '9px',
-          borderRadius: '8px',
+          height: '40px',
+          borderRadius: '9px',
           border: isPaid ? '1px solid rgba(16,185,129,0.3)' : '1px solid var(--gray-200)',
           backgroundColor: isPaid ? 'rgba(16,185,129,0.1)' : 'var(--surface)',
           color: isPaid ? 'var(--emerald-600)' : 'var(--gray-500)',
-          fontSize: '12px',
+          fontSize: '14px',
           fontWeight: 600,
           cursor: savingPayment ? 'not-allowed' : 'pointer',
           display: 'flex',
@@ -171,85 +180,28 @@ export default function InvoiceCard({
         {isPaid ? t('billing.markUnpaid') : t('billing.markPaid')}
       </button>
 
-      <div style={{
-        display: 'grid',
-        // Spelled out so the global phone rule (which stacks "1fr 1fr" grids)
-        // keeps the three actions in one row.
-        gridTemplateColumns: 'minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr)',
-        gap: '8px',
-        borderTop: '1px solid var(--gray-100)',
-        paddingTop: '12px'
-      }}>
-        <button
-          onClick={() => onView(invoice.id)}
-          title={t('billing.viewBtn')}
-          style={{
-            padding: '10px',
-            background: 'var(--brand)',
-            color: 'white',
-            border: 'none',
-            borderRadius: '8px',
-            fontSize: '12px',
-            fontWeight: '600',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '4px',
-            transition: 'all 0.2s',
-            boxShadow: '0 1px 4px rgba(13, 96, 115,0.3)'
-          }}
-        >
-          <Eye size={13} />
-          <span>{t('billing.viewBtn')}</span>
-        </button>
-
-        <button
-          onClick={() => onDownload(invoice)}
-          title={t('billing.pdfBtn')}
-          style={{
-            padding: '10px',
-            backgroundColor: 'rgba(16,185,129,0.1)',
-            color: 'var(--emerald-600)',
-            border: '1px solid rgba(16,185,129,0.2)',
-            borderRadius: '8px',
-            fontSize: '12px',
-            fontWeight: '600',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '4px',
-            transition: 'all 0.2s'
-          }}
-        >
-          <Download size={13} />
-          <span>{t('billing.pdfBtn')}</span>
-        </button>
-
-        <button
-          onClick={() => onDelete(invoice.id)}
-          title={t('billing.deleteBtn')}
-          style={{
-            padding: '10px',
-            backgroundColor: 'rgba(239,68,68,0.08)',
-            color: 'var(--red-500)',
-            border: '1px solid rgba(239,68,68,0.15)',
-            borderRadius: '8px',
-            fontSize: '12px',
-            fontWeight: '600',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '4px',
-            transition: 'all 0.2s'
-          }}
-        >
-          <Trash2 size={13} />
-          <span>{t('billing.deleteBtn')}</span>
-        </button>
-      </div>
+      <button
+        onClick={() => onView(invoice.id)}
+        title={t('billing.viewBtn')}
+        style={{
+          width: '100%',
+          height: '40px',
+          backgroundColor: 'var(--surface)',
+          color: 'var(--gray-700)',
+          border: '1px solid var(--gray-200)',
+          borderRadius: '9px',
+          fontSize: '14px',
+          fontWeight: '600',
+          cursor: 'pointer',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: '6px'
+        }}
+      >
+        <Eye size={15} />
+        <span>{t('billing.viewBtn')}</span>
+      </button>
     </article>
   );
 }

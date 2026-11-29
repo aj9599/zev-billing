@@ -4,6 +4,7 @@ import type { LiveChargerData, LoxoneConnectionStatus, ZaptecConnectionStatus, G
 import { getPreset } from '../chargerPresets';
 import { getStateDisplay } from './utils/chargerUtils';
 import ChargerDetailModal from './ChargerDetailModal';
+import CardMenu from '../ui/CardMenu';
 
 interface ChargerCardProps {
     charger: Charger;
@@ -207,76 +208,20 @@ export default function ChargerCard({
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
                         <span style={{
-                            padding: '4px 10px', borderRadius: '8px',
-                            fontSize: '11px', fontWeight: '700',
+                            padding: '4px 10px', borderRadius: '999px',
+                            fontSize: '12px', fontWeight: '700', whiteSpace: 'nowrap',
                             backgroundColor: accentBg, color: accentText,
-                            textTransform: 'uppercase', letterSpacing: '0.3px',
-                            border: `1.5px solid ${accentColor}`,
                             animation: isCharging ? 'chargingPulse 2s ease-in-out infinite' : 'none'
                         }}>
                             {stateDisplay}
                         </span>
-                        {charger.connection_type === 'zaptec_api' && onSyncHistory && (
-                            <button onClick={onSyncHistory} title={t('chargers.syncZaptecHistory')} style={{
-                                width: '28px', height: '28px', borderRadius: '8px', border: 'none',
-                                backgroundColor: 'rgba(168,85,247,0.08)', color: 'var(--purple-500)',
-                                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                cursor: 'pointer', transition: 'all 0.15s', flexShrink: 0
-                            }}
-                                onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'rgba(168,85,247,0.15)'; }}
-                                onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'rgba(168,85,247,0.08)'; }}
-                            >
-                                <History size={13} />
-                            </button>
-                        )}
-                        {charger.connection_type === 'zaptec_api' && onShowHistory && (
-                            <button onClick={onShowHistory} title={t('chargers.assign.title')} style={{
-                                width: '28px', height: '28px', borderRadius: '8px', border: 'none',
-                                backgroundColor: 'rgba(124,58,237,0.08)', color: 'var(--violet-600)',
-                                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                cursor: 'pointer', transition: 'all 0.15s', flexShrink: 0
-                            }}
-                                onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'rgba(124,58,237,0.15)'; }}
-                                onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'rgba(124,58,237,0.08)'; }}
-                            >
-                                <UserCheck size={13} />
-                            </button>
-                        )}
-                        {charger.connection_type === 'e3dc_api' && onShowHistory && (
-                            <button onClick={onShowHistory} title={t('chargers.chargingHistory')} style={{
-                                width: '28px', height: '28px', borderRadius: '8px', border: 'none',
-                                backgroundColor: 'rgba(245,158,11,0.1)', color: 'var(--amber-600)',
-                                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                                cursor: 'pointer', transition: 'all 0.15s', flexShrink: 0
-                            }}
-                                onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'rgba(245,158,11,0.2)'; }}
-                                onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'rgba(245,158,11,0.1)'; }}
-                            >
-                                <History size={13} />
-                            </button>
-                        )}
-                        <button onClick={onEdit} title={t('common.edit')} style={{
-                            width: '28px', height: '28px', borderRadius: '8px', border: 'none',
-                            backgroundColor: 'rgba(59,130,246,0.08)', color: 'var(--blue-500)',
-                            display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            cursor: 'pointer', transition: 'all 0.15s', flexShrink: 0
-                        }}
-                            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'rgba(59,130,246,0.15)'; }}
-                            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'rgba(59,130,246,0.08)'; }}
-                        >
-                            <Edit2 size={13} />
-                        </button>
-                        <button onClick={onDelete} title={t('common.delete')} style={{
-                            width: '28px', height: '28px', borderRadius: '8px', border: 'none',
-                            backgroundColor: 'rgba(239,68,68,0.08)', color: 'var(--red-500)',
-                            display: 'flex', alignItems: 'center', justifyContent: 'center',
-                            cursor: 'pointer', transition: 'all 0.15s', flexShrink: 0
-                        }}
-                            onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'rgba(239,68,68,0.15)'; }}
-                            onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'rgba(239,68,68,0.08)'; }}
-                        >
-                            <Trash2 size={13} />
-                        </button>
+                        <CardMenu items={[
+                            { key: 'edit', label: t('common.edit'), icon: <Edit2 size={15} />, onClick: onEdit },
+                            { key: 'sync', label: t('chargers.syncZaptecHistory'), icon: <History size={15} />, onClick: () => onSyncHistory?.(), hidden: !(charger.connection_type === 'zaptec_api' && onSyncHistory) },
+                            { key: 'assign', label: t('chargers.assign.title'), icon: <UserCheck size={15} />, onClick: () => onShowHistory?.(), hidden: !(charger.connection_type === 'zaptec_api' && onShowHistory) },
+                            { key: 'history', label: t('chargers.chargingHistory'), icon: <History size={15} />, onClick: () => onShowHistory?.(), hidden: !(charger.connection_type === 'e3dc_api' && onShowHistory) },
+                            { key: 'delete', label: t('common.delete'), icon: <Trash2 size={15} />, onClick: onDelete, danger: true },
+                        ]} />
                     </div>
                 </div>
 
@@ -453,10 +398,10 @@ export default function ChargerCard({
                     <button
                         onClick={() => onShowDetail(!isDetailOpen)}
                         style={{
-                            display: 'flex', alignItems: 'center', gap: '5px',
-                            padding: '5px 12px', borderRadius: '8px',
+                            display: 'flex', alignItems: 'center', gap: '6px',
+                            height: '40px', padding: '0 14px', borderRadius: '9px',
                             border: '1px solid var(--gray-200)', backgroundColor: 'var(--surface)',
-                            fontSize: '12px', fontWeight: '500', color: 'var(--gray-500)',
+                            fontSize: '14px', fontWeight: '600', color: 'var(--gray-700)',
                             cursor: 'pointer', transition: 'all 0.15s'
                         }}
                         onMouseEnter={(e) => {
@@ -467,10 +412,10 @@ export default function ChargerCard({
                         onMouseLeave={(e) => {
                             e.currentTarget.style.backgroundColor = 'var(--surface)';
                             e.currentTarget.style.borderColor = 'var(--gray-200)';
-                            e.currentTarget.style.color = 'var(--gray-500)';
+                            e.currentTarget.style.color = 'var(--gray-700)';
                         }}
                     >
-                        <Info size={13} />
+                        <Info size={15} />
                         {t('chargers.details') || 'Details'}
                     </button>
                 </div>

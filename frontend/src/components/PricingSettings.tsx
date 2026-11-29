@@ -4,6 +4,7 @@ import { api } from '../api/client';
 import type { BillingSettings, Building as BuildingType } from '../types';
 import { useTranslation } from '../i18n';
 import InfoTip from './ui/InfoTip';
+import CardMenu from './ui/CardMenu';
 
 // Focus/blur handlers for themed inputs
 const focusHandler = (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
@@ -615,22 +616,10 @@ export default function PricingSettings() {
                               {setting.is_complex ? t('pricing.buildingType.vzev') : t('pricing.buildingType.zev')}
                             </span>
                           </div>
-                          <div style={{ display: 'flex', gap: '6px' }}>
-                            <button onClick={() => handleEdit(setting)} style={{
-                              width: '32px', height: '32px', borderRadius: '8px', border: 'none',
-                              backgroundColor: 'rgba(59,130,246,0.08)', color: 'var(--blue-500)',
-                              display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer'
-                            }}>
-                              <Edit2 size={14} />
-                            </button>
-                            <button onClick={() => handleDelete(setting.id)} style={{
-                              width: '32px', height: '32px', borderRadius: '8px', border: 'none',
-                              backgroundColor: 'rgba(239,68,68,0.08)', color: 'var(--red-500)',
-                              display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer'
-                            }}>
-                              <Trash2 size={14} />
-                            </button>
-                          </div>
+                          <CardMenu items={[
+                            { key: 'edit', label: t('common.edit'), icon: <Edit2 size={15} />, onClick: () => handleEdit(setting) },
+                            { key: 'delete', label: t('common.delete'), icon: <Trash2 size={15} />, onClick: () => handleDelete(setting.id), danger: true },
+                          ]} />
                         </div>
 
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '10px', marginBottom: '12px' }}>

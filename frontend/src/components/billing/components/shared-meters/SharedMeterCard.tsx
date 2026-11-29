@@ -1,4 +1,5 @@
 import { Edit2, Trash2, Zap } from 'lucide-react';
+import CardMenu from '../../../ui/CardMenu';
 import type { SharedMeterConfig } from '../../../../types';
 import { useTranslation } from '../../../../i18n';
 
@@ -74,47 +75,11 @@ export default function SharedMeterCard({
           : `CHF ${config.unit_price.toFixed(3)}/kWh`}
       </td>
       <td style={{ padding: '12px', textAlign: 'right' }}>
-        <div style={{ display: 'flex', gap: '6px', justifyContent: 'flex-end' }}>
-          <button
-            onClick={() => onEdit(config)}
-            title={t('common.edit')}
-            className="sm-btn-edit"
-            style={{
-              width: '32px',
-              height: '32px',
-              borderRadius: '8px',
-              border: 'none',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              transition: 'all 0.2s',
-              backgroundColor: 'rgba(13, 96, 115, 0.1)',
-              color: 'var(--brand)'
-            }}
-          >
-            <Edit2 size={14} />
-          </button>
-          <button
-            onClick={() => onDelete(config.id)}
-            title={t('common.delete')}
-            className="sm-btn-delete"
-            style={{
-              width: '32px',
-              height: '32px',
-              borderRadius: '8px',
-              border: 'none',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              transition: 'all 0.2s',
-              backgroundColor: 'rgba(239, 68, 68, 0.1)',
-              color: 'var(--red-500)'
-            }}
-          >
-            <Trash2 size={14} />
-          </button>
+        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+          <CardMenu items={[
+            { key: 'edit', label: t('common.edit'), icon: <Edit2 size={15} />, onClick: () => onEdit(config) },
+            { key: 'delete', label: t('common.delete'), icon: <Trash2 size={15} />, onClick: () => onDelete(config.id), danger: true },
+          ]} />
         </div>
       </td>
 

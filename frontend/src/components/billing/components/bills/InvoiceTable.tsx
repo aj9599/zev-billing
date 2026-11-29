@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Eye, Download, Trash2 } from 'lucide-react';
+import CardMenu from '../../../ui/CardMenu';
 import type { Invoice, User } from '../../../../types';
 import { useTranslation } from '../../../../i18n';
 import { formatDate, getStatusColor, paymentBadge } from '../../utils/billingUtils';
@@ -205,45 +206,20 @@ export default function InvoiceTable({
                     <button
                       onClick={() => onView(invoice.id)}
                       title={t('billing.view')}
+                      aria-label={t('billing.view')}
+                      className="card-menu-btn"
                       style={{
-                        width: '32px', height: '32px', borderRadius: '8px', border: 'none',
-                        backgroundColor: 'rgba(13, 96, 115,0.08)', color: 'var(--brand)',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        cursor: 'pointer', transition: 'all 0.15s'
+                        width: '40px', height: '40px', borderRadius: '9px', border: '1px solid var(--gray-200)',
+                        backgroundColor: 'var(--surface)', color: 'var(--gray-600)',
+                        display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer'
                       }}
-                      onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'rgba(13, 96, 115,0.15)'; }}
-                      onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'rgba(13, 96, 115,0.08)'; }}
                     >
-                      <Eye size={14} />
+                      <Eye size={16} />
                     </button>
-                    <button
-                      onClick={() => onDownload(invoice)}
-                      title={t('billing.downloadPdf')}
-                      style={{
-                        width: '32px', height: '32px', borderRadius: '8px', border: 'none',
-                        backgroundColor: 'rgba(16,185,129,0.08)', color: 'var(--emerald-500)',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        cursor: 'pointer', transition: 'all 0.15s'
-                      }}
-                      onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'rgba(16,185,129,0.15)'; }}
-                      onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'rgba(16,185,129,0.08)'; }}
-                    >
-                      <Download size={14} />
-                    </button>
-                    <button
-                      onClick={() => onDelete(invoice.id)}
-                      title={t('common.delete')}
-                      style={{
-                        width: '32px', height: '32px', borderRadius: '8px', border: 'none',
-                        backgroundColor: 'rgba(239,68,68,0.08)', color: 'var(--red-500)',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        cursor: 'pointer', transition: 'all 0.15s'
-                      }}
-                      onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'rgba(239,68,68,0.15)'; }}
-                      onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'rgba(239,68,68,0.08)'; }}
-                    >
-                      <Trash2 size={14} />
-                    </button>
+                    <CardMenu items={[
+                      { key: 'pdf', label: t('billing.downloadPdf'), icon: <Download size={15} />, onClick: () => onDownload(invoice) },
+                      { key: 'delete', label: t('common.delete'), icon: <Trash2 size={15} />, onClick: () => onDelete(invoice.id), danger: true },
+                    ]} />
                   </div>
                 </td>
               </tr>

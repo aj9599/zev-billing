@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { Clock, Building, Users, Edit2, Trash2, Palette, FlaskConical, Loader2, MoreHorizontal } from 'lucide-react';
+import { Clock, Building, Users, Edit2, Trash2, Palette, FlaskConical, Loader2 } from 'lucide-react';
 import { useTranslation } from '../../../i18n';
+import CardMenu from '../../ui/CardMenu';
 import type { Building as BuildingType } from '../../../types';
 import type { AutoBillingConfig, ApartmentSelection } from '../hooks/useAutoBillingConfig';
 
@@ -56,23 +56,6 @@ export default function AutoBillingConfigCard({
     }
   };
 
-  // "⋯" menu with the less frequent actions (edit, layout, delete).
-  const [menuOpen, setMenuOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!menuOpen) return;
-    const onDown = (e: PointerEvent) => {
-      if (!menuRef.current?.contains(e.target as Node)) setMenuOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenuOpen(false); };
-    document.addEventListener('pointerdown', onDown);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('pointerdown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [menuOpen]);
-  const pick = (fn: () => void) => () => { setMenuOpen(false); fn(); };
 
   return (
     <div
@@ -125,6 +108,7 @@ export default function AutoBillingConfigCard({
               </span>
             </div>
           </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
           <button
             type="button"
             role="switch"
@@ -150,6 +134,12 @@ export default function AutoBillingConfigCard({
               }} />
             </span>
           </button>
+          <CardMenu items={[
+            { key: 'edit', label: t('common.edit'), icon: <Edit2 size={15} />, onClick: () => onEdit(config) },
+            { key: 'layout', label: t('autoBilling.editLayout'), icon: <Palette size={15} />, onClick: () => onEditLayout(config) },
+            { key: 'delete', label: t('common.delete'), icon: <Trash2 size={15} />, onClick: handleDelete, danger: true },
+          ]} />
+          </div>
         </div>
       </div>
 
@@ -228,8 +218,8 @@ export default function AutoBillingConfigCard({
         </div>
 
         {/* Main action: test run (petrol, like every primary button in the
-            app). Edit, layout and delete sit in the "⋯" menu next to it. */}
-        <div style={{ display: 'flex', gap: '8px', position: 'relative' }} ref={menuRef}>
+            app). Edit, layout and delete sit in the "⋯" menu at the top. */}
+        <div style={{ display: 'flex' }}>
           <button
             onClick={() => onTestRun(config)}
             disabled={testRunInProgress}
@@ -261,47 +251,6 @@ export default function AutoBillingConfigCard({
             )}
             {testRunInProgress ? t('autoBilling.testRunRunning') : t('autoBilling.testRun')}
           </button>
-          <button
-            type="button"
-            className="ab-btn-more"
-            aria-label={t('common.actions')}
-            aria-haspopup="menu"
-            aria-expanded={menuOpen}
-            title={t('common.actions')}
-            onClick={() => setMenuOpen(o => !o)}
-            style={{
-              width: '40px', height: '40px', flexShrink: 0, padding: 0,
-              backgroundColor: menuOpen ? 'var(--gray-100)' : 'transparent',
-              color: 'var(--gray-600)',
-              border: '1px solid var(--gray-200)',
-              borderRadius: '9px',
-              cursor: 'pointer',
-              display: 'flex', alignItems: 'center', justifyContent: 'center'
-            }}
-          >
-            <MoreHorizontal size={18} />
-          </button>
-          {menuOpen && (
-            <div role="menu" className="ab-menu" style={{
-              position: 'absolute', right: 0, bottom: '48px', zIndex: 20,
-              width: '200px', padding: '6px',
-              backgroundColor: 'var(--surface)',
-              border: '1px solid var(--gray-200)',
-              borderRadius: '10px',
-              boxShadow: '0 8px 24px rgba(0,0,0,0.16)'
-            }}>
-              <button role="menuitem" onClick={pick(() => onEdit(config))} style={menuItemStyle('var(--gray-700)')}>
-                <Edit2 size={15} /> {t('common.edit')}
-              </button>
-              <button role="menuitem" onClick={pick(() => onEditLayout(config))} style={menuItemStyle('var(--gray-700)')}>
-                <Palette size={15} /> {t('autoBilling.editLayout')}
-              </button>
-              <div style={{ height: '1px', backgroundColor: 'var(--gray-200)', margin: '4px 2px' }} />
-              <button role="menuitem" onClick={pick(handleDelete)} style={menuItemStyle('var(--red-500)')}>
-                <Trash2 size={15} /> {t('common.delete')}
-              </button>
-            </div>
-          )}
         </div>
       </div>
 
@@ -320,18 +269,7 @@ export default function AutoBillingConfigCard({
         }
         .ab-switch:hover { opacity: 0.85; }
         .ab-btn-test:not(:disabled):hover { background-color: var(--brand-strong) !important; }
-        .ab-btn-more:hover { background-color: var(--gray-100) !important; }
-        .ab-menu button:hover { background-color: var(--gray-50) !important; }
       `}</style>
     </div>
   );
-}
-
-function menuItemStyle(color: string): React.CSSProperties {
-  return {
-    width: '100%', display: 'flex', alignItems: 'center', gap: '10px',
-    padding: '9px 10px', minHeight: '40px', border: 'none', borderRadius: '6px',
-    background: 'transparent', color, fontSize: '14px', fontWeight: 500,
-    cursor: 'pointer', textAlign: 'left'
-  };
 }

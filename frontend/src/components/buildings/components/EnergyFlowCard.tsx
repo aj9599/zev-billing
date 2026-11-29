@@ -5,6 +5,7 @@ import { api } from '../../../api/client';
 import { useBuildingConsumption } from '../hooks/useBuildingConsumption';
 import { getBuildingMeters, getBuildingChargers, hasSolarMeter, getTotalApartments } from '../utils/buildingUtils';
 import EnergyFlowHub from '../../shared/EnergyFlowHub';
+import CardMenu from '../../ui/CardMenu';
 import { pollWhileVisible } from '../../../utils/polling';
 import type { Building, Meter, Charger, BuildingConsumption, FloorConfig, EnergyFlowLiveData } from '../../../types';
 
@@ -16,6 +17,8 @@ interface EnergyFlowCardProps {
   onEdit: (building: Building) => void;
   onDelete: () => void;
   isMobile: boolean;
+  /** Show the ⋯ menu inside the card (off when the list header shows it). */
+  showActions?: boolean;
 }
 
 function formatPower(kw: number): string {
@@ -31,7 +34,8 @@ export default function EnergyFlowCard({
   consumptionData,
   onEdit,
   onDelete,
-  isMobile
+  isMobile,
+  showActions = true
 }: EnergyFlowCardProps) {
   const { t } = useTranslation();
   const { getBuildingConsumption } = useBuildingConsumption(consumptionData);
@@ -93,34 +97,15 @@ export default function EnergyFlowCard({
       padding: isMobile ? '16px' : '20px 24px',
       position: 'relative'
     }}>
-      {/* Action buttons */}
-      <div style={{
-        position: 'absolute',
-        top: isMobile ? '12px' : '16px',
-        right: isMobile ? '12px' : '16px',
-        display: 'flex',
-        gap: '6px',
-        zIndex: 10
-      }}>
-        <button
-          onClick={(e) => { e.stopPropagation(); onEdit(building); }}
-          style={actionBtnStyle('#3b82f6')}
-          onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'rgba(59, 130, 246, 0.15)'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'rgba(59, 130, 246, 0.08)'; }}
-          title={t('common.edit')}
-        >
-          <Edit2 size={14} />
-        </button>
-        <button
-          onClick={(e) => { e.stopPropagation(); handleDelete(); }}
-          style={actionBtnStyle('#ef4444')}
-          onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'rgba(239, 68, 68, 0.15)'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = 'rgba(239, 68, 68, 0.08)'; }}
-          title={t('common.delete')}
-        >
-          <Trash2 size={14} />
-        </button>
-      </div>
+      {/* Actions: the shared "⋯" menu (in the list header when there is one) */}
+      {showActions && (
+        <div style={{ position: 'absolute', top: isMobile ? '12px' : '16px', right: isMobile ? '12px' : '16px', zIndex: 10 }}>
+          <CardMenu items={[
+            { key: 'edit', label: t('common.edit'), icon: <Edit2 size={15} />, onClick: () => onEdit(building) },
+            { key: 'delete', label: t('common.delete'), icon: <Trash2 size={15} />, onClick: handleDelete, danger: true },
+          ]} />
+        </div>
+      )}
 
       {/* ─── Energy Flow - compact horizontal layout ─── */}
       {hasData ? (
@@ -356,18 +341,3 @@ function FloorMap({ floors, isMobile }: { floors: FloorConfig[]; isMobile: boole
 
 // ─── Shared styles ─────────────────────────────────────────────────
 
-function actionBtnStyle(color: string): React.CSSProperties {
-  return {
-    width: '32px',
-    height: '32px',
-    borderRadius: '8px',
-    border: 'none',
-    backgroundColor: `${color}14`,
-    color,
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    cursor: 'pointer',
-    transition: 'all 0.2s',
-  };
-}

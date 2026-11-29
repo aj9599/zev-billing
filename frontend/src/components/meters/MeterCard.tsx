@@ -1,5 +1,6 @@
 import { Edit2, Trash2, RefreshCw, Building, Archive, ArchiveRestore, TrendingUp, TrendingDown, Sun, Calculator, ShieldCheck, ShieldAlert } from 'lucide-react';
 import { useTranslation } from '../../i18n';
+import CardMenu from '../ui/CardMenu';
 import InfoTip from '../ui/InfoTip';
 import type { Meter, User } from '../../types';
 import { getMeterTypeLabel } from './utils/meterUtils';
@@ -48,7 +49,6 @@ export default function MeterCard({
     //   • physical, not certified → yellow    (monitoring only, e.g. a solar inverter)
     const isVirtual = meter.connection_type === 'virtual';
     const isNonMid = !isVirtual && meter.is_mid_certified === false;
-    const actionCount = 3 + (meter.meter_type === 'apartment_meter' ? 1 : 0) + (!meter.is_archived ? 1 : 0);
     const isMid = !isVirtual && !isNonMid;
 
     // Data freshness — independent of the "Active" config flag and the billing
@@ -118,193 +118,22 @@ export default function MeterCard({
                 e.currentTarget.style.transform = 'translateY(0)';
             }}
         >
-            {/* Action Buttons */}
-            <div style={{
-                position: 'absolute',
-                top: '16px',
-                right: '16px',
-                display: 'flex',
-                gap: '8px'
-            }}>
-                <button
-                    onClick={() => onEdit(meter)}
-                    style={{
-                        width: '32px',
-                        height: '32px',
-                        borderRadius: '50%',
-                        border: 'none',
-                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                        color: 'var(--blue-500)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        cursor: 'pointer',
-                        transition: 'all 0.2s',
-                    }}
-                    onMouseEnter={(e) => {
-                        e.currentTarget.style.backgroundColor = 'rgba(59, 130, 246, 0.2)';
-                        e.currentTarget.style.transform = 'scale(1.1)';
-                    }}
-                    onMouseLeave={(e) => {
-                        e.currentTarget.style.backgroundColor = 'rgba(59, 130, 246, 0.1)';
-                        e.currentTarget.style.transform = 'scale(1)';
-                    }}
-                    title={t('common.edit')}
-                >
-                    <Edit2 size={16} />
-                </button>
-
-                {meter.meter_type === 'apartment_meter' && (
-                    <button
-                        onClick={() => onTariffBreakdown(meter)}
-                        style={{
-                            width: '32px',
-                            height: '32px',
-                            borderRadius: '50%',
-                            border: 'none',
-                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                            color: 'var(--emerald-500)',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            cursor: 'pointer',
-                            transition: 'all 0.2s',
-                        }}
-                        onMouseEnter={(e) => {
-                            e.currentTarget.style.backgroundColor = 'rgba(16, 185, 129, 0.2)';
-                            e.currentTarget.style.transform = 'scale(1.1)';
-                        }}
-                        onMouseLeave={(e) => {
-                            e.currentTarget.style.backgroundColor = 'rgba(16, 185, 129, 0.1)';
-                            e.currentTarget.style.transform = 'scale(1)';
-                        }}
-                        title={t('tariff.title') || 'Tariff Breakdown'}
-                    >
-                        <Sun size={16} />
-                    </button>
-                )}
-
-                {!meter.is_archived && (
-                    <button
-                        onClick={() => onReplace(meter)}
-                        style={{
-                            width: '32px',
-                            height: '32px',
-                            borderRadius: '50%',
-                            border: 'none',
-                            backgroundColor: 'rgba(13, 96, 115, 0.1)',
-                            color: 'var(--brand)',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            cursor: 'pointer',
-                            transition: 'all 0.2s',
-                        }}
-                        onMouseEnter={(e) => {
-                            e.currentTarget.style.backgroundColor = 'rgba(13, 96, 115, 0.2)';
-                            e.currentTarget.style.transform = 'scale(1.1)';
-                        }}
-                        onMouseLeave={(e) => {
-                            e.currentTarget.style.backgroundColor = 'rgba(13, 96, 115, 0.1)';
-                            e.currentTarget.style.transform = 'scale(1)';
-                        }}
-                        title={t('meters.replaceMeter')}
-                    >
-                        <RefreshCw size={16} />
-                    </button>
-                )}
-
-                {!meter.is_archived ? (
-                    <button
-                        onClick={() => onArchive(meter)}
-                        style={{
-                            width: '32px',
-                            height: '32px',
-                            borderRadius: '50%',
-                            border: 'none',
-                            backgroundColor: 'rgba(107, 114, 128, 0.1)',
-                            color: 'var(--gray-500)',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            cursor: 'pointer',
-                            transition: 'all 0.2s',
-                        }}
-                        onMouseEnter={(e) => {
-                            e.currentTarget.style.backgroundColor = 'rgba(107, 114, 128, 0.2)';
-                            e.currentTarget.style.transform = 'scale(1.1)';
-                        }}
-                        onMouseLeave={(e) => {
-                            e.currentTarget.style.backgroundColor = 'rgba(107, 114, 128, 0.1)';
-                            e.currentTarget.style.transform = 'scale(1)';
-                        }}
-                        title={t('meters.archiveMeter')}
-                    >
-                        <Archive size={16} />
-                    </button>
-                ) : (
-                    <button
-                        onClick={() => onUnarchive(meter)}
-                        style={{
-                            width: '32px',
-                            height: '32px',
-                            borderRadius: '50%',
-                            border: 'none',
-                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                            color: 'var(--emerald-500)',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            cursor: 'pointer',
-                            transition: 'all 0.2s',
-                        }}
-                        onMouseEnter={(e) => {
-                            e.currentTarget.style.backgroundColor = 'rgba(16, 185, 129, 0.2)';
-                            e.currentTarget.style.transform = 'scale(1.1)';
-                        }}
-                        onMouseLeave={(e) => {
-                            e.currentTarget.style.backgroundColor = 'rgba(16, 185, 129, 0.1)';
-                            e.currentTarget.style.transform = 'scale(1)';
-                        }}
-                        title={t('meters.unarchiveMeter')}
-                    >
-                        <ArchiveRestore size={16} />
-                    </button>
-                )}
-
-                <button
-                    onClick={() => onDelete(meter)}
-                    style={{
-                        width: '32px',
-                        height: '32px',
-                        borderRadius: '50%',
-                        border: 'none',
-                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                        color: 'var(--red-500)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        cursor: 'pointer',
-                        transition: 'all 0.2s',
-                    }}
-                    onMouseEnter={(e) => {
-                        e.currentTarget.style.backgroundColor = 'rgba(239, 68, 68, 0.2)';
-                        e.currentTarget.style.transform = 'scale(1.1)';
-                    }}
-                    onMouseLeave={(e) => {
-                        e.currentTarget.style.backgroundColor = 'rgba(239, 68, 68, 0.1)';
-                        e.currentTarget.style.transform = 'scale(1)';
-                    }}
-                    title={t('common.delete')}
-                >
-                    <Trash2 size={16} />
-                </button>
+            {/* Actions: the shared "⋯" menu, same on every card */}
+            <div style={{ position: 'absolute', top: '16px', right: '16px' }}>
+                <CardMenu items={[
+                    { key: 'edit', label: t('common.edit'), icon: <Edit2 size={15} />, onClick: () => onEdit(meter) },
+                    { key: 'tariff', label: t('tariff.title') || 'Tariff Breakdown', icon: <Sun size={15} />, onClick: () => onTariffBreakdown(meter), hidden: meter.meter_type !== 'apartment_meter' },
+                    { key: 'replace', label: t('meters.replaceMeter'), icon: <RefreshCw size={15} />, onClick: () => onReplace(meter), hidden: !!meter.is_archived },
+                    { key: 'archive', label: t('meters.archiveMeter'), icon: <Archive size={15} />, onClick: () => onArchive(meter), hidden: !!meter.is_archived },
+                    { key: 'unarchive', label: t('meters.unarchiveMeter'), icon: <ArchiveRestore size={15} />, onClick: () => onUnarchive(meter), hidden: !meter.is_archived },
+                    { key: 'delete', label: t('common.delete'), icon: <Trash2 size={15} />, onClick: () => onDelete(meter), danger: true },
+                ]} />
             </div>
 
-            {/* Meter Info; the title leaves room for the action buttons (32px + 8px gap each). */}
+            {/* Meter Info; the title leaves room for the ⋯ button. */}
             <div>
                 <h3 style={{
-                    paddingRight: `${actionCount * 40}px`,
+                    paddingRight: '52px',
                     minHeight: '32px',
                     fontSize: '20px',
                     fontWeight: '600',
