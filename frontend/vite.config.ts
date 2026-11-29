@@ -1,8 +1,35 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+import { readFileSync } from 'node:fs'
+import type { Plugin } from 'vite'
 
-export default defineConfig(({ mode }) => {
+// Writes /version.json with the id of this build. The app compares it with
+// the id baked into its scripts and reloads itself after an update
+// (src/utils/autoUpdate.ts), so nobody has to clear the browser cache.
+function versionFile(buildId: string): Plugin {
+  return {
+    name: 'zev-version-file',
+    apply: 'build',
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'version.json',
+        source: JSON.stringify({ build: buildId }) + '\n',
+      })
+    },
+  }
+}
+
+function appVersion(): string {
+  try {
+    return readFileSync(new URL('../VERSION', import.meta.url), 'utf8').trim()
+  } catch {
+    return '0.0.0'
+  }
+}
+
+export default defineConfig(({ mode, command }) => {
   // Load env file based on `mode` in the current working directory.
   // Set the third parameter to '' to load all env regardless of the `VITE_` prefix.
   const env = loadEnv(mode, process.cwd(), '')
@@ -10,9 +37,15 @@ export default defineConfig(({ mode }) => {
   // Get backend port from environment or use default
   const backendPort = env.BACKEND_PORT || env.VITE_BACKEND_PORT || '8080'
   
+  const buildId = command === 'build' ? `${appVersion()}-${Date.now()}` : 'dev'
+
   return {
+    define: {
+      __APP_BUILD_ID__: JSON.stringify(buildId),
+    },
     plugins: [
       react(),
+      versionFile(buildId),
       VitePWA({
         registerType: 'autoUpdate',
         includeAssets: ['favicon.svg', 'apple-touch-icon-180x180.png'],

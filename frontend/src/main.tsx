@@ -4,6 +4,10 @@ import App from './App'
 import './index.css'
 import './theme/theme'
 import { loadLanguage, savedLanguage } from './i18n'
+import { startAutoUpdate } from './utils/autoUpdate'
+
+// After an update the new version loads by itself (no cache clearing).
+startAutoUpdate()
 
 const render = () =>
   ReactDOM.createRoot(document.getElementById('root')!).render(
