@@ -104,7 +104,12 @@ export default function ChargerCard({
                         ? (liveData?.is_online ?? false)
                         : false;
 
-    const stateDisplay = getStateDisplay(charger, stateValue, t);
+    // Zaptec "finished" (5) while the car is still plugged in with an open
+    // session: charging is paused or the car is full, but the session is the
+    // current one, not a past one.
+    const sessionOpen = charger.connection_type === 'zaptec_api' && isCompleted
+        && !!(zaptecStatus?.session_open ?? liveData?.session_open);
+    const stateDisplay = sessionOpen ? t('chargers.state.connectedPaused') : getStateDisplay(charger, stateValue, t);
 
     // Power gauge
     const powerPercentage = currentPowerKW ? Math.min((currentPowerKW / 22) * 100, 100) : 0;
@@ -133,6 +138,7 @@ export default function ChargerCard({
     // no separate authorization step: once a card has been read the vehicle is
     // simply connected; only when no card is present yet is it "waiting for auth".
     const statusText = isCharging ? t('chargers.status.chargingInProgress')
+        : sessionOpen ? t('chargers.status.connectedNotCharging')
         : isCompleted ? t('chargers.status.chargingFinished')
             : isAwaitingStart
                 ? (isE3dc && rfid ? t('chargers.status.vehicleConnected') : t('chargers.status.waitingForAuth'))
@@ -341,7 +347,7 @@ export default function ChargerCard({
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '5px', marginBottom: '2px' }}>
                                     <TrendingUp size={13} color={isCharging ? '#16a34a' : '#64748b'} />
                                     <span style={{ fontSize: '11px', color: isCharging ? 'var(--green-700)' : 'var(--slate-500)', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.3px' }}>
-                                        {isCharging ? t('chargers.energy.currentSession') : t('chargers.energy.lastSession')}
+                                        {isCharging || sessionOpen ? t('chargers.energy.currentSession') : t('chargers.energy.lastSession')}
                                     </span>
                                 </div>
                                 <span style={{ fontSize: '16px', fontWeight: '700', color: isCharging ? 'var(--green-600)' : 'var(--gray-700)' }}>

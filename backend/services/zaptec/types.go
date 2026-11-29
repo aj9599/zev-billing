@@ -36,6 +36,8 @@ type LiveData struct {
 	SessionStart     time.Time
 	UserID           string
 	UserName         string
+	// SessionOpen: car still connected with an open session while not charging
+	SessionOpen      bool
 	
 	Timestamp        time.Time
 }

@@ -503,6 +503,7 @@ func (h *ChargerHandler) GetLiveData(w http.ResponseWriter, r *http.Request) {
 		Current          float64          `json:"current,omitempty"`
 		RFID             string           `json:"rfid,omitempty"`
 		LiveSession      *LiveSessionData `json:"live_session,omitempty"`
+		SessionOpen      bool             `json:"session_open,omitempty"`
 
 		// Enhanced Loxone statistics
 		LastSessionEnergy   float64 `json:"last_session_energy,omitempty"`
@@ -590,6 +591,7 @@ func (h *ChargerHandler) GetLiveData(w http.ResponseWriter, r *http.Request) {
 				data.State = zaptecData.State
 				data.Mode = zaptecData.Mode
 				data.LastUpdate = zaptecData.Timestamp.Format("2006-01-02 15:04:05")
+				data.SessionOpen = zaptecData.SessionOpen
 
 				log.Printf("GetLiveData: Zaptec charger %s - State: %s, Power: %.2f kW, Total: %.3f kWh, Session: %.3f kWh, Online: %t",
 					chargerName, data.State, data.CurrentPowerKW, data.TotalEnergy, data.SessionEnergy, data.IsOnline)

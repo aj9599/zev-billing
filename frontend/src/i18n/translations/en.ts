@@ -1884,6 +1884,8 @@ export const en: Translations = {
   'chargers.chargingMode': 'Charging Mode',
   'chargers.state.disconnected': 'Disconnected',
   'chargers.state.awaitingStart': 'Awaiting Start',
+  'chargers.state.connectedPaused': 'Connected',
+  'chargers.status.connectedNotCharging': 'Car connected, not charging right now',
   'chargers.state.completed': 'Completed',
   'chargers.status.connected': 'Connected',
   'chargers.status.active': 'Active',
