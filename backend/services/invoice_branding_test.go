@@ -56,9 +56,18 @@ func TestInvoiceQRIsLocal(t *testing.T) {
 	}
 }
 
-func TestEmptyLayoutAddsNothing(t *testing.T) {
+func TestEmptyLayoutUsesStandardLogo(t *testing.T) {
 	html := previewHTML(t, InvoiceLayout{})
-	for _, s := range []string{`class="logo`, `class="footer-line"`, `class="sender-contact"`} {
+	if !strings.Contains(html, `class="logo logo-medium"><img src="`+DefaultLogoDataURL+`"`) {
+		t.Error("empty layout should print the standard mein-zev.ch logo")
+	}
+	if !ValidLogoDataURL(DefaultLogoDataURL) {
+		t.Error("standard logo must pass the logo validation")
+	}
+	if html := previewHTML(t, InvoiceLayout{LogoData: LogoNone}); strings.Contains(html, `class="logo`) {
+		t.Error(`logo "none" should print no logo`)
+	}
+	for _, s := range []string{`class="footer-line"`, `class="sender-contact"`} {
 		if strings.Contains(html, s) {
 			t.Errorf("empty layout should not render %s", s)
 		}

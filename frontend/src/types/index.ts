@@ -329,7 +329,7 @@ export interface BillLayout {
   intro_text: string;
   footer_text: string;
   primary_color: string;
-  logo_data: string;            // data:image/png|jpeg;base64,… or ''
+  logo_data: string;            // data:image/png|jpeg;base64,…, '' = mein-zev.ch standard logo, 'none' = no logo
   logo_position: 'left' | 'right';
   logo_size: 'small' | 'medium' | 'large';
   contact_phone: string;
