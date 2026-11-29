@@ -84,7 +84,8 @@ func (lc *LoxoneCollector) loadActiveSessionsFromDatabase() {
 	rows, err := lc.db.Query(`
 		SELECT 
 			charger_id, charger_name, start_time, start_energy_kwh,
-			user_id, mode, last_lcl_value, readings_json
+			COALESCE(user_id, ''), COALESCE(mode, ''),
+			COALESCE(last_lcl_value, ''), COALESCE(readings_json, '')
 		FROM active_charger_sessions
 		WHERE last_update > datetime('now', '-24 hours')  -- Match cleanup window
 		ORDER BY charger_id
@@ -112,8 +113,11 @@ func (lc *LoxoneCollector) loadActiveSessionsFromDatabase() {
 			continue
 		}
 
-		// Parse start time
-		startTime, err := time.ParseInLocation("2006-01-02 15:04:05", startTimeStr, time.Local)
+		// Parse start time. It is written as local wall-clock text
+		// ("2006-01-02 15:04:05"), but the sqlite driver hands DATETIME
+		// columns back as RFC3339 with a "Z" suffix; parseLocalWallClock
+		// accepts both and keeps the wall-clock value in local time.
+		startTime, err := parseLocalWallClock(startTimeStr)
 		if err != nil {
 			log.Printf("WARNING: Failed to parse start time: %v", err)
 			continue
@@ -260,4 +264,25 @@ func (lc *LoxoneCollector) GetPersistenceMetrics() map[string]interface{} {
 		"stale_sessions_in_database":  staleCount,
 		"persistence_enabled":         true,
 	}
+}
+// parseLocalWallClock parses a start_time value from active_charger_sessions.
+// The value is stored as local wall-clock text without zone, but the sqlite
+// driver returns DATETIME columns as RFC3339 marked "Z". The digits are the
+// local wall clock in both cases, so they are rebuilt in time.Local.
+func parseLocalWallClock(s string) (time.Time, error) {
+	layouts := []string{
+		"2006-01-02 15:04:05",
+		time.RFC3339Nano,
+		"2006-01-02T15:04:05",
+		"2006-01-02 15:04:05.999999999-07:00",
+	}
+	var lastErr error
+	for _, layout := range layouts {
+		t, err := time.Parse(layout, s)
+		if err == nil {
+			return time.Date(t.Year(), t.Month(), t.Day(), t.Hour(), t.Minute(), t.Second(), 0, time.Local), nil
+		}
+		lastErr = err
+	}
+	return time.Time{}, lastErr
 }

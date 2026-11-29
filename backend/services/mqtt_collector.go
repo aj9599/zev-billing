@@ -315,7 +315,7 @@ func (mc *MQTTCollector) createOnConnectHandler(brokerURL string) func(mqtt.Clie
 
 func (mc *MQTTCollector) createConnectionLostHandler(brokerURL string) func(mqtt.Client, error) {
 	return func(client mqtt.Client, err error) {
-		log.Printf("âš ï¸ MQTT connection lost to %s: %v - Will attempt to reconnect", brokerURL, err)
+		log.Printf("⚠️ MQTT connection lost to %s: %v - Will attempt to reconnect", brokerURL, err)
 		
 		// Mark all meters using this broker as disconnected
 		mc.mu.Lock()
@@ -496,7 +496,7 @@ func (mc *MQTTCollector) subscribeToDevices(brokerURL string) {
 			}
 			
 			if alreadySubscribed {
-				log.Printf("âš ï¸  Already subscribed to topic '%s' in this session, skipping", subTopic)
+				log.Printf("⚠️  Already subscribed to topic '%s' in this session, skipping", subTopic)
 				continue
 			}
 			
@@ -567,7 +567,7 @@ func (mc *MQTTCollector) subscribeToDevices(brokerURL string) {
 		}
 		
 		if alreadySubscribed {
-			log.Printf("âš ï¸  Already subscribed to topic '%s' in this session, skipping", topic)
+			log.Printf("⚠️  Already subscribed to topic '%s' in this session, skipping", topic)
 			continue
 		}
 
@@ -603,7 +603,7 @@ func (mc *MQTTCollector) createMeterHandler(meterID int, meterName string, devic
 		payload := msg.Payload()
 		topic := msg.Topic()
 
-		log.Printf("MQTT: Received message for meter '%s' (type: %s) on topic '%s': %s", meterName, deviceType, topic, string(payload))
+		debugf("MQTT: Received message for meter '%s' (type: %s) on topic '%s': %s", meterName, deviceType, topic, string(payload))
 
 		var importValue, exportValue float64
 		var timestamp time.Time
@@ -618,7 +618,7 @@ func (mc *MQTTCollector) createMeterHandler(meterID int, meterName string, devic
 				exportValue = 0 // WhatWatt Go doesn't track export
 				timestamp = time.Unix(whatwattMsg.Timestamp/1000, 0)
 				found = true
-				log.Printf("✓ Parsed WhatWatt Go format: import=%.3f kWh", importValue)
+				debugf("✓ Parsed WhatWatt Go format: import=%.3f kWh", importValue)
 			}
 
 		case "shelly-3em":
@@ -642,7 +642,7 @@ func (mc *MQTTCollector) createMeterHandler(meterID int, meterName string, devic
 					existing.IsConnected = true
 					mc.meterReadings[meterID] = existing
 					mc.mu.Unlock()
-					log.Printf("✓ Parsed Shelly 3EM LIVE power: %.1f W (import: %.1f W, export: %.1f W)",
+					debugf("✓ Parsed Shelly 3EM LIVE power: %.1f W (import: %.1f W, export: %.1f W)",
 						shellyLiveMsg.TotalActPower, existing.LivePowerW, existing.LivePowerExpW)
 					return // Don't continue to energy parsing for live data
 				}
@@ -664,10 +664,10 @@ func (mc *MQTTCollector) createMeterHandler(meterID int, meterName string, devic
 					}
 					timestamp = time.Now()
 					found = true
-					log.Printf("✓ Parsed Shelly 3EM energy: import=%.3f kWh, export=%.3f kWh", importValue, exportValue)
+					debugf("✓ Parsed Shelly 3EM energy: import=%.3f kWh, export=%.3f kWh", importValue, exportValue)
 				}
 			} else {
-				log.Printf("DEBUG: Failed to parse as Shelly 3EM: %v", err)
+				debugf("DEBUG: Failed to parse as Shelly 3EM: %v", err)
 			}
 
 		case "shelly-em":
@@ -679,21 +679,21 @@ func (mc *MQTTCollector) createMeterHandler(meterID int, meterName string, devic
 					exportValue = shellyMsg.TotalActRet / 1000.0
 					timestamp = time.Now()
 					found = true
-					log.Printf("✓ Parsed Shelly EM format: import=%.3f kWh, export=%.3f kWh", importValue, exportValue)
+					debugf("✓ Parsed Shelly EM format: import=%.3f kWh, export=%.3f kWh", importValue, exportValue)
 				} else if shellyMsg.TotalActEnergy > 0 {
 					// Alternative field names
 					importValue = shellyMsg.TotalActEnergy / 1000.0
 					exportValue = shellyMsg.TotalActRetEnergy / 1000.0
 					timestamp = time.Now()
 					found = true
-					log.Printf("✓ Parsed Shelly EM format (alt): import=%.3f kWh, export=%.3f kWh", importValue, exportValue)
+					debugf("✓ Parsed Shelly EM format (alt): import=%.3f kWh, export=%.3f kWh", importValue, exportValue)
 				}
 			}
 
 		case "shelly-2pm":
 			var shelly2PMMsg Shelly2PMMessage
 			if err := json.Unmarshal(payload, &shelly2PMMsg); err == nil {
-				log.Printf("DEBUG: Shelly 2PM parsed - ID:%d, AEnergy.Total:%.3f, RetAEnergy.Total:%.3f, APower:%.1f W",
+				debugf("DEBUG: Shelly 2PM parsed - ID:%d, AEnergy.Total:%.3f, RetAEnergy.Total:%.3f, APower:%.1f W",
 					shelly2PMMsg.ID, shelly2PMMsg.AEnergy.Total, shelly2PMMsg.RetAEnergy.Total, shelly2PMMsg.APower)
 
 				// Capture live power (APower) - always available
@@ -717,10 +717,10 @@ func (mc *MQTTCollector) createMeterHandler(meterID int, meterName string, devic
 					exportValue = shelly2PMMsg.RetAEnergy.Total / 1000.0
 					timestamp = time.Now()
 					found = true
-					log.Printf("✓ Parsed Shelly 2PM: import=%.3f kWh, export=%.3f kWh, LIVE power=%.1f W (export: %.1f W)",
+					debugf("✓ Parsed Shelly 2PM: import=%.3f kWh, export=%.3f kWh, LIVE power=%.1f W (export: %.1f W)",
 						importValue, exportValue, livePowerW, livePowerExpW)
 				} else {
-					log.Printf("DEBUG: Shelly 2PM AEnergy.Total is not valid: %.3f", shelly2PMMsg.AEnergy.Total)
+					debugf("DEBUG: Shelly 2PM AEnergy.Total is not valid: %.3f", shelly2PMMsg.AEnergy.Total)
 				}
 
 				// Always update live power even if energy data isn't valid yet
@@ -742,8 +742,8 @@ func (mc *MQTTCollector) createMeterHandler(meterID int, meterName string, devic
 					return // We've already stored everything
 				}
 			} else {
-				log.Printf("DEBUG: Failed to parse as Shelly 2PM: %v", err)
-				log.Printf("DEBUG: Payload was: %s", string(payload))
+				debugf("DEBUG: Failed to parse as Shelly 2PM: %v", err)
+				debugf("DEBUG: Payload was: %s", string(payload))
 			}
 
 		case "generic", "custom", "":
@@ -786,7 +786,7 @@ func (mc *MQTTCollector) createMeterHandler(meterID int, meterName string, devic
 						timestamp = time.Unix(genericMsg.Timestamp/1000, 0)
 					}
 					found = true
-					log.Printf("✓ Parsed generic format: import=%.3f kWh, export=%.3f kWh", importValue, exportValue)
+					debugf("✓ Parsed generic format: import=%.3f kWh, export=%.3f kWh", importValue, exportValue)
 				}
 			}
 
@@ -798,7 +798,7 @@ func (mc *MQTTCollector) createMeterHandler(meterID int, meterName string, devic
 					exportValue = 0
 					timestamp = time.Now()
 					found = true
-					log.Printf("✓ Parsed numeric format: import=%.3f kWh", importValue)
+					debugf("✓ Parsed numeric format: import=%.3f kWh", importValue)
 				}
 			}
 		}
@@ -816,7 +816,7 @@ func (mc *MQTTCollector) createMeterHandler(meterID int, meterName string, devic
 			mc.meterReadings[meterID] = existing
 			mc.mu.Unlock()
 
-			log.Printf("✓ MQTT: Saved reading for meter '%s': import=%.3f kWh, export=%.3f kWh (live power preserved: %.1f W)",
+			debugf("✓ MQTT: Saved reading for meter '%s': import=%.3f kWh, export=%.3f kWh (live power preserved: %.1f W)",
 				meterName, importValue, exportValue, existing.LivePowerW)
 		} else {
 			log.Printf("WARNING: Could not parse MQTT message for meter '%s' (device type: %s): %s",
@@ -837,7 +837,7 @@ func (mc *MQTTCollector) createChargerHandler(chargerID int, chargerName string)
 		payload := msg.Payload()
 		topic := msg.Topic()
 
-		log.Printf("MQTT: Received message for charger '%s' on topic '%s': %s", chargerName, topic, string(payload))
+		debugf("MQTT: Received message for charger '%s' on topic '%s': %s", chargerName, topic, string(payload))
 
 		// Parse charger data (simplified, adjust based on your charger's format)
 		var data map[string]interface{}
@@ -864,7 +864,7 @@ func (mc *MQTTCollector) createChargerHandler(chargerID int, chargerName string)
 			}
 			mc.mu.Unlock()
 			
-			log.Printf("✓ MQTT: Saved charger data for '%s': %.3f kWh (user: %s, mode: %s)", 
+			debugf("✓ MQTT: Saved charger data for '%s': %.3f kWh (user: %s, mode: %s)", 
 				chargerName, power, userID, mode)
 		}
 	}

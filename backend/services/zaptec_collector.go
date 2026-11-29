@@ -42,6 +42,14 @@ type ZaptecCollector struct {
 	
 	// Track processed sessions to avoid duplicates
 	processedSessions map[string]bool  // session_id -> processed
+
+	// Sessions currently being written by processCompletedSession, so the
+	// end-of-session path and the fallback scan don't process one twice.
+	sessionsInFlight map[string]bool
+
+	// Charge history fetched while idle, reused for zaptecHistoryInterval so
+	// the 10-second poll doesn't call the history API every time.
+	historyCache map[int]cachedChargeHistory
 	
 	// Track last idle write time for gap filling
 	lastIdleWrite    map[int]time.Time // charger_id -> last idle write time
@@ -101,6 +109,8 @@ func NewZaptecCollector(db *sql.DB) *ZaptecCollector {
 		activeSessionIDs:  make(map[int]string),
 		previousStates:    make(map[int]int),
 		processedSessions:        make(map[string]bool),
+		sessionsInFlight:         make(map[string]bool),
+		historyCache:             make(map[int]cachedChargeHistory),
 		lastIdleWrite:            make(map[int]time.Time),
 		sessionBaselineKwh:       make(map[int]float64),
 		sessionEnergyAtAnchorKwh: make(map[int]float64),
@@ -261,6 +271,7 @@ func (zc *ZaptecCollector) pollAllChargers() {
 }
 
 func (zc *ZaptecCollector) pollCharger(chargerID int, chargerName, configJSON string) {
+	defer logPanic("Zaptec poll " + chargerName)
 	var config zaptec.ConnectionConfig
 	if err := json.Unmarshal([]byte(configJSON), &config); err != nil {
 		log.Printf("ERROR: Invalid Zaptec config for charger %s: %v", chargerName, err)
@@ -333,7 +344,7 @@ func (zc *ZaptecCollector) pollCharger(chargerID int, chargerName, configJSON st
 	zc.liveChargerData[chargerID] = liveData
 	zc.mu.Unlock()
 	
-	log.Printf("Zaptec: [%s] State=%s (%s), Total=%.3f kWh, Power=%.2f kW", 
+	debugf("Zaptec: [%s] State=%s (%s), Total=%.3f kWh, Power=%.2f kW", 
 		chargerName, liveData.State, liveData.StateDescription,
 		liveData.TotalEnergy_kWh, liveData.CurrentPower_kW)
 }
@@ -410,7 +421,7 @@ func (zc *ZaptecCollector) handleChargingState(chargerID int, chargerName string
 		liveData.SessionStart = zaptec.ParseZaptecTime(startTimeStr, zc.localTimezone)
 	}
 	
-	log.Printf("Zaptec: [%s] CHARGING: Session=%s, Energy=%.3f kWh, Power=%.2f kW", 
+	debugf("Zaptec: [%s] CHARGING: Session=%s, Energy=%.3f kWh, Power=%.2f kW", 
 		chargerName, liveData.SessionID, liveData.SessionEnergy_kWh, liveData.CurrentPower_kW)
 }
 
@@ -430,8 +441,8 @@ func (zc *ZaptecCollector) handleNonChargingState(chargerID int, chargerName str
 	// Gap filling
 	zc.writeIdleReadingIfNeeded(chargerID, chargerName, liveData.TotalEnergy_kWh, liveData.State)
 	
-	// Fallback detection
-	history, err := zc.apiClient.GetRecentChargeHistory(token, config.ChargerID, 5)
+	// Fallback detection (history cached for zaptecHistoryInterval)
+	history, err := zc.recentHistoryCached(chargerID, token, config.ChargerID)
 	if err == nil && len(history) > 0 {
 		// Update UI with last session info — unless a car is still plugged in
 		// with an open session (paused, waiting for solar or a release, or full).
@@ -480,14 +491,26 @@ func (zc *ZaptecCollector) handleNonChargingState(chargerID int, chargerName str
 }
 
 func (zc *ZaptecCollector) processCompletedSession(chargerID int, chargerName string, config zaptec.ConnectionConfig, token, sessionID string) {
-	// Check if already processed
-	zc.mu.RLock()
+	defer logPanic("Zaptec session " + sessionID)
+	// Check if already processed or already being processed
+	zc.mu.Lock()
 	if zc.processedSessions[sessionID] {
-		zc.mu.RUnlock()
+		zc.mu.Unlock()
 		log.Printf("Zaptec: [%s] Session %s already processed, skipping", chargerName, sessionID)
 		return
 	}
-	zc.mu.RUnlock()
+	if zc.sessionsInFlight[sessionID] {
+		zc.mu.Unlock()
+		return
+	}
+	zc.sessionsInFlight[sessionID] = true
+	zc.mu.Unlock()
+	defer func() {
+		zc.mu.Lock()
+		delete(zc.sessionsInFlight, sessionID)
+		delete(zc.historyCache, chargerID) // show the finished session promptly
+		zc.mu.Unlock()
+	}()
 	
 	time.Sleep(5 * time.Second)
 	
@@ -1193,4 +1216,32 @@ func openSessionWhileConnected(operatingMode int, stateData map[int]string) (str
 		return "", false
 	}
 	return id, true
+}
+
+// zaptecHistoryInterval is how long an idle charger's charge history is reused
+// before the API is asked again. Session ends are still processed right away
+// (processCompletedSession fetches fresh history); this only throttles the
+// idle fallback scan, which used to call the API every 10 seconds.
+const zaptecHistoryInterval = 2 * time.Minute
+
+type cachedChargeHistory struct {
+	fetchedAt time.Time
+	items     []zaptec.ChargeHistory
+}
+
+func (zc *ZaptecCollector) recentHistoryCached(chargerID int, token, zaptecChargerID string) ([]zaptec.ChargeHistory, error) {
+	zc.mu.RLock()
+	c, ok := zc.historyCache[chargerID]
+	zc.mu.RUnlock()
+	if ok && time.Since(c.fetchedAt) < zaptecHistoryInterval {
+		return c.items, nil
+	}
+	items, err := zc.apiClient.GetRecentChargeHistory(token, zaptecChargerID, 5)
+	if err != nil {
+		return nil, err
+	}
+	zc.mu.Lock()
+	zc.historyCache[chargerID] = cachedChargeHistory{fetchedAt: time.Now(), items: items}
+	zc.mu.Unlock()
+	return items, nil
 }

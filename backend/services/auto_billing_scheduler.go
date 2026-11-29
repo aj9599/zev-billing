@@ -97,6 +97,7 @@ func (s *AutoBillingScheduler) Stop() {
 
 // Check and generate bills for configs that are due
 func (s *AutoBillingScheduler) checkAndGenerateBills() {
+	defer logPanic("auto billing")
 	log.Println("=== Auto Billing Scheduler: Checking for due configurations ===")
 
 	now := time.Now()

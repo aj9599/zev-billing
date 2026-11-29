@@ -10,18 +10,18 @@ import (
 
 // processChargerField processes individual charger UUID data (multi-UUID mode)
 func (conn *WebSocketConnection) processChargerField(device *Device, response LoxoneResponse, fieldName string, collection *ChargerDataCollection, db *sql.DB) {
-	log.Printf("   ÃƒÂ°Ã…Â¸Ã¢â‚¬ÂÃ¢â‚¬Â¹ [%s] Processing field '%s'", device.Name, fieldName)
-	log.Printf("   ÃƒÂ°Ã…Â¸Ã¢â‚¬Å“Ã¢â‚¬Â¹ Response Control: %s", response.LL.Control)
-	log.Printf("   ÃƒÂ°Ã…Â¸Ã¢â‚¬Å“Ã¢â‚¬Â¹ Response Code: %s", response.LL.Code)
-	log.Printf("   ÃƒÂ°Ã…Â¸Ã¢â‚¬Å“Ã¢â‚¬Â¹ Response Value: %s", response.LL.Value)
-	log.Printf("   ÃƒÂ°Ã…Â¸Ã¢â‚¬Å“Ã¢â‚¬Â¹ Number of outputs: %d", len(response.LL.Outputs))
+	debugf("   🔋 [%s] Processing field '%s'", device.Name, fieldName)
+	debugf("   📋 Response Control: %s", response.LL.Control)
+	debugf("   📋 Response Code: %s", response.LL.Code)
+	debugf("   📋 Response Value: %s", response.LL.Value)
+	debugf("   📋 Number of outputs: %d", len(response.LL.Outputs))
 
 	for key := range response.LL.Outputs {
-		log.Printf("   ÃƒÂ°Ã…Â¸Ã¢â‚¬Å“Ã¢â‚¬Â¹ Found output key: %s", key)
+		debugf("   📋 Found output key: %s", key)
 	}
 
 	if output1, ok := response.LL.Outputs["output1"]; ok {
-		log.Printf("   ÃƒÂ°Ã…Â¸Ã¢â‚¬Å“Ã¢â‚¬Â¹ output1 found - Value type: %T, Value: %v", output1.Value, output1.Value)
+		debugf("   📋 output1 found - Value type: %T, Value: %v", output1.Value, output1.Value)
 		switch fieldName {
 		case "power":
 			var power float64
@@ -33,11 +33,11 @@ func (conn *WebSocketConnection) processChargerField(device *Device, response Lo
 				if f, err := strconv.ParseFloat(cleanValue, 64); err == nil {
 					power = f
 				} else {
-					log.Printf("   ÃƒÂ¢Ã…Â¡Ã‚Â ÃƒÂ¯Ã‚Â¸Ã‚Â [%s] Failed to parse power from output1: '%s' (err: %v)", device.Name, v, err)
+					log.Printf("   ⚠️ [%s] Failed to parse power from output1: '%s' (err: %v)", device.Name, v, err)
 				}
 			}
 			collection.Power = &power
-			log.Printf("   ÃƒÂ°Ã…Â¸Ã¢â‚¬Å“Ã…Â  [%s] Received power: %.4f kWh", device.Name, power)
+			debugf("   📊 [%s] Received power: %.4f kWh", device.Name, power)
 
 		case "state":
 			var state string
@@ -48,7 +48,7 @@ func (conn *WebSocketConnection) processChargerField(device *Device, response Lo
 				state = fmt.Sprintf("%.0f", v)
 			}
 			collection.State = &state
-			log.Printf("   ÃƒÂ°Ã…Â¸Ã¢â‚¬ÂÃ¢â‚¬â„¢ [%s] Received state: %s", device.Name, state)
+			debugf("   🔒 [%s] Received state: %s", device.Name, state)
 
 		case "user_id":
 			var userID string
@@ -59,7 +59,7 @@ func (conn *WebSocketConnection) processChargerField(device *Device, response Lo
 				userID = fmt.Sprintf("%.0f", v)
 			}
 			collection.UserID = &userID
-			log.Printf("   ÃƒÂ°Ã…Â¸Ã¢â‚¬ËœÃ‚Â©ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ°Ã…Â¸Ã¢â‚¬ÂÃ‚Â§ [%s] Received user_id: %s", device.Name, userID)
+			debugf("   👩‍🔧 [%s] Received user_id: %s", device.Name, userID)
 
 		case "mode":
 			var mode string
@@ -70,20 +70,20 @@ func (conn *WebSocketConnection) processChargerField(device *Device, response Lo
 				mode = fmt.Sprintf("%.0f", v)
 			}
 			collection.Mode = &mode
-			log.Printf("   ÃƒÂ¢Ã…Â¡Ã¢â€žÂ¢ÃƒÂ¯Ã‚Â¸Ã‚Â [%s] Received mode: %s", device.Name, mode)
+			debugf("   ⚙️ [%s] Received mode: %s", device.Name, mode)
 		}
 
 		hasAll := collection.Power != nil && collection.State != nil &&
 			collection.UserID != nil && collection.Mode != nil
 
-		log.Printf("   ÃƒÂ°Ã…Â¸Ã¢â‚¬Å“Ã‚Â¦ [%s] Collection status: Power=%v State=%v UserID=%v Mode=%v (Complete=%v)",
+		debugf("   📦 [%s] Collection status: Power=%v State=%v UserID=%v Mode=%v (Complete=%v)",
 			device.Name,
 			collection.Power != nil, collection.State != nil,
 			collection.UserID != nil, collection.Mode != nil,
 			hasAll)
 
 		if hasAll {
-			log.Printf("   ÃƒÂ¢Ã…â€œÃ¢â‚¬ÂÃƒÂ¯Ã‚Â¸Ã‚Â [%s] All fields collected, saving to database", device.Name)
+			debugf("   ✔️ [%s] All fields collected, saving to database", device.Name)
 			conn.saveChargerDataLegacy(device, collection, db)
 
 			collection.Power = nil
@@ -92,45 +92,45 @@ func (conn *WebSocketConnection) processChargerField(device *Device, response Lo
 			collection.Mode = nil
 		}
 	} else {
-		log.Printf("   ÃƒÂ¢Ã…Â¡Ã‚Â ÃƒÂ¯Ã‚Â¸Ã‚Â [%s] output1 not found in response for field '%s'", device.Name, fieldName)
+		log.Printf("   ⚠️ [%s] output1 not found in response for field '%s'", device.Name, fieldName)
 
 		if response.LL.Value != "" {
-			log.Printf("   ÃƒÂ°Ã…Â¸Ã¢â‚¬Å“Ã¢â‚¬Â¹ Trying to use response.LL.Value: %s", response.LL.Value)
+			debugf("   📋 Trying to use response.LL.Value: %s", response.LL.Value)
 
 			switch fieldName {
 			case "power":
 				cleanValue := StripUnitSuffix(response.LL.Value)
 				if f, err := strconv.ParseFloat(cleanValue, 64); err == nil {
 					collection.Power = &f
-					log.Printf("   ÃƒÂ°Ã…Â¸Ã¢â‚¬Å“Ã…Â  [%s] Received power from Value: %.4f kWh (from '%s')", device.Name, f, response.LL.Value)
+					debugf("   📊 [%s] Received power from Value: %.4f kWh (from '%s')", device.Name, f, response.LL.Value)
 				} else {
-					log.Printf("   ÃƒÂ¢Ã‚ÂÃ…â€™ [%s] Failed to parse power from Value: '%s' (err: %v)", device.Name, response.LL.Value, err)
+					log.Printf("   ❌ [%s] Failed to parse power from Value: '%s' (err: %v)", device.Name, response.LL.Value, err)
 				}
 			case "state":
 				state := response.LL.Value
 				collection.State = &state
-				log.Printf("   ÃƒÂ°Ã…Â¸Ã¢â‚¬ÂÃ¢â‚¬â„¢ [%s] Received state from Value: %s", device.Name, state)
+				debugf("   🔒 [%s] Received state from Value: %s", device.Name, state)
 			case "user_id":
 				userID := response.LL.Value
 				collection.UserID = &userID
-				log.Printf("   ÃƒÂ°Ã…Â¸Ã¢â‚¬ËœÃ‚Â©ÃƒÂ¢Ã¢â€šÂ¬Ã‚ÂÃƒÂ°Ã…Â¸Ã¢â‚¬ÂÃ‚Â§ [%s] Received user_id from Value: %s", device.Name, userID)
+				debugf("   👩‍🔧 [%s] Received user_id from Value: %s", device.Name, userID)
 			case "mode":
 				mode := response.LL.Value
 				collection.Mode = &mode
-				log.Printf("   ÃƒÂ¢Ã…Â¡Ã¢â€žÂ¢ÃƒÂ¯Ã‚Â¸Ã‚Â [%s] Received mode from Value: %s", device.Name, mode)
+				debugf("   ⚙️ [%s] Received mode from Value: %s", device.Name, mode)
 			}
 
 			hasAll := collection.Power != nil && collection.State != nil &&
 				collection.UserID != nil && collection.Mode != nil
 
-			log.Printf("   ÃƒÂ°Ã…Â¸Ã¢â‚¬Å“Ã‚Â¦ [%s] Collection status: Power=%v State=%v UserID=%v Mode=%v (Complete=%v)",
+			debugf("   📦 [%s] Collection status: Power=%v State=%v UserID=%v Mode=%v (Complete=%v)",
 				device.Name,
 				collection.Power != nil, collection.State != nil,
 				collection.UserID != nil, collection.Mode != nil,
 				hasAll)
 
 			if hasAll {
-				log.Printf("   ÃƒÂ¢Ã…â€œÃ¢â‚¬ÂÃƒÂ¯Ã‚Â¸Ã‚Â [%s] All fields collected, saving to database", device.Name)
+				debugf("   ✔️ [%s] All fields collected, saving to database", device.Name)
 				conn.saveChargerDataLegacy(device, collection, db)
 
 				collection.Power = nil
@@ -139,15 +139,15 @@ func (conn *WebSocketConnection) processChargerField(device *Device, response Lo
 				collection.Mode = nil
 			}
 		} else {
-			log.Printf("   ÃƒÂ¢Ã‚ÂÃ…â€™ [%s] No data found for field '%s' in response", device.Name, fieldName)
+			log.Printf("   ❌ [%s] No data found for field '%s' in response", device.Name, fieldName)
 		}
 	}
 }
 
 // processChargerSingleBlock processes all charger data from a single Loxone response
 func (conn *WebSocketConnection) processChargerSingleBlock(device *Device, response LoxoneResponse, db *sql.DB, collector LoxoneCollectorInterface) {
-	log.Printf("   ÃƒÂ°Ã…Â¸Ã¢â‚¬ÂÃ¢â‚¬Â¹ [%s] Processing single-block response (enhanced session tracking)", device.Name)
-	log.Printf("   ÃƒÂ°Ã…Â¸Ã¢â‚¬Å“Ã‚Â¦ Number of outputs: %d", len(response.LL.Outputs))
+	debugf("   🔋 [%s] Processing single-block response (enhanced session tracking)", device.Name)
+	debugf("   📦 Number of outputs: %d", len(response.LL.Outputs))
 
 	// Extract all values from the response outputs
 	var totalEnergyKWh float64          // Mr - output7
@@ -176,7 +176,7 @@ func (conn *WebSocketConnection) processChargerSingleBlock(device *Device, respo
 				vehicleConnected = int(f)
 			}
 		}
-		log.Printf("      ÃƒÂ¢Ã¢â‚¬ÂÃ…â€œÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ output1 (Vc - Vehicle Connected): %d", vehicleConnected)
+		debugf("      ├─ output1 (Vc - Vehicle Connected): %d", vehicleConnected)
 	}
 
 	// Extract output2 (Cac) - Charging Active
@@ -189,7 +189,7 @@ func (conn *WebSocketConnection) processChargerSingleBlock(device *Device, respo
 				chargingActive = int(f)
 			}
 		}
-		log.Printf("      ÃƒÂ¢Ã¢â‚¬ÂÃ…â€œÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ output2 (Cac - Charging Active): %d", chargingActive)
+		debugf("      ├─ output2 (Cac - Charging Active): %d", chargingActive)
 	}
 
 	// Extract output3 (Cp) - Charging Power
@@ -203,7 +203,7 @@ func (conn *WebSocketConnection) processChargerSingleBlock(device *Device, respo
 				chargingPowerKW = f
 			}
 		}
-		log.Printf("      ÃƒÂ¢Ã¢â‚¬ÂÃ…â€œÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ output3 (Cp - Charging Power): %.3f kW", chargingPowerKW)
+		debugf("      ├─ output3 (Cp - Charging Power): %.3f kW", chargingPowerKW)
 	}
 
 	// Extract output4 (M) - Mode
@@ -214,7 +214,7 @@ func (conn *WebSocketConnection) processChargerSingleBlock(device *Device, respo
 		case float64:
 			modeValue = fmt.Sprintf("%.0f", v)
 		}
-		log.Printf("      ÃƒÂ¢Ã¢â‚¬ÂÃ…â€œÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ output4 (M - Mode): %s", modeValue)
+		debugf("      ├─ output4 (M - Mode): %s", modeValue)
 	}
 
 	// Extract output7 (Mr) - Total Energy Meter
@@ -228,7 +228,7 @@ func (conn *WebSocketConnection) processChargerSingleBlock(device *Device, respo
 				totalEnergyKWh = f
 			}
 		}
-		log.Printf("      ÃƒÂ¢Ã¢â‚¬ÂÃ…â€œÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ output7 (Mr - Total Energy): %.3f kWh", totalEnergyKWh)
+		debugf("      ├─ output7 (Mr - Total Energy): %.3f kWh", totalEnergyKWh)
 	}
 
 	// Extract output8 (Ccc) - Current Session Energy
@@ -242,7 +242,7 @@ func (conn *WebSocketConnection) processChargerSingleBlock(device *Device, respo
 				currentSessionEnergyKWh = f
 			}
 		}
-		log.Printf("      ÃƒÂ¢Ã¢â‚¬ÂÃ…â€œÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ output8 (Ccc - Current Session Energy): %.3f kWh", currentSessionEnergyKWh)
+		debugf("      ├─ output8 (Ccc - Current Session Energy): %.3f kWh", currentSessionEnergyKWh)
 	}
 
 	// Extract output9 (Clc) - Last Session Energy
@@ -256,7 +256,7 @@ func (conn *WebSocketConnection) processChargerSingleBlock(device *Device, respo
 				lastSessionEnergyKWh = f
 			}
 		}
-		log.Printf("      ÃƒÂ¢Ã¢â‚¬ÂÃ…â€œÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ output9 (Clc - Last Session Energy): %.3f kWh", lastSessionEnergyKWh)
+		debugf("      ├─ output9 (Clc - Last Session Energy): %.3f kWh", lastSessionEnergyKWh)
 	}
 
 	// Extract output11 (Cld) - Last Session Duration (in hours)
@@ -270,7 +270,7 @@ func (conn *WebSocketConnection) processChargerSingleBlock(device *Device, respo
 				lastSessionDurationSec = f * 3600
 			}
 		}
-		log.Printf("      ÃƒÂ¢Ã¢â‚¬ÂÃ…â€œÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ output11 (Cld - Last Session Duration): %.3f hours (%.0f seconds)", lastSessionDurationSec/3600, lastSessionDurationSec)
+		debugf("      ├─ output11 (Cld - Last Session Duration): %.3f hours (%.0f seconds)", lastSessionDurationSec/3600, lastSessionDurationSec)
 	}
 
 	// Extract output12 (Cw) - Weekly Energy
@@ -284,7 +284,7 @@ func (conn *WebSocketConnection) processChargerSingleBlock(device *Device, respo
 				weeklyEnergyKWh = f
 			}
 		}
-		log.Printf("      ÃƒÂ¢Ã¢â‚¬ÂÃ…â€œÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ output12 (Cw - Weekly Energy): %.3f kWh", weeklyEnergyKWh)
+		debugf("      ├─ output12 (Cw - Weekly Energy): %.3f kWh", weeklyEnergyKWh)
 	}
 
 	// Extract output13 (Cm) - Monthly Energy
@@ -298,7 +298,7 @@ func (conn *WebSocketConnection) processChargerSingleBlock(device *Device, respo
 				monthlyEnergyKWh = f
 			}
 		}
-		log.Printf("      ÃƒÂ¢Ã¢â‚¬ÂÃ…â€œÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ output13 (Cm - Monthly Energy): %.3f kWh", monthlyEnergyKWh)
+		debugf("      ├─ output13 (Cm - Monthly Energy): %.3f kWh", monthlyEnergyKWh)
 	}
 
 	// Extract output14 (Clm) - Last Month Energy
@@ -312,7 +312,7 @@ func (conn *WebSocketConnection) processChargerSingleBlock(device *Device, respo
 				lastMonthEnergyKWh = f
 			}
 		}
-		log.Printf("      ÃƒÂ¢Ã¢â‚¬ÂÃ…â€œÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ output14 (Clm - Last Month Energy): %.3f kWh", lastMonthEnergyKWh)
+		debugf("      ├─ output14 (Clm - Last Month Energy): %.3f kWh", lastMonthEnergyKWh)
 	}
 
 	// Extract output15 (Cy) - Yearly Energy
@@ -326,7 +326,7 @@ func (conn *WebSocketConnection) processChargerSingleBlock(device *Device, respo
 				yearlyEnergyKWh = f
 			}
 		}
-		log.Printf("      ÃƒÂ¢Ã¢â‚¬ÂÃ…â€œÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ output15 (Cy - Yearly Energy): %.3f kWh", yearlyEnergyKWh)
+		debugf("      ├─ output15 (Cy - Yearly Energy): %.3f kWh", yearlyEnergyKWh)
 	}
 
 	// Extract output16 (Cly) - Last Year Energy
@@ -340,7 +340,7 @@ func (conn *WebSocketConnection) processChargerSingleBlock(device *Device, respo
 				lastYearEnergyKWh = f
 			}
 		}
-		log.Printf("      ÃƒÂ¢Ã¢â‚¬ÂÃ…â€œÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ output16 (Cly - Last Year Energy): %.3f kWh", lastYearEnergyKWh)
+		debugf("      ├─ output16 (Cly - Last Year Energy): %.3f kWh", lastYearEnergyKWh)
 	}
 
 	// Extract output17 (Lcl) - Last Session Log
@@ -349,7 +349,7 @@ func (conn *WebSocketConnection) processChargerSingleBlock(device *Device, respo
 		case string:
 			lastSessionLog = v
 		}
-		log.Printf("      ÃƒÂ¢Ã¢â‚¬ÂÃ…â€œÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ output17 (Lcl - Last Session Log): %s", lastSessionLog)
+		debugf("      ├─ output17 (Lcl - Last Session Log): %s", lastSessionLog)
 	}
 
 	// Extract output21 (Uid) - User ID
@@ -362,7 +362,7 @@ func (conn *WebSocketConnection) processChargerSingleBlock(device *Device, respo
 				userID = fmt.Sprintf("%.0f", v)
 			}
 		}
-		log.Printf("      ÃƒÂ¢Ã¢â‚¬ÂÃ¢â‚¬ÂÃƒÂ¢Ã¢â‚¬ÂÃ¢â€šÂ¬ output21 (Uid - User ID): '%s'", userID)
+		debugf("      └─ output21 (Uid - User ID): '%s'", userID)
 	}
 
 	// Record every new Lcl event and remember the user from "user set" events
@@ -479,7 +479,7 @@ func (conn *WebSocketConnection) processChargerSingleBlock(device *Device, respo
 		if sessionActive {
 			if activeSession == nil {
 				// Session start detected
-				log.Printf("   ÃƒÂ¢Ã…Â¡Ã‚Â¡ [%s] SESSION STARTED - Creating new session", device.Name)
+				log.Printf("   ⚡ [%s] SESSION STARTED - Creating new session", device.Name)
 				newSession := &ActiveChargerSession{
 					ChargerID:       device.ID,
 					ChargerName:     device.Name,
@@ -506,7 +506,7 @@ func (conn *WebSocketConnection) processChargerSingleBlock(device *Device, respo
 
 				// Persist session to database
 				if err := collector.SaveActiveSessionToDatabase(newSession); err != nil {
-					log.Printf("   Ã¢Å¡Â Ã¯Â¸Â  [%s] Failed to persist session: %v", device.Name, err)
+					log.Printf("   ⚠️  [%s] Failed to persist session: %v", device.Name, err)
 				}
 
 				collector.LogToDatabase("Loxone Charger Session Started",
@@ -531,10 +531,10 @@ func (conn *WebSocketConnection) processChargerSingleBlock(device *Device, respo
 
 				// Update persisted session
 				if err := collector.SaveActiveSessionToDatabase(activeSession); err != nil {
-					log.Printf("   Ã¢Å¡Â Ã¯Â¸Â  [%s] Failed to update persisted session: %v", device.Name, err)
+					log.Printf("   ⚠️  [%s] Failed to update persisted session: %v", device.Name, err)
 				}
 
-				log.Printf("   ÃƒÂ¢Ã…Â¡Ã‚Â¡ [%s] SESSION ONGOING: Reading added - Energy: %.3f kWh, Power: %.2f kW, Readings: %d",
+				log.Printf("   ⚡ [%s] SESSION ONGOING: Reading added - Energy: %.3f kWh, Power: %.2f kW, Readings: %d",
 					device.Name, totalEnergyKWh, chargingPowerKW, len(activeSession.Readings))
 			}
 		} else {
@@ -555,7 +555,7 @@ func (conn *WebSocketConnection) processChargerSingleBlock(device *Device, respo
 				lclChanged := lclEnded || timedOut
 
 				if lclChanged {
-					log.Printf("   ÃƒÂ°Ã…Â¸Ã‚ÂÃ‚Â [%s] SESSION ENDED - Lcl changed, processing completed session", device.Name)
+					log.Printf("   🏁 [%s] SESSION ENDED - Lcl changed, processing completed session", device.Name)
 
 					// Parse Lcl to get exact session details
 					parsedUserID, parsedEnergy, parsedEndTime, parsedDuration := ParseLclString(lastSessionLog)
@@ -565,7 +565,7 @@ func (conn *WebSocketConnection) processChargerSingleBlock(device *Device, respo
 						parsedUserID, parsedEnergy = "", 0
 						parsedEndTime = device.DisconnectedSince
 						parsedDuration = parsedEndTime.Sub(activeSession.StartTime).Seconds()
-						log.Printf("   [%s] No Lcl end event after 30 min - closing session from Mr counter", device.Name)
+						debugf("   [%s] No Lcl end event after 30 min - closing session from Mr counter", device.Name)
 					}
 					if parsedUserID == "" {
 						parsedUserID = activeSession.UserID
@@ -597,7 +597,7 @@ func (conn *WebSocketConnection) processChargerSingleBlock(device *Device, respo
 						ORDER BY session_time DESC LIMIT 1
 					`, device.ID, exactStartTime.Format("2006-01-02 15:04:05-07:00")).Scan(&lastIdleEnergy)
 					if idleErr == nil && lastIdleEnergy > 0 && lastIdleEnergy < trueStartEnergy {
-						log.Printf("   \U0001f527 [%s] Corrected start energy: %.3f -> %.3f kWh (last idle reading before session)",
+						debugf("   \U0001f527 [%s] Corrected start energy: %.3f -> %.3f kWh (last idle reading before session)",
 							device.Name, trueStartEnergy, lastIdleEnergy)
 						trueStartEnergy = lastIdleEnergy
 					}
@@ -615,7 +615,7 @@ func (conn *WebSocketConnection) processChargerSingleBlock(device *Device, respo
 						// Use the calculated end if it's reasonable (not more than current meter + small tolerance)
 						if calculatedEnd <= totalEnergyKWh+0.5 {
 							trueEndEnergy = calculatedEnd
-							log.Printf("   \U0001f527 [%s] Corrected end energy: %.3f -> %.3f kWh (start %.3f + session %.3f)",
+							debugf("   \U0001f527 [%s] Corrected end energy: %.3f -> %.3f kWh (start %.3f + session %.3f)",
 								device.Name, totalEnergyKWh, trueEndEnergy, trueStartEnergy, finalEnergy)
 						}
 					}
@@ -642,10 +642,10 @@ func (conn *WebSocketConnection) processChargerSingleBlock(device *Device, respo
 					// Still waiting for Lcl update
 					energyDelta := totalEnergyKWh - activeSession.StartEnergy_kWh
 					if energyDelta > 0.1 {
-						log.Printf("   ÃƒÂ¢Ã‚ÂÃ‚Â³ [%s] Session paused (ÃƒÅ½Ã¢â‚¬Â%.3f kWh) - waiting for Lcl update", device.Name, energyDelta)
+						debugf("   ⏳ [%s] Session paused (Δ%.3f kWh) - waiting for Lcl update", device.Name, energyDelta)
 					} else {
 						// Very small energy, discard session
-						log.Printf("   ÃƒÂ°Ã…Â¸Ã¢â‚¬â€Ã¢â‚¬ËœÃƒÂ¯Ã‚Â¸Ã‚Â [%s] Session discarded (ÃƒÅ½Ã¢â‚¬Â%.3f kWh too small)", device.Name, energyDelta)
+						debugf("   🗑️ [%s] Session discarded (Δ%.3f kWh too small)", device.Name, energyDelta)
 						collector.DeleteActiveSession(device.ID)
 					}
 				}
@@ -657,7 +657,7 @@ func (conn *WebSocketConnection) processChargerSingleBlock(device *Device, respo
 		}
 	}
 
-	log.Printf("   ÃƒÂ¢Ã…â€œÃ¢â‚¬Â¦ [%s] Live data updated: Energy=%.3f kWh, Power=%.2f kW, State=%s (%s), Mode=%s",
+	debugf("   ✅ [%s] Live data updated: Energy=%.3f kWh, Power=%.2f kW, State=%s (%s), Mode=%s",
 		device.Name, totalEnergyKWh, chargingPowerKW, stateValue, stateDescription, modeDescription)
 }
 
@@ -693,7 +693,7 @@ func UpdateChargerStatsInDatabase(db *sql.DB, chargerID int, lastSessionEnergy, 
 	if err != nil {
 		log.Printf("ERROR: Could not update charger stats: %v", err)
 	} else {
-		log.Printf("   ÃƒÂ°Ã…Â¸Ã¢â‚¬â„¢Ã‚Â¾ [Charger %d] Stats saved to charger_stats table", chargerID)
+		debugf("   💾 [Charger %d] Stats saved to charger_stats table", chargerID)
 	}
 }
 
@@ -723,9 +723,9 @@ func WriteMaintenanceReading(chargerID int, chargerName string, totalEnergy floa
 		totalEnergy, mode, "1") // state = 1 (disconnected, like Zaptec)
 
 	if err != nil {
-		log.Printf("   ÃƒÂ¢Ã…Â¡Ã‚Â ÃƒÂ¯Ã‚Â¸Ã‚Â [%s] Failed to write maintenance reading: %v", chargerName, err)
+		log.Printf("   ⚠️ [%s] Failed to write maintenance reading: %v", chargerName, err)
 	} else {
-		log.Printf("   ÃƒÂ°Ã…Â¸Ã¢â‚¬Å“Ã‚Â [%s] Maintenance reading written: %.3f kWh at %s (disconnected, no user)",
+		debugf("   📝 [%s] Maintenance reading written: %.3f kWh at %s (disconnected, no user)",
 			chargerName, totalEnergy, currentTime.Format("15:04:05"))
 	}
 }
@@ -763,7 +763,7 @@ func (conn *WebSocketConnection) saveChargerDataLegacy(device *Device, collectio
 
 		if len(interpolated) > 0 {
 			device.ReadingGaps += len(interpolated)
-			log.Printf("   ÃƒÂ¢Ã…Â¡Ã‚Â ÃƒÂ¯Ã‚Â¸Ã‚Â Filled %d reading gaps for charger %s", len(interpolated), device.Name)
+			log.Printf("   ⚠️ Filled %d reading gaps for charger %s", len(interpolated), device.Name)
 		}
 	}
 
@@ -773,19 +773,19 @@ func (conn *WebSocketConnection) saveChargerDataLegacy(device *Device, collectio
 	`, device.ID, userID, currentTime, power, mode, state)
 
 	if err != nil {
-		log.Printf("ÃƒÂ¢Ã‚ÂÃ…â€™ Failed to save charger session to database: %v", err)
+		log.Printf("❌ Failed to save charger session to database: %v", err)
 		conn.Mu.Lock()
 		conn.LastError = fmt.Sprintf("DB save failed: %v", err)
 		conn.Mu.Unlock()
 	} else {
-		log.Printf("ÃƒÂ¢Ã…â€œÃ¢â‚¬ÂÃƒÂ¯Ã‚Â¸Ã‚Â CHARGER [%s]: %.4f kWh (user: %s, mode: %s, state: %s)",
+		log.Printf("✔️ CHARGER [%s]: %.4f kWh (user: %s, mode: %s, state: %s)",
 			device.Name, power, userID, mode, state)
 
 		db.Exec(`
 			UPDATE chargers 
 			SET notes = ?
 			WHERE id = ?
-		`, fmt.Sprintf("ÃƒÂ°Ã…Â¸Ã…Â¸Ã‚Â¢ Last update: %s", time.Now().Format("2006-01-02 15:04:05")),
+		`, fmt.Sprintf("🟢 Last update: %s", time.Now().Format("2006-01-02 15:04:05")),
 			device.ID)
 	}
 }

@@ -80,6 +80,7 @@ func (s *LiveSampler) BuildingInfo(buildingID int) (surplusW float64, hasSignal 
 }
 
 func (s *LiveSampler) tick() {
+	defer logPanic("device live sampler")
 	// Don't contend with the active 15-minute collection (esp. Modbus reads).
 	if s.dc == nil || s.dc.IsCollecting() {
 		return

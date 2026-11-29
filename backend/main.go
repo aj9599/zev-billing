@@ -103,12 +103,34 @@ func bodyLimitMiddleware(next http.Handler) http.Handler {
 	})
 }
 
+// statusRecorder remembers the status code a handler wrote.
+type statusRecorder struct {
+	http.ResponseWriter
+	status int
+}
+
+func (s *statusRecorder) WriteHeader(code int) {
+	s.status = code
+	s.ResponseWriter.WriteHeader(code)
+}
+
+// slowRequestThreshold: requests faster than this that succeed are not logged.
+const slowRequestThreshold = 2 * time.Second
+
+// loggingMiddleware logs only failed (status >= 400) or slow requests. Logging
+// every request twice wrote thousands of lines an hour to the Pi's SD card
+// (the dashboard polls several endpoints); set LOG_ALL_REQUESTS=1 to log all.
 func loggingMiddleware(next http.Handler) http.Handler {
+	logAll := os.Getenv("LOG_ALL_REQUESTS") == "1"
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		start := time.Now()
-		log.Printf("[%s] %s %s from %s", r.Method, r.URL.Path, r.URL.RawQuery, r.RemoteAddr)
-		next.ServeHTTP(w, r)
-		log.Printf("[%s] %s - completed in %v", r.Method, r.URL.Path, time.Since(start))
+		rec := &statusRecorder{ResponseWriter: w, status: http.StatusOK}
+		next.ServeHTTP(rec, r)
+		elapsed := time.Since(start)
+		if logAll || rec.status >= 400 || elapsed >= slowRequestThreshold {
+			log.Printf("[%s] %s %s from %s -> %d in %v",
+				r.Method, r.URL.Path, r.URL.RawQuery, r.RemoteAddr, rec.status, elapsed)
+		}
 	})
 }
 
@@ -145,6 +167,7 @@ func main() {
 	go deviceController.Start()
 	go licenseService.StartRefresher()
 	services.StartHealthHistoryCollector(db)
+	services.StartMaintenance(db)
 	if cfg.BackupEnabled {
 		go backupScheduler.Start()
 	}
@@ -282,7 +305,7 @@ func main() {
 	api.HandleFunc("/meters/{id}", meterHandler.Delete).Methods("DELETE")
 
 	// Charger routes - IMPORTANT: Specific routes MUST come before {id} routes
-	api.HandleFunc("/chargers/live-data", chargerHandler.GetLiveData).Methods("GET") // âœ… ADDED - Must be before {id}
+	api.HandleFunc("/chargers/live-data", chargerHandler.GetLiveData).Methods("GET") // ✅ ADDED - Must be before {id}
 	api.HandleFunc("/chargers/sessions/latest", chargerHandler.GetLatestSessions).Methods("GET")
 	api.HandleFunc("/chargers/reorder", chargerHandler.Reorder).Methods("POST") // Persist custom card order
 	api.HandleFunc("/chargers/{id}/deletion-impact", chargerHandler.GetDeletionImpact).Methods("GET")
@@ -415,7 +438,12 @@ func main() {
 	stop := make(chan os.Signal, 1)
 	signal.Notify(stop, os.Interrupt, syscall.SIGTERM)
 
+	// Closed once the shutdown goroutine has finished, so main doesn't exit
+	// (and close the database) while in-flight requests are still running.
+	shutdownDone := make(chan struct{})
+
 	go func() {
+		defer close(shutdownDone)
 		<-stop
 		log.Println("Shutting down gracefully...")
 
@@ -469,6 +497,8 @@ func main() {
 	if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 		log.Fatalf("Server failed to start: %v", err)
 	}
+	// ListenAndServe returns as soon as Shutdown starts; wait for it to finish.
+	<-shutdownDone
 }
 
 func healthCheck(w http.ResponseWriter, r *http.Request) {
@@ -981,7 +1011,7 @@ func applyUpdateHandler(w http.ResponseWriter, r *http.Request) {
 // NEW: Factory Reset handler
 func factoryResetHandler(dbPath string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		log.Println("Ã¢Å¡ Ã¯Â¸  FACTORY RESET REQUESTED Ã¢Å¡ Ã¯Â¸ ")
+		log.Println("âš ï¸  FACTORY RESET REQUESTED âš ï¸ ")
 
 		// Create a pre-reset backup first
 		backupDir := "./backups"
@@ -1006,7 +1036,7 @@ func factoryResetHandler(dbPath string) http.HandlerFunc {
 			return
 		}
 
-		log.Printf("Ã¢Å“â€¦ Pre-reset backup created: %s", backupName)
+		log.Printf("✅ Pre-reset backup created: %s", backupName)
 
 		// Delete the current database
 		if err := os.Remove(dbPath); err != nil {
@@ -1015,7 +1045,7 @@ func factoryResetHandler(dbPath string) http.HandlerFunc {
 			return
 		}
 
-		log.Println("Ã¢Å“â€¦ Database deleted")
+		log.Println("✅ Database deleted")
 
 		// Delete all invoices
 		invoicesDir := "./invoices"
@@ -1026,14 +1056,14 @@ func factoryResetHandler(dbPath string) http.HandlerFunc {
 		if err := os.RemoveAll(invoicesDir); err != nil {
 			log.Printf("Warning: Failed to delete invoices directory: %v", err)
 		} else {
-			log.Println("Ã¢Å“â€¦ Invoices deleted")
+			log.Println("✅ Invoices deleted")
 		}
 
 		// Recreate invoices directory
 		os.MkdirAll(invoicesDir, 0755)
 
-		log.Println("Ã¢Å“â€¦ Factory reset completed successfully")
-		log.Println("Ã¢Å¡ Â¡ Service will restart with fresh database...")
+		log.Println("✅ Factory reset completed successfully")
+		log.Println("âš ¡ Service will restart with fresh database...")
 
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]string{

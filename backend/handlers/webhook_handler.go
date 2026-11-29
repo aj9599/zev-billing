@@ -198,7 +198,7 @@ func (h *WebhookHandler) ReceiveMeterReading(w http.ResponseWriter, r *http.Requ
 			meterID, meterName, currentTime.Format("15:04"), powerKwh, consumption)
 
 		_, err = h.db.Exec(`
-			INSERT INTO meter_readings (meter_id, reading_time, power_kwh, consumption_kwh)
+			INSERT OR IGNORE INTO meter_readings (meter_id, reading_time, power_kwh, consumption_kwh)
 			VALUES (?, ?, ?, ?)
 		`, meterID, currentTime, powerKwh, consumption)
 

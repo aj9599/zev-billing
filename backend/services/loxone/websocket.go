@@ -647,6 +647,7 @@ func (conn *WebSocketConnection) readLoop(db *sql.DB, collector LoxoneCollectorI
 
 // processMessage processes incoming JSON messages and routes them to appropriate handlers
 func (conn *WebSocketConnection) processMessage(jsonData []byte, chargerData map[int]*ChargerDataCollection, db *sql.DB, collector LoxoneCollectorInterface) {
+	defer logPanic("Loxone message")
 	var response LoxoneResponse
 	if err := json.Unmarshal(jsonData, &response); err != nil {
 		log.Printf("⚠️  [%s] Failed to parse JSON response: %v", conn.Host, err)
@@ -705,7 +706,7 @@ func (conn *WebSocketConnection) processMessage(jsonData []byte, chargerData map
 				// SINGLE-BLOCK MODE
 				expectedControl := fmt.Sprintf("dev/sps/io/%s/all", device.ChargerBlockUUID)
 				if strings.Contains(response.LL.Control, expectedControl) {
-					log.Printf("   🎯 [%s] Matched single-block UUID: %s", device.Name, device.ChargerBlockUUID)
+					debugf("   🎯 [%s] Matched single-block UUID: %s", device.Name, device.ChargerBlockUUID)
 					conn.processChargerSingleBlock(device, response, db, collector)
 					break
 				}
@@ -721,11 +722,11 @@ func (conn *WebSocketConnection) processMessage(jsonData []byte, chargerData map
 				for uuid, fieldName := range uuidMap {
 					expectedControl := fmt.Sprintf("dev/sps/io/%s/all", uuid)
 					if strings.Contains(response.LL.Control, expectedControl) {
-						log.Printf("   🎯 [%s] Matched UUID for field '%s': %s", device.Name, fieldName, uuid)
+						debugf("   🎯 [%s] Matched UUID for field '%s': %s", device.Name, fieldName, uuid)
 
 						if chargerData[device.ID] == nil {
 							chargerData[device.ID] = &ChargerDataCollection{}
-							log.Printf("   📋 [%s] Created new data collection for charger", device.Name)
+							debugf("   📋 [%s] Created new data collection for charger", device.Name)
 						}
 
 						conn.processChargerField(device, response, fieldName, chargerData[device.ID], db)
