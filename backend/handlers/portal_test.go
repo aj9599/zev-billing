@@ -1,12 +1,12 @@
 package handlers
 
 import (
-	"bytes"
 	"database/sql"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -60,9 +60,12 @@ func portalTestEnv(t *testing.T) (*sql.DB, *PortalHandler, http.Handler) {
 		(200, 'Laden', 7, 0.3, 2.1, 'car_charging_normal'),
 		(100, 'Solar', 99, 0.2, 19.8, 'solar_power')`)
 
+	// Fixed "today" for the 90-day access after moving out.
+	services.TenantClock = func() time.Time { return time.Date(2026, 11, 15, 12, 0, 0, 0, time.Local) }
+	t.Cleanup(func() { services.TenantClock = time.Now })
+
 	h := NewPortalHandler(db, portalTestSecret)
 	r := mux.NewRouter()
-	r.HandleFunc("/api/portal/login", h.Login).Methods("POST")
 	p := r.PathPrefix("/api/portal").Subrouter()
 	p.Use(middleware.PortalMiddleware(portalTestSecret, h.SessionValid))
 	p.HandleFunc("/me", h.Me).Methods("GET")
@@ -73,16 +76,13 @@ func portalTestEnv(t *testing.T) (*sql.DB, *PortalHandler, http.Handler) {
 	return db, h, r
 }
 
-func portalLogin(t *testing.T, srv http.Handler, code string) (string, int) {
-	t.Helper()
-	body, _ := json.Marshal(map[string]string{"code": code})
-	req := httptest.NewRequest("POST", "/api/portal/login", bytes.NewReader(body))
-	req.Header.Set("X-Real-IP", "10.0.0.1")
-	rec := httptest.NewRecorder()
-	srv.ServeHTTP(rec, req)
-	var res struct{ Token string }
-	json.Unmarshal(rec.Body.Bytes(), &res)
-	return res.Token, rec.Code
+// portalToken signs the tenant token the remote gateway issues after a
+// mein-zev.ch sign-in, for the tenant with the given e-mail.
+func portalToken(uid int, email string) string {
+	tok, _ := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
+		"user_id": uid, "role": "tenant", "ptv": services.RemoteTenantFingerprint(email), "exp": time.Now().Add(time.Hour).Unix(),
+	}).SignedString([]byte(portalTestSecret))
+	return tok
 }
 
 func portalGet(srv http.Handler, token, path string, out interface{}) int {
@@ -98,10 +98,7 @@ func portalGet(srv http.Handler, token, path string, out interface{}) int {
 
 func TestPortalTenantSeesOnlyOwnInvoices(t *testing.T) {
 	_, _, srv := portalTestEnv(t)
-	tok, code := portalLogin(t, srv, "code-ben")
-	if code != 200 || tok == "" {
-		t.Fatalf("login failed: %d", code)
-	}
+	tok := portalToken(2, "b@x")
 	var inv []struct {
 		InvoiceNumber string `json:"invoice_number"`
 	}
@@ -122,7 +119,7 @@ func TestPortalTenantSeesOnlyOwnInvoices(t *testing.T) {
 
 func TestPortalYearsUsesInvoicedKWh(t *testing.T) {
 	_, _, srv := portalTestEnv(t)
-	tok, _ := portalLogin(t, srv, "code-ben")
+	tok := portalToken(2, "b@x")
 	var years []PortalInvoiceEnergy
 	if c := portalGet(srv, tok, "/api/portal/years", &years); c != 200 {
 		t.Fatalf("years: %d", c)
@@ -138,7 +135,7 @@ func TestPortalYearsUsesInvoicedKWh(t *testing.T) {
 
 func TestPortalChargingClippedToRentPeriod(t *testing.T) {
 	_, _, srv := portalTestEnv(t)
-	tok, _ := portalLogin(t, srv, "code-ben")
+	tok := portalToken(2, "b@x")
 	var s []struct {
 		TotalKWh float64 `json:"total_kwh"`
 	}
@@ -146,42 +143,15 @@ func TestPortalChargingClippedToRentPeriod(t *testing.T) {
 	if len(s) != 1 || s[0].TotalKWh != 7 {
 		t.Fatalf("Ben must only see his own November session, got %+v", s)
 	}
-	tokA, _ := portalLogin(t, srv, "code-anna")
+	tokA := portalToken(1, "a@x")
 	portalGet(srv, tokA, "/api/portal/charging", &s)
 	if len(s) != 1 || s[0].TotalKWh != 11 {
 		t.Fatalf("Anna must only see her October session, got %+v", s)
 	}
 }
 
-func TestPortalRevokeAndRegenerateEndSessions(t *testing.T) {
-	db, _, srv := portalTestEnv(t)
-	tok, _ := portalLogin(t, srv, "code-ben")
-	if c := portalGet(srv, tok, "/api/portal/me", nil); c != 200 {
-		t.Fatalf("me: %d", c)
-	}
-	// Regenerated code: old session is dead.
-	db.Exec(`UPDATE users SET portal_token = 'new-code' WHERE id = 2`)
-	if c := portalGet(srv, tok, "/api/portal/me", nil); c != 401 {
-		t.Errorf("after regenerate: got %d, want 401", c)
-	}
-	tok2, _ := portalLogin(t, srv, "new-code")
-	if c := portalGet(srv, tok2, "/api/portal/me", nil); c != 200 {
-		t.Fatalf("new code: %d", c)
-	}
-	// Deactivated tenant.
-	db.Exec(`UPDATE users SET is_active = 0 WHERE id = 2`)
-	if c := portalGet(srv, tok2, "/api/portal/me", nil); c != 401 {
-		t.Errorf("after deactivate: got %d, want 401", c)
-	}
-	// Revoked code.
-	db.Exec(`UPDATE users SET is_active = 1, portal_token = NULL WHERE id = 2`)
-	if c := portalGet(srv, tok2, "/api/portal/me", nil); c != 401 {
-		t.Errorf("after revoke: got %d, want 401", c)
-	}
-}
-
-func TestPortalRejectsAdminTokenAndThrottlesLogin(t *testing.T) {
-	_, h, srv := portalTestEnv(t)
+func TestPortalRejectsAdminTokenAndCodeSessions(t *testing.T) {
+	_, _, srv := portalTestEnv(t)
 	// An admin-style token (no role) must not open the portal.
 	admin, _ := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
 		"user_id": 1, "username": "admin", "exp": time.Now().Add(time.Hour).Unix(),
@@ -189,15 +159,20 @@ func TestPortalRejectsAdminTokenAndThrottlesLogin(t *testing.T) {
 	if c := portalGet(srv, admin, "/api/portal/me", nil); c != 403 {
 		t.Errorf("admin token on portal: got %d, want 403", c)
 	}
-	for i := 0; i < maxLoginFails; i++ {
-		if _, c := portalLogin(t, srv, "wrong"); c != 401 {
-			t.Fatalf("attempt %d: got %d, want 401", i, c)
-		}
+	// A session from the retired access codes is refused.
+	old, _ := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
+		"user_id": 2, "role": "tenant", "ptv": "0123456789abcdef", "exp": time.Now().Add(time.Hour).Unix(),
+	}).SignedString([]byte(portalTestSecret))
+	if c := portalGet(srv, old, "/api/portal/me", nil); c != 401 {
+		t.Errorf("code session: got %d, want 401", c)
 	}
-	if _, c := portalLogin(t, srv, "code-ben"); c != 429 {
-		t.Errorf("after %d failures: got %d, want 429", maxLoginFails, c)
+	// The access-code login is gone.
+	req := httptest.NewRequest("POST", "/api/portal/login", strings.NewReader(`{"code":"code-ben"}`))
+	rec := httptest.NewRecorder()
+	srv.ServeHTTP(rec, req)
+	if rec.Code == 200 {
+		t.Errorf("code login still works")
 	}
-	_ = h
 }
 
 func TestPortalApartmentDaysOnlyOwnMeterAndRent(t *testing.T) {
@@ -273,5 +248,19 @@ func TestPortalRemoteTenantSession(t *testing.T) {
 	db.Exec(`UPDATE users SET email = 'b@x', is_active = 0 WHERE id = 2`)
 	if c := portalGet(srv, good, "/api/portal/me", nil); c != 401 {
 		t.Fatalf("inactive: %d", c)
+	}
+}
+
+// A tenant keeps access for 90 days after the end of the tenancy.
+func TestPortalAccessEndsNinetyDaysAfterMoveOut(t *testing.T) {
+	_, _, srv := portalTestEnv(t) // Anna's tenancy ended 2026-10-31
+	tok := portalToken(1, "a@x")
+	services.TenantClock = func() time.Time { return time.Date(2027, 1, 29, 23, 0, 0, 0, time.Local) }
+	if c := portalGet(srv, tok, "/api/portal/me", nil); c != 200 {
+		t.Fatalf("day 90: %d", c)
+	}
+	services.TenantClock = func() time.Time { return time.Date(2027, 1, 30, 1, 0, 0, 0, time.Local) }
+	if c := portalGet(srv, tok, "/api/portal/me", nil); c != 401 {
+		t.Fatalf("day 91: %d", c)
 	}
 }

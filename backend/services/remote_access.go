@@ -480,14 +480,32 @@ func (s *RemoteAccessService) collectHeartbeat(ctx context.Context) remoteproto.
 	return hb
 }
 
+// TenantAccessDays is how long a tenant keeps portal access after the end of
+// the tenancy, so the final invoice can still be seen.
+const TenantAccessDays = 90
+
+// TenantAccessSQL is the condition (on users table alias u) for a tenant who
+// may use the tenant portal: active, regular, and not moved out more than
+// TenantAccessDays ago. It takes one argument: TenantAccessCutoff().
+const TenantAccessSQL = `u.user_type = 'regular' AND COALESCE(u.is_active, 1) = 1
+	AND (TRIM(COALESCE(u.rent_end_date, '')) = '' OR date(u.rent_end_date) >= ?)`
+
+// TenantClock is the clock for TenantAccessCutoff (tests move it).
+var TenantClock = time.Now
+
+// TenantAccessCutoff is the earliest rent end date that still has access.
+func TenantAccessCutoff() string {
+	return TenantClock().AddDate(0, 0, -TenantAccessDays).Format("2006-01-02")
+}
+
 // portalTenants lists the active tenants with an e-mail address, for the
 // portal to match against signed-in people.
 func (s *RemoteAccessService) portalTenants(ctx context.Context) []remoteproto.TenantRef {
 	rows, err := s.db.QueryContext(ctx, `
 		SELECT u.id, u.email, COALESCE(u.apartment_unit, ''), COALESCE(b.name, '')
 		FROM users u LEFT JOIN buildings b ON b.id = u.building_id
-		WHERE u.user_type = 'regular' AND COALESCE(u.is_active, 1) = 1 AND TRIM(COALESCE(u.email, '')) != ''
-		ORDER BY u.id LIMIT ?`, remoteproto.MaxTenants)
+		WHERE `+TenantAccessSQL+` AND TRIM(COALESCE(u.email, '')) != ''
+		ORDER BY u.id LIMIT ?`, TenantAccessCutoff(), remoteproto.MaxTenants)
 	if err != nil {
 		log.Printf("[REMOTE] listing tenants: %v", err)
 		return nil
@@ -512,12 +530,11 @@ func (s *RemoteAccessService) portalTenants(ctx context.Context) []remoteproto.T
 	return out
 }
 
-// tenantMatches reports whether users.id is an active tenant whose e-mail is
-// the given one.
+// tenantMatches reports whether users.id is a tenant with portal access (see
+// TenantAccessSQL) whose e-mail is the given one.
 func (s *RemoteAccessService) tenantMatches(id int, email string) bool {
 	var stored string
-	err := s.db.QueryRow(`SELECT COALESCE(email, '') FROM users
-		WHERE id = ? AND user_type = 'regular' AND COALESCE(is_active, 1) = 1`, id).Scan(&stored)
+	err := s.db.QueryRow(`SELECT COALESCE(u.email, '') FROM users u WHERE u.id = ? AND `+TenantAccessSQL, id, TenantAccessCutoff()).Scan(&stored)
 	return err == nil && strings.TrimSpace(stored) != "" &&
 		remoteproto.TenantEmailHash(stored) == remoteproto.TenantEmailHash(email)
 }

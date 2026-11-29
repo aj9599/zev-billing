@@ -60,8 +60,9 @@ und sehen dort die Karte «Mein Verbrauch». «Öffnen» bringt sie direkt in ih
 - Der Pi schickt dem Portal mit jedem Heartbeat eine Liste der aktiven Mieter: interne Nummer,
   ein Hash der E-Mail und die Bezeichnung (Gebäude · Wohnung). Die E-Mail selbst verlässt den Pi nicht.
 - Eine Mieter-Sitzung kommt am Pi nur ins Mieterportal (`/portal`, `/api/portal`), nie in die Verwaltung.
-- Ausziehen (inaktiv) oder eine geänderte E-Mail beendet die Sitzung sofort.
-- Der Zugangscode funktioniert weiterhin, auch im Heimnetz.
+- Nach dem Mietende bleibt der Zugang noch 90 Tage (für die Schlussrechnung), danach endet er von selbst.
+  «Aktiver Benutzer» aus oder eine geänderte E-Mail beendet ihn sofort.
+- Die früheren Zugangscodes («Portalzugang») gibt es seit 2.9.0 nicht mehr; Mieter melden sich nur noch über mein-zev.ch an.
 
 ## Was das Portal pro Gerät speichert
 

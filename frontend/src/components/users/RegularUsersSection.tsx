@@ -1,11 +1,9 @@
-import { useState } from 'react';
-import { UsersIcon, CheckCircle, XCircle, MapPin, CreditCard, Home, Calendar, KeyRound } from 'lucide-react';
+import { UsersIcon, CheckCircle, XCircle, MapPin, CreditCard, Home, Calendar } from 'lucide-react';
 import type { User as UserType, Building as BuildingType } from '../../types';
 import { filterUsers, getBuildingName } from './utils/userUtils';
 import { formatRentPeriod } from './utils/dateUtils';
 import { UserMobileCard, userMenuItems } from './AdminUsersSection';
 import CardMenu from '../ui/CardMenu';
-import PortalLinkModal from './PortalLinkModal';
 
 interface RegularUsersSectionProps {
   users: UserType[];
@@ -34,7 +32,6 @@ export default function RegularUsersSection({
 }: RegularUsersSectionProps) {
   const filteredUsers = filterUsers(users, buildings, selectedBuildingId, searchQuery, showArchive);
   const regularUsers = filteredUsers.filter(u => u.user_type === 'regular');
-  const [portalUser, setPortalUser] = useState<UserType | null>(null);
 
   return (
     <div>
@@ -174,9 +171,7 @@ export default function RegularUsersSection({
                 </td>
                 <td style={{ ...tdStyle, textAlign: 'right' }}>
                   <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                    <CardMenu items={userMenuItems(user, { handleToggleActive, handleEdit, handleDelete, t }, [
-                      { key: 'portal', label: t('portal.admin.title'), icon: <KeyRound size={15} />, onClick: () => setPortalUser(user) },
-                    ])} />
+                    <CardMenu items={userMenuItems(user, { handleToggleActive, handleEdit, handleDelete, t })} />
                   </div>
                 </td>
               </tr>
@@ -200,7 +195,6 @@ export default function RegularUsersSection({
             typeBadge={t('users.regular')}
             typeBadgeColor="#15803d"
             typeBadgeBg="#f0fdf4"
-            extraItems={[{ key: 'portal', label: t('portal.admin.title'), icon: <KeyRound size={15} />, onClick: () => setPortalUser(user) }]}
             extra={
               <>
                 {user.apartment_unit && (
@@ -238,14 +232,6 @@ export default function RegularUsersSection({
         )}
       </div>
 
-      {portalUser && (
-        <PortalLinkModal
-          userId={portalUser.id}
-          userName={`${portalUser.first_name} ${portalUser.last_name}`}
-          onClose={() => setPortalUser(null)}
-          t={t}
-        />
-      )}
     </div>
   );
 }
