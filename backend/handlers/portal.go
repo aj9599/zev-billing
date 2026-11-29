@@ -71,6 +71,17 @@ func (h *PortalHandler) SessionValid(userID int, fingerprint string) bool {
 	if fingerprint == "" {
 		return false
 	}
+	if strings.HasPrefix(fingerprint, "mz:") {
+		// Signed in through mein-zev.ch: valid while the tenant is active and
+		// still has the e-mail the session was issued for.
+		var email sql.NullString
+		var active int
+		err := h.db.QueryRow(`SELECT email, COALESCE(is_active, 1) FROM users WHERE id = ? AND user_type = 'regular'`, userID).Scan(&email, &active)
+		if err != nil || active == 0 || strings.TrimSpace(email.String) == "" {
+			return false
+		}
+		return subtle.ConstantTimeCompare([]byte(services.RemoteTenantFingerprint(email.String)), []byte(fingerprint)) == 1
+	}
 	var tok sql.NullString
 	var active int
 	err := h.db.QueryRow(`SELECT portal_token, is_active FROM users WHERE id = ?`, userID).Scan(&tok, &active)

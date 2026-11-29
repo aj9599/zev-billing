@@ -50,15 +50,27 @@ Die Person registriert sich danach selbst auf mein-zev.ch mit genau dieser E-Mai
 Bei E-Mail/Passwort muss sie die Adresse zuerst über den Link in der Bestätigungsmail bestätigen;
 erst dann gilt die Einladung. Eine Einladungs-Mail verschickt das Portal (noch) nicht.
 
+## Mieter über mein-zev.ch
+
+Mieter brauchen keinen Zugangscode mehr, wenn ihre E-Mail in ZEV Billing hinterlegt ist
+(Benutzer › E-Mail, Typ «Mieter», aktiv). Sie registrieren sich auf mein-zev.ch mit genau
+dieser E-Mail (E-Mail/Passwort, Google oder Apple, dann aber ohne «E-Mail verbergen»)
+und sehen dort die Karte «Mein Verbrauch». «Öffnen» bringt sie direkt in ihr Mieterportal.
+
+- Der Pi schickt dem Portal mit jedem Heartbeat eine Liste der aktiven Mieter: interne Nummer,
+  ein Hash der E-Mail und die Bezeichnung (Gebäude · Wohnung). Die E-Mail selbst verlässt den Pi nicht.
+- Eine Mieter-Sitzung kommt am Pi nur ins Mieterportal (`/portal`, `/api/portal`), nie in die Verwaltung.
+- Ausziehen (inaktiv) oder eine geänderte E-Mail beendet die Sitzung sofort.
+- Der Zugangscode funktioniert weiterhin, auch im Heimnetz.
+
 ## Was das Portal pro Gerät speichert
 
 Name, Adresse, Besitzer, Version, letzter Kontakt und eine kleine Status-Momentaufnahme
 (Solar/Verbrauch/Netz jetzt, Anzahl Zähler, Ladestationen, Mieter, offene Rechnungen und Betrag).
-Keine Zählerstände, keine Rechnungen, keine Mieterdaten.
+Dazu pro Mieter nur Nummer, E-Mail-Hash und Wohnungsbezeichnung (siehe oben).
+Keine Zählerstände, keine Rechnungen, keine Namen oder Adressen von Mietern.
 
 ## Hinweise
 
-- Das Mieterportal `/portal` ist über die mein-zev.ch-Adresse vorerst nicht erreichbar
-  (dort braucht es ein Portal-Login). Für Mieter weiterhin DynDNS oder das Heimnetz nutzen (REMOTE_ACCESS.md).
 - Port 8090 ist auf dem Pi für das Gateway reserviert und nur lokal erreichbar
   (ändern mit `REMOTE_GATEWAY_PORT`, dann aber auch im Cloudflare-Tunnel).

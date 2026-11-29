@@ -170,6 +170,14 @@ export default function TenantPortal() {
             >
               {busy ? t('portal.signingIn') : t('portal.signIn')}
             </button>
+            {api.isRemoteSession() && (
+              <a
+                href="/__mein-zev/login"
+                style={{ display: 'block', textAlign: 'center', marginTop: 10, padding: '10px', borderRadius: 10, border: '1.5px solid var(--gray-200)', color: 'var(--brand)', fontSize: 14, fontWeight: 600, textDecoration: 'none' }}
+              >
+                {t('login.viaPortal')}
+              </a>
+            )}
           </form>
         </div>
       </div>
@@ -197,7 +205,7 @@ export default function TenantPortal() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <LangSwitch language={language} setLanguage={setLanguage} />
             <ThemeToggle size={32} />
-            <button onClick={logout} aria-label={t('portal.logout')} title={t('portal.logout')} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 9, border: '1px solid var(--gray-200)', background: 'var(--surface)', color: 'var(--gray-500)', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+            <button onClick={() => { const remote = api.isRemoteSession(); logout(); if (remote) window.location.href = '/__mein-zev/logout'; }} aria-label={t('portal.logout')} title={t('portal.logout')} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 9, border: '1px solid var(--gray-200)', background: 'var(--surface)', color: 'var(--gray-500)', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
               <LogOut size={15} /> <span className="portal-logout-label">{t('portal.logout')}</span>
             </button>
           </div>

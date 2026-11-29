@@ -11,6 +11,11 @@ package services
 //  3. Every minute it sends a heartbeat (status, live power) to the portal and
 //     learns who may currently open it, so revoked people lose access quickly.
 //
+// Tenants can come through the portal too: the heartbeat lists active tenants
+// with a hash of their e-mail. Whoever signs in on mein-zev.ch with that
+// e-mail gets a tenant ticket, and the gateway then lets that session reach
+// only the tenant portal (/portal and /api/portal), never the admin app.
+//
 // The LAN stays exactly as before: nginx on port 80 and the normal login are
 // not touched, and nothing here is needed for billing to work.
 
@@ -471,7 +476,66 @@ func (s *RemoteAccessService) collectHeartbeat(ctx context.Context) remoteproto.
 		cancel()
 	}
 	hb.TunnelState, _, _ = s.tunnel.state()
+	hb.Tenants = s.portalTenants(ctx)
 	return hb
+}
+
+// portalTenants lists the active tenants with an e-mail address, for the
+// portal to match against signed-in people.
+func (s *RemoteAccessService) portalTenants(ctx context.Context) []remoteproto.TenantRef {
+	rows, err := s.db.QueryContext(ctx, `
+		SELECT u.id, u.email, COALESCE(u.apartment_unit, ''), COALESCE(b.name, '')
+		FROM users u LEFT JOIN buildings b ON b.id = u.building_id
+		WHERE u.user_type = 'regular' AND COALESCE(u.is_active, 1) = 1 AND TRIM(COALESCE(u.email, '')) != ''
+		ORDER BY u.id LIMIT ?`, remoteproto.MaxTenants)
+	if err != nil {
+		log.Printf("[REMOTE] listing tenants: %v", err)
+		return nil
+	}
+	defer rows.Close()
+	var out []remoteproto.TenantRef
+	for rows.Next() {
+		var id int
+		var email, unit, building string
+		if rows.Scan(&id, &email, &unit, &building) != nil {
+			continue
+		}
+		label := strings.TrimSpace(building)
+		if u := strings.TrimSpace(unit); u != "" {
+			if label != "" {
+				label += " · "
+			}
+			label += u
+		}
+		out = append(out, remoteproto.TenantRef{ID: id, EmailHash: remoteproto.TenantEmailHash(email), Label: label})
+	}
+	return out
+}
+
+// tenantMatches reports whether users.id is an active tenant whose e-mail is
+// the given one.
+func (s *RemoteAccessService) tenantMatches(id int, email string) bool {
+	var stored string
+	err := s.db.QueryRow(`SELECT COALESCE(email, '') FROM users
+		WHERE id = ? AND user_type = 'regular' AND COALESCE(is_active, 1) = 1`, id).Scan(&stored)
+	return err == nil && strings.TrimSpace(stored) != "" &&
+		remoteproto.TenantEmailHash(stored) == remoteproto.TenantEmailHash(email)
+}
+
+// tenantPathAllowed is what a tenant session may reach: the tenant portal,
+// its API and the static files the single-page app needs.
+func tenantPathAllowed(p string) bool {
+	switch {
+	case p == "/portal" || strings.HasPrefix(p, "/portal/"):
+		return true
+	case strings.HasPrefix(p, "/api/portal/"):
+		return true
+	case strings.HasPrefix(p, "/assets/"):
+		return true
+	}
+	// Top-level static files: icons, manifest, service worker.
+	rest := strings.TrimPrefix(p, "/")
+	return rest != "" && !strings.Contains(rest, "/") && filepath.Ext(rest) != "" && !strings.Contains(rest, "..")
 }
 
 func (s *RemoteAccessService) beat(ctx context.Context) {
@@ -611,8 +675,19 @@ func (s *RemoteAccessService) Gateway() http.Handler {
 			s.gatewayOwn(w, r)
 			return
 		}
-		if _, ok := s.sessionFrom(r); !ok {
+		sess, ok := s.sessionFrom(r)
+		if !ok {
 			s.denied(w, r)
+			return
+		}
+		if sess.Scope == remoteproto.ScopeTenant && !tenantPathAllowed(r.URL.Path) {
+			if r.Method == http.MethodGet && !strings.HasPrefix(r.URL.Path, "/api/") && !strings.HasPrefix(r.URL.Path, "/ws") {
+				http.Redirect(w, r, "/portal", http.StatusFound)
+				return
+			}
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusForbidden)
+			w.Write([]byte(`{"error":"tenant portal only"}`))
 			return
 		}
 		proxy.ServeHTTP(w, r)
@@ -632,6 +707,17 @@ func (s *RemoteAccessService) sessionFrom(r *http.Request) (remoteproto.Session,
 	}
 	sess, err := remoteproto.VerifySession(cfg.DeviceSecret, c.Value, time.Now())
 	if err != nil {
+		return remoteproto.Session{}, false
+	}
+	if sess.Scope == remoteproto.ScopeTenant {
+		// Tenants are checked against the Pi's own data: moved out, switched
+		// off or e-mail changed ends the session at once.
+		if !s.tenantMatches(sess.TenantID, sess.Email) {
+			return remoteproto.Session{}, false
+		}
+		return sess, true
+	}
+	if sess.Scope != "" {
 		return remoteproto.Session{}, false
 	}
 	// Once the portal told us who may open the device, enforce it right away.
@@ -696,6 +782,10 @@ func (s *RemoteAccessService) enter(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, s.openURL(), http.StatusFound)
 		return
 	}
+	if tk.Scope == remoteproto.ScopeTenant {
+		s.enterTenant(w, r, cfg, tk)
+		return
+	}
 	userID, username, err := s.ensurePortalAdmin(tk.Email, tk.UID)
 	if err != nil {
 		log.Printf("[REMOTE] cannot prepare app user: %v", err)
@@ -732,6 +822,52 @@ var enterPage = template.Must(template.New("enter").Parse(`<!DOCTYPE html><html 
 localStorage.setItem('token', {{.Token}});
 localStorage.removeItem('must_change_password');
 location.replace('/');
+</script></body></html>`))
+
+// enterTenant signs a tenant into the tenant portal (same token the access
+// code login gives, tagged so it stays valid only while the e-mail matches).
+func (s *RemoteAccessService) enterTenant(w http.ResponseWriter, r *http.Request, cfg remoteConfig, tk remoteproto.Ticket) {
+	if !s.tenantMatches(tk.TenantID, tk.Email) {
+		log.Printf("[REMOTE] tenant ticket for user %d does not match its e-mail", tk.TenantID)
+		http.Error(w, "Für diese E-Mail ist hier kein Mieterzugang hinterlegt.", http.StatusForbidden)
+		return
+	}
+	now := time.Now()
+	exp := now.Add(gatewaySessionTTL)
+	portalToken, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
+		"user_id": tk.TenantID,
+		"role":    "tenant",
+		"ptv":     RemoteTenantFingerprint(tk.Email),
+		"exp":     exp.Unix(),
+	}).SignedString([]byte(s.jwtSecret))
+	if err != nil {
+		http.Error(w, "Could not sign you in.", http.StatusInternalServerError)
+		return
+	}
+	http.SetCookie(w, &http.Cookie{
+		Name: gatewayCookie, Value: remoteproto.SignSession(cfg.DeviceSecret, remoteproto.Session{UID: tk.UID, Email: tk.Email, Expires: exp.Unix(), Scope: remoteproto.ScopeTenant, TenantID: tk.TenantID}),
+		Path: "/", Expires: exp, HttpOnly: true, Secure: true, SameSite: http.SameSiteLaxMode,
+	})
+	http.SetCookie(w, &http.Cookie{Name: gatewayMarker, Value: "1", Path: "/", MaxAge: 30 * 24 * 3600, Secure: true, SameSite: http.SameSiteLaxMode})
+	log.Printf("[REMOTE] tenant %d opened the tenant portal via mein-zev.ch", tk.TenantID)
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	_ = enterTenantPage.Execute(w, map[string]string{"Token": portalToken})
+}
+
+// RemoteTenantFingerprint is the "ptv" of a tenant token issued through
+// mein-zev.ch. handlers.PortalHandler.SessionValid recognises the "mz:" prefix
+// and checks it against the tenant's current e-mail instead of an access code.
+func RemoteTenantFingerprint(email string) string {
+	return "mz:" + remoteproto.TenantEmailHash(email)[:16]
+}
+
+var enterTenantPage = template.Must(template.New("enter-tenant").Parse(`<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>Mieterportal</title></head>
+<body style="font-family:system-ui,sans-serif;color:#14232a;background:#f4f6f7;display:grid;place-items:center;height:100vh;margin:0">
+<p>Anmeldung läuft…</p>
+<script>
+localStorage.setItem('portal_token', {{.Token}});
+localStorage.removeItem('token');
+location.replace('/portal');
 </script></body></html>`))
 
 func (s *RemoteAccessService) useJTI(jti string, exp time.Time) bool {
