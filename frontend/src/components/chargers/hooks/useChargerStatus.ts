@@ -20,6 +20,8 @@ export interface LiveChargerData {
   state_description?: string;
   rfid?: string;
   live_session?: LiveSessionData;
+  // Zaptec: car still connected with an open session while not charging
+  session_open?: boolean;
   // Loxone enhanced live data (matches backend JSON tags)
   last_session_energy?: number;
   last_session_duration_sec?: number;
@@ -64,6 +66,7 @@ export interface ZaptecConnectionStatus {
     state_description?: string;
     token_expires?: string;
     live_session?: LiveSessionData;
+    session_open?: boolean;
     // Release gate (Loxone Privat/Geschäftlich)
     release?: {
       enabled: boolean;

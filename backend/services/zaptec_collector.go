@@ -1,6 +1,7 @@
 package services
 
 import (
+	"strings"
 	"database/sql"
 	"encoding/json"
 	"fmt"
@@ -323,7 +324,7 @@ func (zc *ZaptecCollector) pollCharger(chargerID int, chargerName, configJSON st
 		zc.writeIdleReadingIfNeeded(chargerID, chargerName, liveData.TotalEnergy_kWh, liveData.State)
 	} else {
 		// ========== NOT CHARGING - Check for session end ==========
-		zc.handleNonChargingState(chargerID, chargerName, config, token, previousState, previousSessionID, liveData)
+		zc.handleNonChargingState(chargerID, chargerName, config, token, previousState, previousSessionID, liveData, stateData)
 	}
 	
 	// Update state tracking
@@ -413,7 +414,7 @@ func (zc *ZaptecCollector) handleChargingState(chargerID int, chargerName string
 		chargerName, liveData.SessionID, liveData.SessionEnergy_kWh, liveData.CurrentPower_kW)
 }
 
-func (zc *ZaptecCollector) handleNonChargingState(chargerID int, chargerName string, config zaptec.ConnectionConfig, token string, previousState int, previousSessionID string, liveData *zaptec.LiveData) {
+func (zc *ZaptecCollector) handleNonChargingState(chargerID int, chargerName string, config zaptec.ConnectionConfig, token string, previousState int, previousSessionID string, liveData *zaptec.LiveData, stateData map[int]string) {
 	// Detect transition from charging to finished
 	if previousState == 3 && previousSessionID != "" {
 		log.Printf("Zaptec: [%s] Session ended (state %d -> %d), processing session %s", 
@@ -432,15 +433,33 @@ func (zc *ZaptecCollector) handleNonChargingState(chargerID int, chargerName str
 	// Fallback detection
 	history, err := zc.apiClient.GetRecentChargeHistory(token, config.ChargerID, 5)
 	if err == nil && len(history) > 0 {
-		// Update UI with last session info
+		// Update UI with last session info — unless a car is still plugged in
+		// with an open session (paused, waiting for solar or a release, or full).
+		// Then the charger's own session values (StateId 721/553/722/710) are
+		// the current session, and the history only holds the previous one.
 		lastSession := history[0]
-		liveData.SessionID = lastSession.ID
-		liveData.CurrentSession = lastSession.ID
-		liveData.SessionEnergy_kWh = lastSession.Energy
-		liveData.SessionEnergy = lastSession.Energy
-		liveData.UserID = lastSession.UserID
-		liveData.UserName = lastSession.UserFullName
-		liveData.SessionStart = zaptec.ParseZaptecTime(lastSession.StartDateTime, zc.localTimezone)
+		if openID, open := openSessionWhileConnected(liveData.OperatingMode, stateData); open {
+			liveData.SessionID = openID
+			liveData.CurrentSession = openID
+			liveData.SessionOpen = true
+			if userID, ok := stateData[722]; ok && userID != "" {
+				liveData.UserID = userID
+			}
+			if startStr, ok := stateData[710]; ok {
+				liveData.SessionStart = zaptec.ParseZaptecTime(startStr, zc.localTimezone)
+			}
+			if lastSession.ID == openID {
+				liveData.UserName = lastSession.UserFullName
+			}
+		} else {
+			liveData.SessionID = lastSession.ID
+			liveData.CurrentSession = lastSession.ID
+			liveData.SessionEnergy_kWh = lastSession.Energy
+			liveData.SessionEnergy = lastSession.Energy
+			liveData.UserID = lastSession.UserID
+			liveData.UserName = lastSession.UserFullName
+			liveData.SessionStart = zaptec.ParseZaptecTime(lastSession.StartDateTime, zc.localTimezone)
+		}
 		
 		// Check for unprocessed sessions
 		for _, session := range history {
@@ -812,6 +831,7 @@ func (zc *ZaptecCollector) GetConnectionStatus() map[string]interface{} {
 			status["total_energy_kwh"] = data.TotalEnergy_kWh
 			status["state_description"] = data.StateDescription
 			status["operating_mode"] = data.OperatingMode
+			status["session_open"] = data.SessionOpen
 			
 			if data.OperatingMode == 3 {
 				status["live_session"] = map[string]interface{}{
@@ -1154,4 +1174,23 @@ func (zc *ZaptecCollector) GetCompletedSession(chargerID int) (*zaptec.Completed
 
 func (zc *ZaptecCollector) MarkSessionProcessed(sessionID string) {
 	// No-op - sessions are automatically marked as processed
+}
+
+// openSessionWhileConnected reports whether the charger still has an open
+// session although it is not charging right now: the car is connected and
+// charging has finished or paused (operating mode 5) and the charger reports a
+// session id. Its session energy (StateId 553) then belongs to that open
+// session, not to the last completed one.
+func openSessionWhileConnected(operatingMode int, stateData map[int]string) (string, bool) {
+	if operatingMode != 5 {
+		return "", false
+	}
+	id := strings.TrimSpace(stateData[721])
+	if id == "" || id == "null" || id == "00000000-0000-0000-0000-000000000000" {
+		return "", false
+	}
+	if _, ok := stateData[553]; !ok {
+		return "", false
+	}
+	return id, true
 }

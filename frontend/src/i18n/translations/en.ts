@@ -1884,6 +1884,8 @@ export const en: Translations = {
   'chargers.chargingMode': 'Charging Mode',
   'chargers.state.disconnected': 'Disconnected',
   'chargers.state.awaitingStart': 'Awaiting Start',
+  'chargers.state.connectedPaused': 'Connected',
+  'chargers.status.connectedNotCharging': 'Car connected, not charging right now',
   'chargers.state.completed': 'Completed',
   'chargers.status.connected': 'Connected',
   'chargers.status.active': 'Active',
@@ -2467,6 +2469,8 @@ export const en: Translations = {
   'autoBilling.emptyBuilding': 'No billing schedules for this building.',
 
   // Actions
+  'autoBilling.switchActive': 'Active',
+  'autoBilling.switchPaused': 'Paused',
   'autoBilling.pause': 'Pause',
   'autoBilling.activate': 'Activate',
 

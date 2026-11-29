@@ -1,10 +1,12 @@
+import { useEffect, useState } from 'react';
 import { Edit2, Trash2, Sun, Zap, Building2, Car, Layers, Home, Battery } from 'lucide-react';
 import { useTranslation } from '../../../i18n';
 import { api } from '../../../api/client';
 import { useBuildingConsumption } from '../hooks/useBuildingConsumption';
 import { getBuildingMeters, getBuildingChargers, hasSolarMeter, getTotalApartments } from '../utils/buildingUtils';
 import EnergyFlowHub from '../../shared/EnergyFlowHub';
-import type { Building, Meter, Charger, BuildingConsumption, FloorConfig } from '../../../types';
+import { pollWhileVisible } from '../../../utils/polling';
+import type { Building, Meter, Charger, BuildingConsumption, FloorConfig, EnergyFlowLiveData } from '../../../types';
 
 interface EnergyFlowCardProps {
   building: Building;
@@ -33,7 +35,36 @@ export default function EnergyFlowCard({
 }: EnergyFlowCardProps) {
   const { t } = useTranslation();
   const { getBuildingConsumption } = useBuildingConsumption(consumptionData);
-  const consumption = getBuildingConsumption(building.id);
+  const stored = getBuildingConsumption(building.id);
+
+  // Same live source as the dashboard energy flow, so both always show the
+  // same values. Falls back to the last stored 15-minute interval.
+  const [live, setLive] = useState<EnergyFlowLiveData | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const res = await api.getEnergyFlowLive(building.id);
+        if (!cancelled) setLive(res);
+      } catch { /* keep last values */ }
+    };
+    load();
+    const stop = pollWhileVisible(load, 5000);
+    return () => { cancelled = true; stop(); };
+  }, [building.id]);
+
+  const consumption = live ? {
+    ...stored,
+    solarProduction: live.solar_power_kw || 0,
+    actualHouseConsumption: live.consumption_power_kw || 0,
+    gridPower: live.grid_power_kw || 0,
+    charging: live.ev_charging_power_kw || 0,
+    hasBattery: !!live.has_battery,
+    batteryCharge: live.battery_charge_power_kw || 0,
+    batteryDischarge: live.battery_discharge_power_kw || 0,
+    batteryNet: (live.battery_charge_power_kw || 0) - (live.battery_discharge_power_kw || 0),
+  } : stored;
+  const batterySoc = live?.battery_soc_pct;
 
   const buildingMeters = getBuildingMeters(building.id, meters);
   const buildingChargers = getBuildingChargers(building.id, chargers);
@@ -111,6 +142,7 @@ export default function EnergyFlowCard({
             hasBattery={consumption.hasBattery}
             batteryCharge={consumption.batteryCharge}
             batteryDischarge={consumption.batteryDischarge}
+            batterySoc={batterySoc}
           />
 
           {/* Solar coverage bar */}

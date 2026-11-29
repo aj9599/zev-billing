@@ -1375,6 +1375,20 @@ func (h *DashboardHandler) GetCostOverview(w http.ResponseWriter, r *http.Reques
 // energy meter exposes a single Mr counter that lands in the main register,
 // whereas a bidirectional block puts production in the export register. Decide
 // by which column actually carries data so both kinds report production.
+// liveSolarProduction picks a solar meter's production from its live
+// import/export power. Collectors put production on the export side (Loxone Pf,
+// Shelly negative power); a meter that counts production on its main register
+// may report it on the import side instead. Export wins when present.
+func liveSolarProduction(imp, exp float64, usesMainRegister bool) float64 {
+	if exp > 0 {
+		return exp
+	}
+	if usesMainRegister {
+		return imp
+	}
+	return 0
+}
+
 func solarUsesMainRegister(db *sql.DB, ctx context.Context, meterID int) bool {
 	var maxExport, maxMain sql.NullFloat64
 	if err := db.QueryRowContext(ctx,
@@ -1910,11 +1924,13 @@ func (h *DashboardHandler) getEnergyFlowLiveFromDB(w http.ResponseWriter, r *htt
 		// Prefer the collector's instantaneous power (Loxone Pf, MQTT, E3/DC).
 		// Expressed as "kWh per 15 min" so the switch below handles both sources
 		// the same way (power kW = kWh / 0.25).
+		isLive := false
 		if h.dataCollector != nil {
 			if impW, expW, ok := h.dataCollector.LivePowerForMeter(meterID, connType); ok {
 				consumptionKwh = impW / 1000 * 0.25
 				consumptionExport = expW / 1000 * 0.25
 				readingTime = sql.NullTime{Time: time.Now(), Valid: true}
+				isLive = true
 				liveCount++
 			} else if readingTime.Valid {
 				avgCount++
@@ -1932,7 +1948,12 @@ func (h *DashboardHandler) getEnergyFlowLiveFromDB(w http.ResponseWriter, r *htt
 			// Bidirectional solar stores production in the export interval column;
 			// a simple single-counter meter stores it in the main column.
 			solarCons := consumptionExport
-			if solarUsesMainRegister(h.db, ctx, meterID) {
+			if isLive {
+				// Live power is not tied to a register: Loxone always reports
+				// production as export power, even for a solar meter whose
+				// counter stores production in the main register.
+				solarCons = liveSolarProduction(consumptionKwh, consumptionExport, solarUsesMainRegister(h.db, ctx, meterID))
+			} else if solarUsesMainRegister(h.db, ctx, meterID) {
 				solarCons = consumptionKwh
 			}
 			powerKw := solarCons / 0.25

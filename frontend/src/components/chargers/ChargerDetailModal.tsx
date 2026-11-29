@@ -93,7 +93,10 @@ export default function ChargerDetailModal({
 
     const modeValue = liveData?.mode;
     const modeDisplay = getModeDisplay(charger, modeValue, t);
-    const stateDisplay = getStateDisplay(charger, stateValue, t);
+    // Zaptec: car still plugged in with an open session while not charging.
+    const sessionOpen = charger.connection_type === 'zaptec_api' && stateValue === '5'
+        && !!(zaptecStatus?.session_open ?? liveData?.session_open);
+    const stateDisplay = sessionOpen ? t('chargers.state.connectedPaused') : getStateDisplay(charger, stateValue, t);
 
     // E3/DC session solar/grid split (from the E3/DC's own accounting).
     const isE3dc = charger.connection_type === 'e3dc_api';
@@ -251,7 +254,7 @@ export default function ChargerDetailModal({
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
                             <TrendingUp size={14} color={isCharging ? '#16a34a' : '#64748b'} />
                             <span style={{ fontSize: '11px', fontWeight: '700', color: isCharging ? 'var(--green-700)' : 'var(--slate-500)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                                {isCharging ? t('chargers.energy.currentSession') : t('chargers.energy.lastSession')}
+                                {isCharging || sessionOpen ? t('chargers.energy.currentSession') : t('chargers.energy.lastSession')}
                             </span>
                         </div>
                         <div style={{ fontSize: '22px', fontWeight: '700', color: isCharging ? 'var(--green-600)' : 'var(--gray-800)' }}>
@@ -286,7 +289,7 @@ export default function ChargerDetailModal({
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '12px' }}>
                             <Sun size={14} color="#f59e0b" />
                             <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--amber-700)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                                {isCharging ? t('chargers.energy.currentSession') : t('chargers.energy.lastSession')} — {t('chargers.session.splitTitle')}
+                                {isCharging || sessionOpen ? t('chargers.energy.currentSession') : t('chargers.energy.lastSession')} — {t('chargers.session.splitTitle')}
                             </span>
                         </div>
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
@@ -321,7 +324,7 @@ export default function ChargerDetailModal({
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '10px' }}>
                             <Activity size={14} color="#7c3aed" />
                             <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--violet-800)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                                {isCharging ? t('chargers.session.activeSession') : t('chargers.session.lastSession')}
+                                {isCharging || sessionOpen ? t('chargers.session.activeSession') : t('chargers.session.lastSession')}
                             </span>
                         </div>
                         <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
