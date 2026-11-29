@@ -38,9 +38,9 @@ type InvoiceLayout struct {
 	FooterText   string
 	PrimaryColor string
 
-	// Branding (since 2.11.0). All optional; an empty layout renders exactly
-	// like before.
-	LogoData       string // data:image/png|jpeg;base64,… (validated on save)
+	// Branding (since 2.11.0). All optional. An empty LogoData prints the
+	// standard mein-zev.ch logo (since 2.12.0); LogoNone prints no logo.
+	LogoData       string // data:image/png|jpeg;base64,…, "" or "none"
 	LogoPosition   string // "left" (default) | "right"
 	LogoSize       string // "small" | "medium" (default) | "large"
 	ContactPhone   string
@@ -350,7 +350,7 @@ func (pg *PDFGenerator) renderInvoiceHTML(inv map[string]interface{}, sender Sen
 	}
 
 	logoHTML := ""
-	if logo := safeLogoDataURL(layout.LogoData); logo != "" {
+	if logo := invoiceLogo(layout.LogoData); logo != "" {
 		logoHTML = fmt.Sprintf(`<div class="logo logo-%s"><img src="%s" alt=""></div>`,
 			normalizeLogoSize(layout.LogoSize), logo)
 	}

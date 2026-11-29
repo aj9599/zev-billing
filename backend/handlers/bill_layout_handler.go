@@ -127,7 +127,7 @@ func (h *BillLayoutHandler) Upsert(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	l := req.toLayout()
-	if l.LogoData != "" && !services.ValidLogoDataURL(l.LogoData) {
+	if l.LogoData != "" && l.LogoData != services.LogoNone && !services.ValidLogoDataURL(l.LogoData) {
 		http.Error(w, "Logo must be a PNG or JPEG image under 900 KB", http.StatusBadRequest)
 		return
 	}

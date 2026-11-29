@@ -1,8 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { X, Palette, FileText, Save, Info, Image as ImageIcon, Upload, Trash2, Phone, Mail, Globe, Hash, Loader } from 'lucide-react';
+import { X, Palette, FileText, Save, Info, Image as ImageIcon, Upload, Trash2, RotateCcw, Phone, Mail, Globe, Hash, Loader } from 'lucide-react';
 import { api } from '../api/client';
 import { useTranslation } from '../i18n';
 import type { Building, BillLayout } from '../types';
+import standardLogo from '../assets/mein-zev-logo.png';
+
+// logo_data '' = standard mein-zev.ch logo, 'none' = no logo, else own logo.
+const LOGO_NONE = 'none';
 
 interface BillLayoutEditorProps {
   isOpen: boolean;
@@ -167,6 +171,15 @@ export default function BillLayoutEditor({
     if (doc?.body) setPreviewHeight(Math.max(1123, doc.documentElement.scrollHeight));
   };
 
+  const ownLogo = form.logo_data !== '' && form.logo_data !== LOGO_NONE;
+  const hasLogo = form.logo_data !== LOGO_NONE;
+  const logoSrc = ownLogo ? form.logo_data : standardLogo;
+  const logoBtnStyle = (color: string): React.CSSProperties => ({
+    display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 8,
+    border: '1px solid var(--gray-200)', backgroundColor: 'var(--surface)', color,
+    fontSize: 13, fontWeight: 600, cursor: 'pointer'
+  });
+
   const handleLogoFile = async (file: File | undefined) => {
     if (!file) return;
     setMessage(null);
@@ -280,39 +293,28 @@ export default function BillLayoutEditor({
             onDrop={(e) => { e.preventDefault(); handleLogoFile(e.dataTransfer.files?.[0]); }}
             style={{
               width: 180, height: 76, borderRadius: 10, cursor: 'pointer',
-              border: `1px dashed ${form.logo_data ? 'var(--gray-200)' : 'var(--gray-300)'}`,
-              backgroundColor: form.logo_data ? '#fff' : 'var(--gray-50)',
+              border: `1px dashed ${hasLogo ? 'var(--gray-200)' : 'var(--gray-300)'}`,
+              backgroundColor: hasLogo ? '#fff' : 'var(--gray-50)',
               display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 8
             }}
             title={t('billLayout.logoUpload')}
           >
-            {form.logo_data
-              ? <img src={form.logo_data} alt="" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
+            {hasLogo
+              ? <img src={logoSrc} alt="" style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain' }} />
               : <span style={{ fontSize: 12, color: 'var(--gray-400)', textAlign: 'center' }}>{t('billLayout.logoDrop')}</span>}
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <button
-              type="button"
-              onClick={() => fileRef.current?.click()}
-              style={{
-                display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 8,
-                border: '1px solid var(--gray-200)', backgroundColor: 'var(--surface)', color: 'var(--gray-700)',
-                fontSize: 13, fontWeight: 600, cursor: 'pointer'
-              }}
-            >
-              <Upload size={14} />{form.logo_data ? t('billLayout.logoReplace') : t('billLayout.logoUpload')}
+            <button type="button" onClick={() => fileRef.current?.click()} style={logoBtnStyle('var(--gray-700)')}>
+              <Upload size={14} />{ownLogo ? t('billLayout.logoReplace') : t('billLayout.logoUploadOwn')}
             </button>
-            {form.logo_data && (
-              <button
-                type="button"
-                onClick={() => setForm({ ...form, logo_data: '' })}
-                style={{
-                  display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 8,
-                  border: '1px solid var(--gray-200)', backgroundColor: 'var(--surface)', color: 'var(--red-600)',
-                  fontSize: 13, fontWeight: 600, cursor: 'pointer'
-                }}
-              >
-                <Trash2 size={14} />{t('billLayout.logoRemove')}
+            {form.logo_data !== '' && (
+              <button type="button" onClick={() => setForm({ ...form, logo_data: '' })} style={logoBtnStyle('var(--brand)')}>
+                <RotateCcw size={14} />{t('billLayout.logoUseStandard')}
+              </button>
+            )}
+            {form.logo_data !== LOGO_NONE && (
+              <button type="button" onClick={() => setForm({ ...form, logo_data: LOGO_NONE })} style={logoBtnStyle('var(--red-600)')}>
+                <Trash2 size={14} />{t('billLayout.logoNone')}
               </button>
             )}
           </div>
@@ -324,8 +326,10 @@ export default function BillLayoutEditor({
             onChange={(e) => handleLogoFile(e.target.files?.[0])}
           />
         </div>
-        <p style={helpStyle}>{t('billLayout.logoHelp')}</p>
-        {form.logo_data && (
+        <p style={helpStyle}>
+          {form.logo_data === '' ? t('billLayout.logoStandardHint') + ' ' : ''}{t('billLayout.logoHelp')}
+        </p>
+        {hasLogo && (
           <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', marginTop: 12 }}>
             <div>
               <label style={labelStyle}>{t('billLayout.logoPosition')}</label>
