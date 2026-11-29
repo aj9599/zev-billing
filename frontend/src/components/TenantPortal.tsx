@@ -3,7 +3,7 @@ import { api } from '../api/client';
 import { useTranslation } from '../i18n';
 import ThemeToggle from './ThemeToggle';
 import {
-  FileText, Zap, Sun, LogOut, Download, KeyRound, AlertTriangle,
+  FileText, Zap, Sun, LogOut, Download, AlertTriangle, LogIn,
   Battery, Clock, LayoutDashboard, CalendarRange, Building2, Plug, Wallet,
 } from 'lucide-react';
 
@@ -46,15 +46,16 @@ export default function TenantPortal() {
   const [me, setMe] = useState<Me | null>(null);
   const [tab, setTab] = useState<Tab>('overview');
 
-  const [code, setCode] = useState('');
-  const justLoggedIn = useRef(false);
+  // The remote gateway just signed this tenant in (fresh token in storage):
+  // switch to their own language once.
+  const justLoggedIn = useRef(sessionStorage.getItem('portal_seen') !== localStorage.getItem('portal_token'));
 
   // Tenants are mostly German speaking: without a saved choice, start in German.
   useEffect(() => {
     if (!localStorage.getItem('language') && language !== 'de') setLanguage('de');
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
 
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [charging, setCharging] = useState<ChargingSession[]>([]);
@@ -73,32 +74,6 @@ export default function TenantPortal() {
     setSummary(null);
   }, []);
 
-  const doLogin = useCallback(async (c: string) => {
-    setBusy(true);
-    setError(null);
-    try {
-      const res = await api.portalLogin(c);
-      localStorage.setItem('portal_token', res.token);
-      justLoggedIn.current = true;
-      setToken(res.token);
-      window.history.replaceState({}, '', '/portal'); // drop ?code= from the URL
-    } catch (e: any) {
-      setError(e?.message === 'too_many_attempts' ? t('portal.tooManyAttempts') : t('portal.invalidCode'));
-    } finally {
-      setBusy(false);
-    }
-  }, [t]);
-
-  // Auto-login from a ?code= link. A new link always wins over an old session.
-  useEffect(() => {
-    const c = new URLSearchParams(window.location.search).get('code');
-    if (c) {
-      localStorage.removeItem('portal_token');
-      setToken(null);
-      doLogin(c);
-    }
-  }, [doLogin]);
-
   // Load profile + lists once authenticated.
   useEffect(() => {
     if (!token) return;
@@ -108,6 +83,7 @@ export default function TenantPortal() {
           api.portalMe(), api.portalInvoices(), api.portalCharging(), api.portalYears(),
         ]);
         setMe(profile);
+        sessionStorage.setItem('portal_seen', token);
         // Right after signing in, switch to the tenant's own language
         // (users.language). Afterwards the DE/EN switch decides.
         if (justLoggedIn.current) {
@@ -120,6 +96,7 @@ export default function TenantPortal() {
         setYears(yrs ?? []);
       } catch {
         logout(); // token invalid, expired or access revoked
+        setFailed(true);
       }
     })();
   }, [token, logout]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -136,49 +113,30 @@ export default function TenantPortal() {
     return () => { cancelled = true; };
   }, [token, me, period, logout]);
 
-  // --- Login screen ---
+  // --- Signed in, profile still loading ---
+  if (token && !me) {
+    return <div style={{ minHeight: '100vh', background: 'var(--gray-100)', textAlign: 'center', padding: '80px 16px', color: 'var(--gray-400)', fontSize: 14 }}>{t('portal.loading')}</div>;
+  }
+
+  // --- Not signed in: tenants sign in on mein-zev.ch ---
   if (!token || !me) {
+    const remote = api.isRemoteSession();
     return (
       <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--gray-100)', padding: 16, position: 'relative' }}>
         <div style={{ position: 'absolute', top: 16, right: 16, display: 'flex', gap: 8 }}><LangSwitch language={language} setLanguage={setLanguage} /><ThemeToggle size={32} /></div>
-        <div style={{ background: 'var(--surface)', borderRadius: 18, padding: 32, width: '100%', maxWidth: 400, boxShadow: '0 10px 40px rgba(0,0,0,0.12)' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: 20 }}>
-            <div style={{ width: 52, height: 52, borderRadius: 14, background: 'linear-gradient(135deg, var(--brand), var(--brand-strong))', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
-              <KeyRound size={26} color="white" />
-            </div>
-            <h1 style={{ fontSize: 20, fontWeight: 800, margin: 0, color: 'var(--gray-800)' }}>{t('portal.title')}</h1>
-            <p style={{ fontSize: 13, color: 'var(--gray-500)', margin: '4px 0 0', textAlign: 'center' }}>{t('portal.loginHint')}</p>
-          </div>
-          <form onSubmit={(e) => { e.preventDefault(); if (code.trim()) doLogin(code.trim()); }}>
-            <input
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              placeholder={t('portal.codePlaceholder')}
-              autoFocus
-              autoComplete="off"
-              style={{ width: '100%', padding: '11px 13px', border: '1px solid var(--gray-200)', borderRadius: 10, fontSize: 14, outline: 'none', boxSizing: 'border-box', fontFamily: 'monospace', background: 'var(--surface)', color: 'var(--gray-800)' }}
-            />
-            {error && (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginTop: 12, color: 'var(--red-700)', fontSize: 13 }}>
-                <AlertTriangle size={15} /> {error}
-              </div>
-            )}
-            <button
-              type="submit"
-              disabled={busy || !code.trim()}
-              style={{ width: '100%', marginTop: 16, padding: '11px', borderRadius: 10, border: 'none', background: busy ? 'var(--gray-400)' : 'linear-gradient(135deg, var(--brand), var(--brand-strong))', color: 'white', fontSize: 14, fontWeight: 600, cursor: busy ? 'not-allowed' : 'pointer' }}
-            >
-              {busy ? t('portal.signingIn') : t('portal.signIn')}
-            </button>
-            {api.isRemoteSession() && (
-              <a
-                href="/__mein-zev/login"
-                style={{ display: 'block', textAlign: 'center', marginTop: 10, padding: '10px', borderRadius: 10, border: '1.5px solid var(--gray-200)', color: 'var(--brand)', fontSize: 14, fontWeight: 600, textDecoration: 'none' }}
-              >
-                {t('login.viaPortal')}
-              </a>
-            )}
-          </form>
+        <div style={{ background: 'var(--surface)', borderRadius: 18, padding: 32, width: '100%', maxWidth: 400, boxShadow: '0 10px 40px rgba(0,0,0,0.12)', textAlign: 'center' }}>
+          <img src="/favicon.svg" alt="" width={56} height={56} style={{ marginBottom: 10 }} />
+          <h1 style={{ fontSize: 20, fontWeight: 800, margin: 0, color: 'var(--gray-800)' }}>{t('portal.title')}</h1>
+          <p style={{ fontSize: 13.5, color: 'var(--gray-500)', margin: '8px 0 20px', lineHeight: 1.5 }}>
+            {failed ? t('portal.sessionEnded') : t('portal.signInHint')}
+          </p>
+          <a
+            href={remote ? '/__mein-zev/login' : 'https://mein-zev.ch'}
+            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, padding: '12px', borderRadius: 10, background: 'linear-gradient(135deg, var(--brand), var(--brand-strong))', color: 'white', fontSize: 14, fontWeight: 700, textDecoration: 'none' }}
+          >
+            <LogIn size={16} /> {t('login.viaPortal')}
+          </a>
+          <p style={{ fontSize: 12, color: 'var(--gray-400)', margin: '16px 0 0', lineHeight: 1.5 }}>{t('portal.signInEmailHint')}</p>
         </div>
       </div>
     );
@@ -239,14 +197,14 @@ export default function TenantPortal() {
         )}
 
         {tab === 'overview' && (
-          <Overview t={t} period={period} setPeriod={setPeriod} summary={summary} loading={summaryLoading} />
+          <Overview t={t} period={period} setPeriod={setPeriod} summary={summary} loading={summaryLoading} rentStart={me.rent_start} />
         )}
 
         {tab === 'years' && <Years t={t} invoices={years} />}
 
         {tab === 'charging' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {charging.length === 0 && <Empty text={t('portal.noCharging')} />}
+            {charging.length === 0 && <Empty icon={<Plug size={22} />} title={t('portal.noCharging')} text={t('portal.noChargingHint')} />}
             {charging.map((s, i) => (
               <div key={i} style={{ ...cardStyle, alignItems: 'flex-start', flexWrap: 'wrap' }}>
                 <Zap size={18} color={C.charging} style={{ flexShrink: 0, marginTop: 2 }} />
@@ -267,7 +225,7 @@ export default function TenantPortal() {
 
         {tab === 'invoices' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            {invoices.length === 0 && <Empty text={t('portal.noInvoices')} />}
+            {invoices.length === 0 && <Empty icon={<FileText size={22} />} title={t('portal.noInvoices')} text={t('portal.noInvoicesHint')} />}
             {invoices.map((inv) => (
               <div key={inv.id} style={{ ...cardStyle, flexWrap: 'wrap' }}>
                 <FileText size={18} color="var(--brand)" style={{ flexShrink: 0 }} />
@@ -306,9 +264,14 @@ export default function TenantPortal() {
 
 // --- Overview: this / last month ---
 
-function Overview({ t, period, setPeriod, summary, loading }: {
-  t: (k: string) => string; period: Period; setPeriod: (p: Period) => void; summary: Summary | null; loading: boolean;
+function Overview({ t, period, setPeriod, summary, loading, rentStart }: {
+  t: (k: string) => string; period: Period; setPeriod: (p: Period) => void; summary: Summary | null; loading: boolean; rentStart: string;
 }) {
+  // Moved in this month: there is no "last month" to show.
+  const now = new Date();
+  const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
+  const newTenant = !!rentStart && rentStart >= thisMonth;
+  const periods: Period[] = newTenant ? ['month'] : ['month', 'last_month'];
   const est = summary?.estimate ?? null;
   const cur = summary?.currency || 'CHF';
   const total = est ? est.solar_kwh + est.grid_kwh + est.battery_kwh : 0;
@@ -318,7 +281,7 @@ function Overview({ t, period, setPeriod, summary, loading }: {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap' }}>
         <div style={{ display: 'inline-flex', background: 'var(--surface)', border: '1px solid var(--gray-200)', borderRadius: 10, padding: 3 }}>
-          {(['month', 'last_month'] as Period[]).map((p) => (
+          {periods.map((p) => (
             <button key={p} onClick={() => setPeriod(p)} style={{
               padding: '6px 13px', borderRadius: 8, border: 'none', cursor: 'pointer', fontSize: 13, fontWeight: 600,
               background: period === p ? 'var(--brand)' : 'transparent', color: period === p ? 'white' : 'var(--gray-500)',
@@ -332,10 +295,13 @@ function Overview({ t, period, setPeriod, summary, loading }: {
         )}
       </div>
 
-      {loading && !summary && <Empty text={t('portal.loading')} />}
+      {loading && !summary && <Empty title={t('portal.loading')} />}
 
-      {summary && !est && (
-        <Empty text={summary.error === 'not_in_period' ? t('portal.notInPeriod') : t('portal.noData')} />
+      {summary && !est && (summary.error === 'not_in_period'
+        ? <Empty icon={<CalendarRange size={22} />} title={t('portal.notInPeriod')}
+            text={rentStart ? `${t('portal.rentSince')} ${fmtDate(rentStart)}` : undefined}
+            action={period === 'last_month' ? { label: t('portal.thisMonth'), onClick: () => setPeriod('month') } : undefined} />
+        : <Empty icon={<Zap size={22} />} title={t('portal.noData')} text={t('portal.noDataHint')} />
       )}
 
       {est && (
@@ -399,7 +365,7 @@ function Years({ t, invoices }: { t: (k: string) => string; invoices: YearInvoic
     return [...m.entries()].sort((a, b) => b[0].localeCompare(a[0]));
   }, [invoices]);
 
-  if (invoices.length === 0) return <Empty text={t('portal.noYears')} />;
+  if (invoices.length === 0) return <Empty icon={<CalendarRange size={22} />} title={t('portal.noYearsTitle')} text={t('portal.noYears')} />;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -523,8 +489,25 @@ function LangSwitch({ language, setLanguage }: { language: string; setLanguage: 
   );
 }
 
-function Empty({ text }: { text: string }) {
-  return <div style={{ textAlign: 'center', color: 'var(--gray-400)', padding: '40px 0', fontSize: 14 }}>{text}</div>;
+function Empty({ icon, title, text, action }: {
+  icon?: React.ReactNode; title?: string; text?: string; action?: { label: string; onClick: () => void };
+}) {
+  return (
+    <div style={{ ...cardStyle, flexDirection: 'column', gap: 8, padding: '36px 20px', textAlign: 'center' }}>
+      {icon && (
+        <div style={{ width: 48, height: 48, borderRadius: 14, background: 'var(--brand-soft)', color: 'var(--brand)', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 4 }}>
+          {icon}
+        </div>
+      )}
+      {title && <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--gray-800)' }}>{title}</div>}
+      {text && <div style={{ fontSize: 13.5, color: 'var(--gray-500)', maxWidth: 420, lineHeight: 1.5 }}>{text}</div>}
+      {action && (
+        <button onClick={action.onClick} style={{ marginTop: 8, padding: '8px 16px', borderRadius: 9, border: '1px solid var(--gray-200)', background: 'var(--surface)', color: 'var(--brand)', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}>
+          {action.label}
+        </button>
+      )}
+    </div>
+  );
 }
 
 function Chip({ icon, color, text, title }: { icon: React.ReactNode; color: string; text: string; title?: string }) {

@@ -282,12 +282,22 @@ func TestRemoteAccessTenant(t *testing.T) {
 		(8, 'Old', 'Tenant', 'old@example.ch', 1, 'Wohnung 3', 'regular', 0),
 		(9, 'Admin', 'Verwaltung', 'admin@example.ch', 1, '', 'administration', 1),
 		(10, 'No', 'Mail', '', 1, 'Wohnung 4', 'regular', 1)`)
+	mustExec(`INSERT INTO users (id, first_name, last_name, email, building_id, apartment_unit, user_type, is_active, rent_end_date) VALUES
+		(11, 'Gone', 'Long', 'gone@example.ch', 1, 'Wohnung 5', 'regular', 1, '2026-06-30'),
+		(12, 'Gone', 'Recent', 'recent@example.ch', 1, 'Wohnung 6', 'regular', 1, '2026-10-31')`)
+	TenantClock = func() time.Time { return time.Date(2026, 11, 15, 12, 0, 0, 0, time.Local) }
+	defer func() { TenantClock = time.Now }()
 
 	svc := NewRemoteAccessService(db, "jwt-secret", t.TempDir(), func() string { return "install-123" }, func() string { return "2.8.0" }, nil)
 	svc.cfg = remoteConfig{PortalURL: "https://portal.test", DeviceID: fp.deviceID, DeviceSecret: fp.secret, Enabled: true}
 
 	// Heartbeat lists only the active regular tenant with an e-mail, hashed.
 	tenants := svc.portalTenants(context.Background())
+	// Moved out within 90 days still listed (12), longer ago not (11).
+	if len(tenants) != 2 || tenants[1].ID != 12 {
+		t.Fatalf("tenants after move-out: %+v", tenants)
+	}
+	tenants = tenants[:1]
 	if len(tenants) != 1 || tenants[0].ID != 7 || tenants[0].Label != "Erlehuus · Wohnung 2" ||
 		tenants[0].EmailHash != remoteproto.TenantEmailHash("lea@example.ch") {
 		t.Fatalf("tenants: %+v", tenants)
@@ -312,6 +322,9 @@ func TestRemoteAccessTenant(t *testing.T) {
 	}
 	if rec, c := enter(t, gw, tenantTicket(8, "old@example.ch")); c != nil || rec.Code != http.StatusForbidden {
 		t.Fatalf("inactive tenant: %d", rec.Code)
+	}
+	if rec, c := enter(t, gw, tenantTicket(11, "gone@example.ch")); c != nil || rec.Code != http.StatusForbidden {
+		t.Fatalf("moved out long ago: %d", rec.Code)
 	}
 
 	rec, session := enter(t, gw, tenantTicket(7, "LEA@example.ch"))

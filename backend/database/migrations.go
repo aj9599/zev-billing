@@ -743,6 +743,14 @@ func RunMigrations(db *sql.DB) error {
 		log.Printf("WARNING: export partial indexes skipped, will retry next start: %v", err)
 	}
 
+	// Tenants now sign in on mein-zev.ch; the old access codes are retired.
+	if err := runVersioned(db, "0029_retire_portal_codes", func(db *sql.DB) error {
+		_, err := db.Exec(`UPDATE users SET portal_token = NULL WHERE portal_token IS NOT NULL`)
+		return err
+	}); err != nil {
+		return err
+	}
+
 	// One-time cleanup of historical per-interval consumption spikes left by
 	// meters added with a large existing counter (before the spike cap existed).
 	if err := clampHistoricalConsumptionSpikes(db); err != nil {

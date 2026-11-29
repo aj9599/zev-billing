@@ -1,12 +1,8 @@
 package handlers
 
 import (
-	"crypto/rand"
-	"crypto/sha256"
 	"crypto/subtle"
 	"database/sql"
-	"encoding/base64"
-	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -20,31 +16,20 @@ import (
 
 	"github.com/aj9599/zev-billing/backend/middleware"
 	"github.com/aj9599/zev-billing/backend/services"
-	"github.com/golang-jwt/jwt/v5"
 	"github.com/gorilla/mux"
 )
 
-// PortalHandler powers the tenant self-service portal: token-based login plus
-// read-only, per-tenant views. Tenants authenticate with an admin-issued access
-// code (users.portal_token); on success they get a JWT with role="tenant" whose
-// user_id scopes every portal query to their own data.
+// PortalHandler powers the tenant self-service portal: read-only, per-tenant
+// views. Tenants sign in on mein-zev.ch; the Pi's remote gateway then issues a
+// JWT with role="tenant" whose user_id scopes every portal query to their own
+// data (see services.RemoteAccessService.enterTenant).
 type PortalHandler struct {
 	db        *sql.DB
 	jwtSecret string
-	limiter   *loginLimiter
 }
 
 func NewPortalHandler(db *sql.DB, jwtSecret string) *PortalHandler {
-	return &PortalHandler{db: db, jwtSecret: jwtSecret, limiter: newLoginLimiter()}
-}
-
-// newPortalToken returns a URL-safe random access code.
-func newPortalToken() (string, error) {
-	b := make([]byte, 24)
-	if _, err := rand.Read(b); err != nil {
-		return "", err
-	}
-	return base64.RawURLEncoding.EncodeToString(b), nil
+	return &PortalHandler{db: db, jwtSecret: jwtSecret}
 }
 
 func portalUserID(r *http.Request) (int, bool) {
@@ -53,175 +38,23 @@ func portalUserID(r *http.Request) (int, bool) {
 	return id, ok
 }
 
-// --- Session checks ---
-
-// portalTokenFingerprint is a short, non-reversible tag of the tenant's current
-// access code. It goes into the tenant JWT so that revoking or regenerating
-// the code invalidates every session issued with the old one.
-func portalTokenFingerprint(code string) string {
-	sum := sha256.Sum256([]byte(code))
-	return hex.EncodeToString(sum[:8])
-}
-
-// SessionValid reports whether a tenant session is still allowed: the user
-// exists, is active, still has a portal code, and the code is the one the
-// session was issued with. Called by middleware.PortalMiddleware on every
-// portal request, so revoking access takes effect immediately.
+// SessionValid reports whether a tenant session is still allowed: the user is
+// an active tenant, moved out at most services.TenantAccessDays ago, and still
+// has the e-mail the session was issued for.
+// Called by middleware.PortalMiddleware on every portal request, so switching
+// a tenant off or changing the e-mail ends access at once. Sessions from the
+// former access codes (no "mz:" tag) are no longer accepted.
 func (h *PortalHandler) SessionValid(userID int, fingerprint string) bool {
-	if fingerprint == "" {
+	if !strings.HasPrefix(fingerprint, "mz:") {
 		return false
 	}
-	if strings.HasPrefix(fingerprint, "mz:") {
-		// Signed in through mein-zev.ch: valid while the tenant is active and
-		// still has the e-mail the session was issued for.
-		var email sql.NullString
-		var active int
-		err := h.db.QueryRow(`SELECT email, COALESCE(is_active, 1) FROM users WHERE id = ? AND user_type = 'regular'`, userID).Scan(&email, &active)
-		if err != nil || active == 0 || strings.TrimSpace(email.String) == "" {
-			return false
-		}
-		return subtle.ConstantTimeCompare([]byte(services.RemoteTenantFingerprint(email.String)), []byte(fingerprint)) == 1
-	}
-	var tok sql.NullString
-	var active int
-	err := h.db.QueryRow(`SELECT portal_token, is_active FROM users WHERE id = ?`, userID).Scan(&tok, &active)
-	if err != nil || active == 0 || !tok.Valid || tok.String == "" {
+	var email sql.NullString
+	err := h.db.QueryRow(`SELECT u.email FROM users u WHERE u.id = ? AND `+services.TenantAccessSQL, userID, services.TenantAccessCutoff()).Scan(&email)
+	if err != nil || strings.TrimSpace(email.String) == "" {
 		return false
 	}
-	return subtle.ConstantTimeCompare([]byte(portalTokenFingerprint(tok.String)), []byte(fingerprint)) == 1
+	return subtle.ConstantTimeCompare([]byte(services.RemoteTenantFingerprint(email.String)), []byte(fingerprint)) == 1
 }
-
-// --- Public: tenant login ---
-
-// Login exchanges an access code for a tenant JWT. Failed attempts are
-// throttled per IP like the admin login.
-func (h *PortalHandler) Login(w http.ResponseWriter, r *http.Request) {
-	ip := getClientIP(r)
-	now := time.Now()
-	if wait := h.limiter.retryAfter(ip, now); wait > 0 {
-		w.Header().Set("Retry-After", strconv.Itoa(int(wait.Seconds())+1))
-		http.Error(w, "Too many failed attempts, try again later", http.StatusTooManyRequests)
-		return
-	}
-
-	var req struct {
-		Code string `json:"code"`
-	}
-	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
-		http.Error(w, "Invalid request", http.StatusBadRequest)
-		return
-	}
-	code := strings.TrimSpace(req.Code)
-	if code == "" || len(code) > 128 {
-		http.Error(w, "Access code required", http.StatusBadRequest)
-		return
-	}
-
-	var id int
-	var firstName, lastName string
-	var active int
-	err := h.db.QueryRow(`
-		SELECT id, first_name, last_name, is_active FROM users WHERE portal_token = ?
-	`, code).Scan(&id, &firstName, &lastName, &active)
-	if err == sql.ErrNoRows || (err == nil && active == 0) {
-		h.limiter.recordFailure(ip, now)
-		http.Error(w, "Invalid access code", http.StatusUnauthorized)
-		return
-	}
-	if err != nil {
-		http.Error(w, "Database error", http.StatusInternalServerError)
-		return
-	}
-	h.limiter.reset(ip)
-
-	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
-		"user_id": id,
-		"role":    "tenant",
-		"ptv":     portalTokenFingerprint(code),
-		"exp":     time.Now().Add(30 * 24 * time.Hour).Unix(),
-	})
-	signed, err := token.SignedString([]byte(h.jwtSecret))
-	if err != nil {
-		http.Error(w, "Failed to generate token", http.StatusInternalServerError)
-		return
-	}
-
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(map[string]interface{}{
-		"token": signed,
-		"name":  strings.TrimSpace(firstName + " " + lastName),
-	})
-}
-
-// --- Admin: token management ---
-
-// GenerateToken (re)issues a user's portal access code and returns it.
-func (h *PortalHandler) GenerateToken(w http.ResponseWriter, r *http.Request) {
-	id, err := strconv.Atoi(mux.Vars(r)["id"])
-	if err != nil {
-		http.Error(w, "Invalid user ID", http.StatusBadRequest)
-		return
-	}
-	tok, err := newPortalToken()
-	if err != nil {
-		http.Error(w, "Failed to generate token", http.StatusInternalServerError)
-		return
-	}
-	res, err := h.db.Exec(`UPDATE users SET portal_token = ? WHERE id = ?`, tok, id)
-	if err != nil {
-		http.Error(w, "Database error", http.StatusInternalServerError)
-		return
-	}
-	if n, _ := res.RowsAffected(); n == 0 {
-		http.Error(w, "User not found", http.StatusNotFound)
-		return
-	}
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(map[string]string{"token": tok})
-}
-
-// RevokeToken clears a user's portal access code.
-func (h *PortalHandler) RevokeToken(w http.ResponseWriter, r *http.Request) {
-	id, err := strconv.Atoi(mux.Vars(r)["id"])
-	if err != nil {
-		http.Error(w, "Invalid user ID", http.StatusBadRequest)
-		return
-	}
-	if _, err := h.db.Exec(`UPDATE users SET portal_token = NULL WHERE id = ?`, id); err != nil {
-		http.Error(w, "Database error", http.StatusInternalServerError)
-		return
-	}
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
-}
-
-// GetToken returns a user's current portal access code (empty if none).
-func (h *PortalHandler) GetToken(w http.ResponseWriter, r *http.Request) {
-	id, err := strconv.Atoi(mux.Vars(r)["id"])
-	if err != nil {
-		http.Error(w, "Invalid user ID", http.StatusBadRequest)
-		return
-	}
-	var tok sql.NullString
-	err = h.db.QueryRow(`SELECT portal_token FROM users WHERE id = ?`, id).Scan(&tok)
-	if err == sql.ErrNoRows {
-		http.Error(w, "User not found", http.StatusNotFound)
-		return
-	}
-	if err != nil {
-		http.Error(w, "Database error", http.StatusInternalServerError)
-		return
-	}
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(map[string]string{"token": tok.String})
-}
-
-// --- Portal (tenant-scoped, read-only) ---
-//
-// Every query below is keyed on the user id from the tenant token, never on an
-// id from the request, and meter/charging data is clipped to the tenant's rent
-// period so a follow-up tenant never sees the previous tenant's data (meters
-// and RFID cards are reused between tenants).
 
 // portalTenant is the slice of the users row the portal needs for scoping.
 type portalTenant struct {

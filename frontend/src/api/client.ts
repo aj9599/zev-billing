@@ -1076,31 +1076,7 @@ class ApiClient {
     return this.request('/settings/email-alerts/test-health', { method: 'POST' });
   }
 
-  // --- Admin: tenant portal access tokens ---
-  async getUserPortalToken(userId: number): Promise<{ token: string }> {
-    return this.request(`/users/${userId}/portal-token`);
-  }
-
-  async generateUserPortalToken(userId: number): Promise<{ token: string }> {
-    return this.request(`/users/${userId}/portal-token`, { method: 'POST' });
-  }
-
-  async revokeUserPortalToken(userId: number): Promise<{ status: string }> {
-    return this.request(`/users/${userId}/portal-token`, { method: 'DELETE' });
-  }
-
   // --- Tenant portal (uses a separate 'portal_token', not the admin token) ---
-  async portalLogin(code: string): Promise<{ token: string; name: string }> {
-    const res = await fetch(`${API_BASE}/portal/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code }),
-    });
-    if (res.status === 429) throw new Error('too_many_attempts');
-    if (!res.ok) throw new Error((await res.text()) || 'Login failed');
-    return res.json();
-  }
-
   private async portalRequest(path: string): Promise<any> {
     const token = localStorage.getItem('portal_token');
     const res = await fetch(`${API_BASE}/portal${path}`, {
