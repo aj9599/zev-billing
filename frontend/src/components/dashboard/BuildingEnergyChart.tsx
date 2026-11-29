@@ -7,6 +7,9 @@ import {
   type BuildingSeries, type Consumer, type Point,
 } from './buildingEnergy';
 
+// Dashed line on top of the consumer stack: the whole house load from the balance.
+const TOTAL_COLOR = 'var(--gray-700)';
+
 type View = 'balance' | 'consumers';
 
 interface Props {
@@ -48,7 +51,7 @@ function fmtKwValue(v: number) {
 export default function BuildingEnergyChart({ building, period }: Props) {
   const { t, language } = useTranslation();
   const energy = useMemo(
-    () => buildBuildingEnergy(building, t('dashboard.chart.unmetered'), t('dashboard.chart.others'), t('dashboard.chart.houseRest')),
+    () => buildBuildingEnergy(building, t('dashboard.chart.unmetered'), t('dashboard.chart.others'), t('dashboard.chart.houseOther')),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [building, language]
   );
@@ -174,10 +177,13 @@ export default function BuildingEnergyChart({ building, period }: Props) {
           </>
         ) : (
           <>
+            {row(t('dashboard.chart.houseTotal'), p.load, TOTAL_COLOR)}
+            <hr style={tipHr} />
             {[...visibleConsumers].sort((a, b) => (p[b.key] as number) - (p[a.key] as number))
               .map(c => row(c.name, p[c.key] as number, c.color))}
+            {visibleConsumers.length < consumers.length &&
+              row(t('dashboard.chart.totalVisible'), visibleConsumers.reduce((s, c) => s + ((p[c.key] as number) || 0), 0))}
             <hr style={tipHr} />
-            {row(t('dashboard.chart.totalVisible'), visibleConsumers.reduce((s, c) => s + ((p[c.key] as number) || 0), 0))}
             {energy.hasSolar && row(t('dashboard.chart.solarProduction'), p.pv, BALANCE_COLORS.solar)}
           </>
         )}
@@ -205,6 +211,7 @@ export default function BuildingEnergyChart({ building, period }: Props) {
     view === 'balance'
       ? [...balancePos, ...balanceNeg]
       : [
+          { key: 'load', name: t('dashboard.chart.houseTotal'), color: TOTAL_COLOR, line: true },
           ...consumers.map(c => ({ key: c.key, name: c.name, color: c.color, toggle: true })),
           ...(energy.hasSolar ? [{ key: 'pv', name: t('dashboard.chart.solarProduction'), color: BALANCE_COLORS.solar, line: true }] : []),
         ];
@@ -267,6 +274,10 @@ export default function BuildingEnergyChart({ building, period }: Props) {
               {view === 'balance' && balanceNeg.map(s => stackShape(s, 'bal', '~' + s.key, true))}
 
               {view === 'consumers' && visibleConsumers.map(c => stackShape(c, 'con', '~' + c.key))}
+              {view === 'consumers' && (
+                <Line type="linear" dataKey="load" name={t('dashboard.chart.houseTotal')} stroke={TOTAL_COLOR}
+                  strokeWidth={1.5} strokeDasharray="4 3" dot={false} activeDot={false} isAnimationActive={false} />
+              )}
               {view === 'consumers' && energy.hasSolar && !daily && (
                 <Line type="linear" dataKey="pv" name={t('dashboard.chart.solarProduction')} stroke={BALANCE_COLORS.solar}
                   strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} isAnimationActive={false} />
