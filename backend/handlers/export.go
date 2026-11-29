@@ -134,7 +134,7 @@ func (h *ExportHandler) exportMeterData(startDate, endDate, meterIDStr string) (
 		JOIN meters m ON mr.meter_id = m.id
 		JOIN buildings b ON m.building_id = b.id
 		LEFT JOIN users u ON m.user_id = u.id
-		WHERE substr(mr.reading_time, 1, 10) BETWEEN ? AND ?
+		WHERE mr.reading_time >= ?1 AND mr.reading_time < ?2 || '~' AND substr(mr.reading_time, 1, 10) BETWEEN ?1 AND ?2
 	`
 
 	if meterIDStr != "" {
@@ -268,7 +268,7 @@ func (h *ExportHandler) exportChargerData(startDate, endDate, chargerIDStr strin
 		FROM charger_sessions cs
 		JOIN chargers c ON cs.charger_id = c.id
 		JOIN buildings b ON c.building_id = b.id
-		WHERE substr(cs.session_time, 1, 10) BETWEEN ? AND ?
+		WHERE cs.session_time >= ?1 AND cs.session_time < ?2 || '~' AND substr(cs.session_time, 1, 10) BETWEEN ?1 AND ?2
 	`
 
 	if chargerIDStr != "" {

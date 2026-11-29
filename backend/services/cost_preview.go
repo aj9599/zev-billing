@@ -77,6 +77,7 @@ func (bs *BillingService) EstimateBuildingCosts(buildingID int, start, end time.
 }
 
 func (bs *BillingService) estimateBuildingCosts(buildingID int, start, end time.Time) BuildingCostPreview {
+	defer bs.zevScope()() // one meter-data read for all tenants
 	res := BuildingCostPreview{
 		BuildingID:  buildingID,
 		PeriodStart: start.Format("2006-01-02"),

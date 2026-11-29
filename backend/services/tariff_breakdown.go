@@ -112,7 +112,7 @@ func LoadBuildingIntervalAggregates(db *sql.DB, buildingID int, startDate, endDa
 		JOIN meters m ON mr.meter_id = m.id
 		WHERE m.building_id = ?
 		  AND m.meter_type IN ('apartment_meter', 'solar_meter')
-		  AND substr(mr.reading_time, 1, 10) BETWEEN ? AND ?
+		  AND mr.reading_time >= ?2 AND mr.reading_time < ?3 || '~' AND substr(mr.reading_time, 1, 10) BETWEEN ?2 AND ?3
 	`, buildingID, startDate, endDate)
 	if err != nil {
 		return nil, err
@@ -150,7 +150,7 @@ func LoadBuildingIntervalAggregates(db *sql.DB, buildingID int, startDate, endDa
 		JOIN shared_meter_configs smc ON smc.meter_id = mr.meter_id
 		WHERE smc.building_id = ?
 		  AND smc.pricing_mode IN ('solar_grid_custom', 'solar_grid_pricing')
-		  AND substr(mr.reading_time, 1, 10) BETWEEN ? AND ?
+		  AND mr.reading_time >= ?2 AND mr.reading_time < ?3 || '~' AND substr(mr.reading_time, 1, 10) BETWEEN ?2 AND ?3
 	`, buildingID, startDate, endDate)
 	if err != nil {
 		return nil, err
@@ -205,7 +205,7 @@ func ComputeMeterTariffBreakdown(db *sql.DB, meterID int, startDate, endDate str
 		SELECT reading_time, COALESCE(consumption_kwh, 0)
 		FROM meter_readings
 		WHERE meter_id = ?
-		  AND substr(reading_time, 1, 10) BETWEEN ? AND ?
+		  AND reading_time >= ?2 AND reading_time < ?3 || '~' AND substr(reading_time, 1, 10) BETWEEN ?2 AND ?3
 		ORDER BY reading_time
 	`, meterID, startDate, endDate)
 	if err != nil {
