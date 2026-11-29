@@ -1093,13 +1093,18 @@ func (dc *DataCollector) computeVirtualPowerReadingAt(meterID int, cfg virtualMe
 // dashboard handler's helper of the same name so virtual meters sign solar
 // production the same way the Live energy-flow view does.
 func (dc *DataCollector) solarUsesMainRegister(meterID int) bool {
-	var maxExport, maxMain sql.NullFloat64
-	if err := dc.db.QueryRow(
-		`SELECT MAX(power_kwh_export), MAX(power_kwh) FROM meter_readings WHERE meter_id = ?`, meterID,
-	).Scan(&maxExport, &maxMain); err != nil {
+	// EXISTS form of "MAX(power_kwh_export) <= 0 AND MAX(power_kwh) > 0";
+	// uses the partial index idx_meter_readings_export_pos (no full scan).
+	var main bool
+	if err := dc.db.QueryRow(`SELECT CASE
+		WHEN EXISTS (SELECT 1 FROM meter_readings WHERE meter_id = ? AND power_kwh_export > 0) THEN 0
+		ELSE EXISTS (SELECT 1 FROM meter_readings WHERE meter_id = ? AND power_kwh > 0)
+		END`,
+		meterID, meterID,
+	).Scan(&main); err != nil {
 		return false
 	}
-	return (!maxExport.Valid || maxExport.Float64 <= 0) && maxMain.Valid && maxMain.Float64 > 0
+	return main
 }
 
 // waitForAsyncVirtualSources blocks (bounded) until every Loxone source meter

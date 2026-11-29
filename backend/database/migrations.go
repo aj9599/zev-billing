@@ -736,6 +736,13 @@ func RunMigrations(db *sql.DB) error {
 		log.Printf("WARNING: meter_readings dedupe skipped, will retry next start: %v", err)
 	}
 
+	// Small partial indexes that let "does this meter ever export?" checks
+	// (solar meter register detection) answer without scanning the meter's
+	// whole history. Not fatal: retried on the next start.
+	if err := runVersioned(db, "0028_meter_readings_export_indexes", createExportPartialIndexes); err != nil {
+		log.Printf("WARNING: export partial indexes skipped, will retry next start: %v", err)
+	}
+
 	// One-time cleanup of historical per-interval consumption spikes left by
 	// meters added with a large existing counter (before the spike cap existed).
 	if err := clampHistoricalConsumptionSpikes(db); err != nil {
@@ -1992,6 +1999,24 @@ func dropDuplicateIndexes(db *sql.DB) error {
 	for _, name := range []string{"idx_charger_stats_charger_id", "idx_active_sessions_key"} {
 		if _, err := db.Exec(`DROP INDEX IF EXISTS ` + name); err != nil {
 			return fmt.Errorf("drop index %s: %v", name, err)
+		}
+	}
+	return nil
+}
+
+// createExportPartialIndexes adds partial indexes on meter_readings that hold
+// only rows with a positive export value. solarUsesMainRegister asks "does
+// this meter have any export > 0?" on many page loads and for every tenant of
+// a bill; with these indexes that is a single index probe instead of a scan of
+// the meter's whole history. Rows without export (most apartment meters) are
+// not in the index, so it stays small.
+func createExportPartialIndexes(db *sql.DB) error {
+	for _, stmt := range []string{
+		`CREATE INDEX IF NOT EXISTS idx_meter_readings_export_pos ON meter_readings(meter_id) WHERE power_kwh_export > 0`,
+		`CREATE INDEX IF NOT EXISTS idx_meter_readings_cons_export_pos ON meter_readings(meter_id) WHERE consumption_export > 0`,
+	} {
+		if _, err := db.Exec(stmt); err != nil {
+			return err
 		}
 	}
 	return nil

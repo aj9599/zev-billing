@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log"
 	"math"
+	"sort"
 	"strings"
 	"time"
 
@@ -344,15 +345,10 @@ func appendBuildingIDs(buildingIDs []int, start, end time.Time) []interface{} {
 	return args
 }
 
-// Helper function to sort timestamps
+// sortTimestamps sorts ascending. Was an O(n²) exchange sort: a yearly bill
+// has ~35'000 intervals, i.e. ~600 million comparisons per tenant.
 func sortTimestamps(timestamps []time.Time) {
-	for i := 0; i < len(timestamps); i++ {
-		for j := i + 1; j < len(timestamps); j++ {
-			if timestamps[i].After(timestamps[j]) {
-				timestamps[i], timestamps[j] = timestamps[j], timestamps[i]
-			}
-		}
-	}
+	sort.Slice(timestamps, func(i, j int) bool { return timestamps[i].Before(timestamps[j]) })
 }
 
 // generateVZEVInvoiceWithOptions creates a vZEV invoice with custom item selection.

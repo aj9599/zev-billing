@@ -264,3 +264,12 @@ func hasExportEnergy(rows []counterRow) bool {
 	}
 	return false
 }
+
+// rowsCtx returns ctx without its cancellation, for queries that return many
+// rows. With a cancellable context the sqlite driver starts a goroutine and a
+// channel hand-off for every single row (go-sqlite3 SQLiteRows.Next), which
+// more than doubled the time of the chart queries. Values (and the request's
+// logging fields) are kept; callers check ctx.Err() between queries instead.
+func rowsCtx(ctx context.Context) context.Context {
+	return context.WithoutCancel(ctx)
+}
