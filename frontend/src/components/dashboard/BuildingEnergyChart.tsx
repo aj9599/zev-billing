@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { ComposedChart, Area, Bar, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
 import { useTranslation } from '../../i18n';
 import InfoTip, { type GlossaryTerm } from '../ui/InfoTip';
+import { useTheme } from '../../theme/theme';
 import {
   BALANCE_COLORS, buildBuildingEnergy, toDaily, totals,
   type BuildingSeries, type Consumer, type Point,
@@ -9,6 +10,20 @@ import {
 
 // Dashed line on top of the consumer stack: the whole house load from the balance.
 const TOTAL_COLOR = 'var(--gray-700)';
+
+// On the dark background the light-theme colours turn muddy: the same hues,
+// lifted in brightness so lines and fills stay apart from each other.
+const DARK_TINT: Record<string, string> = {
+  '#257de0': '#5ea8ff', // blue
+  '#f47230': '#ff9a5c', // orange
+  '#00b894': '#2fe0b4', // green
+  '#ec4647': '#ff6f70', // red
+  '#6a4ce2': '#a48dff', // violet
+  '#ee7fac': '#ffa3cb', // pink
+  '#9ca3af': '#c3cdd2', // weitere
+  '#d1d5db': '#aab6bc', // nicht zugeordnet
+  '#f2a600': '#ffc233', // solar
+};
 
 type View = 'balance' | 'consumers';
 
@@ -50,6 +65,8 @@ function fmtKwValue(v: number) {
 
 export default function BuildingEnergyChart({ building, period }: Props) {
   const { t, language } = useTranslation();
+  const dark = useTheme() === 'dark';
+  const col = (c: string) => (dark ? DARK_TINT[c] ?? c : c);
   const energy = useMemo(
     () => buildBuildingEnergy(building, t('dashboard.chart.unmetered'), t('dashboard.chart.others'), t('dashboard.chart.houseOther')),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -73,13 +90,13 @@ export default function BuildingEnergyChart({ building, period }: Props) {
   }, [visibleConsumers, energy]);
 
   const balancePos: SeriesDef[] = [
-    ...(energy.hasSolar ? [{ key: 'direct', name: t('dashboard.chart.solarDirect'), color: BALANCE_COLORS.solar }] : []),
-    ...(energy.hasBattery ? [{ key: 'dis', name: t('dashboard.chart.fromBattery'), color: BALANCE_COLORS.battery }] : []),
-    { key: 'grid', name: t('dashboard.chart.fromGrid'), color: BALANCE_COLORS.grid },
+    ...(energy.hasSolar ? [{ key: 'direct', name: t('dashboard.chart.solarDirect'), color: col(BALANCE_COLORS.solar) }] : []),
+    ...(energy.hasBattery ? [{ key: 'dis', name: t('dashboard.chart.fromBattery'), color: col(BALANCE_COLORS.battery) }] : []),
+    { key: 'grid', name: t('dashboard.chart.fromGrid'), color: col(BALANCE_COLORS.grid) },
   ];
   const balanceNeg: SeriesDef[] = [
-    ...(energy.hasBattery ? [{ key: 'chg', name: t('dashboard.chart.toBattery'), color: BALANCE_COLORS.battery, hatch: true }] : []),
-    ...(energy.hasSolar ? [{ key: 'exp', name: t('dashboard.chart.toGrid'), color: BALANCE_COLORS.solar, hatch: true }] : []),
+    ...(energy.hasBattery ? [{ key: 'chg', name: t('dashboard.chart.toBattery'), color: col(BALANCE_COLORS.battery), hatch: true }] : []),
+    ...(energy.hasSolar ? [{ key: 'exp', name: t('dashboard.chart.toGrid'), color: col(BALANCE_COLORS.solar), hatch: true }] : []),
   ];
 
   const data = useMemo(() => {
@@ -188,11 +205,11 @@ export default function BuildingEnergyChart({ building, period }: Props) {
             {row(t('dashboard.chart.houseTotal'), p.load, TOTAL_COLOR)}
             <hr style={tipHr} />
             {[...visibleConsumers].sort((a, b) => (p[b.key] as number) - (p[a.key] as number))
-              .map(c => row(c.name, p[c.key] as number, c.color))}
+              .map(c => row(c.name, p[c.key] as number, col(c.color)))}
             {visibleConsumers.length < consumers.length &&
               row(t('dashboard.chart.totalVisible'), visibleConsumers.reduce((s, c) => s + ((p[c.key] as number) || 0), 0))}
             <hr style={tipHr} />
-            {energy.hasSolar && row(t('dashboard.chart.solarProduction'), p.pv, BALANCE_COLORS.solar)}
+            {energy.hasSolar && row(t('dashboard.chart.solarProduction'), p.pv, col(BALANCE_COLORS.solar))}
           </>
         )}
       </div>
@@ -200,11 +217,12 @@ export default function BuildingEnergyChart({ building, period }: Props) {
   };
 
   const stackShape = (s: SeriesDef | Consumer, stackId: string, dataKey: string, negative = false) => {
-    const fill = (s as SeriesDef).hatch ? `url(#${hatchId(s.key)})` : s.color;
+    const color = col(s.color);
+    const fill = (s as SeriesDef).hatch ? `url(#${hatchId(s.key)})` : color;
     if (daily) {
       return (
         <Bar key={dataKey} dataKey={dataKey} stackId={stackId} name={s.name} fill={fill}
-          stroke="#fff" strokeWidth={1} radius={negative ? [0, 0, 3, 3] : [3, 3, 0, 0]}
+          stroke={dark ? 'var(--surface)' : '#fff'} strokeWidth={1} radius={negative ? [0, 0, 3, 3] : [3, 3, 0, 0]}
           isAnimationActive={false} maxBarSize={36} />
       );
     }
@@ -213,7 +231,7 @@ export default function BuildingEnergyChart({ building, period }: Props) {
     const outlined = stackId === 'con';
     return (
       <Area key={dataKey} type="linear" dataKey={dataKey} stackId={stackId} name={s.name}
-        stroke={outlined ? s.color : 'none'} strokeWidth={outlined ? 2 : 0}
+        stroke={outlined ? color : 'none'} strokeWidth={outlined ? 2 : 0}
         fill={fill} fillOpacity={(s as SeriesDef).hatch ? 1 : outlined ? 0.28 : 0.9}
         dot={false} activeDot={false} isAnimationActive={false} />
     );
@@ -224,8 +242,8 @@ export default function BuildingEnergyChart({ building, period }: Props) {
       ? [...balancePos, ...balanceNeg]
       : [
           { key: 'load', name: t('dashboard.chart.houseTotal'), color: TOTAL_COLOR, line: daily },
-          ...consumers.filter(c => daily || !c.rest).map(c => ({ key: c.key, name: c.name, color: c.color, toggle: true })),
-          ...(energy.hasSolar ? [{ key: 'pv', name: t('dashboard.chart.solarProduction'), color: BALANCE_COLORS.solar, line: true }] : []),
+          ...consumers.filter(c => daily || !c.rest).map(c => ({ key: c.key, name: c.name, color: col(c.color), toggle: true })),
+          ...(energy.hasSolar ? [{ key: 'pv', name: t('dashboard.chart.solarProduction'), color: col(BALANCE_COLORS.solar), line: true }] : []),
         ];
 
   const toggle = (key: string) => setHidden(prev => {
@@ -257,7 +275,7 @@ export default function BuildingEnergyChart({ building, period }: Props) {
       {view === 'balance' && !canBalance ? (
         <div style={{ padding: '32px 16px', textAlign: 'center', color: INK2, fontSize: 14 }}>{t('dashboard.chart.noBalance')}</div>
       ) : (
-        <div className="bec-chart" style={{ position: 'relative', width: '100%', height: 340 }}>
+        <div className={'bec-chart' + (view === 'balance' ? ' bec-bal' : '')} style={{ position: 'relative', width: '100%', height: 340 }}>
           <span style={{ position: 'absolute', top: 0, left: 4, fontSize: 11, color: INK2, zIndex: 1 }}>{unit} <InfoTip term="kw" size={11} /></span>
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={data} stackOffset="sign" margin={{ top: 18, right: 8, bottom: 0, left: -8 }} barCategoryGap="18%">
@@ -267,6 +285,14 @@ export default function BuildingEnergyChart({ building, period }: Props) {
                     <rect width="6" height="6" fill={s.color} fillOpacity={0.18} />
                     <line x1="0" y1="0" x2="0" y2="6" stroke={s.color} strokeWidth={2.5} />
                   </pattern>
+                ))}
+                {/* Overlay areas fade towards zero, so a small consumer stays
+                    visible through a big one drawn behind it. */}
+                {overlayConsumers.map(c => (
+                  <linearGradient key={c.key} id={hatchId('grad-' + c.key)} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor={col(c.color)} stopOpacity={dark ? 0.5 : 0.38} />
+                    <stop offset="100%" stopColor={col(c.color)} stopOpacity={dark ? 0.1 : 0.08} />
+                  </linearGradient>
                 ))}
               </defs>
               <CartesianGrid vertical={false} stroke={GRID} />
@@ -297,21 +323,22 @@ export default function BuildingEnergyChart({ building, period }: Props) {
                   each other. The biggest ones are drawn first. */}
               {view === 'consumers' && !daily && (
                 <Area type="linear" dataKey="load" name={t('dashboard.chart.houseTotal')}
-                  stroke={TOTAL_COLOR} strokeWidth={1.5} fill={TOTAL_COLOR} fillOpacity={0.12}
+                  stroke={TOTAL_COLOR} strokeWidth={1.5} strokeDasharray="5 3" strokeOpacity={dark ? 0.85 : 1}
+                  fill={TOTAL_COLOR} fillOpacity={dark ? 0.07 : 0.1}
                   dot={false} activeDot={false} isAnimationActive={false} />
               )}
               {view === 'consumers' && !daily && overlayConsumers.map(c => (
                 <Area key={c.key} type="linear" dataKey={c.key} name={c.name}
-                  stroke={c.color} strokeWidth={2} fill={c.color} fillOpacity={0.3}
+                  stroke={col(c.color)} strokeWidth={2} strokeLinejoin="round" fill={`url(#${hatchId('grad-' + c.key)})`}
                   dot={false} activeDot={false} isAnimationActive={false} />
               ))}
               {view === 'consumers' && energy.hasSolar && !daily && (
-                <Line type="linear" dataKey="pv" name={t('dashboard.chart.solarProduction')} stroke={BALANCE_COLORS.solar}
+                <Line type="linear" dataKey="pv" name={t('dashboard.chart.solarProduction')} stroke={col(BALANCE_COLORS.solar)}
                   strokeWidth={2.5} dot={false} activeDot={{ r: 4 }} isAnimationActive={false} />
               )}
               {view === 'consumers' && energy.hasSolar && daily && (
-                <Line type="monotone" dataKey="pv" name={t('dashboard.chart.solarProduction')} stroke={BALANCE_COLORS.solar}
-                  strokeWidth={2.5} dot={{ r: 3, fill: BALANCE_COLORS.solar }} isAnimationActive={false} />
+                <Line type="monotone" dataKey="pv" name={t('dashboard.chart.solarProduction')} stroke={col(BALANCE_COLORS.solar)}
+                  strokeWidth={2.5} dot={{ r: 3, fill: col(BALANCE_COLORS.solar) }} isAnimationActive={false} />
               )}
             </ComposedChart>
           </ResponsiveContainer>
@@ -351,8 +378,7 @@ export default function BuildingEnergyChart({ building, period }: Props) {
         .bec-chip { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--gray-200); background: var(--surface);
           border-radius: 999px; padding: 0 12px; min-height: 30px; font-size: 12px; font-weight: 500; font-family: inherit; cursor: pointer; }
         .bec-chip-static { cursor: default; color: ${INK}; }
-        :root[data-theme="dark"] .bec-chart .recharts-area-curve,
-        :root[data-theme="dark"] .bec-chart .recharts-rectangle { stroke: var(--surface); }
+        :root[data-theme="dark"] .bec-chart.bec-bal .recharts-area-curve { stroke: var(--surface); }
         :root[data-theme="dark"] .bec-chart .recharts-reference-line line { stroke: var(--gray-300); }
         @media (max-width: 640px) {
           .bec-chart { height: 280px !important; }
