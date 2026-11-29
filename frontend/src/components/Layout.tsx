@@ -1,6 +1,6 @@
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useState, useEffect, useCallback } from 'react';
-import { LayoutDashboard, Users, Building, Car, FileText, Settings as SettingsIcon, LogOut, Activity, DollarSign, Menu, X, Calendar, Zap, ChevronDown, ChevronRight, Lock, Database, Mail, Power, KeyRound } from 'lucide-react';
+import { LayoutDashboard, Users, Building, Car, FileText, Settings as SettingsIcon, LogOut, Activity, DollarSign, Menu, X, Calendar, Zap, ChevronDown, ChevronRight, Lock, Database, Mail, Power, KeyRound, BarChart3 } from 'lucide-react';
 import { api } from '../api/client';
 import type { LicenseStatus } from '../types';
 import { useTranslation } from '../i18n';
@@ -76,6 +76,7 @@ export default function Layout({ onLogout }: LayoutProps) {
   const navItems = [
     { path: '/', icon: LayoutDashboard, label: t('nav.dashboard') },
     { path: '/buildings', icon: Building, label: t('nav.buildings') },
+    { path: '/annual-report', icon: BarChart3, label: t('nav.annualReport') },
     { path: '/users', icon: Users, label: t('nav.users') },
     { path: '/meters', icon: Zap, label: t('nav.meters') },
     { path: '/chargers', icon: Car, label: t('nav.chargers') },

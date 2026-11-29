@@ -1451,6 +1451,134 @@ func calcMeterConsumption(db *sql.DB, ctx context.Context, meterID int, column s
 	return consumption
 }
 
+// buildingMeterSet lists the active meters and chargers of one building that
+// feed the energy balance, with each solar meter's production register
+// resolved once.
+type buildingMeterSet struct {
+	solar    []solarMeterRef
+	grid     []int
+	battery  []int
+	chargers []int
+}
+
+type solarMeterRef struct {
+	id     int
+	column string
+}
+
+// buildingEnergy holds the energy (kWh) of one building over a period.
+type buildingEnergy struct {
+	Solar, GridImport, GridExport, EvCharging, BatteryCharged, BatteryDischarged float64
+	HasSolar, HasGrid, HasBattery                                                bool
+}
+
+func queryIDs(db *sql.DB, ctx context.Context, query string, args ...interface{}) []int {
+	var ids []int
+	rows, err := db.QueryContext(ctx, query, args...)
+	if err != nil {
+		return nil
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var id int
+		if rows.Scan(&id) == nil {
+			ids = append(ids, id)
+		}
+	}
+	return ids
+}
+
+func loadBuildingMeterSet(db *sql.DB, ctx context.Context, bid int) buildingMeterSet {
+	var m buildingMeterSet
+	meterQuery := `SELECT id FROM meters WHERE building_id = ? AND meter_type = ? AND COALESCE(is_active, 1) = 1`
+	for _, id := range queryIDs(db, ctx, meterQuery, bid, "solar_meter") {
+		col, _ := solarProductionColumns(db, ctx, id)
+		m.solar = append(m.solar, solarMeterRef{id: id, column: col})
+	}
+	m.grid = queryIDs(db, ctx, meterQuery, bid, "total_meter")
+	m.battery = queryIDs(db, ctx, meterQuery, bid, "battery_meter")
+	m.chargers = queryIDs(db, ctx, `SELECT id FROM chargers WHERE building_id = ? AND COALESCE(is_active, 1) = 1`, bid)
+	return m
+}
+
+// energyBetween sums the set's meters between startTime (inclusive) and
+// endTime (exclusive): solar production, grid import/export at the main
+// meter, EV charging and battery charge/discharge.
+func (m buildingMeterSet) energyBetween(db *sql.DB, ctx context.Context, startTime, endTime time.Time) buildingEnergy {
+	var e buildingEnergy
+	// Solar produced (export register, or main register on simple meters)
+	for _, sm := range m.solar {
+		e.Solar += calcMeterConsumption(db, ctx, sm.id, sm.column, startTime, endTime)
+		e.HasSolar = true
+	}
+	// Grid import/export (from total_meter)
+	for _, id := range m.grid {
+		e.GridImport += calcMeterConsumption(db, ctx, id, "power_kwh", startTime, endTime)
+		e.GridExport += calcMeterConsumption(db, ctx, id, "power_kwh_export", startTime, endTime)
+		e.HasGrid = true
+	}
+	// EV charging — same corruption-fallback pattern as
+	// calcMeterConsumption / cumulativeDeltaInPeriod so a stale
+	// over-counted historical row can't blank out the diagram.
+	for _, id := range m.chargers {
+		e.EvCharging += cumulativeDeltaInPeriod(db, ctx,
+			`SELECT power_kwh FROM charger_sessions
+			 WHERE charger_id = ? AND session_time >= ? AND session_time < ?
+			 ORDER BY session_time ASC LIMIT 1`,
+			`SELECT power_kwh FROM charger_sessions
+			 WHERE charger_id = ? AND session_time >= ? AND session_time < ?
+			 ORDER BY session_time DESC LIMIT 1`,
+			`SELECT power_kwh FROM charger_sessions
+			 WHERE charger_id = ? AND session_time < ?
+			 ORDER BY session_time DESC LIMIT 1`,
+			id, startTime, endTime)
+	}
+	// Battery: discharge (power_kwh / main register) feeds the house,
+	// charge (power_kwh_export) stores energy from solar/grid.
+	for _, id := range m.battery {
+		e.BatteryDischarged += calcMeterConsumption(db, ctx, id, "power_kwh", startTime, endTime)
+		e.BatteryCharged += calcMeterConsumption(db, ctx, id, "power_kwh_export", startTime, endTime)
+		e.HasBattery = true
+	}
+	return e
+}
+
+// consumption returns the building's own consumption and the solar energy it
+// used itself, with the same rules as the energy flow diagram:
+// consumption = grid import + solar − grid export (+ battery discharge − charge).
+func (e buildingEnergy) consumption() (consumption, selfConsumed float64) {
+	switch {
+	case e.HasGrid && e.HasSolar:
+		consumption = e.GridImport + e.Solar - e.GridExport
+		selfConsumed = e.Solar - e.GridExport
+		if selfConsumed < 0 {
+			selfConsumed = 0
+		}
+		if selfConsumed > e.Solar {
+			selfConsumed = e.Solar
+		}
+	case e.HasGrid:
+		consumption = e.GridImport
+	case e.HasSolar:
+		consumption = e.Solar
+		selfConsumed = e.Solar
+	}
+	if e.HasBattery {
+		consumption += e.BatteryDischarged - e.BatteryCharged
+	}
+	if consumption < 0 {
+		consumption = 0
+	}
+	return consumption, selfConsumed
+}
+
+// buildingEnergyBetween is the one source for the energy flow diagram and
+// the annual report, so both always show the same numbers.
+func buildingEnergyBetween(db *sql.DB, ctx context.Context, bid int, startTime, endTime time.Time) (solar, gridImport, gridExport, evCharging, batteryCharged, batteryDischarged float64, hasSolar, hasGrid, hasBattery bool) {
+	e := loadBuildingMeterSet(db, ctx, bid).energyBetween(db, ctx, startTime, endTime)
+	return e.Solar, e.GridImport, e.GridExport, e.EvCharging, e.BatteryCharged, e.BatteryDischarged, e.HasSolar, e.HasGrid, e.HasBattery
+}
+
 // GetEnergyFlow returns historical energy data (kWh) for the energy flow diagram
 //
 // ZEV Energy Flow Model:
@@ -1504,77 +1632,8 @@ func (h *DashboardHandler) GetEnergyFlow(w http.ResponseWriter, r *http.Request)
 		fmt.Sscanf(buildingIDStr, "%d", &buildingID)
 	}
 
-	// Helper to calculate consumption for a set of buildings
 	calcBuildingEnergy := func(bid int) (solar, gridImport, gridExport, evCharging, batteryCharged, batteryDischarged float64, hasSolar, hasGrid, hasBattery bool) {
-		// Calculate solar produced (from solar_meter export readings)
-		solarRows, err := h.db.QueryContext(ctx, `SELECT id FROM meters WHERE building_id = ? AND meter_type = 'solar_meter' AND COALESCE(is_active, 1) = 1`, bid)
-		if err == nil {
-			for solarRows.Next() {
-				var meterID int
-				if solarRows.Scan(&meterID) == nil {
-					solarCol, _ := solarProductionColumns(h.db, ctx, meterID)
-					solar += calcMeterConsumption(h.db, ctx, meterID, solarCol, startTime, now)
-					hasSolar = true
-				}
-			}
-			solarRows.Close()
-		}
-
-		// Calculate grid import/export (from total_meter)
-		gridRows, err := h.db.QueryContext(ctx, `SELECT id FROM meters WHERE building_id = ? AND meter_type = 'total_meter' AND COALESCE(is_active, 1) = 1`, bid)
-		if err == nil {
-			for gridRows.Next() {
-				var meterID int
-				if gridRows.Scan(&meterID) == nil {
-					gridImport += calcMeterConsumption(h.db, ctx, meterID, "power_kwh", startTime, now)
-					gridExport += calcMeterConsumption(h.db, ctx, meterID, "power_kwh_export", startTime, now)
-					hasGrid = true
-				}
-			}
-			gridRows.Close()
-		}
-
-		// Calculate EV charging — same corruption-fallback pattern as
-		// calcMeterConsumption / cumulativeDeltaInPeriod so a stale
-		// over-counted historical row can't blank out the diagram.
-		chargerRows, err := h.db.QueryContext(ctx, `SELECT id FROM chargers WHERE building_id = ? AND COALESCE(is_active, 1) = 1`, bid)
-		if err == nil {
-			for chargerRows.Next() {
-				var chargerID int
-				if chargerRows.Scan(&chargerID) != nil {
-					continue
-				}
-				evCharging += cumulativeDeltaInPeriod(h.db, ctx,
-					`SELECT power_kwh FROM charger_sessions
-					 WHERE charger_id = ? AND session_time >= ? AND session_time < ?
-					 ORDER BY session_time ASC LIMIT 1`,
-					`SELECT power_kwh FROM charger_sessions
-					 WHERE charger_id = ? AND session_time >= ? AND session_time < ?
-					 ORDER BY session_time DESC LIMIT 1`,
-					`SELECT power_kwh FROM charger_sessions
-					 WHERE charger_id = ? AND session_time < ?
-					 ORDER BY session_time DESC LIMIT 1`,
-					chargerID, startTime, now)
-			}
-			chargerRows.Close()
-		}
-
-		// Battery: discharge (power_kwh / main register) feeds the house,
-		// charge (power_kwh_export) stores energy from solar/grid.
-		batRows, err := h.db.QueryContext(ctx, `SELECT id FROM meters WHERE building_id = ? AND meter_type = 'battery_meter' AND COALESCE(is_active, 1) = 1`, bid)
-		if err == nil {
-			for batRows.Next() {
-				var meterID int
-				if batRows.Scan(&meterID) == nil {
-					batteryDischarged += calcMeterConsumption(h.db, ctx, meterID, "power_kwh", startTime, now)
-					batteryCharged += calcMeterConsumption(h.db, ctx, meterID, "power_kwh_export", startTime, now)
-					hasBattery = true
-				}
-			}
-			batRows.Close()
-		}
-
-		return solar, gridImport, gridExport, evCharging, batteryCharged, batteryDischarged, hasSolar, hasGrid, hasBattery
+		return buildingEnergyBetween(h.db, ctx, bid, startTime, now)
 	}
 
 	// Get all buildings or single building

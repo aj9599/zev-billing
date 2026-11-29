@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Edit2, Trash2, Sun, Zap, Building2, Car, Layers, Home, Battery } from 'lucide-react';
+import { Edit2, Trash2, Sun, Zap, Building2, Car, Layers, Home, Battery, BarChart3 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '../../../i18n';
 import { api } from '../../../api/client';
 import { useBuildingConsumption } from '../hooks/useBuildingConsumption';
@@ -38,6 +39,7 @@ export default function EnergyFlowCard({
   showActions = true
 }: EnergyFlowCardProps) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { getBuildingConsumption } = useBuildingConsumption(consumptionData);
   const stored = getBuildingConsumption(building.id);
 
@@ -101,6 +103,7 @@ export default function EnergyFlowCard({
       {showActions && (
         <div style={{ position: 'absolute', top: isMobile ? '12px' : '16px', right: isMobile ? '12px' : '16px', zIndex: 10 }}>
           <CardMenu items={[
+            { key: 'annual', label: t('buildings.annualReport'), icon: <BarChart3 size={15} />, onClick: () => navigate(`/annual-report?building=${building.id}`) },
             { key: 'edit', label: t('common.edit'), icon: <Edit2 size={15} />, onClick: () => onEdit(building) },
             { key: 'delete', label: t('common.delete'), icon: <Trash2 size={15} />, onClick: handleDelete, danger: true },
           ]} />

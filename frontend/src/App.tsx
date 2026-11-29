@@ -11,6 +11,7 @@ const Login = lazy(() => import('./components/Login'));
 const Dashboard = lazy(() => import('./components/Dashboard'));
 const Users = lazy(() => import('./components/Users'));
 const Buildings = lazy(() => import('./components/Buildings'));
+const AnnualReport = lazy(() => import('./components/AnnualReport'));
 const Meters = lazy(() => import('./components/Meters'));
 const Chargers = lazy(() => import('./components/Chargers'));
 const Devices = lazy(() => import('./components/Devices'));
@@ -112,6 +113,7 @@ function App() {
               <Route index element={<Dashboard />} />
               <Route path="users" element={<Users />} />
               <Route path="buildings" element={<Buildings />} />
+              <Route path="annual-report" element={<AnnualReport />} />
               <Route path="meters" element={<Meters />} />
               <Route path="chargers" element={<Chargers />} />
               <Route path="devices" element={<Devices />} />

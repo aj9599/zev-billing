@@ -587,6 +587,45 @@ export interface BuildingCostPreview {
   computed_at: string;
 }
 
+// Year overview of one building (GET /dashboard/annual-report).
+export interface AnnualMonth {
+  month: number;
+  has_data: boolean;
+  solar_kwh: number;
+  consumption_kwh: number;
+  self_consumed_kwh: number;
+  grid_import_kwh: number;
+  grid_export_kwh: number;
+  ev_charging_kwh: number;
+  battery_charged_kwh: number;
+  battery_discharged_kwh: number;
+  savings: number | null;
+}
+
+export interface AnnualTotals extends AnnualMonth {
+  self_consumption_pct: number;
+  autarky_pct: number;
+}
+
+export interface AnnualReport {
+  building_id: number;
+  building_name: string;
+  year: number;
+  period_start: string;
+  period_end: string;
+  is_running_year: boolean;
+  currency: string;
+  has_prices: boolean;
+  has_solar: boolean;
+  has_grid: boolean;
+  has_battery: boolean;
+  has_charging: boolean;
+  months: AnnualMonth[];
+  totals: AnnualTotals;
+  previous: { year: number; has_data: boolean; months: AnnualMonth[]; totals: AnnualTotals };
+  computed_at: string;
+}
+
 // Saved sender/banking profile for manual bill creation.
 export interface BillingProfile {
   id: number;

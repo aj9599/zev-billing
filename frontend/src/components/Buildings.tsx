@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Folder, Home, Building, Zap, Activity, ChevronDown, ChevronRight, Search, Plus, HelpCircle, Edit2, Trash2 } from 'lucide-react';
+import { Folder, Home, Building, Zap, Activity, ChevronDown, ChevronRight, Search, Plus, HelpCircle, Edit2, Trash2, BarChart3 } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
 import CardMenu from './ui/CardMenu';
 import { useTranslation } from '../i18n';
@@ -15,6 +16,7 @@ import type { Building as BuildingType } from '../types';
 
 export default function Buildings() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState('');
   const [showModal, setShowModal] = useState(false);
   const [showInstructions, setShowInstructions] = useState(false);
@@ -444,6 +446,7 @@ export default function Buildings() {
                         </span>
                       )}
                       <CardMenu items={[
+                        { key: 'annual', label: t('buildings.annualReport'), icon: <BarChart3 size={15} />, onClick: () => navigate(`/annual-report?building=${building.id}`) },
                         { key: 'edit', label: t('common.edit'), icon: <Edit2 size={15} />, onClick: () => handleEditBuilding(building) },
                         { key: 'delete', label: t('common.delete'), icon: <Trash2 size={15} />, danger: true, onClick: async () => {
                           if (!confirm(t('buildings.deleteConfirm'))) return;

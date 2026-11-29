@@ -5,7 +5,8 @@ import type {
   GenerateBillsRequest, GenerateBillsResult, MeterReplacement, MeterReplacementRequest,
   SelfConsumptionData, SystemHealth, DataHealth, CostOverview, EnergyFlowData, EnergyFlowLiveData, BuildingCostPreview,
   EmailAlertSettings, Device, DeviceLiveStatus, DeviceSwitchEvent, LoxoneControl,
-  LicenseStatus, SmartMeDevice, MeterLiveReading, BillingProfile
+  LicenseStatus, SmartMeDevice, MeterLiveReading, BillingProfile,
+  AnnualReport,
 } from '../types';
 import type { UpdateInfo, VersionInfo } from '../components/admin-logs/types';
 
@@ -888,6 +889,32 @@ class ApiClient {
 
   async getCostPreview(buildingId: number = 0, period: 'month' | 'today' = 'month'): Promise<BuildingCostPreview[]> {
     return this.request(`/dashboard/cost-preview?building_id=${buildingId}&period=${period}`);
+  }
+
+  async getAnnualReport(buildingId: number, year: number): Promise<AnnualReport> {
+    return this.request(`/dashboard/annual-report?building_id=${buildingId}&year=${year}`);
+  }
+
+  // The annual report PDF needs auth: fetch it with the token, then save it.
+  async downloadAnnualReportPDF(buildingId: number, year: number, lang: string, fileName: string): Promise<void> {
+    await this.ensureFreshToken();
+    const response = await fetch(`${API_BASE}/dashboard/annual-report/pdf?building_id=${buildingId}&year=${year}&lang=${encodeURIComponent(lang)}`, {
+      headers: this.token ? { Authorization: `Bearer ${this.token}` } : {},
+    });
+    if (response.status === 401) {
+      this.logout();
+      window.location.href = '/login';
+      return;
+    }
+    if (!response.ok) throw new Error(`PDF download failed (${response.status})`);
+    const url = URL.createObjectURL(await response.blob());
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
   }
 
   async getLiveMeters(buildingId: number = 0): Promise<MeterLiveReading[]> {
