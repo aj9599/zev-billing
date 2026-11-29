@@ -412,7 +412,7 @@ func (h *DashboardHandler) GetConsumption(w http.ResponseWriter, r *http.Request
 	log.Printf("GetConsumption: period=%s, startTime=%s, endTime=%s",
 		period, startTime.Format("2006-01-02 15:04:05"), now.Format("2006-01-02 15:04:05"))
 
-	rows, err := h.db.QueryContext(ctx, `
+	rows, err := h.db.QueryContext(rowsCtx(ctx), `
 		SELECT m.meter_type, mr.reading_time, mr.consumption_kwh
 		FROM meter_readings mr
 		JOIN meters m ON mr.meter_id = m.id
@@ -569,6 +569,9 @@ func (h *DashboardHandler) GetConsumptionByBuilding(w http.ResponseWriter, r *ht
 		log.Printf("  Found %d meters for building %d", len(meterInfos), bi.id)
 
 		for _, mi := range meterInfos {
+			if ctx.Err() != nil {
+				break // timed out or client gone (row queries below ignore ctx)
+			}
 			log.Printf("    Processing meter ID: %d, Name: %s, Type: %s", mi.id, mi.name, mi.meterType)
 
 			userName := ""
@@ -594,7 +597,7 @@ func (h *DashboardHandler) GetConsumptionByBuilding(w http.ResponseWriter, r *ht
 				// For solar, get production. Bidirectional blocks store it in the
 				// export register; a simple single-counter meter uses the main one.
 				cumCol, _ := solarProductionColumns(h.db, ctx, mi.id)
-				dataRows, err = h.db.QueryContext(ctx, fmt.Sprintf(`
+				dataRows, err = h.db.QueryContext(rowsCtx(ctx), fmt.Sprintf(`
 					SELECT reading_time, %s, COALESCE(power_kwh_export, 0)
 					FROM meter_readings
 					WHERE meter_id = ?
@@ -602,7 +605,7 @@ func (h *DashboardHandler) GetConsumptionByBuilding(w http.ResponseWriter, r *ht
 					AND reading_time <= ?
 				`, cumCol), mi.id, queryFrom, queryTo)
 			} else {
-				dataRows, err = h.db.QueryContext(ctx, `
+				dataRows, err = h.db.QueryContext(rowsCtx(ctx), `
 					SELECT reading_time, power_kwh, COALESCE(power_kwh_export, 0)
 					FROM meter_readings
 					WHERE meter_id = ?
@@ -695,7 +698,7 @@ func (h *DashboardHandler) GetConsumptionByBuilding(w http.ResponseWriter, r *ht
 				// All rows (idle ones too: they carry the counter between
 				// sessions), starting one slot early so the first delta in the
 				// window has a baseline.
-				sessRows, err := h.db.QueryContext(ctx, `
+				sessRows, err := h.db.QueryContext(rowsCtx(ctx), `
 					SELECT session_time, power_kwh, COALESCE(user_id, ''), COALESCE(state, '')
 					FROM charger_sessions
 					WHERE charger_id = ?
@@ -1390,13 +1393,18 @@ func liveSolarProduction(imp, exp float64, usesMainRegister bool) float64 {
 }
 
 func solarUsesMainRegister(db *sql.DB, ctx context.Context, meterID int) bool {
-	var maxExport, maxMain sql.NullFloat64
-	if err := db.QueryRowContext(ctx,
-		`SELECT MAX(power_kwh_export), MAX(power_kwh) FROM meter_readings WHERE meter_id = ?`, meterID,
-	).Scan(&maxExport, &maxMain); err != nil {
+	// EXISTS form of "MAX(power_kwh_export) <= 0 AND MAX(power_kwh) > 0";
+	// uses the partial index idx_meter_readings_export_pos (no full scan).
+	var main bool
+	if err := db.QueryRowContext(ctx, `SELECT CASE
+		WHEN EXISTS (SELECT 1 FROM meter_readings WHERE meter_id = ? AND power_kwh_export > 0) THEN 0
+		ELSE EXISTS (SELECT 1 FROM meter_readings WHERE meter_id = ? AND power_kwh > 0)
+		END`,
+		meterID, meterID,
+	).Scan(&main); err != nil {
 		return false
 	}
-	return (!maxExport.Valid || maxExport.Float64 <= 0) && maxMain.Valid && maxMain.Float64 > 0
+	return main
 }
 
 // solarProductionColumns returns the cumulative and per-interval meter_readings
@@ -1936,15 +1944,16 @@ func (h *DashboardHandler) getEnergyFlowLiveFromDB(w http.ResponseWriter, r *htt
 			COALESCE(mr.consumption_kwh, 0), COALESCE(mr.consumption_export, 0),
 			mr.reading_time
 		FROM meters m
-		LEFT JOIN (
-			SELECT meter_id, consumption_kwh, consumption_export, reading_time
-			FROM meter_readings mr1
-			WHERE reading_time = (
-				SELECT MAX(reading_time)
-				FROM meter_readings mr2
-				WHERE mr2.meter_id = mr1.meter_id
-			)
-		) mr ON m.id = mr.meter_id
+		-- Latest row per meter via the (meter_id, reading_time) index. The old
+		-- form (reading_time = correlated MAX over every row of the table)
+		-- walked the whole meter_readings table on each call, and this
+		-- endpoint is polled every 5 s by the dashboard.
+		LEFT JOIN meter_readings mr ON mr.id = (
+			SELECT id FROM meter_readings
+			WHERE meter_id = m.id
+			ORDER BY reading_time DESC, id DESC
+			LIMIT 1
+		)
 		WHERE m.is_active = 1
 		AND m.meter_type IN ('solar_meter', 'total_meter', 'battery_meter')
 	`
