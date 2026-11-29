@@ -215,11 +215,13 @@ func main() {
 	// are not caught by the admin AuthMiddleware (which rejects tenant tokens).
 	r.HandleFunc("/api/portal/login", portalHandler.Login).Methods("POST")
 	portal := r.PathPrefix("/api/portal").Subrouter()
-	portal.Use(middleware.PortalMiddleware(cfg.JWTSecret))
+	portal.Use(middleware.PortalMiddleware(cfg.JWTSecret, portalHandler.SessionValid))
 	portal.HandleFunc("/me", portalHandler.Me).Methods("GET")
 	portal.HandleFunc("/invoices", portalHandler.Invoices).Methods("GET")
 	portal.HandleFunc("/invoices/{id}/pdf", portalHandler.InvoicePDF).Methods("GET")
 	portal.HandleFunc("/charging", portalHandler.Charging).Methods("GET")
+	portal.HandleFunc("/summary", portalHandler.Summary).Methods("GET")
+	portal.HandleFunc("/years", portalHandler.Years).Methods("GET")
 
 	// Protected API routes (authentication required)
 	api := r.PathPrefix("/api").Subrouter()

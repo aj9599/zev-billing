@@ -1070,6 +1070,7 @@ class ApiClient {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ code }),
     });
+    if (res.status === 429) throw new Error('too_many_attempts');
     if (!res.ok) throw new Error((await res.text()) || 'Login failed');
     return res.json();
   }
@@ -1084,15 +1085,34 @@ class ApiClient {
     return res.json();
   }
 
-  async portalMe(): Promise<{ name: string; email: string; apartment: string; building: string }> {
+  async portalMe(): Promise<{ name: string; email: string; apartment: string; building: string; rent_start: string; rent_end: string; language: string }> {
     return this.portalRequest('/me');
   }
 
   async portalInvoices(): Promise<Array<{
     id: number; invoice_number: string; period_start: string; period_end: string;
-    total_amount: number; currency: string; status: string; has_pdf: boolean;
+    total_amount: number; currency: string; status: string; payment_status: string; has_pdf: boolean;
   }>> {
     return this.portalRequest('/invoices');
+  }
+
+  async portalSummary(period: 'month' | 'last_month'): Promise<{
+    period: string; period_start: string; period_end: string; currency: string;
+    estimate: null | {
+      solar_kwh: number; grid_kwh: number; battery_kwh: number; charging_kwh: number;
+      energy_cost: number; charging_cost: number; total_cost: number; solar_savings: number; solar_share_pct: number;
+    };
+    days: Array<{ date: string; kwh: number }>;
+    error?: string;
+  }> {
+    return this.portalRequest(`/summary?period=${period}`);
+  }
+
+  async portalYears(): Promise<Array<{
+    id: number; invoice_number: string; period_start: string; period_end: string; total_amount: number; currency: string;
+    solar_kwh: number; grid_kwh: number; battery_kwh: number; charging_kwh: number;
+  }>> {
+    return this.portalRequest('/years');
   }
 
   async portalCharging(): Promise<Array<{

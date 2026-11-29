@@ -522,3 +522,6 @@ button.info-tip::after {
 /* Rotating loader icon */
 @keyframes zev-spin { to { transform: rotate(360deg); } }
 .spin { animation: zev-spin 1s linear infinite; }
+
+/* Tenant portal: icon-only logout on small phones */
+@media (max-width: 520px) { .portal-logout-label { display: none; } }
