@@ -3,6 +3,7 @@ import { Plus, Edit2, Trash2, X, DollarSign, Search, Building, HelpCircle, Layer
 import { api } from '../api/client';
 import type { BillingSettings, Building as BuildingType } from '../types';
 import { useTranslation } from '../i18n';
+import InfoTip from './ui/InfoTip';
 
 // Focus/blur handlers for themed inputs
 const focusHandler = (e: React.FocusEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
@@ -674,7 +675,7 @@ export default function PricingSettings() {
                             <div>
                               <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '4px' }}>
                                 <Layers size={12} color="#8b5cf6" />
-                                <span style={{ fontSize: '11px', color: 'var(--gray-400)', fontWeight: '600' }}>{t('pricing.vzevExportPrice')}</span>
+                                <span style={{ fontSize: '11px', color: 'var(--gray-400)', fontWeight: '600' }}>{t('pricing.vzevExportPrice')} <InfoTip term="vzevExportPrice" size={11} /></span>
                               </div>
                               <div style={{ fontSize: '15px', fontWeight: '700', color: 'var(--violet-500)' }}>
                                 {setting.currency} {(setting.vzev_export_price || 0).toFixed(2)}
@@ -693,7 +694,7 @@ export default function PricingSettings() {
                           <div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginBottom: '4px' }}>
                               <Car size={12} color="#ef4444" />
-                              <span style={{ fontSize: '11px', color: 'var(--gray-400)', fontWeight: '600' }}>{t('pricing.chargingPriority')}</span>
+                              <span style={{ fontSize: '11px', color: 'var(--gray-400)', fontWeight: '600' }}>{t('pricing.chargingPriority')} <InfoTip term="chargingPriority" size={11} /></span>
                             </div>
                             <div style={{ fontSize: '15px', fontWeight: '700', color: 'var(--gray-800)' }}>
                               {setting.currency} {setting.car_charging_priority_price.toFixed(2)}
@@ -770,7 +771,7 @@ export default function PricingSettings() {
                   {t('pricing.zevVsVzev.title')}
                 </h3>
                 <div style={{ marginBottom: '12px' }}>
-                  <strong>{t('pricing.zevVsVzev.zev.title')}</strong>
+                  <strong>{t('pricing.zevVsVzev.zev.title')}</strong> <InfoTip term="zev" />
                   <ul style={{ marginLeft: '20px', marginTop: '8px', fontSize: '14px' }}>
                     <li>{t('pricing.zevVsVzev.zev.item1')}</li>
                     <li>{t('pricing.zevVsVzev.zev.item2')}</li>
@@ -779,7 +780,7 @@ export default function PricingSettings() {
                   </ul>
                 </div>
                 <div>
-                  <strong>{t('pricing.zevVsVzev.vzev.title')}</strong>
+                  <strong>{t('pricing.zevVsVzev.vzev.title')}</strong> <InfoTip term="vzev" />
                   <ul style={{ marginLeft: '20px', marginTop: '8px', fontSize: '14px' }}>
                     <li>{t('pricing.zevVsVzev.vzev.item1')}</li>
                     <li>{t('pricing.zevVsVzev.vzev.item2')}</li>
@@ -970,7 +971,7 @@ export default function PricingSettings() {
 
                   <div className="form-row" style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: '14px', marginTop: '14px' }}>
                     <div>
-                      <label style={labelStyle}>{t('pricing.batteryPower')}</label>
+                      <label style={labelStyle}>{t('pricing.batteryPower')} <InfoTip term="battery" size={12} /></label>
                       <input type="number" step="0.01" value={formData.battery_power_price ?? 0.15}
                         onChange={(e) => setFormData({ ...formData, battery_power_price: parseFloat(e.target.value) })}
                         style={inputStyle(isMobile)}
@@ -992,7 +993,7 @@ export default function PricingSettings() {
                   </div>
 
                   <div style={{ marginTop: '14px' }}>
-                    <label style={labelStyle}>{t('pricing.solarSplitMode')}</label>
+                    <label style={labelStyle}>{t('pricing.solarSplitMode')} <InfoTip term="solarSplit" size={12} /></label>
                     <select
                       value={formData.solar_split_mode ?? 'metered'}
                       onChange={(e) => setFormData({ ...formData, solar_split_mode: e.target.value as 'metered' | 'total' })}
@@ -1010,7 +1011,7 @@ export default function PricingSettings() {
 
                   {isComplexSelected && (
                     <div style={{ marginTop: '14px' }}>
-                      <label style={labelStyle}>{t('pricing.vzevExportPriceUnit')} *</label>
+                      <label style={labelStyle}>{t('pricing.vzevExportPriceUnit')} * <InfoTip term="vzevExportPrice" size={12} /></label>
                       <input type="number" step="0.01" required value={formData.vzev_export_price || 0.18}
                         onChange={(e) => setFormData({ ...formData, vzev_export_price: parseFloat(e.target.value) })}
                         style={inputStyle(isMobile)}
@@ -1036,7 +1037,7 @@ export default function PricingSettings() {
                         onFocus={focusHandler} onBlur={blurHandler} />
                     </div>
                     <div>
-                      <label style={labelStyle}>{t('pricing.chargingPriority')} *</label>
+                      <label style={labelStyle}>{t('pricing.chargingPriority')} * <InfoTip term="chargingPriority" size={12} /></label>
                       <input type="number" step="0.01" required value={formData.car_charging_priority_price}
                         onChange={(e) => setFormData({ ...formData, car_charging_priority_price: parseFloat(e.target.value) })}
                         style={inputStyle(isMobile)}
@@ -1048,7 +1049,7 @@ export default function PricingSettings() {
                 {/* VAT / MwSt. */}
                 <div style={{ backgroundColor: 'var(--surface)', borderRadius: '12px', padding: '18px', border: '1px solid var(--gray-200)', marginBottom: '16px' }}>
                   <div style={{ fontSize: '13px', fontWeight: '700', color: 'var(--gray-500)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '14px', display: 'flex', alignItems: 'center', gap: '6px' }}>
-                    <Percent size={14} color="#10b981" /> {t('pricing.vatSection')}
+                    <Percent size={14} color="#10b981" /> {t('pricing.vatSection')} <InfoTip term="vat" size={12} />
                   </div>
                   <div style={{ maxWidth: isMobile ? '100%' : '50%' }}>
                     <label style={labelStyle}>{t('pricing.vatRate')} (%)</label>

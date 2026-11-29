@@ -1,5 +1,6 @@
 import { Plus, Zap } from 'lucide-react';
 import { useTranslation } from '../../../../i18n';
+import InfoTip from '../../../ui/InfoTip';
 
 interface SharedMetersHeaderProps {
   onAddNew: () => void;
@@ -35,7 +36,7 @@ export default function SharedMetersHeader({ onAddNew, configCount }: SharedMete
             marginBottom: '2px',
             color: 'var(--gray-800)'
           }}>
-            {t('sharedMeters.title')}
+            {t('sharedMeters.title')} <InfoTip term="sharedMeter" />
           </h2>
           <p style={{
             fontSize: '13px',

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 interface StatCardProps {
-  label: string;
+  label: ReactNode;
   value: ReactNode;
   note?: ReactNode;
   icon?: ReactNode;

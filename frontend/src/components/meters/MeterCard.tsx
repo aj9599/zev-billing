@@ -1,5 +1,6 @@
 import { Edit2, Trash2, RefreshCw, Building, Archive, ArchiveRestore, TrendingUp, TrendingDown, Sun, Calculator, ShieldCheck, ShieldAlert } from 'lucide-react';
 import { useTranslation } from '../../i18n';
+import InfoTip from '../ui/InfoTip';
 import type { Meter, User } from '../../types';
 import { getMeterTypeLabel } from './utils/meterUtils';
 import MeterConnectionStatus from './MeterConnectionStatus';
@@ -337,6 +338,7 @@ export default function MeterCard({
                         <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--pink-600)' }}>
                             {t('meters.virtualBadge')}
                         </span>
+                        <InfoTip term="virtualMeter" size={12} />
                     </div>
                 )}
 
@@ -356,6 +358,7 @@ export default function MeterCard({
                         <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--green-600)' }}>
                             {t('meters.midBadge')}
                         </span>
+                        <InfoTip term="mid" size={12} />
                     </div>
                 )}
 
@@ -375,6 +378,7 @@ export default function MeterCard({
                         <span style={{ fontSize: '12px', fontWeight: '600', color: 'var(--amber-600)' }}>
                             {t('meters.nonMidBadge')}
                         </span>
+                        <InfoTip term="mid" size={12} />
                     </div>
                 )}
 

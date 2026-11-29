@@ -4,6 +4,7 @@ import { api } from '../../api/client';
 import type { BuildingCostPreview, UserCostPreview } from '../../types';
 import { useTranslation } from '../../i18n';
 import { pollWhileVisible } from '../../utils/polling';
+import InfoTip from '../ui/InfoTip';
 
 // Running "who would pay what" estimate per tenant, in the spirit of Solar
 // Manager's cost view. Uses the billing engine's own solar allocation (see
@@ -83,7 +84,7 @@ export default function CostPreviewCard({ buildingId }: { buildingId: number }) 
       </div>
       <p style={{ margin: '0 0 18px', fontSize: '13px', color: 'var(--gray-500)', display: 'flex', gap: '6px', alignItems: 'flex-start' }}>
         <Info size={14} style={{ flexShrink: 0, marginTop: '2px' }} />
-        {t('costPreview.hint')}
+        <span>{t('costPreview.hint')} <InfoTip term="solarSplit" size={13} /></span>
       </p>
 
       {data === null && !failed ? (
