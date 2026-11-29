@@ -22,55 +22,7 @@ Rollen im Portal: **Installateur** sieht und verwaltet alle Anlagen und Personen
 **Besitzer** sieht die eigenen Anlagen und die, für die er freigeschaltet wurde. Wer eine Anlage
 öffnet, ist dort als Administrator angemeldet (Benutzer `portal:<e-mail>`, im Admin-Log sichtbar).
 
----
-
-## Einmalig: Portal einrichten (nur auf dem Pi, der das Portal hostet)
-
-### 1. Domain und Cloudflare
-
-1. Domain `mein-zev.ch` kaufen (z. B. Infomaniak, ohne Zusatzoptionen).
-2. Bei [Cloudflare](https://dash.cloudflare.com) gratis registrieren, «Add a domain» → `mein-zev.ch`, Plan **Free**.
-3. Cloudflare zeigt zwei Nameserver an. Bei Infomaniak unter Domain → DNS → Nameserver diese zwei eintragen.
-   Das dauert ein paar Minuten bis Stunden; Cloudflare meldet sich per Mail, wenn die Domain aktiv ist.
-4. **API-Token** für das Portal: Cloudflare → My Profile → API Tokens → Create Token → «Custom token»:
-   - Account → **Cloudflare Tunnel** → Edit
-   - Zone → **DNS** → Edit, Zone Resources: Include → Specific zone → `mein-zev.ch`
-5. **Account-ID** und **Zone-ID** stehen auf der Übersichtsseite der Domain unten rechts.
-
-### 2. Firebase (Login)
-
-Es kann das bestehende Firebase-Projekt (Lizenz-Aktivierung) verwendet werden.
-
-1. [Firebase Console](https://console.firebase.google.com) → Projekt → **Authentication** → Get started.
-2. Sign-in method: **Google** und **E-Mail/Passwort** einschalten.
-3. Authentication → Settings → **Authorized domains** → `mein-zev.ch` hinzufügen.
-4. Projekteinstellungen → Allgemein → «Meine Apps» → Web-App hinzufügen (Name z. B. «mein-zev»).
-   Aus der angezeigten Konfiguration braucht es `apiKey` und `projectId`.
-   (Der apiKey ist öffentlich und darf im Browser stehen.)
-5. Optional: Authentication → Templates → Sprache Deutsch für die Bestätigungs- und Passwort-Mails.
-
-### 3. Portal installieren
-
-```bash
-cd ~/zev-billing
-sudo bash install-portal.sh
-sudo nano /etc/mein-zev-portal.env   # Werte aus Schritt 1 und 2 eintragen, eigene E-Mail bei PORTAL_INSTALLER_EMAILS
-sudo systemctl restart mein-zev-portal
-curl -s http://127.0.0.1:8095/healthz   # → ok
-```
-
-### 4. Tunnel für mein-zev.ch selbst
-
-1. Cloudflare → Zero Trust → Networks → **Tunnels** → Create a tunnel → Cloudflared → Name `mein-zev-portal`.
-2. Den angezeigten Token kopieren (der lange Text nach `cloudflared service install`) und auf dem Pi:
-   ```bash
-   sudo bash install-portal.sh <TOKEN>
-   ```
-3. Im Tunnel unter **Public Hostname**: Subdomain leer, Domain `mein-zev.ch`, Service `HTTP` → `localhost:8095`.
-   Optional zweiter Eintrag `www` → gleicher Service.
-4. `https://mein-zev.ch` öffnen und mit der eingetragenen Installateur-E-Mail anmelden.
-
-Nach einem App-Update das Portal mit `sudo bash install-portal.sh` neu bauen.
+Das Portal selbst ist nicht Teil dieses Repos; es läuft nur beim Installateur.
 
 ---
 
@@ -110,5 +62,3 @@ Keine Zählerstände, keine Rechnungen, keine Mieterdaten.
   (dort braucht es ein Portal-Login). Für Mieter weiterhin DynDNS oder das Heimnetz nutzen (REMOTE_ACCESS.md).
 - Port 8090 ist auf dem Pi für das Gateway reserviert und nur lokal erreichbar
   (ändern mit `REMOTE_GATEWAY_PORT`, dann aber auch im Cloudflare-Tunnel).
-- Testbetrieb ohne Firebase: `PORTAL_DEV_LOGIN=1 PORTAL_PUBLIC_URL=http://localhost:8095 ./mein-zev-portal`
-  (Anmeldung nur mit E-Mail, wird mit einer https-Adresse verweigert).

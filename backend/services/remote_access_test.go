@@ -1,80 +1,132 @@
 package services
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
-	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
-	"github.com/aj9599/zev-billing/backend/portalsvc"
+	"github.com/aj9599/zev-billing/backend/remoteproto"
 )
 
-type fakeTunnels struct{ created, deleted int }
-
-func (f *fakeTunnels) Enabled() bool { return true }
-func (f *fakeTunnels) Create(ctx context.Context, name, hostname, service string) (string, string, string, error) {
-	f.created++
-	return "tun-1", "dns-1", "tunnel-token-1", nil
+// fakePortal implements the device side of the mein-zev.ch portal API.
+type fakePortal struct {
+	mu       sync.Mutex
+	code     string
+	poll     string
+	claimed  bool
+	deviceID string
+	secret   string
+	removed  bool
+	allowed  []string
+	beats    []remoteproto.Heartbeat
 }
-func (f *fakeTunnels) Delete(ctx context.Context, tunnelID, dnsID string) error {
-	f.deleted++
-	return nil
+
+func (f *fakePortal) handler() http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("/api/device/pair/start", func(w http.ResponseWriter, r *http.Request) {
+		var info remoteproto.DeviceInfo
+		json.NewDecoder(r.Body).Decode(&info)
+		f.mu.Lock()
+		f.code, f.poll = remoteproto.NewPairingCode(), remoteproto.NewSecret()
+		resp := remoteproto.PairStartResponse{Code: f.code, PollToken: f.poll, ExpiresAt: time.Now().Add(10 * time.Minute)}
+		f.mu.Unlock()
+		json.NewEncoder(w).Encode(resp)
+	})
+	mux.HandleFunc("/api/device/pair/poll", func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			PollToken string `json:"poll_token"`
+		}
+		json.NewDecoder(r.Body).Decode(&req)
+		f.mu.Lock()
+		defer f.mu.Unlock()
+		if req.PollToken != f.poll {
+			json.NewEncoder(w).Encode(remoteproto.PairPollResponse{Status: "expired"})
+			return
+		}
+		if !f.claimed {
+			json.NewEncoder(w).Encode(remoteproto.PairPollResponse{Status: "pending"})
+			return
+		}
+		json.NewEncoder(w).Encode(remoteproto.PairPollResponse{Status: "paired", DeviceID: f.deviceID, DeviceSecret: f.secret,
+			TunnelToken: "tunnel-token", Hostname: "test.mein-zev.ch", Name: "Test"})
+	})
+	mux.HandleFunc("/api/device/heartbeat", func(w http.ResponseWriter, r *http.Request) {
+		f.mu.Lock()
+		defer f.mu.Unlock()
+		tok := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		_, err := remoteproto.VerifyDeviceToken(tok, func(id string) (string, bool) {
+			return f.secret, id == f.deviceID && !f.removed
+		})
+		if err == remoteproto.ErrUnknownDevice {
+			http.Error(w, `{"error":"unknown_device"}`, http.StatusGone)
+			return
+		}
+		if err != nil {
+			http.Error(w, "bad token", http.StatusUnauthorized)
+			return
+		}
+		var hb remoteproto.Heartbeat
+		json.NewDecoder(r.Body).Decode(&hb)
+		f.beats = append(f.beats, hb)
+		json.NewEncoder(w).Encode(remoteproto.HeartbeatResponse{Name: "Test", Hostname: "test.mein-zev.ch", AllowedUIDs: f.allowed})
+	})
+	return mux
 }
 
-func portalCall(t *testing.T, base, who, method, path string, body interface{}, out interface{}) int {
+func (f *fakePortal) ticket(t *testing.T, uid string) string {
 	t.Helper()
-	var r io.Reader
-	if body != nil {
-		b, _ := json.Marshal(body)
-		r = bytes.NewReader(b)
-	}
-	req, _ := http.NewRequest(method, base+path, r)
-	req.Header.Set("Content-Type", "application/json")
-	if who != "" {
-		req.Header.Set("Authorization", "Bearer dev:"+who)
-	}
-	res, err := http.DefaultClient.Do(req)
-	if err != nil {
-		t.Fatalf("%s %s: %v", method, path, err)
-	}
-	defer res.Body.Close()
-	if out != nil {
-		json.NewDecoder(res.Body).Decode(out)
-	}
-	return res.StatusCode
-}
-
-// TestRemoteAccessEndToEnd pairs a Pi with a portal, opens it with a ticket,
-// checks the gateway and finally removes the device in the portal.
-func TestRemoteAccessEndToEnd(t *testing.T) {
-	// --- portal
-	store, err := portalsvc.OpenStore(filepath.Join(t.TempDir(), "portal.db"))
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	tk, err := remoteproto.SignTicket(f.secret, remoteproto.Ticket{DeviceID: f.deviceID, UID: uid, Email: uid + "@example.ch"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer store.Close()
-	tun := &fakeTunnels{}
-	portal := httptest.NewServer(portalsvc.NewServer(portalsvc.Config{
-		PublicURL: "http://portal.test", BaseDomain: "mein-zev.ch", InstallerEmails: []string{"arno@example.ch"}, DevLogin: true,
-	}, store, portalsvc.DevVerifier{}, tun).Handler())
+	return "/__mein-zev/enter?t=" + url.QueryEscape(tk)
+}
+
+func enter(t *testing.T, gw http.Handler, path string) (*httptest.ResponseRecorder, *http.Cookie) {
+	t.Helper()
+	rec := httptest.NewRecorder()
+	gw.ServeHTTP(rec, httptest.NewRequest("GET", path, nil))
+	for _, c := range rec.Result().Cookies() {
+		if c.Name == "zevr" {
+			return rec, c
+		}
+	}
+	return rec, nil
+}
+
+func get(gw http.Handler, path string, c *http.Cookie) *httptest.ResponseRecorder {
+	req := httptest.NewRequest("GET", path, nil)
+	if c != nil {
+		req.AddCookie(c)
+	}
+	rec := httptest.NewRecorder()
+	gw.ServeHTTP(rec, req)
+	return rec
+}
+
+// TestRemoteAccessEndToEnd pairs the Pi with a (fake) portal, opens it with a
+// ticket, checks the gateway and finally removes the device in the portal.
+func TestRemoteAccessEndToEnd(t *testing.T) {
+	fp := &fakePortal{deviceID: "dev_1", secret: remoteproto.NewSecret(), allowed: []string{"arno"}}
+	portal := httptest.NewServer(fp.handler())
 	defer portal.Close()
 
-	// --- the app behind the gateway (stands in for nginx)
 	app := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte("APP:" + r.URL.Path))
 	}))
 	defer app.Close()
 	t.Setenv("REMOTE_GATEWAY_UPSTREAM", app.URL)
 
-	// --- the Pi
 	db := newTestDB(t)
 	insertBuilding(t, db, 1, "Wohnpark Test")
 	dir := t.TempDir()
@@ -90,40 +142,23 @@ func TestRemoteAccessEndToEnd(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	// Before pairing the gateway lets nothing through.
+	gw := svc.Gateway()
+	if rec := get(gw, "/api/x", nil); rec.Code != 401 {
+		t.Fatalf("unpaired: %d", rec.Code)
+	}
+
 	st, err := svc.StartPairing(context.Background())
 	if err != nil {
 		t.Fatalf("start pairing: %v", err)
 	}
-	if len(st.PairingCode) != 7 {
+	if st.PairingCode == "" || st.PairingCode != fp.code {
 		t.Fatalf("code = %q", st.PairingCode)
 	}
+	fp.mu.Lock()
+	fp.claimed = true
+	fp.mu.Unlock()
 
-	// Someone without the code cannot see anything.
-	var devs []map[string]interface{}
-	if code := portalCall(t, portal.URL, "arno@example.ch", "GET", "/api/devices", nil, &devs); code != 200 || len(devs) != 0 {
-		t.Fatalf("devices before pairing: %d %v", code, devs)
-	}
-
-	var found map[string]interface{}
-	if code := portalCall(t, portal.URL, "arno@example.ch", "POST", "/api/pair/lookup", map[string]string{"code": strings.ToLower(strings.ReplaceAll(st.PairingCode, "-", ""))}, &found); code != 200 {
-		t.Fatalf("lookup: %d", code)
-	}
-	if dev := found["device"].(map[string]interface{}); dev["name"] != "Wohnpark Test" {
-		t.Fatalf("lookup device: %v", dev)
-	}
-	var claimed map[string]interface{}
-	if code := portalCall(t, portal.URL, "arno@example.ch", "POST", "/api/pair/claim", map[string]string{"code": st.PairingCode, "name": "Wohnpark Test"}, &claimed); code != 200 {
-		t.Fatalf("claim: %d %v", code, claimed)
-	}
-	if claimed["hostname"] != "wohnpark-test.mein-zev.ch" || tun.created != 1 {
-		t.Fatalf("claimed: %v (tunnels %d)", claimed, tun.created)
-	}
-	// The code is used up.
-	if code := portalCall(t, portal.URL, "arno@example.ch", "POST", "/api/pair/claim", map[string]string{"code": st.PairingCode}, nil); code != 404 {
-		t.Fatalf("second claim: %d", code)
-	}
-
-	// Pi picks up its credentials (polls every 3 s).
 	deadline := time.Now().Add(10 * time.Second)
 	for !svc.Status().Paired {
 		if time.Now().After(deadline) {
@@ -131,109 +166,95 @@ func TestRemoteAccessEndToEnd(t *testing.T) {
 		}
 		time.Sleep(200 * time.Millisecond)
 	}
-	if s := svc.Status(); s.Hostname != "wohnpark-test.mein-zev.ch" || !s.Enabled {
+	if s := svc.Status(); s.Hostname != "test.mein-zev.ch" || !s.Enabled || !s.HasTunnel {
 		t.Fatalf("status after pairing: %+v", s)
 	}
 	svc.beat(context.Background())
-
-	portalCall(t, portal.URL, "arno@example.ch", "GET", "/api/devices", nil, &devs)
-	if len(devs) != 1 || devs[0]["online"] != true || devs[0]["status"].(map[string]interface{})["solar_kw"] != 11.2 {
-		t.Fatalf("devices after heartbeat: %v", devs)
-	}
-	devID := devs[0]["id"].(string)
-
-	// A stranger neither sees nor opens it.
-	var other []map[string]interface{}
-	portalCall(t, portal.URL, "eve@example.ch", "GET", "/api/devices", nil, &other)
-	if len(other) != 0 {
-		t.Fatalf("stranger sees %v", other)
-	}
-	if code := portalCall(t, portal.URL, "eve@example.ch", "POST", "/api/devices/"+devID+"/open", nil, nil); code != 404 {
-		t.Fatalf("stranger open: %d", code)
+	fp.mu.Lock()
+	last := fp.beats[len(fp.beats)-1]
+	fp.mu.Unlock()
+	if last.SolarKW != 11.2 || last.Version != "2.7.0" || last.Buildings != 1 {
+		t.Fatalf("heartbeat: %+v", last)
 	}
 
-	// Open via ticket.
-	var open map[string]string
-	if code := portalCall(t, portal.URL, "arno@example.ch", "POST", "/api/devices/"+devID+"/open", nil, &open); code != 200 {
-		t.Fatalf("open: %d", code)
-	}
-	u, _ := url.Parse(open["url"])
-	if u.Host != "wohnpark-test.mein-zev.ch" || u.Path != "/__mein-zev/enter" {
-		t.Fatalf("open url: %s", open["url"])
-	}
-	gw := svc.Gateway()
-
-	rec := httptest.NewRecorder()
-	gw.ServeHTTP(rec, httptest.NewRequest("GET", u.RequestURI(), nil))
-	if rec.Code != 200 || !strings.Contains(rec.Body.String(), "localStorage.setItem('token'") {
+	// Ticket -> app token + session cookie.
+	path := fp.ticket(t, "arno")
+	rec, session := enter(t, gw, path)
+	if rec.Code != 200 || !strings.Contains(rec.Body.String(), "localStorage.setItem('token'") || session == nil || !session.HttpOnly || !session.Secure {
 		t.Fatalf("enter: %d %s", rec.Code, rec.Body.String())
-	}
-	var session *http.Cookie
-	for _, c := range rec.Result().Cookies() {
-		if c.Name == "zevr" {
-			session = c
-		}
-	}
-	if session == nil || !session.HttpOnly || !session.Secure {
-		t.Fatalf("no proper session cookie: %v", rec.Result().Cookies())
 	}
 	var n int
 	db.QueryRow(`SELECT COUNT(*) FROM admin_users WHERE username = 'portal:arno@example.ch'`).Scan(&n)
 	if n != 1 {
 		t.Fatal("portal admin user not created")
 	}
-
 	// Ticket cannot be used twice.
-	rec = httptest.NewRecorder()
-	gw.ServeHTTP(rec, httptest.NewRequest("GET", u.RequestURI(), nil))
-	if rec.Code != http.StatusFound {
+	if rec, _ := enter(t, gw, path); rec.Code != http.StatusFound {
 		t.Fatalf("replayed ticket: %d", rec.Code)
+	}
+	// A ticket signed with another secret is refused.
+	bad, _ := remoteproto.SignTicket("other-secret", remoteproto.Ticket{DeviceID: "dev_1", UID: "arno"})
+	if rec, c := enter(t, gw, "/__mein-zev/enter?t="+url.QueryEscape(bad)); c != nil || rec.Code != http.StatusFound {
+		t.Fatalf("foreign ticket: %d", rec.Code)
 	}
 
 	// With the cookie the app answers; without it, nothing gets through.
-	req := httptest.NewRequest("GET", "/api/dashboard/stats", nil)
-	req.AddCookie(session)
-	rec = httptest.NewRecorder()
-	gw.ServeHTTP(rec, req)
-	if rec.Body.String() != "APP:/api/dashboard/stats" {
+	if rec := get(gw, "/api/dashboard/stats", session); rec.Body.String() != "APP:/api/dashboard/stats" {
 		t.Fatalf("proxied: %d %q", rec.Code, rec.Body.String())
 	}
-	rec = httptest.NewRecorder()
-	gw.ServeHTTP(rec, httptest.NewRequest("GET", "/api/dashboard/stats", nil))
-	if rec.Code != 401 {
+	if rec := get(gw, "/api/dashboard/stats", nil); rec.Code != 401 {
 		t.Fatalf("api without cookie: %d", rec.Code)
 	}
-	rec = httptest.NewRecorder()
-	gw.ServeHTTP(rec, httptest.NewRequest("GET", "/", nil))
-	if rec.Code != http.StatusFound || !strings.HasSuffix(rec.Header().Get("Location"), "/open/"+devID) {
+	if rec := get(gw, "/", nil); rec.Code != http.StatusFound || !strings.HasSuffix(rec.Header().Get("Location"), "/open/dev_1") {
 		t.Fatalf("page without cookie: %d %s", rec.Code, rec.Header().Get("Location"))
 	}
 	forged := &http.Cookie{Name: "zevr", Value: strings.Replace(session.Value, ".", "x.", 1)}
-	req = httptest.NewRequest("GET", "/api/x", nil)
-	req.AddCookie(forged)
-	rec = httptest.NewRecorder()
-	gw.ServeHTTP(rec, req)
-	if rec.Code != 401 {
+	if rec := get(gw, "/api/x", forged); rec.Code != 401 {
 		t.Fatalf("forged cookie: %d", rec.Code)
 	}
 
+	// Access revoked in the portal: next heartbeat closes the session.
+	fp.mu.Lock()
+	fp.allowed = []string{"someone-else"}
+	fp.mu.Unlock()
+	svc.beat(context.Background())
+	if rec := get(gw, "/api/x", session); rec.Code != 401 {
+		t.Fatalf("revoked: %d", rec.Code)
+	}
+	fp.mu.Lock()
+	fp.allowed = []string{"arno"}
+	fp.mu.Unlock()
+	svc.beat(context.Background())
+
 	// Switching remote access off closes the door at once.
 	svc.SetEnabled(false)
-	req = httptest.NewRequest("GET", "/api/x", nil)
-	req.AddCookie(session)
-	rec = httptest.NewRecorder()
-	gw.ServeHTTP(rec, req)
-	if rec.Code != 401 {
+	if rec := get(gw, "/api/x", session); rec.Code != 401 {
 		t.Fatalf("disabled: %d", rec.Code)
 	}
 	svc.SetEnabled(true)
+	if rec := get(gw, "/api/x", session); rec.Code != 200 {
+		t.Fatalf("re-enabled: %d", rec.Code)
+	}
 
 	// Removed in the portal: the Pi forgets the pairing on its next heartbeat.
-	if code := portalCall(t, portal.URL, "arno@example.ch", "DELETE", "/api/devices/"+devID, nil, nil); code != 200 || tun.deleted != 1 {
-		t.Fatalf("delete: %d deleted=%d", code, tun.deleted)
-	}
+	fp.mu.Lock()
+	fp.removed = true
+	fp.mu.Unlock()
 	svc.beat(context.Background())
 	if svc.Status().Paired {
 		t.Fatal("Pi still paired after removal in portal")
+	}
+	if rec := get(gw, "/api/x", session); rec.Code != 401 {
+		t.Fatalf("after removal: %d", rec.Code)
+	}
+}
+
+func TestPairingCode(t *testing.T) {
+	c := remoteproto.NewPairingCode()
+	if len(c) != 7 || c[3] != '-' {
+		t.Fatalf("code %q", c)
+	}
+	if got := remoteproto.NormalizeCode(" k7q 4m2 "); got != "K7Q-4M2" {
+		t.Fatalf("normalize: %q", got)
 	}
 }
