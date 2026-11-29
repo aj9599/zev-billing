@@ -161,7 +161,9 @@ export default function BuildingEnergyChart({ building, period }: Props) {
 
   const unit = daily ? 'kWh' : 'kW';
   const fmtVal = daily ? fmtKwhValue : fmtKwValue;
-  const hatchId = (k: string) => `hatch-${building.building_id}-${k}`;
+  // Keys of chargers hold the user name (spaces, umlauts); an id like that
+  // breaks url(#...) and the browser paints the area black.
+  const hatchId = (k: string) => `hatch-${building.building_id}-${k.replace(/[^A-Za-z0-9_-]/g, c => '_' + c.charCodeAt(0).toString(16))}`;
 
   const KPI: Array<[string, string, GlossaryTerm?]> = [
     [fmtKwhValue(sum.load), t('dashboard.chart.consumption')],
