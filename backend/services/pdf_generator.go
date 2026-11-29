@@ -30,29 +30,56 @@ type SenderInfo struct {
 	Country string
 }
 
-// billLayout mirrors the bill_layouts row used to customise the main invoice
+// InvoiceLayout mirrors the bill_layouts row used to customise the main invoice
 // page. Empty strings mean "use the default" — the QR-bill page is unaffected.
-type billLayout struct {
+type InvoiceLayout struct {
 	Title        string
 	IntroText    string
 	FooterText   string
 	PrimaryColor string
+
+	// Branding (since 2.11.0). All optional; an empty layout renders exactly
+	// like before.
+	LogoData       string // data:image/png|jpeg;base64,… (validated on save)
+	LogoPosition   string // "left" (default) | "right"
+	LogoSize       string // "small" | "medium" (default) | "large"
+	ContactPhone   string
+	ContactEmail   string
+	ContactWebsite string
+	VATNumber      string // UID / MWST-Nr.
+	ShowFooterLine bool   // one-line footer with sender, contact and IBAN
 }
 
 // loadBillLayout fetches the per-building override (or returns zero-value
 // defaults if none has been saved). Errors are swallowed: a malformed row
 // must never block invoice generation.
-func (pg *PDFGenerator) loadBillLayout(buildingID int) billLayout {
-	var l billLayout
+func (pg *PDFGenerator) loadBillLayout(buildingID int) InvoiceLayout {
+	var l InvoiceLayout
 	if buildingID == 0 || pg.db == nil {
 		return l
 	}
-	_ = pg.db.QueryRow(`
-		SELECT COALESCE(title, ''), COALESCE(intro_text, ''),
-		       COALESCE(footer_text, ''), COALESCE(primary_color, '')
-		FROM bill_layouts WHERE building_id = ?
-	`, buildingID).Scan(&l.Title, &l.IntroText, &l.FooterText, &l.PrimaryColor)
+	l, _ = LoadBillLayout(pg.db, buildingID)
 	return l
+}
+
+// LoadBillLayout reads one building's layout row. sql.ErrNoRows is returned
+// as-is (with zero defaults) so callers can tell "none saved" apart.
+func LoadBillLayout(db *sql.DB, buildingID int) (InvoiceLayout, error) {
+	var l InvoiceLayout
+	var footerLine int
+	err := db.QueryRow(`
+		SELECT COALESCE(title, ''), COALESCE(intro_text, ''),
+		       COALESCE(footer_text, ''), COALESCE(primary_color, ''),
+		       COALESCE(logo_data, ''), COALESCE(logo_position, ''), COALESCE(logo_size, ''),
+		       COALESCE(contact_phone, ''), COALESCE(contact_email, ''),
+		       COALESCE(contact_website, ''), COALESCE(vat_number, ''),
+		       COALESCE(show_footer_line, 0)
+		FROM bill_layouts WHERE building_id = ?
+	`, buildingID).Scan(&l.Title, &l.IntroText, &l.FooterText, &l.PrimaryColor,
+		&l.LogoData, &l.LogoPosition, &l.LogoSize,
+		&l.ContactPhone, &l.ContactEmail, &l.ContactWebsite, &l.VATNumber, &footerLine)
+	l.ShowFooterLine = footerLine == 1
+	return l, err
 }
 
 type BankingInfo struct {
@@ -155,6 +182,23 @@ func (pg *PDFGenerator) convertHTMLToPDF(htmlPath, pdfPath string) error {
 }
 
 func (pg *PDFGenerator) generateHTML(inv map[string]interface{}, sender SenderInfo, banking BankingInfo) (string, error) {
+	// Load the per-building layout override (logo, title, colour, texts).
+	// The QR-bill page is rendered with the default colour set on purpose.
+	buildingID := 0
+	switch v := inv["building_id"].(type) {
+	case int:
+		buildingID = v
+	case int64:
+		buildingID = int(v)
+	case float64:
+		buildingID = int(v)
+	}
+	return pg.renderInvoiceHTML(inv, sender, banking, pg.loadBillLayout(buildingID))
+}
+
+// renderInvoiceHTML builds the invoice document for a given layout. Used for
+// real invoices and for the live preview in the layout editor.
+func (pg *PDFGenerator) renderInvoiceHTML(inv map[string]interface{}, sender SenderInfo, banking BankingInfo, layout InvoiceLayout) (string, error) {
 	invoiceNumber := fmt.Sprintf("%v", inv["invoice_number"])
 	status := fmt.Sprintf("%v", inv["status"])
 	currency := fmt.Sprintf("%v", inv["currency"])
@@ -170,19 +214,6 @@ func (pg *PDFGenerator) generateHTML(inv map[string]interface{}, sender SenderIn
 		}
 	}
 	tr := GetTranslations(userLanguage)
-
-	// Load the per-building layout override (title, color, intro/footer).
-	// The QR-bill page is rendered with the default colour set on purpose.
-	buildingID := 0
-	switch v := inv["building_id"].(type) {
-	case int:
-		buildingID = v
-	case int64:
-		buildingID = int(v)
-	case float64:
-		buildingID = int(v)
-	}
-	layout := pg.loadBillLayout(buildingID)
 
 	titleText := tr.Invoice
 	if layout.Title != "" {
@@ -298,21 +329,79 @@ func (pg *PDFGenerator) generateHTML(inv map[string]interface{}, sender SenderIn
 		</div>`
 	}
 
-	// Sender info section
+	// Sender info section (plus optional contact lines from the layout).
+	esc := template.HTMLEscapeString
+	contactLines := []string{}
+	if layout.ContactPhone != "" {
+		contactLines = append(contactLines, tr.Phone+" "+esc(layout.ContactPhone))
+	}
+	if layout.ContactEmail != "" {
+		contactLines = append(contactLines, esc(layout.ContactEmail))
+	}
+	if layout.ContactWebsite != "" {
+		contactLines = append(contactLines, esc(layout.ContactWebsite))
+	}
+	if layout.VATNumber != "" {
+		contactLines = append(contactLines, esc(layout.VATNumber))
+	}
+	contactHTML := ""
+	if len(contactLines) > 0 {
+		contactHTML = `<div class="sender-contact">` + strings.Join(contactLines, "<br>") + `</div>`
+	}
+
+	logoHTML := ""
+	if logo := safeLogoDataURL(layout.LogoData); logo != "" {
+		logoHTML = fmt.Sprintf(`<div class="logo logo-%s"><img src="%s" alt=""></div>`,
+			normalizeLogoSize(layout.LogoSize), logo)
+	}
+	logoRight := logoHTML != "" && layout.LogoPosition == "right"
+	logoLeftHTML, logoRightHTML := logoHTML, ""
+	if logoRight {
+		logoLeftHTML, logoRightHTML = "", logoHTML
+	}
+
 	senderSection := ""
 	if sender.Name != "" {
 		senderSection = fmt.Sprintf(`
 			<div class="header-right">
+				%s
 				<strong>%s</strong>
 				%s<br>
 				%s %s<br>
 				%s
+				%s
 			</div>`,
+			logoRightHTML,
 			sender.Name,
 			sender.Address,
 			sender.Zip, sender.City,
 			sender.Country,
+			contactHTML,
 		)
+	} else if logoRightHTML != "" || contactHTML != "" {
+		senderSection = fmt.Sprintf(`<div class="header-right">%s%s</div>`, logoRightHTML, contactHTML)
+	}
+
+	// Optional one-line footer: sender · contact · IBAN.
+	footerLineHTML := ""
+	if layout.ShowFooterLine {
+		parts := []string{}
+		if sender.Name != "" {
+			parts = append(parts, esc(sender.Name))
+		}
+		if addr := strings.TrimSpace(sender.Address); addr != "" {
+			parts = append(parts, esc(addr))
+		}
+		if loc := strings.TrimSpace(sender.Zip + " " + sender.City); loc != "" {
+			parts = append(parts, esc(loc))
+		}
+		parts = append(parts, contactLines...)
+		if banking.IBAN != "" {
+			parts = append(parts, tr.IBAN+" "+esc(formatIBAN(banking.IBAN)))
+		}
+		if len(parts) > 0 {
+			footerLineHTML = `<div class="footer-line"><span>` + strings.Join(parts, "</span> &middot; <span>") + `</span></div>`
+		}
 	}
 
 	// Payment details section
@@ -340,16 +429,35 @@ func (pg *PDFGenerator) generateHTML(inv map[string]interface{}, sender SenderIn
 		)
 	}
 
+	// Keep payment details and the footer line together: if they don't fit
+	// on the page any more, both move to the next page instead of leaving
+	// the footer line alone there.
+	if footerLineHTML != "" {
+		paymentSection = `<div class="closing-block">` + paymentSection + footerLineHTML + `</div>`
+		footerLineHTML = ""
+	}
+
 	// QR code page
 	qrPage := ""
 	if banking.IBAN != "" && banking.AccountHolder != "" {
 		qrCodeContent := ""
+		// Generated locally: no IBAN/amount leaves the device, works offline.
+		qrImage := ""
+		if hasValidQR {
+			img, err := swissQRImageDataURL(qrData)
+			if err != nil {
+				log.Printf("WARNING: QR image for invoice %s failed: %v", invoiceNumber, err)
+				hasValidQR = false
+			} else {
+				qrImage = img
+			}
+		}
 		if hasValidQR {
 			qrCodeContent = fmt.Sprintf(`
 				<div class="qr-code-wrapper">
-					<img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&ecc=M&data=%s" alt="QR Code" style="width: 46mm; height: 46mm;">
+					<img src="%s" alt="QR Code" style="width: 46mm; height: 46mm;">
 				</div>`,
-				template.URLQueryEscaper(qrData),
+				qrImage,
 			)
 		} else {
 			qrCodeContent = `
@@ -550,6 +658,26 @@ func (pg *PDFGenerator) generateHTML(inv map[string]interface{}, sender SenderIn
 			line-height: 1.4;
 		}
 		
+		.logo { margin-bottom: 10px; }
+		.logo img { display: block; max-height: 18mm; max-width: 75mm; }
+		.logo-small img { max-height: 12mm; max-width: 55mm; }
+		.logo-large img { max-height: 26mm; max-width: 95mm; }
+		.header-right .logo img { margin-left: auto; }
+		.sender-contact { margin-top: 6px; color: #555; }
+		.closing-block { page-break-inside: avoid; break-inside: avoid; }
+		.closing-block .payment-details-bottom { margin-top: 16px; padding: 10px 0 0 0; }
+		.closing-block .footer-timestamp { display: none; }
+		.footer-line {
+			margin-top: 10px;
+			padding-top: 6px;
+			border-top: 1px solid #0D6073;
+			font-size: 7.5pt;
+			color: #666;
+			text-align: center;
+			line-height: 1.5;
+		}
+		.footer-line span { white-space: nowrap; }
+
 		.header-right strong {
 			display: block;
 			font-size: 10pt;
@@ -921,6 +1049,7 @@ func (pg *PDFGenerator) generateHTML(inv map[string]interface{}, sender SenderIn
 		
 		<div class="header">
 			<div class="header-left">
+				%s
 				<h1>%s</h1>
 				<div class="invoice-number">#%s</div>
 				<div class="status-badge">%s</div>
@@ -937,7 +1066,7 @@ func (pg *PDFGenerator) generateHTML(inv map[string]interface{}, sender SenderIn
 			<div class="info-section">
 				<h3>%s</h3>
 				<p>
-					<strong>%s:</strong> %s to %s<br>
+					<strong>%s:</strong> %s – %s<br>
 					<strong>%s:</strong> %s<br>
 					<strong>%s:</strong> %s
 				</p>
@@ -966,6 +1095,8 @@ func (pg *PDFGenerator) generateHTML(inv map[string]interface{}, sender SenderIn
 		%s
 
 		%s
+
+		%s
 	</div>
 
 	%s
@@ -974,9 +1105,10 @@ func (pg *PDFGenerator) generateHTML(inv map[string]interface{}, sender SenderIn
 		invoiceNumber,
 		statusColors.bg, statusColors.color,
 		archivedBanner,
+		logoLeftHTML,
 		titleText,
 		invoiceNumber,
-		strings.ToUpper(status),
+		statusLabel(tr, status),
 		senderSection,
 		tr.BillTo,
 		userInfo,
@@ -986,7 +1118,7 @@ func (pg *PDFGenerator) generateHTML(inv map[string]interface{}, sender SenderIn
 		tr.Generated,
 		formatDate(generatedAt),
 		tr.Status,
-		status,
+		statusLabel(tr, status),
 		introHTML,
 		tr.Description,
 		tr.Amount,
@@ -996,6 +1128,7 @@ func (pg *PDFGenerator) generateHTML(inv map[string]interface{}, sender SenderIn
 		currency, totalAmount,
 		footerHTML,
 		paymentSection,
+		footerLineHTML,
 		qrPage,
 	)
 
@@ -1194,6 +1327,62 @@ func (pg *PDFGenerator) generateItemHTML(item map[string]interface{}, currency s
 		}
 		return fmt.Sprintf(`<tr class="item-info-compact"><td colspan="2">%s</td></tr>`, description)
 	}
+}
+
+// statusLabel turns the stored invoice status into the invoice language.
+func statusLabel(tr InvoiceTranslations, status string) string {
+	switch strings.ToLower(status) {
+	case "issued":
+		return tr.StatusIssued
+	case "pending":
+		return tr.StatusPending
+	case "paid":
+		return tr.StatusPaid
+	case "draft":
+		return tr.StatusDraft
+	case "archived":
+		return tr.StatusArchived
+	}
+	return status
+}
+
+// maxLogoDataURLBytes caps the stored logo (data URL). The editor scales the
+// picture down before upload, so real logos stay far below this.
+const maxLogoDataURLBytes = 900 * 1024
+
+// safeLogoDataURL returns the logo only if it is a PNG/JPEG data URL with
+// plain base64 content, so nothing else can end up in the invoice HTML.
+func safeLogoDataURL(s string) string {
+	s = strings.TrimSpace(s)
+	if s == "" || len(s) > maxLogoDataURLBytes {
+		return ""
+	}
+	var payload string
+	switch {
+	case strings.HasPrefix(s, "data:image/png;base64,"):
+		payload = s[len("data:image/png;base64,"):]
+	case strings.HasPrefix(s, "data:image/jpeg;base64,"):
+		payload = s[len("data:image/jpeg;base64,"):]
+	default:
+		return ""
+	}
+	if !logoBase64Re.MatchString(payload) {
+		return ""
+	}
+	return s
+}
+
+// ValidLogoDataURL reports whether a logo would be shown on the invoice.
+func ValidLogoDataURL(s string) bool { return safeLogoDataURL(s) != "" }
+
+var logoBase64Re = regexp.MustCompile(`^[A-Za-z0-9+/]+={0,2}$`)
+
+func normalizeLogoSize(s string) string {
+	switch s {
+	case "small", "large":
+		return s
+	}
+	return "medium"
 }
 
 type statusColor struct {

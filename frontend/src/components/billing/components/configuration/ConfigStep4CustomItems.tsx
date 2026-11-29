@@ -85,7 +85,9 @@ export default function ConfigStep4CustomItems({
                     {item.description}
                   </div>
                   <div style={{ fontSize: '13px', color: 'var(--bs-gray-600)' }}>
-                    {building?.name} • CHF {item.amount.toFixed(2)} • {item.frequency} • {item.category}
+                    {building?.name} • {item.amount_type === 'percent'
+                      ? `${item.amount} % ${t('customItems.ofEnergyCost')}`
+                      : `CHF ${item.amount.toFixed(2)} • ${item.frequency}`} • {item.category}
                   </div>
                 </div>
               </label>

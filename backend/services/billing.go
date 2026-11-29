@@ -1,6 +1,7 @@
 package services
 
 import (
+	"strconv"
 	"database/sql"
 	"fmt"
 	"log"
@@ -972,7 +973,7 @@ func (bs *BillingService) splitMeterIntervalConsumption(meterID int, start, end 
 
 func (bs *BillingService) getCustomLineItems(buildingID int) ([]models.InvoiceItem, float64, error) {
 	tr := GetTranslations("de")
-	return bs.getCustomLineItemsWithTranslations(buildingID, tr, 1.0, time.Now(), time.Now(), nil)
+	return bs.getCustomLineItemsWithTranslations(buildingID, tr, 1.0, time.Now(), time.Now(), nil, 0, "CHF")
 }
 
 func (bs *BillingService) calculateSharedMeterCostsWithTranslations(buildingID int, start, end time.Time, userID int, totalActiveUsers int, tr InvoiceTranslations, currency string, prorationFactor float64, primary models.BillingSettings, onlyIDs *[]int) ([]models.InvoiceItem, float64, error) {
@@ -1296,7 +1297,12 @@ func calculateFrequencyProration(frequency string, billingPeriodDays float64) fl
 
 // getCustomLineItemsWithTranslations fetches custom line items with proper frequency and occupancy proration
 // customItemIDs: if nil or empty, no custom items are included. Pass specific IDs to include those items.
-func (bs *BillingService) getCustomLineItemsWithTranslations(buildingID int, tr InvoiceTranslations, occupancyProration float64, billingStart, billingEnd time.Time, customItemIDs []int) ([]models.InvoiceItem, float64, error) {
+//
+// energyBase is the electricity cost already on the invoice (own consumption,
+// charging, shared meters) before custom items. Percentage items ("5 % admin
+// fee") are computed on it; they are not pro-rated again because that cost
+// already reflects the tenant's occupancy and the period length.
+func (bs *BillingService) getCustomLineItemsWithTranslations(buildingID int, tr InvoiceTranslations, occupancyProration float64, billingStart, billingEnd time.Time, customItemIDs []int, energyBase float64, currency string) ([]models.InvoiceItem, float64, error) {
 	// Calculate billing period in days
 	billingPeriodDays := billingEnd.Sub(billingStart).Hours() / 24
 	if billingPeriodDays <= 0 {
@@ -1322,7 +1328,7 @@ func (bs *BillingService) getCustomLineItemsWithTranslations(buildingID int, tr 
 	}
 
 	query := fmt.Sprintf(`
-		SELECT id, description, amount, frequency, category
+		SELECT id, description, amount, frequency, category, COALESCE(amount_type, 'fixed')
 		FROM custom_line_items
 		WHERE building_id = ? AND is_active = 1 AND id IN (%s)
 		ORDER BY category, description
@@ -1341,10 +1347,10 @@ func (bs *BillingService) getCustomLineItemsWithTranslations(buildingID int, tr 
 
 	for rows.Next() {
 		var itemID int
-		var description, frequency, category string
+		var description, frequency, category, amountType string
 		var amount float64
 
-		if err := rows.Scan(&itemID, &description, &amount, &frequency, &category); err != nil {
+		if err := rows.Scan(&itemID, &description, &amount, &frequency, &category, &amountType); err != nil {
 			log.Printf("  [CUSTOM ITEMS] ERROR: Failed to scan item row: %v", err)
 			continue
 		}
@@ -1377,6 +1383,34 @@ func (bs *BillingService) getCustomLineItemsWithTranslations(buildingID int, tr 
 			categoryLabel = tr.CategoryOther
 		default:
 			categoryLabel = category
+		}
+
+		if amountType == "percent" {
+			// Percentage of the electricity cost: no frequency or occupancy
+			// proration (the base already carries both).
+			base := energyBase
+			if base < 0 {
+				base = 0
+			}
+			percentAmount := base * amount / 100.0
+			log.Printf("  [CUSTOM ITEMS] Item #%d (ID %d): %s = %.4g%% of %.2f = %.2f",
+				itemCount, itemID, description, amount, base, percentAmount)
+			if itemCount == 1 {
+				items = append(items,
+					models.InvoiceItem{ItemType: "separator"},
+					models.InvoiceItem{Description: tr.AdditionalServices, ItemType: "custom_item_header"},
+				)
+			}
+			items = append(items, models.InvoiceItem{
+				Description: fmt.Sprintf("%s: %s (%s %% %s %s %.2f %s)", categoryLabel, description,
+					strconv.FormatFloat(amount, 'f', -1, 64), tr.Of, currency, base, tr.OfEnergyCost),
+				Quantity:   amount / 100.0,
+				UnitPrice:  base,
+				TotalPrice: percentAmount,
+				ItemType:   "custom_item",
+			})
+			totalCost += percentAmount
+			continue
 		}
 
 		// Calculate frequency proration (e.g., yearly item on monthly bill)
@@ -1729,7 +1763,7 @@ func (bs *BillingService) generateUserInvoiceForPeriodWithOptionsAndScope(userPe
 
 	// Custom items with frequency and occupancy proration
 	log.Printf("  Checking for custom line items...")
-	customItems, customCost, err := bs.getCustomLineItemsWithTranslations(buildingID, tr, userPeriod.ProrationFactor, fullStart, fullEnd, customItemIDs)
+	customItems, customCost, err := bs.getCustomLineItemsWithTranslations(buildingID, tr, userPeriod.ProrationFactor, fullStart, fullEnd, customItemIDs, totalAmount, primary.Currency)
 	if err != nil {
 		log.Printf("  WARNING: Failed to get custom line items: %v", err)
 	} else if len(customItems) > 0 {

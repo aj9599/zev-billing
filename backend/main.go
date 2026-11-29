@@ -387,6 +387,7 @@ func main() {
 	// Bill layout customisation (per building) — main invoice page only.
 	api.HandleFunc("/billing/layouts/{building_id}", billLayoutHandler.Get).Methods("GET")
 	api.HandleFunc("/billing/layouts/{building_id}", billLayoutHandler.Upsert).Methods("PUT")
+	api.HandleFunc("/billing/layouts/{building_id}/preview", billLayoutHandler.Preview).Methods("POST")
 
 	// Shared Meters API
 	api.HandleFunc("/shared-meters", sharedMeterHandler.List).Methods("GET")

@@ -25,6 +25,7 @@ type CustomLineItem struct {
 	Amount      float64 `json:"amount"`
 	Frequency   string  `json:"frequency"`
 	Category    string  `json:"category"`
+	AmountType  string  `json:"amount_type"` // "fixed" (CHF) or "percent" (of electricity cost)
 	IsActive    bool    `json:"is_active"`
 	CreatedAt   string  `json:"created_at"`
 	UpdatedAt   string  `json:"updated_at"`
@@ -35,7 +36,8 @@ func (h *CustomItemHandler) List(w http.ResponseWriter, r *http.Request) {
 	includeInactive := r.URL.Query().Get("include_inactive") == "true"
 
 	query := `
-		SELECT id, building_id, description, amount, frequency, category, is_active, created_at, updated_at
+		SELECT id, building_id, description, amount, frequency, category, is_active, created_at, updated_at,
+		       COALESCE(amount_type, 'fixed')
 		FROM custom_line_items
 		WHERE 1=1
 	`
@@ -67,6 +69,7 @@ func (h *CustomItemHandler) List(w http.ResponseWriter, r *http.Request) {
 		err := rows.Scan(
 			&item.ID, &item.BuildingID, &item.Description, &item.Amount,
 			&item.Frequency, &item.Category, &isActive, &item.CreatedAt, &item.UpdatedAt,
+			&item.AmountType,
 		)
 		if err == nil {
 			item.IsActive = isActive == 1
@@ -91,12 +94,14 @@ func (h *CustomItemHandler) Get(w http.ResponseWriter, r *http.Request) {
 	var item CustomLineItem
 	var isActive int
 	err = h.db.QueryRow(`
-		SELECT id, building_id, description, amount, frequency, category, is_active, created_at, updated_at
+		SELECT id, building_id, description, amount, frequency, category, is_active, created_at, updated_at,
+		       COALESCE(amount_type, 'fixed')
 		FROM custom_line_items
 		WHERE id = ?
 	`, id).Scan(
 		&item.ID, &item.BuildingID, &item.Description, &item.Amount,
 		&item.Frequency, &item.Category, &isActive, &item.CreatedAt, &item.UpdatedAt,
+		&item.AmountType,
 	)
 
 	if err == sql.ErrNoRows {
@@ -147,6 +152,11 @@ func (h *CustomItemHandler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if msg := normalizeCustomItemAmount(&item); msg != "" {
+		http.Error(w, msg, http.StatusBadRequest)
+		return
+	}
+
 	// Set default values
 	if item.Frequency == "" {
 		item.Frequency = "monthly"
@@ -162,9 +172,9 @@ func (h *CustomItemHandler) Create(w http.ResponseWriter, r *http.Request) {
 
 	result, err := h.db.Exec(`
 		INSERT INTO custom_line_items (
-			building_id, description, amount, frequency, category, is_active
-		) VALUES (?, ?, ?, ?, ?, ?)
-	`, item.BuildingID, item.Description, item.Amount, item.Frequency, item.Category, isActive)
+			building_id, description, amount, frequency, category, is_active, amount_type
+		) VALUES (?, ?, ?, ?, ?, ?, ?)
+	`, item.BuildingID, item.Description, item.Amount, item.Frequency, item.Category, isActive, item.AmountType)
 
 	if err != nil {
 		log.Printf("ERROR: Failed to create custom line item: %v", err)
@@ -221,6 +231,11 @@ func (h *CustomItemHandler) Update(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if msg := normalizeCustomItemAmount(&item); msg != "" {
+		http.Error(w, msg, http.StatusBadRequest)
+		return
+	}
+
 	isActive := 0
 	if item.IsActive {
 		isActive = 1
@@ -229,10 +244,10 @@ func (h *CustomItemHandler) Update(w http.ResponseWriter, r *http.Request) {
 	_, err = h.db.Exec(`
 		UPDATE custom_line_items SET
 			building_id = ?, description = ?, amount = ?, 
-			frequency = ?, category = ?, is_active = ?,
+			frequency = ?, category = ?, is_active = ?, amount_type = ?,
 			updated_at = CURRENT_TIMESTAMP
 		WHERE id = ?
-	`, item.BuildingID, item.Description, item.Amount, item.Frequency, item.Category, isActive, id)
+	`, item.BuildingID, item.Description, item.Amount, item.Frequency, item.Category, isActive, item.AmountType, id)
 
 	if err != nil {
 		log.Printf("ERROR: Failed to update custom line item: %v", err)
@@ -264,4 +279,22 @@ func (h *CustomItemHandler) Delete(w http.ResponseWriter, r *http.Request) {
 
 	log.Printf("SUCCESS: Deleted custom line item ID %d", id)
 	w.WriteHeader(http.StatusNoContent)
+}
+// normalizeCustomItemAmount defaults the amount type to "fixed" (older
+// clients don't send it) and keeps percentages in a sensible range.
+func normalizeCustomItemAmount(item *CustomLineItem) string {
+	switch item.AmountType {
+	case "", "fixed":
+		item.AmountType = "fixed"
+	case "percent":
+		if item.Amount <= 0 || item.Amount > 100 {
+			return "Percentage must be between 0 and 100"
+		}
+	default:
+		return "Invalid amount_type. Must be: fixed or percent"
+	}
+	if item.Amount < 0 {
+		return "Amount must not be negative"
+	}
+	return ""
 }

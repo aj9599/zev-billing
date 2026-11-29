@@ -3,7 +3,7 @@ import { Eye, Download, Trash2 } from 'lucide-react';
 import CardMenu from '../../../ui/CardMenu';
 import type { Invoice, User } from '../../../../types';
 import { useTranslation } from '../../../../i18n';
-import { formatDate, getStatusColor, paymentBadge } from '../../utils/billingUtils';
+import { formatDate, getStatusColor, paymentBadge, invoiceStatusLabel } from '../../utils/billingUtils';
 import { api } from '../../../../api/client';
 import { notify } from '../../../../utils/toast';
 
@@ -21,7 +21,7 @@ function PaymentCell({ invoice }: { invoice: Invoice }) {
   const [status, setStatus] = useState(invoice.payment_status || 'unpaid');
   const [saving, setSaving] = useState(false);
   useEffect(() => { setStatus(invoice.payment_status || 'unpaid'); }, [invoice.payment_status]);
-  const pay = paymentBadge(status, invoice.period_end);
+  const pay = paymentBadge(status, invoice.period_end, t);
   const toggle = async () => {
     const next = status === 'paid' ? 'unpaid' : 'paid';
     const prev = status;
@@ -186,7 +186,7 @@ export default function InvoiceTable({
                     backgroundColor: statusColors.bg,
                     color: statusColors.color
                   }}>
-                    {invoice.status.toUpperCase()}
+                    {invoiceStatusLabel(invoice.status, t)}
                   </span>
                 </td>
                 <td style={{ padding: '14px 16px' }}>

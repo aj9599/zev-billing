@@ -26,15 +26,24 @@ export const getStatusColor = (status: string): { bg: string; color: string } =>
 // invoice is shown as "overdue" purely for display (no stored overdue state).
 export const paymentBadge = (
   status: string | undefined,
-  periodEnd: string
+  periodEnd: string,
+  t: (key: string) => string
 ): { label: string; bg: string; color: string } => {
-  if (status === 'paid') return { label: 'PAID', bg: '#dcfce7', color: '#166534' };
-  if (status === 'partial') return { label: 'PARTIAL', bg: '#fef9c3', color: '#854d0e' };
+  if (status === 'paid') return { label: t('paymentStatus.paid'), bg: '#dcfce7', color: '#166534' };
+  if (status === 'partial') return { label: t('paymentStatus.partial'), bg: '#fef9c3', color: '#854d0e' };
   const due = new Date(periodEnd);
   const overdue = !isNaN(due.getTime()) && Date.now() - due.getTime() > 30 * 24 * 3600 * 1000;
   return overdue
-    ? { label: 'OVERDUE', bg: '#fee2e2', color: '#991b1b' }
-    : { label: 'UNPAID', bg: '#f3f4f6', color: '#6b7280' };
+    ? { label: t('paymentStatus.overdue'), bg: '#fee2e2', color: '#991b1b' }
+    : { label: t('paymentStatus.unpaid'), bg: '#f3f4f6', color: '#6b7280' };
+};
+
+// invoiceStatusLabel shows the stored invoice status (issued, paid, …) in the
+// UI language instead of the raw English value.
+export const invoiceStatusLabel = (status: string, t: (key: string) => string): string => {
+  const key = `invoiceStatus.${(status || '').toLowerCase()}`;
+  const label = t(key);
+  return label === key ? status : label;
 };
 
 export const organizeInvoicesByYear = (

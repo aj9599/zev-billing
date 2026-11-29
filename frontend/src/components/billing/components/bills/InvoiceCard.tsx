@@ -3,7 +3,7 @@ import { Eye, Download, Trash2, CheckCircle2, Circle } from 'lucide-react';
 import CardMenu from '../../../ui/CardMenu';
 import type { Invoice, User } from '../../../../types';
 import { useTranslation } from '../../../../i18n';
-import { formatDate, getStatusColor, paymentBadge } from '../../utils/billingUtils';
+import { formatDate, getStatusColor, paymentBadge, invoiceStatusLabel } from '../../utils/billingUtils';
 import { api } from '../../../../api/client';
 import { notify } from '../../../../utils/toast';
 
@@ -31,7 +31,7 @@ export default function InvoiceCard({
   const [savingPayment, setSavingPayment] = useState(false);
   // Follow changes made elsewhere (e.g. in the invoice view) after a refresh.
   useEffect(() => { setPaymentStatus(invoice.payment_status || 'unpaid'); }, [invoice.payment_status]);
-  const pay = paymentBadge(paymentStatus, invoice.period_end);
+  const pay = paymentBadge(paymentStatus, invoice.period_end, t);
   const isPaid = paymentStatus === 'paid';
 
   const togglePayment = async () => {
@@ -133,7 +133,7 @@ export default function InvoiceCard({
             backgroundColor: statusColors.bg,
             color: statusColors.color
           }}>
-            {invoice.status.toUpperCase()}
+            {invoiceStatusLabel(invoice.status, t)}
           </span>
           <span style={{
             display: 'inline-block',

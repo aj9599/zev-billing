@@ -6,7 +6,7 @@ import type {
   SelfConsumptionData, SystemHealth, DataHealth, CostOverview, EnergyFlowData, EnergyFlowLiveData, BuildingCostPreview,
   EmailAlertSettings, PortalMailStatus, Device, DeviceLiveStatus, DeviceSwitchEvent, LoxoneControl,
   LicenseStatus, SmartMeDevice, MeterLiveReading, BillingProfile,
-  AnnualReport,
+  AnnualReport, BillLayout,
 } from '../types';
 import type { UpdateInfo, VersionInfo } from '../components/admin-logs/types';
 
@@ -833,26 +833,30 @@ class ApiClient {
   }
 
   // Bill layout (per building, main invoice page only)
-  async getBillLayout(buildingId: number): Promise<{
-    building_id: number;
-    title: string;
-    intro_text: string;
-    footer_text: string;
-    primary_color: string;
-  }> {
+  async getBillLayout(buildingId: number): Promise<BillLayout> {
     return this.request(`/billing/layouts/${buildingId}`);
   }
 
-  async updateBillLayout(buildingId: number, layout: {
-    title: string;
-    intro_text: string;
-    footer_text: string;
-    primary_color: string;
-  }): Promise<any> {
+  async updateBillLayout(buildingId: number, layout: BillLayout): Promise<BillLayout> {
     return this.request(`/billing/layouts/${buildingId}`, {
       method: 'PUT',
       body: JSON.stringify(layout),
     });
+  }
+
+  // Renders a sample invoice with the (unsaved) layout; returns the HTML.
+  async previewBillLayout(buildingId: number, layout: BillLayout, lang: string, signal?: AbortSignal): Promise<string> {
+    await this.ensureFreshToken();
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (this.token) headers['Authorization'] = `Bearer ${this.token}`;
+    const response = await fetch(`${API_BASE}/billing/layouts/${buildingId}/preview?lang=${encodeURIComponent(lang)}`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(layout),
+      signal,
+    });
+    if (!response.ok) throw new Error((await response.text()) || 'Preview failed');
+    return response.text();
   }
 
   // Dashboard
