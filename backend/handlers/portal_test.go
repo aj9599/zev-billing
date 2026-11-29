@@ -12,6 +12,7 @@ import (
 
 	"github.com/aj9599/zev-billing/backend/database"
 	"github.com/aj9599/zev-billing/backend/middleware"
+	"github.com/aj9599/zev-billing/backend/services"
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/gorilla/mux"
 	_ "github.com/mattn/go-sqlite3"
@@ -241,5 +242,36 @@ func TestPortalApartmentDaysOnlyOwnMeterAndRent(t *testing.T) {
 	anna, _ := h.loadTenant(1)
 	if _, _, ok := anna.clip(time.Date(2026, 11, 1, 0, 0, 0, 0, loc), end); ok {
 		t.Error("Anna must have no November period")
+	}
+}
+
+// A tenant token issued through mein-zev.ch ("mz:" fingerprint) works without
+// an access code and ends when the e-mail changes or the tenant is switched off.
+func TestPortalRemoteTenantSession(t *testing.T) {
+	db, _, srv := portalTestEnv(t)
+	db.Exec(`UPDATE users SET portal_token = NULL WHERE id = 2`)
+	sign := func(fp string) string {
+		tok, _ := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
+			"user_id": 2, "role": "tenant", "ptv": fp, "exp": time.Now().Add(time.Hour).Unix(),
+		}).SignedString([]byte(portalTestSecret))
+		return tok
+	}
+	good := sign(services.RemoteTenantFingerprint("B@x"))
+	if c := portalGet(srv, good, "/api/portal/me", nil); c != 200 {
+		t.Fatalf("remote tenant: %d", c)
+	}
+	if c := portalGet(srv, sign(services.RemoteTenantFingerprint("a@x")), "/api/portal/me", nil); c != 401 {
+		t.Fatalf("other e-mail: %d", c)
+	}
+	if c := portalGet(srv, sign("mz:"), "/api/portal/me", nil); c != 401 {
+		t.Fatalf("empty tag: %d", c)
+	}
+	db.Exec(`UPDATE users SET email = 'c@x' WHERE id = 2`)
+	if c := portalGet(srv, good, "/api/portal/me", nil); c != 401 {
+		t.Fatalf("after e-mail change: %d", c)
+	}
+	db.Exec(`UPDATE users SET email = 'b@x', is_active = 0 WHERE id = 2`)
+	if c := portalGet(srv, good, "/api/portal/me", nil); c != 401 {
+		t.Fatalf("inactive: %d", c)
 	}
 }

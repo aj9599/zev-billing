@@ -258,3 +258,110 @@ func TestPairingCode(t *testing.T) {
 		t.Fatalf("normalize: %q", got)
 	}
 }
+
+// TestRemoteAccessTenant: a tenant who signed in on mein-zev.ch with the e-mail
+// stored on the Pi gets into the tenant portal, and only there.
+func TestRemoteAccessTenant(t *testing.T) {
+	fp := &fakePortal{deviceID: "dev_1", secret: remoteproto.NewSecret(), allowed: []string{"arno"}}
+	app := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Write([]byte("APP:" + r.URL.Path))
+	}))
+	defer app.Close()
+	t.Setenv("REMOTE_GATEWAY_UPSTREAM", app.URL)
+
+	db := newTestDB(t)
+	insertBuilding(t, db, 1, "Erlehuus")
+	mustExec := func(q string, args ...interface{}) {
+		t.Helper()
+		if _, err := db.Exec(q, args...); err != nil {
+			t.Fatal(err)
+		}
+	}
+	mustExec(`INSERT INTO users (id, first_name, last_name, email, building_id, apartment_unit, user_type, is_active) VALUES
+		(7, 'Lea', 'Muster', ' Lea@Example.ch ', 1, 'Wohnung 2', 'regular', 1),
+		(8, 'Old', 'Tenant', 'old@example.ch', 1, 'Wohnung 3', 'regular', 0),
+		(9, 'Admin', 'Verwaltung', 'admin@example.ch', 1, '', 'administration', 1),
+		(10, 'No', 'Mail', '', 1, 'Wohnung 4', 'regular', 1)`)
+
+	svc := NewRemoteAccessService(db, "jwt-secret", t.TempDir(), func() string { return "install-123" }, func() string { return "2.8.0" }, nil)
+	svc.cfg = remoteConfig{PortalURL: "https://portal.test", DeviceID: fp.deviceID, DeviceSecret: fp.secret, Enabled: true}
+
+	// Heartbeat lists only the active regular tenant with an e-mail, hashed.
+	tenants := svc.portalTenants(context.Background())
+	if len(tenants) != 1 || tenants[0].ID != 7 || tenants[0].Label != "Erlehuus · Wohnung 2" ||
+		tenants[0].EmailHash != remoteproto.TenantEmailHash("lea@example.ch") {
+		t.Fatalf("tenants: %+v", tenants)
+	}
+	raw, _ := json.Marshal(tenants)
+	if strings.Contains(strings.ToLower(string(raw)), "lea@") {
+		t.Fatal("e-mail leaves the Pi in clear text")
+	}
+
+	tenantTicket := func(id int, email string) string {
+		tk, err := remoteproto.SignTicket(fp.secret, remoteproto.Ticket{DeviceID: fp.deviceID, UID: "fb-lea", Email: email, Scope: remoteproto.ScopeTenant, TenantID: id})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return "/__mein-zev/enter?t=" + url.QueryEscape(tk)
+	}
+	gw := svc.Gateway()
+
+	// Wrong e-mail or inactive tenant: no session.
+	if rec, c := enter(t, gw, tenantTicket(7, "mallory@example.ch")); c != nil || rec.Code != http.StatusForbidden {
+		t.Fatalf("wrong e-mail: %d", rec.Code)
+	}
+	if rec, c := enter(t, gw, tenantTicket(8, "old@example.ch")); c != nil || rec.Code != http.StatusForbidden {
+		t.Fatalf("inactive tenant: %d", rec.Code)
+	}
+
+	rec, session := enter(t, gw, tenantTicket(7, "LEA@example.ch"))
+	if rec.Code != 200 || session == nil || !strings.Contains(rec.Body.String(), "localStorage.setItem('portal_token'") ||
+		!strings.Contains(rec.Body.String(), "location.replace('/portal')") {
+		t.Fatalf("tenant enter: %d %s", rec.Code, rec.Body.String())
+	}
+	var admins int
+	db.QueryRow(`SELECT COUNT(*) FROM admin_users WHERE username LIKE 'portal:%'`).Scan(&admins)
+	if admins != 0 {
+		t.Fatal("tenant got an admin login")
+	}
+
+	// Tenant portal and assets pass, the admin app does not.
+	for _, p := range []string{"/portal", "/portal/x", "/api/portal/me", "/assets/index-abc.js", "/favicon.svg", "/manifest.webmanifest"} {
+		if rec := get(gw, p, session); rec.Body.String() != "APP:"+p {
+			t.Fatalf("%s: %d %q", p, rec.Code, rec.Body.String())
+		}
+	}
+	for _, p := range []string{"/api/users", "/api/dashboard/stats", "/api/portal", "/ws", "/api/auth/login"} {
+		if rec := get(gw, p, session); rec.Code != http.StatusForbidden {
+			t.Fatalf("%s reachable for tenant: %d %q", p, rec.Code, rec.Body.String())
+		}
+	}
+	if rec := get(gw, "/", session); rec.Code != http.StatusFound || rec.Header().Get("Location") != "/portal" {
+		t.Fatalf("/ for tenant: %d %s", rec.Code, rec.Header().Get("Location"))
+	}
+	if rec := get(gw, "/users", session); rec.Code != http.StatusFound || rec.Header().Get("Location") != "/portal" {
+		t.Fatalf("/users for tenant: %d", rec.Code)
+	}
+	post := httptest.NewRequest("POST", "/api/users", strings.NewReader("{}"))
+	post.AddCookie(session)
+	prec := httptest.NewRecorder()
+	gw.ServeHTTP(prec, post)
+	if prec.Code != http.StatusForbidden {
+		t.Fatalf("POST /api/users for tenant: %d", prec.Code)
+	}
+
+	// The admin allow-list from the portal does not apply to tenants...
+	svc.allowed = map[string]bool{"arno": true}
+	if rec := get(gw, "/api/portal/me", session); rec.Code != 200 {
+		t.Fatalf("tenant with allow-list: %d", rec.Code)
+	}
+	// ...but the Pi's own data does: moved out ends the session at once.
+	mustExec(`UPDATE users SET is_active = 0 WHERE id = 7`)
+	if rec := get(gw, "/api/portal/me", session); rec.Code != 401 {
+		t.Fatalf("after move-out: %d", rec.Code)
+	}
+	mustExec(`UPDATE users SET is_active = 1, email = 'new@example.ch' WHERE id = 7`)
+	if rec := get(gw, "/api/portal/me", session); rec.Code != 401 {
+		t.Fatalf("after e-mail change: %d", rec.Code)
+	}
+}

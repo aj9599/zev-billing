@@ -107,12 +107,18 @@ var ErrUnknownDevice = errors.New("unknown device")
 // Tickets (portal -> Pi, carried by the browser)
 // ---------------------------------------------------------------------------
 
+// ScopeTenant marks a ticket or session that only opens the tenant portal
+// (/portal) of one tenant. An empty scope means full app access.
+const ScopeTenant = "tenant"
+
 // Ticket is what the portal vouches for when someone opens a device.
 type Ticket struct {
 	DeviceID string
 	UID      string // Firebase user id
 	Email    string
 	Name     string
+	Scope    string // "" = app access, ScopeTenant = tenant portal only
+	TenantID int    // users.id on the Pi when Scope == ScopeTenant
 	JTI      string
 	Expires  time.Time
 }
@@ -125,7 +131,7 @@ func SignTicket(secret string, tk Ticket) (string, error) {
 	if tk.Expires.IsZero() {
 		tk.Expires = time.Now().Add(TicketTTL)
 	}
-	t := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
+	claims := jwt.MapClaims{
 		"typ":   "ticket",
 		"aud":   tk.DeviceID,
 		"sub":   tk.UID,
@@ -133,7 +139,12 @@ func SignTicket(secret string, tk Ticket) (string, error) {
 		"name":  tk.Name,
 		"jti":   tk.JTI,
 		"exp":   tk.Expires.Unix(),
-	})
+	}
+	if tk.Scope != "" {
+		claims["scope"] = tk.Scope
+		claims["tid"] = tk.TenantID
+	}
+	t := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
 	return t.SignedString([]byte(secret))
 }
 
@@ -155,6 +166,13 @@ func VerifyTicket(secret, deviceID, token string) (Ticket, error) {
 	tk.Email, _ = c["email"].(string)
 	tk.Name, _ = c["name"].(string)
 	tk.JTI, _ = c["jti"].(string)
+	tk.Scope, _ = c["scope"].(string)
+	if tid, ok := c["tid"].(float64); ok {
+		tk.TenantID = int(tid)
+	}
+	if tk.Scope != "" && (tk.Scope != ScopeTenant || tk.TenantID <= 0 || tk.Email == "") {
+		return Ticket{}, errors.New("bad ticket scope")
+	}
 	if exp, err := c.GetExpirationTime(); err == nil && exp != nil {
 		tk.Expires = exp.Time
 	}
@@ -173,9 +191,11 @@ func VerifyTicket(secret, deviceID, token string) (Ticket, error) {
 
 // Session is the content of the Pi gateway cookie.
 type Session struct {
-	UID     string `json:"u"`
-	Email   string `json:"e"`
-	Expires int64  `json:"x"`
+	UID      string `json:"u"`
+	Email    string `json:"e"`
+	Expires  int64  `json:"x"`
+	Scope    string `json:"s,omitempty"` // ScopeTenant = tenant portal only
+	TenantID int    `json:"t,omitempty"`
 }
 
 // SignSession encodes and HMACs a session for the gateway cookie.
@@ -259,6 +279,27 @@ type Heartbeat struct {
 	Currency      string   `json:"currency"`
 	TunnelState   string   `json:"tunnel_state"`
 	Warnings      []string `json:"warnings,omitempty"`
+	// Tenants who may open their tenant portal through mein-zev.ch once they
+	// sign in there with the e-mail stored on the Pi. Only a hash of the
+	// e-mail leaves the Pi.
+	Tenants []TenantRef `json:"tenants,omitempty"`
+}
+
+// TenantRef is one tenant in a heartbeat.
+type TenantRef struct {
+	ID        int    `json:"id"`         // users.id on the Pi
+	EmailHash string `json:"email_hash"` // TenantEmailHash(users.email)
+	Label     string `json:"label"`      // e.g. "Erlehuus · Wohnung 2"
+}
+
+// MaxTenants caps the tenant list of one heartbeat.
+const MaxTenants = 500
+
+// TenantEmailHash is how portal and Pi compare a tenant's e-mail without the
+// Pi sending the address itself.
+func TenantEmailHash(email string) string {
+	sum := sha256.Sum256([]byte("mein-zev-tenant:" + strings.ToLower(strings.TrimSpace(email))))
+	return hex.EncodeToString(sum[:])
 }
 
 // HeartbeatResponse tells the Pi who may currently open it.
