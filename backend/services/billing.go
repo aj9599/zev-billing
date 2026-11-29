@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/aj9599/zev-billing/backend/models"
@@ -369,6 +370,9 @@ func (bs *BillingService) GenerateBills(buildingIDs, userIDs []int, startDate, e
 // It returns the invoices created, plus any tenants whose bills were deliberately
 // skipped (e.g. a would-be 0.00 invoice) so the caller can report them.
 func (bs *BillingService) GenerateBillsWithOptions(buildingIDs, userIDs []int, startDate, endDate string, isVZEV bool, customItemIDs []int, scope BillingScope) ([]models.Invoice, []SkippedBill, error) {
+	// Read each building's meter data once for all its tenants (see zevScope).
+	defer bs.zevScope()()
+
 	log.Printf("=== BILL GENERATION START ===")
 	log.Printf("Mode: %s, Buildings: %v, Users: %v, Period: %s to %s",
 		func() string {
@@ -703,13 +707,20 @@ func formatDateOrEmpty(t time.Time) string {
 // leave export at 0. Mirrors the dashboard/collector helpers of the same name so
 // billing sees solar production the same way the Live view and virtual meters do.
 func (bs *BillingService) solarUsesMainRegister(meterID int) bool {
-	var maxExport, maxMain sql.NullFloat64
-	if err := bs.db.QueryRow(
-		`SELECT MAX(consumption_export), MAX(consumption_kwh) FROM meter_readings WHERE meter_id = ?`, meterID,
-	).Scan(&maxExport, &maxMain); err != nil {
+	// Same answer as "MAX(consumption_export) <= 0 (or none) AND
+	// MAX(consumption_kwh) > 0", but as EXISTS checks: the partial index
+	// idx_meter_readings_cons_export_pos answers the first one instantly
+	// instead of scanning the meter's whole history on every call.
+	var main bool
+	if err := bs.db.QueryRow(`SELECT CASE
+		WHEN EXISTS (SELECT 1 FROM meter_readings WHERE meter_id = ? AND consumption_export > 0) THEN 0
+		ELSE EXISTS (SELECT 1 FROM meter_readings WHERE meter_id = ? AND consumption_kwh > 0)
+		END`,
+		meterID, meterID,
+	).Scan(&main); err != nil {
 		return false
 	}
-	return (!maxExport.Valid || maxExport.Float64 <= 0) && maxMain.Valid && maxMain.Float64 > 0
+	return main
 }
 
 // mainRegisterSolarMeters returns the set of solar meters in a building whose
@@ -1843,11 +1854,85 @@ func (bs *BillingService) getMeterReadings(userID int, start, end time.Time) (fl
 	return from, to, meterName
 }
 
-// ZEV calculation using data at fixed 15-minute intervals
-// FIXED: Now uses ConsumptionExport for solar meters (export energy)
-func (bs *BillingService) calculateZEVConsumption(userID, buildingID int, start, end time.Time) (normal, solar, battery, total float64) {
-	log.Printf("    [ZEV] Calculating consumption for user %d in building %d", userID, buildingID)
-	log.Printf("    [ZEV] Period: %s to %s", start.Format("2006-01-02 15:04:05"), end.Format("2006-01-02 15:04:05"))
+// zevInterval is the building-wide energy pool of one 15-minute interval.
+type zevInterval struct {
+	BuildingConsumption float64
+	SolarProduction     float64 // FIXED: Now uses export energy
+	BatteryCharge       float64 // solar stored into the battery this interval
+	BatteryDischarge    float64 // energy the battery supplied this interval
+}
+
+// zevPool holds everything calculateZEVConsumption needs for one building and
+// period: the building pool per interval and each tenant's own consumption
+// per interval. It does not depend on the tenant, so a billing run builds it
+// once per building and period instead of once per tenant (see zevScope).
+type zevPool struct {
+	timestamps []time.Time // all intervals, ascending
+	intervals  map[time.Time]*zevInterval
+	userCons   map[int]map[time.Time]float64
+}
+
+// zevPoolKey identifies one building and period in the per-run cache.
+type zevPoolKey struct {
+	buildingID int
+	start, end int64
+}
+
+var (
+	zevPoolMu     sync.Mutex
+	zevPoolScopes int
+	zevPoolCache  = map[zevPoolKey]*zevPool{}
+)
+
+// zevScope marks a billing run (bill generation or cost preview). While at
+// least one run is active, calculateZEVConsumption reuses the building pool
+// it already loaded for the same building and period, so a building with N
+// tenants reads its meter data once instead of N times. The returned function
+// ends the scope; when the last scope ends the cache is dropped, so the next
+// run always reads fresh data. Calls outside a scope never use the cache.
+func (bs *BillingService) zevScope() func() {
+	zevPoolMu.Lock()
+	zevPoolScopes++
+	zevPoolMu.Unlock()
+	return func() {
+		zevPoolMu.Lock()
+		zevPoolScopes--
+		if zevPoolScopes <= 0 {
+			zevPoolScopes = 0
+			zevPoolCache = map[zevPoolKey]*zevPool{}
+		}
+		zevPoolMu.Unlock()
+	}
+}
+
+func (bs *BillingService) zevPoolFor(buildingID int, start, end time.Time) *zevPool {
+	key := zevPoolKey{buildingID, start.UnixNano(), end.UnixNano()}
+	zevPoolMu.Lock()
+	scoped := zevPoolScopes > 0
+	if scoped {
+		if p, ok := zevPoolCache[key]; ok {
+			zevPoolMu.Unlock()
+			return p
+		}
+	}
+	zevPoolMu.Unlock()
+
+	p := bs.loadZEVPool(buildingID, start, end)
+
+	if scoped {
+		zevPoolMu.Lock()
+		if zevPoolScopes > 0 {
+			zevPoolCache[key] = p
+		}
+		zevPoolMu.Unlock()
+	}
+	return p
+}
+
+// loadZEVPool reads the building's readings for the period and builds the
+// per-interval pool. Returns nil when there are no readings at all.
+func (bs *BillingService) loadZEVPool(buildingID int, start, end time.Time) *zevPool {
+	log.Printf("    [ZEV] Loading building %d pool, period %s to %s", buildingID, start.Format("2006-01-02 15:04:05"), end.Format("2006-01-02 15:04:05"))
 
 	type ReadingData struct {
 		MeterID           int
@@ -1871,9 +1956,8 @@ func (bs *BillingService) calculateZEVConsumption(userID, buildingID int, start,
 
 	if err != nil {
 		log.Printf("    [ZEV] ERROR querying readings: %v", err)
-		return 0, 0, 0, 0
+		return nil
 	}
-	defer rows.Close()
 
 	allReadings := []ReadingData{}
 	solarReadingsFound := 0
@@ -1887,26 +1971,20 @@ func (bs *BillingService) calculateZEVConsumption(userID, buildingID int, start,
 			solarReadingsFound++
 		}
 	}
+	rows.Close()
 
 	log.Printf("    [ZEV] Fetched %d readings (%d solar)", len(allReadings), solarReadingsFound)
+
+	if len(allReadings) == 0 {
+		log.Printf("    [ZEV] ERROR: No readings found")
+		return nil
+	}
 
 	// Solar meters that store production in the main register instead of export.
 	mainRegSolar := bs.mainRegisterSolarMeters(buildingID)
 
-	if len(allReadings) == 0 {
-		log.Printf("    [ZEV] ERROR: No readings found")
-		return 0, 0, 0, 0
-	}
-
-	type IntervalData struct {
-		UserConsumption     float64
-		BuildingConsumption float64
-		SolarProduction     float64 // FIXED: Now uses export energy
-		BatteryCharge       float64 // solar stored into the battery this interval
-		BatteryDischarge    float64 // energy the battery supplied this interval
-	}
-
-	intervalData := make(map[time.Time]*IntervalData)
+	intervalData := make(map[time.Time]*zevInterval)
+	userCons := make(map[int]map[time.Time]float64)
 
 	for _, reading := range allReadings {
 		// Snap to the fixed 15-minute grid so meter readings and charger sessions
@@ -1914,12 +1992,16 @@ func (bs *BillingService) calculateZEVConsumption(userID, buildingID int, start,
 		roundedTime := floorTo15min(reading.ReadingTime)
 
 		if intervalData[roundedTime] == nil {
-			intervalData[roundedTime] = &IntervalData{}
+			intervalData[roundedTime] = &zevInterval{}
 		}
 
 		if reading.MeterType == "apartment_meter" {
-			if reading.UserID.Valid && int(reading.UserID.Int64) == userID {
-				intervalData[roundedTime].UserConsumption += reading.ConsumptionKWh
+			if reading.UserID.Valid {
+				uid := int(reading.UserID.Int64)
+				if userCons[uid] == nil {
+					userCons[uid] = make(map[time.Time]float64)
+				}
+				userCons[uid][roundedTime] += reading.ConsumptionKWh
 			}
 			intervalData[roundedTime].BuildingConsumption += reading.ConsumptionKWh
 		} else if reading.MeterType == "solar_meter" {
@@ -1950,7 +2032,7 @@ func (bs *BillingService) calculateZEVConsumption(userID, buildingID int, start,
 		}, start, end, true)
 		for ts, kwh := range chargerIntervals {
 			if intervalData[ts] == nil {
-				intervalData[ts] = &IntervalData{}
+				intervalData[ts] = &zevInterval{}
 			}
 			intervalData[ts].BuildingConsumption += kwh
 		}
@@ -1964,7 +2046,7 @@ func (bs *BillingService) calculateZEVConsumption(userID, buildingID int, start,
 	if splitMeterIntervals := bs.solarModeSplitMeterIntervals(buildingID, start, end); len(splitMeterIntervals) > 0 {
 		for ts, kwh := range splitMeterIntervals {
 			if intervalData[ts] == nil {
-				intervalData[ts] = &IntervalData{}
+				intervalData[ts] = &zevInterval{}
 			}
 			intervalData[ts].BuildingConsumption += kwh
 		}
@@ -1988,6 +2070,27 @@ func (bs *BillingService) calculateZEVConsumption(userID, buildingID int, start,
 		log.Printf("    [ZEV] Solar split mode=total: raised denominator on %d/%d interval(s)", overridden, len(intervalData))
 	}
 
+	timestamps := make([]time.Time, 0, len(intervalData))
+	for ts := range intervalData {
+		timestamps = append(timestamps, ts)
+	}
+	sortTimestamps(timestamps)
+
+	return &zevPool{timestamps: timestamps, intervals: intervalData, userCons: userCons}
+}
+
+// ZEV calculation using data at fixed 15-minute intervals
+// FIXED: Now uses ConsumptionExport for solar meters (export energy)
+func (bs *BillingService) calculateZEVConsumption(userID, buildingID int, start, end time.Time) (normal, solar, battery, total float64) {
+	log.Printf("    [ZEV] Calculating consumption for user %d in building %d", userID, buildingID)
+	log.Printf("    [ZEV] Period: %s to %s", start.Format("2006-01-02 15:04:05"), end.Format("2006-01-02 15:04:05"))
+
+	pool := bs.zevPoolFor(buildingID, start, end)
+	if pool == nil {
+		return 0, 0, 0, 0
+	}
+	mine := pool.userCons[userID]
+
 	totalNormal := 0.0
 	totalSolar := 0.0
 	totalBattery := 0.0
@@ -1995,33 +2098,21 @@ func (bs *BillingService) calculateZEVConsumption(userID, buildingID int, start,
 	intervalCount := 0
 	solarUsed := 0.0
 
-	timestamps := make([]time.Time, 0, len(intervalData))
-	for ts := range intervalData {
-		timestamps = append(timestamps, ts)
-	}
+	for _, timestamp := range pool.timestamps {
+		data := pool.intervals[timestamp]
+		userConsumption := mine[timestamp]
 
-	for i := 0; i < len(timestamps); i++ {
-		for j := i + 1; j < len(timestamps); j++ {
-			if timestamps[i].After(timestamps[j]) {
-				timestamps[i], timestamps[j] = timestamps[j], timestamps[i]
-			}
-		}
-	}
-
-	for _, timestamp := range timestamps {
-		data := intervalData[timestamp]
-
-		if data.UserConsumption <= 0 {
+		if userConsumption <= 0 {
 			continue
 		}
 
 		intervalCount++
-		totalConsumption += data.UserConsumption
+		totalConsumption += userConsumption
 
 		// Three tiers in priority order: solar → battery → grid, each proportional
 		// to the user's share of building consumption.
 		userSolar, userBattery, userNormal := SplitSolarBatteryGrid(
-			data.UserConsumption, data.BuildingConsumption, data.SolarProduction,
+			userConsumption, data.BuildingConsumption, data.SolarProduction,
 			data.BatteryCharge, data.BatteryDischarge)
 
 		totalSolar += userSolar
@@ -2034,7 +2125,7 @@ func (bs *BillingService) calculateZEVConsumption(userID, buildingID int, start,
 
 		if (intervalCount <= 5) || (userSolar > 0 && solarUsed <= userSolar*3) {
 			log.Printf("    [ZEV] %s: User %.3f kWh, Building %.3f kWh, Solar %.3f kWh, Bat d/c %.3f/%.3f → %.3f solar + %.3f battery + %.3f grid",
-				timestamp.Format("15:04"), data.UserConsumption, data.BuildingConsumption,
+				timestamp.Format("15:04"), userConsumption, data.BuildingConsumption,
 				data.SolarProduction, data.BatteryDischarge, data.BatteryCharge, userSolar, userBattery, userNormal)
 		}
 	}
