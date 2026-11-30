@@ -74,8 +74,8 @@ cat << "EOF"
 │                                                          │
 │        ZEV BILLING SYSTEM - AUTOMATED INSTALLER          │
 │                                                          │
-│                     Version 2.2                          │
-│              Enhanced Edition with Fixes                 │
+│                                                          │
+│        Installs the latest version from GitHub           │
 │                                                          │
 └──────────────────────────────────────────────────────────┘
 EOF
@@ -180,6 +180,7 @@ fi
 
 # Create installation directory if it doesn't exist
 mkdir -p "$INSTALL_DIR"
+chown "$ACTUAL_USER:$ACTUAL_USER" "$INSTALL_DIR"
 
 # Save configuration - CRITICAL: Do this early before anything else
 cat > "$CONFIG_FILE" << CONFIG_EOF
@@ -238,7 +239,6 @@ if [ "$FRESH_INSTALL" = true ]; then
     rm -f "$INSTALL_DIR/backend/zev-billing"
     rm -rf "$INSTALL_DIR/frontend/dist"
     rm -rf "$INSTALL_DIR/frontend/node_modules"
-    rm -rf "$INSTALL_DIR/backend/go.sum"
     
     print_success "Fresh install cleanup completed"
 fi
@@ -537,17 +537,20 @@ fi
 # Install Node.js
 print_header "Installing Node.js and npm"
 
-if command -v node &> /dev/null && command -v npm &> /dev/null; then
+# The frontend build (Vite 5) needs Node.js 18 or newer. Older versions
+# (e.g. from an old Raspberry Pi OS) are replaced with the current LTS.
+NODE_MAJOR=0
+if command -v node &> /dev/null; then
+    NODE_MAJOR=$(node --version | sed 's/^v//' | cut -d. -f1)
+fi
+if [ "$NODE_MAJOR" -ge 18 ] 2>/dev/null && command -v npm &> /dev/null; then
     print_success "Node.js is already installed: $(node --version)"
     print_success "npm is already installed: $(npm --version)"
 else
     print_info "Installing Node.js and npm..."
     apt-get remove -y -qq nodejs npm nodejs-legacy libnode108 2>/dev/null || true
-    
-    if ! command -v node &> /dev/null; then
-        curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
-        apt-get install -y -qq nodejs
-    fi
+    curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+    apt-get install -y -qq nodejs
     print_success "Node.js and npm installed"
 fi
 
@@ -615,6 +618,18 @@ if [ -d "$INSTALL_DIR" ]; then
                 fi
             fi
         fi
+    elif [ -z "$(ls -A "$INSTALL_DIR" | grep -vxE '\.zev-config|backups')" ]; then
+        # Only the config file written above (and maybe old backups): a fresh
+        # install. Fetch the code into the existing folder and keep the config.
+        print_info "Fetching the code from GitHub..."
+        cd "$INSTALL_DIR"
+        sudo -u "$ACTUAL_USER" git init -q
+        sudo -u "$ACTUAL_USER" git remote add origin https://github.com/aj9599/zev-billing.git 2>/dev/null || true
+        if ! { sudo -u "$ACTUAL_USER" git fetch -q origin main && sudo -u "$ACTUAL_USER" git checkout -q -B main --track origin/main; }; then
+            print_error "Could not download the code from GitHub (internet connection?)"
+            exit 1
+        fi
+        print_success "Code downloaded"
     else
         print_warning "Directory exists but is not a git repository"
         echo "Options:"
@@ -640,8 +655,8 @@ if [ -d "$INSTALL_DIR" ]; then
                 cd "$INSTALL_DIR"
                 sudo -u "$ACTUAL_USER" git init
                 sudo -u "$ACTUAL_USER" git remote add origin https://github.com/aj9599/zev-billing.git || true
-                sudo -u "$ACTUAL_USER" git fetch
-                sudo -u "$ACTUAL_USER" git reset --hard origin/main || sudo -u "$ACTUAL_USER" git reset --hard origin/master || {
+                sudo -u "$ACTUAL_USER" git fetch origin main
+                sudo -u "$ACTUAL_USER" git checkout -f -B main --track origin/main || {
                     print_warning "Failed to pull from remote"
                     print_info "Continuing with existing files..."
                 }
@@ -695,8 +710,8 @@ if [ ! -f "main.go" ]; then
     exit 1
 fi
 
-# Clean old builds
-rm -f zev-billing go.sum
+# Clean old builds (go.sum stays: it pins the exact dependency versions)
+rm -f zev-billing
 
 # Download dependencies
 # Note: sudo resets PATH to a minimal secure_path that omits /usr/local/go/bin,
@@ -704,7 +719,6 @@ rm -f zev-billing go.sum
 GO_ENV="env PATH=/usr/local/go/bin:/usr/bin:/bin GOTOOLCHAIN=local"
 print_info "Downloading Go dependencies..."
 sudo -u "$ACTUAL_USER" $GO_ENV go mod download || true
-sudo -u "$ACTUAL_USER" $GO_ENV go mod tidy || true
 
 # Build backend
 print_info "Building backend..."
@@ -1073,7 +1087,10 @@ fi
 
 echo ""
 echo "Pulling latest changes from GitHub..."
-git pull
+# Local edits to tracked files would block the pull; keep them in 'git stash'
+# (same as the update button in the app).
+git stash >/dev/null 2>&1 || true
+git pull origin main
 
 if [ $? -ne 0 ]; then
     echo "✗ Git pull failed"
@@ -1091,11 +1108,10 @@ sudo systemctl stop zev-billing.service
 echo ""
 echo "Rebuilding backend..."
 cd backend
-rm -f zev-billing go.sum
+rm -f zev-billing
 export PATH=$PATH:/usr/local/go/bin
 export GOTOOLCHAIN=local
 go mod download
-go mod tidy
 CGO_ENABLED=1 go build -o zev-billing
 
 if [ ! -f zev-billing ]; then
@@ -1150,70 +1166,8 @@ else
 fi
 UPDATE_EOF
 
-# Create port change script - UPDATED to use SERVER_PORT
-cat > "$INSTALL_DIR/change-port.sh" << 'PORT_EOF'
-#!/bin/bash
-
-if [ "$EUID" -ne 0 ]; then 
-   echo "Please run with sudo"
-   exit 1
-fi
-
-SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
-CONFIG_FILE="$SCRIPT_DIR/.zev-config"
-
-echo "=== Change Backend Port ==="
-echo ""
-
-if [ -f "$CONFIG_FILE" ]; then
-    source "$CONFIG_FILE"
-    echo "Current port: $BACKEND_PORT"
-else
-    echo "No existing configuration found"
-    BACKEND_PORT=8080
-fi
-
-echo ""
-read -p "Enter new port number: " NEW_PORT
-
-if ! [[ "$NEW_PORT" =~ ^[0-9]+$ ]] || [ "$NEW_PORT" -lt 1024 ] || [ "$NEW_PORT" -gt 65535 ]; then
-    echo "Invalid port number"
-    exit 1
-fi
-
-echo ""
-echo "Updating configuration..."
-
-# Update config file
-cat > "$CONFIG_FILE" << CONFIG_EOF
-# ZEV Billing System Configuration
-# Updated: $(date)
-
-BACKEND_PORT=$NEW_PORT
-INSTALL_DIR=$SCRIPT_DIR
-ACTUAL_USER=${SUDO_USER:-$USER}
-CONFIG_EOF
-
-# Update systemd service - FIX: Use SERVER_PORT
-sed -i "s/Environment=\"SERVER_PORT=.*\"/Environment=\"SERVER_PORT=$NEW_PORT\"/" /etc/systemd/system/zev-billing.service
-
-# Update nginx config
-sed -i "s|proxy_pass http://localhost:[0-9]*|proxy_pass http://localhost:$NEW_PORT|g" /etc/nginx/sites-available/zev-billing
-
-echo "Restarting services..."
-systemctl daemon-reload
-systemctl restart zev-billing.service
-systemctl restart nginx
-
-sleep 2
-
-if systemctl is-active --quiet zev-billing.service; then
-    echo "✓ Port changed successfully to $NEW_PORT"
-else
-    echo "✗ Service failed to start"
-    exit 1
-fi
-PORT_EOF
+# change-port.sh comes with the repository
+chmod +x "$INSTALL_DIR/change-port.sh" 2>/dev/null || true
 
 # Create fresh install script
 cat > "$INSTALL_DIR/fresh_install.sh" << 'FRESH_EOF'

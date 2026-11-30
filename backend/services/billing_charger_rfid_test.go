@@ -18,7 +18,7 @@ func TestChargerModeBillsOnlyRecipientRFID(t *testing.T) {
 			defer db.Close()
 			bs := NewBillingService(db)
 
-			if _, err := db.Exec(`INSERT INTO buildings (id, name) VALUES (1, 'Erlehuus')`); err != nil {
+			if _, err := db.Exec(`INSERT INTO buildings (id, name) VALUES (1, 'Sonnenhalde')`); err != nil {
 				t.Fatalf("insert building: %v", err)
 			}
 			if _, err := db.Exec(`INSERT INTO chargers (id, name, brand, preset, building_id, connection_type, connection_config, billing_method)
@@ -86,7 +86,7 @@ func TestTenantSolarSplitSharedChargerBillsOnlyOwnCard(t *testing.T) {
 	defer db.Close()
 	bs := NewBillingService(db)
 
-	if _, err := db.Exec(`INSERT INTO buildings (id, name) VALUES (1, 'Erlehuus')`); err != nil {
+	if _, err := db.Exec(`INSERT INTO buildings (id, name) VALUES (1, 'Sonnenhalde')`); err != nil {
 		t.Fatalf("insert building: %v", err)
 	}
 	if _, err := db.Exec(`INSERT INTO chargers (id, name, brand, preset, building_id, connection_type, connection_config, billing_method)

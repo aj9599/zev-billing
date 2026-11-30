@@ -26,7 +26,18 @@ This will:
 
 **Installation takes about 10-15 minutes on Raspberry Pi 4.**
 
-After installation, access at: `http://YOUR_PI_IP`
+After installation, access at: `http://YOUR_PI_IP` and sign in with `admin` / `admin123`
+(change the password right away).
+
+**Check the installation** at any time (only reads, changes nothing):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/aj9599/zev-billing/main/check-system.sh | sudo bash
+```
+
+**Access from outside:** pair the Pi with [mein-zev.ch](https://mein-zev.ch/portal) under
+*Einstellungen › Fernzugriff* (see [PORTAL.md](PORTAL.md)), or see [REMOTE_ACCESS.md](REMOTE_ACCESS.md)
+for VPN and your own DynDNS name.
 
 ---
 
@@ -37,8 +48,12 @@ After installation, access at: `http://YOUR_PI_IP`
 **Debian/Ubuntu/Raspberry Pi OS:**
 ```bash
 sudo apt-get update
-sudo apt-get install -y git golang-go nodejs npm sqlite3 build-essential nginx
+sudo apt-get install -y git sqlite3 build-essential nginx chromium
 ```
+
+The app needs **Go 1.25 or newer** and **Node.js 18 or newer** (22 recommended). The `golang-go`
+package of Debian / Raspberry Pi OS is too old, install Go from [go.dev/dl](https://go.dev/dl/)
+into `/usr/local/go`. Node.js: `curl -fsSL https://deb.nodesource.com/setup_22.x | sudo bash - && sudo apt-get install -y nodejs`.
 
 **Other systems**: Install equivalent packages for your distribution.
 
@@ -105,8 +120,9 @@ StandardOutput=journal
 StandardError=journal
 
 Environment="DATABASE_PATH=/home/YOUR_USERNAME/zev-billing/backend/zev-billing.db"
-Environment="SERVER_ADDRESS=:8080"
-Environment="JWT_SECRET=CHANGE-THIS-SECRET-IN-PRODUCTION"
+Environment="SERVER_PORT=8080"
+# Optional: JWT_SECRET. If unset, a random secret is created once and stored
+# as .jwt_secret next to the database.
 
 [Install]
 WantedBy=multi-user.target
@@ -416,7 +432,7 @@ rm -rf node_modules dist package-lock.json
 npm install
 npm run build
 
-# Check Node.js version (needs 16+)
+# Check Node.js version (needs 18+)
 node --version
 ```
 
@@ -469,22 +485,15 @@ hostname -I
 
 ### Set Static IP (Recommended for Production)
 
-Edit `/etc/dhcpcd.conf`:
-```bash
-sudo nano /etc/dhcpcd.conf
-```
+The simplest way: in your router, always give the Pi the same address (DHCP reservation,
+e.g. FRITZ!Box: *Heimnetz › Netzwerk › «Diesem Netzwerkgerät immer die gleiche IPv4-Adresse zuweisen»*).
 
-Add at the end:
-```
-interface eth0
-static ip_address=192.168.1.50/24
-static routers=192.168.1.1
-static domain_name_servers=192.168.1.1 8.8.8.8
-```
-
-Restart:
+On the Pi itself (Raspberry Pi OS Bookworm and newer use NetworkManager):
 ```bash
-sudo systemctl restart dhcpcd
+sudo nmcli con show                      # name of the connection, e.g. "Wired connection 1"
+sudo nmcli con mod "Wired connection 1" ipv4.method manual \
+  ipv4.addresses 192.168.1.50/24 ipv4.gateway 192.168.1.1 ipv4.dns "192.168.1.1"
+sudo nmcli con up "Wired connection 1"
 ```
 
 ---
@@ -518,6 +527,9 @@ sqlite3 ~/zev-billing/backend/zev-billing.db "PRAGMA journal_mode;"
 
 ### Change JWT Secret
 
+Not needed normally: each installation creates its own random secret (`.jwt_secret` next to the
+database). To set one yourself (all users have to sign in again):
+
 ```bash
 # Generate random secret
 openssl rand -base64 32
@@ -535,15 +547,8 @@ sudo systemctl restart zev-billing.service
 
 ### Enable HTTPS (Optional)
 
-Install certbot:
-```bash
-sudo apt-get install certbot python3-certbot-nginx
-```
-
-Get certificate (requires domain name):
-```bash
-sudo certbot --nginx -d your-domain.com
-```
+Use mein-zev.ch (HTTPS included, see [PORTAL.md](PORTAL.md)) or, for your own DynDNS name,
+`sudo bash enable-remote-access.sh meinhaus.ddns.net du@example.ch` (see [REMOTE_ACCESS.md](REMOTE_ACCESS.md)).
 
 ---
 
@@ -579,12 +584,16 @@ crontab -e
 
 - Check logs: `journalctl -u zev-billing.service -f`
 - Test health: `curl http://localhost:8080/api/health`
+- Run the check: `curl -fsSL https://raw.githubusercontent.com/aj9599/zev-billing/main/check-system.sh | sudo bash`
+- User guide and troubleshooting: https://mein-zev.ch
 - Review Loxone integration: See `LOXONE_INTEGRATION.md`
 - GitHub Issues: https://github.com/aj9599/zev-billing/issues
 
 ---
 
 ## Uninstallation
+
+`sudo bash cleanup.sh` removes everything (it asks twice and keeps a copy of the folder in your home directory). By hand:
 
 ```bash
 # Stop and disable services
@@ -604,7 +613,8 @@ sudo systemctl restart nginx
 rm -rf ~/zev-billing
 
 # Optional: Remove dependencies
-sudo apt-get remove golang-go nodejs npm
+sudo rm -rf /usr/local/go
+sudo apt-get remove nodejs
 sudo apt-get autoremove
 ```
 

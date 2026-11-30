@@ -819,7 +819,7 @@ func (ea *EmailAlerter) SendEmailWithAttachment(to, subject, htmlBody, attachmen
 }
 
 // SendEmailWithAttachmentFrom is SendEmailWithAttachment with a sender display
-// name (used through mein-zev.ch, e.g. "ZEV Erlehuus <info@mein-zev.ch>").
+// name (used through mein-zev.ch, e.g. "ZEV Sonnenhalde <info@mein-zev.ch>").
 func (ea *EmailAlerter) SendEmailWithAttachmentFrom(to, fromName, subject, htmlBody, attachmentPath string) error {
 	if to == "" {
 		return fmt.Errorf("recipient email is empty")
