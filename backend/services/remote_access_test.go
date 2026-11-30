@@ -236,6 +236,54 @@ func TestRemoteAccessEndToEnd(t *testing.T) {
 		t.Fatalf("re-enabled: %d", rec.Code)
 	}
 
+	// A fresh session lasts gatewaySessionTTL and is not re-issued on every call.
+	if exp := session.Expires; exp.Before(time.Now().Add(gatewaySessionTTL - time.Minute)) {
+		t.Fatalf("session expires too early: %v", exp)
+	}
+	if rec := get(gw, "/api/x", session); zevrCookie(rec) != nil {
+		t.Fatal("fresh session was renewed")
+	}
+	// Used again later: the session is extended, Issued stays.
+	svc.mu.Lock()
+	secret := svc.cfg.DeviceSecret
+	svc.mu.Unlock()
+	now := time.Now()
+	issued := now.Add(-20 * 24 * time.Hour).Unix()
+	older := &http.Cookie{Name: "zevr", Value: remoteproto.SignSession(secret, remoteproto.Session{UID: "arno", Email: "arno@example.ch", Issued: issued, Expires: now.Add(2 * time.Hour).Unix()})}
+	rec = get(gw, "/api/x", older)
+	renewed := zevrCookie(rec)
+	if rec.Code != 200 || renewed == nil {
+		t.Fatalf("renewal: %d %v", rec.Code, renewed)
+	}
+	rs, err := remoteproto.VerifySession(secret, renewed.Value, now)
+	if err != nil || rs.Issued != issued || rs.Expires < now.Add(gatewaySessionTTL-time.Minute).Unix() {
+		t.Fatalf("renewed session: %+v %v", rs, err)
+	}
+	// Close to the maximum: extended only up to Issued + gatewaySessionMax.
+	nearMax := now.Add(-gatewaySessionMax + 3*24*time.Hour).Unix()
+	c := &http.Cookie{Name: "zevr", Value: remoteproto.SignSession(secret, remoteproto.Session{UID: "arno", Email: "arno@example.ch", Issued: nearMax, Expires: now.Add(time.Hour).Unix()})}
+	if r := zevrCookie(get(gw, "/api/x", c)); r == nil {
+		t.Fatal("near max: not renewed")
+	} else if rs, _ := remoteproto.VerifySession(secret, r.Value, now); rs.Expires != nearMax+int64(gatewaySessionMax/time.Second) {
+		t.Fatalf("near max: expires %d, want %d", rs.Expires, nearMax+int64(gatewaySessionMax/time.Second))
+	}
+	// Past the maximum: still valid until its own expiry, but never extended.
+	pastMax := now.Add(-gatewaySessionMax - time.Hour).Unix()
+	c = &http.Cookie{Name: "zevr", Value: remoteproto.SignSession(secret, remoteproto.Session{UID: "arno", Email: "arno@example.ch", Issued: pastMax, Expires: now.Add(time.Hour).Unix()})}
+	if rec := get(gw, "/api/x", c); rec.Code != 200 || zevrCookie(rec) != nil {
+		t.Fatalf("past max: %d renewed=%v", rec.Code, zevrCookie(rec) != nil)
+	}
+	// Cookie from an older version (no Issued): renewed, maximum counts from now.
+	c = &http.Cookie{Name: "zevr", Value: remoteproto.SignSession(secret, remoteproto.Session{UID: "arno", Email: "arno@example.ch", Expires: now.Add(time.Hour).Unix()})}
+	if r := zevrCookie(get(gw, "/api/x", c)); r == nil {
+		t.Fatal("legacy cookie not renewed")
+	}
+	// An expired session is not brought back.
+	c = &http.Cookie{Name: "zevr", Value: remoteproto.SignSession(secret, remoteproto.Session{UID: "arno", Email: "arno@example.ch", Issued: issued, Expires: now.Add(-time.Minute).Unix()})}
+	if rec := get(gw, "/api/x", c); rec.Code != 401 || zevrCookie(rec) != nil {
+		t.Fatalf("expired: %d", rec.Code)
+	}
+
 	// Removed in the portal: the Pi forgets the pairing on its next heartbeat.
 	fp.mu.Lock()
 	fp.removed = true
@@ -377,4 +425,13 @@ func TestRemoteAccessTenant(t *testing.T) {
 	if rec := get(gw, "/api/portal/me", session); rec.Code != 401 {
 		t.Fatalf("after e-mail change: %d", rec.Code)
 	}
+}
+
+func zevrCookie(rec *httptest.ResponseRecorder) *http.Cookie {
+	for _, c := range rec.Result().Cookies() {
+		if c.Name == "zevr" && c.MaxAge >= 0 {
+			return c
+		}
+	}
+	return nil
 }
