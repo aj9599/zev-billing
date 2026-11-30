@@ -194,6 +194,7 @@ type Session struct {
 	UID      string `json:"u"`
 	Email    string `json:"e"`
 	Expires  int64  `json:"x"`
+	Issued   int64  `json:"i,omitempty"` // first sign-in via the portal; caps renewals
 	Scope    string `json:"s,omitempty"` // ScopeTenant = tenant portal only
 	TenantID int    `json:"t,omitempty"`
 }

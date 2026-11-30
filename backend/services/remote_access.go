@@ -52,11 +52,19 @@ import (
 const DefaultPortalURL = "https://mein-zev.ch"
 
 const (
-	gatewayCookie     = "zevr"
-	gatewayMarker     = "zevr_remote" // readable by the app, says "you came via the portal"
-	gatewaySessionTTL = 12 * time.Hour
-	heartbeatEvery    = 60 * time.Second
-	appTokenTTL       = 12 * time.Hour
+	gatewayCookie  = "zevr"
+	gatewayMarker  = "zevr_remote" // readable by the app, says "you came via the portal"
+	heartbeatEvery = 60 * time.Second
+	// A session via mein-zev.ch ends after gatewaySessionTTL without use and
+	// is renewed while the app is used (at most once per gatewayRenewEvery).
+	// After gatewaySessionMax the user has to come through the portal again
+	// (with a still signed-in portal account that happens without typing).
+	// Access withdrawn in the portal still ends a session within a minute
+	// (heartbeat), so the long lifetime does not weaken revocation.
+	gatewaySessionTTL = 30 * 24 * time.Hour
+	gatewayRenewEvery = 12 * time.Hour
+	gatewaySessionMax = 90 * 24 * time.Hour
+	appTokenTTL       = 7 * 24 * time.Hour // same as a local login; the app refreshes it
 )
 
 // RemoteLiveFunc returns current solar, consumption and grid power in kW.
@@ -707,6 +715,7 @@ func (s *RemoteAccessService) Gateway() http.Handler {
 			w.Write([]byte(`{"error":"tenant portal only"}`))
 			return
 		}
+		s.renewSession(w, sess, time.Now())
 		proxy.ServeHTTP(w, r)
 	})
 }
@@ -819,14 +828,7 @@ func (s *RemoteAccessService) enter(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Could not sign you in.", http.StatusInternalServerError)
 		return
 	}
-	exp := now.Add(gatewaySessionTTL)
-	http.SetCookie(w, &http.Cookie{
-		Name: gatewayCookie, Value: remoteproto.SignSession(cfg.DeviceSecret, remoteproto.Session{UID: tk.UID, Email: tk.Email, Expires: exp.Unix()}),
-		Path: "/", Expires: exp, HttpOnly: true, Secure: true, SameSite: http.SameSiteLaxMode,
-	})
-	// The marker outlives the session so the app can offer "sign in via
-	// mein-zev.ch" after the session ran out.
-	http.SetCookie(w, &http.Cookie{Name: gatewayMarker, Value: "1", Path: "/", MaxAge: 30 * 24 * 3600, Secure: true, SameSite: http.SameSiteLaxMode})
+	setSessionCookies(w, cfg.DeviceSecret, remoteproto.Session{UID: tk.UID, Email: tk.Email, Issued: now.Unix()}, now)
 	s.logAdmin("Remote Login", fmt.Sprintf("%s opened the app via mein-zev.ch", tk.Email), r.Header.Get("Cf-Connecting-Ip"))
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	_ = enterPage.Execute(w, map[string]string{"Token": appToken})
@@ -850,25 +852,64 @@ func (s *RemoteAccessService) enterTenant(w http.ResponseWriter, r *http.Request
 		return
 	}
 	now := time.Now()
-	exp := now.Add(gatewaySessionTTL)
+	// The tenant portal does not refresh its token, so it lives as long as
+	// the gateway session can (the gateway re-checks the tenant on each call).
 	portalToken, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
 		"user_id": tk.TenantID,
 		"role":    "tenant",
 		"ptv":     RemoteTenantFingerprint(tk.Email),
-		"exp":     exp.Unix(),
+		"exp":     now.Add(gatewaySessionMax).Unix(),
 	}).SignedString([]byte(s.jwtSecret))
 	if err != nil {
 		http.Error(w, "Could not sign you in.", http.StatusInternalServerError)
 		return
 	}
-	http.SetCookie(w, &http.Cookie{
-		Name: gatewayCookie, Value: remoteproto.SignSession(cfg.DeviceSecret, remoteproto.Session{UID: tk.UID, Email: tk.Email, Expires: exp.Unix(), Scope: remoteproto.ScopeTenant, TenantID: tk.TenantID}),
-		Path: "/", Expires: exp, HttpOnly: true, Secure: true, SameSite: http.SameSiteLaxMode,
-	})
-	http.SetCookie(w, &http.Cookie{Name: gatewayMarker, Value: "1", Path: "/", MaxAge: 30 * 24 * 3600, Secure: true, SameSite: http.SameSiteLaxMode})
+	setSessionCookies(w, cfg.DeviceSecret, remoteproto.Session{UID: tk.UID, Email: tk.Email, Issued: now.Unix(), Scope: remoteproto.ScopeTenant, TenantID: tk.TenantID}, now)
 	log.Printf("[REMOTE] tenant %d opened the tenant portal via mein-zev.ch", tk.TenantID)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	_ = enterTenantPage.Execute(w, map[string]string{"Token": portalToken})
+}
+
+// setSessionCookies writes the gateway session (valid gatewaySessionTTL from
+// now, but never beyond gatewaySessionMax after the portal sign-in) and the
+// marker cookie that tells the app it came in through mein-zev.ch.
+func setSessionCookies(w http.ResponseWriter, secret string, sess remoteproto.Session, now time.Time) {
+	if sess.Issued == 0 || sess.Issued > now.Unix() {
+		sess.Issued = now.Unix()
+	}
+	exp := now.Add(gatewaySessionTTL)
+	if limit := time.Unix(sess.Issued, 0).Add(gatewaySessionMax); exp.After(limit) {
+		exp = limit
+	}
+	sess.Expires = exp.Unix()
+	http.SetCookie(w, &http.Cookie{
+		Name: gatewayCookie, Value: remoteproto.SignSession(secret, sess),
+		Path: "/", Expires: exp, HttpOnly: true, Secure: true, SameSite: http.SameSiteLaxMode,
+	})
+	// The marker outlives the session so the app can offer "sign in via
+	// mein-zev.ch" after the session ran out.
+	http.SetCookie(w, &http.Cookie{Name: gatewayMarker, Value: "1", Path: "/", MaxAge: int((gatewaySessionMax + gatewaySessionTTL) / time.Second), Secure: true, SameSite: http.SameSiteLaxMode})
+}
+
+// renewSession extends a valid gateway session while the app is in use, at
+// most once per gatewayRenewEvery, up to gatewaySessionMax after sign-in.
+func (s *RemoteAccessService) renewSession(w http.ResponseWriter, sess remoteproto.Session, now time.Time) {
+	if time.Unix(sess.Expires, 0).Sub(now) > gatewaySessionTTL-gatewayRenewEvery {
+		return
+	}
+	if sess.Issued != 0 && now.Unix() >= sess.Issued+int64(gatewaySessionMax/time.Second) {
+		return
+	}
+	s.mu.Lock()
+	secret := s.cfg.DeviceSecret
+	s.mu.Unlock()
+	if sess.Issued == 0 {
+		// Cookie from before renewals existed: it was issued at most a few
+		// hours ago, so start counting the maximum from now.
+		sess.Issued = now.Unix()
+	}
+	// Set before proxying: the reverse proxy adds the app's own headers.
+	setSessionCookies(w, secret, sess, now)
 }
 
 // RemoteTenantFingerprint is the "ptv" of a tenant token issued through
