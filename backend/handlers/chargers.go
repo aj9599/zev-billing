@@ -203,6 +203,12 @@ func (h *ChargerHandler) Create(w http.ResponseWriter, r *http.Request) {
 		go h.dataCollector.RestartUDPListeners() // This also restarts Zaptec connections
 	}
 
+	// HTTP and Modbus TCP chargers are polled by the charger poll collector
+	if c.ConnectionType == "http" || c.ConnectionType == "modbus_tcp" {
+		log.Printf("HTTP/Modbus charger created, reloading charger polling...")
+		go h.dataCollector.RestartUDPListeners()
+	}
+
 	// If it's an E3/DC wallbox charger, restart E3/DC connections
 	if c.ConnectionType == "e3dc_api" {
 		log.Printf("New E3/DC charger created, restarting E3/DC connections...")
@@ -269,6 +275,12 @@ func (h *ChargerHandler) Update(w http.ResponseWriter, r *http.Request) {
 	if c.ConnectionType == "zaptec_api" {
 		log.Printf("Zaptec API charger updated, restarting Zaptec connections...")
 		go h.dataCollector.RestartUDPListeners() // This also restarts Zaptec connections
+	}
+
+	// HTTP and Modbus TCP chargers are polled by the charger poll collector
+	if c.ConnectionType == "http" || c.ConnectionType == "modbus_tcp" {
+		log.Printf("HTTP/Modbus charger updated, reloading charger polling...")
+		go h.dataCollector.RestartUDPListeners()
 	}
 
 	// If it's an E3/DC wallbox charger, restart E3/DC connections
@@ -402,6 +414,12 @@ func (h *ChargerHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	if connectionType == "zaptec_api" {
 		log.Printf("Zaptec API charger deleted, restarting Zaptec connections...")
 		go h.dataCollector.RestartUDPListeners() // This also restarts Zaptec connections
+	}
+
+	// HTTP and Modbus TCP chargers are polled by the charger poll collector
+	if connectionType == "http" || connectionType == "modbus_tcp" {
+		log.Printf("HTTP/Modbus charger deleted, reloading charger polling...")
+		go h.dataCollector.RestartUDPListeners()
 	}
 
 	// If it was an E3/DC wallbox charger, restart E3/DC connections
@@ -577,6 +595,18 @@ func (h *ChargerHandler) GetLiveData(w http.ResponseWriter, r *http.Request) {
 		} else if err != sql.ErrNoRows {
 			// Log errors other than "no rows"
 			log.Printf("Error querying session for charger %d: %v", chargerID, err)
+		}
+
+		// HTTP / Modbus TCP chargers: current values from the poll collector
+		if connectionType == "http" || connectionType == "modbus_tcp" {
+			if polled, ok := h.dataCollector.GetPolledChargerData(chargerID); ok {
+				data.PowerKWh = polled.Power
+				data.TotalEnergy = polled.Power
+				data.State = polled.State
+				data.Mode = polled.Mode
+				data.IsOnline = true
+				data.LastUpdate = polled.LastUpdate.Format("2006-01-02 15:04:05")
+			}
 		}
 
 		// For Zaptec chargers, get additional data from collector

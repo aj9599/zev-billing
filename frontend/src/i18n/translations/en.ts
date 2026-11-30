@@ -1795,7 +1795,7 @@ export const en: Translations = {
   'chargers.udpDeprecatedWarning': 'UDP connection is deprecated. Consider migrating to Loxone WebSocket API.',
 
   // Endpoints & Registers
-  'chargers.powerEndpoint': 'Power Consumed Endpoint',
+  'chargers.powerEndpoint': 'Energy Endpoint (kWh)',
   'chargers.stateEndpoint': 'State Endpoint',
   'chargers.userIdEndpoint': 'User ID Endpoint',
   'chargers.modeEndpoint': 'Mode Endpoint',
@@ -1811,10 +1811,17 @@ export const en: Translations = {
   'chargers.supportsPriority': 'Supports Priority Charging',
   'chargers.sharedPortInfo': 'Shared UDP Port: Chargers can share the same port as meters! Use unique JSON keys for the 4 data points.',
   'chargers.loxoneSendsTo': 'Loxone sends to port',
-  'chargers.powerReg': 'Power Reg',
+  'chargers.powerReg': 'Energy Reg',
   'chargers.stateReg': 'State Reg',
   'chargers.userReg': 'User Reg',
   'chargers.modeReg': 'Mode Reg',
+  'chargers.httpHelp': "The charger is polled every 30 seconds. Each URL returns a single value: a plain number, JSON ({\"value\": 12.3}) or a Loxone output (/jdev/sps/io/…). Energy = meter reading in kWh that only goes up. State and mode are interpreted with the mappings below. User ID is optional (RFID of the charging card).",
+  'chargers.modbusHelp': "The charger is polled every 30 seconds. The energy register holds the meter reading (converted to kWh with the factor, e.g. 0.001 for Wh). State, mode and user ID are one 16-bit register each. Leave the user register empty if the charger has no RFID; the value 0 means «no card».",
+  'chargers.modbusRegisterType': "Register type",
+  'chargers.modbusHolding': "Holding registers (FC 3)",
+  'chargers.modbusInput': "Input registers (FC 4)",
+  'chargers.modbusEnergyType': "Energy data type",
+  'chargers.modbusEnergyScale': "Factor to kWh",
 
   // State and Mode Value Mappings
   'chargers.stateAndModeValues': 'State & Mode Value Mappings',

@@ -464,11 +464,17 @@ func (c *ModbusClient) readRegister(address uint16, count uint16) (float64, erro
 }
 
 func (c *ModbusClient) parseValue(data []byte) (float64, error) {
+	return decodeModbusValue(c.dataType, data)
+}
+
+// decodeModbusValue turns raw register bytes into a number according to the
+// configured data type. Shared by the meter and the charger Modbus readers.
+func decodeModbusValue(dataType string, data []byte) (float64, error) {
 	if len(data) < 2 {
 		return 0, fmt.Errorf("insufficient data: got %d bytes", len(data))
 	}
 	
-	switch c.dataType {
+	switch dataType {
 	case "float32":
 		if len(data) < 4 {
 			return 0, fmt.Errorf("insufficient data for float32: got %d bytes", len(data))

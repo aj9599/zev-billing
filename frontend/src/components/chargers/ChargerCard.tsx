@@ -101,7 +101,7 @@ export default function ChargerCard({
                 ? (udpChargerStatus?.is_connected ?? false)
                 : charger.connection_type === 'mqtt'
                     ? (mqttChargerStatus?.is_connected ?? false)
-                    : charger.connection_type === 'e3dc_api'
+                    : (charger.connection_type === 'e3dc_api' || charger.connection_type === 'http' || charger.connection_type === 'modbus_tcp')
                         ? (liveData?.is_online ?? false)
                         : false;
 

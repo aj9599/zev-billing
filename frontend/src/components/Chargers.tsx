@@ -205,7 +205,7 @@ export default function Chargers() {
     if (c.connection_type === 'loxone_api') return loxoneStatus[c.id]?.is_connected ?? liveData[c.id]?.is_online;
     if (c.connection_type === 'udp') return udpChargerStatus[c.id]?.is_connected;
     if (c.connection_type === 'mqtt') return mqttChargerStatus[c.id]?.is_connected;
-    if (c.connection_type === 'e3dc_api') return liveData[c.id]?.is_online;
+    if (c.connection_type === 'e3dc_api' || c.connection_type === 'http' || c.connection_type === 'modbus_tcp') return liveData[c.id]?.is_online;
     return false;
   }).length;
   const offlineChargers = totalChargers - onlineChargers;

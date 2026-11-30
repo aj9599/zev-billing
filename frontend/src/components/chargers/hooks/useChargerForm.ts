@@ -16,6 +16,9 @@ export interface ChargerConnectionConfig {
   user_id_register?: number;
   mode_register?: number;
   unit_id?: number;
+  function_code?: number;      // Modbus: 3 = holding (default), 4 = input registers
+  power_data_type?: string;    // Modbus: data type of the energy register (default float32)
+  power_scale?: number;        // Modbus: factor to get kWh (e.g. 0.001 for Wh)
   listen_port?: number;
   power_key?: string;
   state_key?: string;
@@ -87,6 +90,9 @@ export const useChargerForm = (onSubmitSuccess: () => void) => {
     user_id_register: 2,
     mode_register: 3,
     unit_id: 1,
+    function_code: 3,
+    power_data_type: 'float32',
+    power_scale: 1,
     listen_port: 8888,
     power_key: '',
     state_key: '',
@@ -169,6 +175,9 @@ export const useChargerForm = (onSubmitSuccess: () => void) => {
       user_id_register: 2,
       mode_register: 3,
       unit_id: 1,
+      function_code: 3,
+      power_data_type: 'float32',
+      power_scale: 1,
       listen_port: 8888,
       power_key: '',
       state_key: '',
@@ -253,11 +262,15 @@ export const useChargerForm = (onSubmitSuccess: () => void) => {
         mode_endpoint: config.mode_endpoint || '',
         ip_address: config.ip_address || '',
         port: config.port || 502,
-        power_register: config.power_register || 0,
-        state_register: config.state_register || 1,
-        user_id_register: config.user_id_register || 2,
-        mode_register: config.mode_register || 3,
-        unit_id: config.unit_id || 1,
+        // ?? instead of ||: register 0 is a valid address
+        power_register: config.power_register ?? 0,
+        state_register: config.state_register ?? 1,
+        user_id_register: config.user_id_register ?? 2,
+        mode_register: config.mode_register ?? 3,
+        unit_id: config.unit_id ?? 1,
+        function_code: config.function_code ?? 3,
+        power_data_type: config.power_data_type || 'float32',
+        power_scale: config.power_scale || 1,
         listen_port: config.listen_port || 8888,
         power_key: config.power_key || '',
         state_key: config.state_key || '',
@@ -447,6 +460,9 @@ export const useChargerForm = (onSubmitSuccess: () => void) => {
         user_id_register: connectionConfig.user_id_register,
         mode_register: connectionConfig.mode_register,
         unit_id: connectionConfig.unit_id,
+        function_code: connectionConfig.function_code,
+        power_data_type: connectionConfig.power_data_type,
+        power_scale: connectionConfig.power_scale,
         state_cable_locked: connectionConfig.state_cable_locked,
         state_waiting_auth: connectionConfig.state_waiting_auth,
         state_charging: connectionConfig.state_charging,

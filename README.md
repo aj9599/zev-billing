@@ -122,6 +122,7 @@ Setup guides for each one are in [docs/](docs/README.md).
 - **Weidmüller** (via Loxone) — including priority charging mode
 - **Zaptec** — cloud API with OCMF (signed meter values) sessions, RFID assignment, optional release before charging
 - **E3/DC** integrated wallbox — RSCP, billed by its own solar / grid split
+- **Any charger via HTTP or Modbus TCP** — energy, state, mode and RFID read directly from the device
 - **CSV session import**
 
 ### Solar-driven device control
@@ -360,7 +361,7 @@ Full troubleshooting guide in [INSTALLATION.md](INSTALLATION.md).
 - **[INSTALLATION.md](INSTALLATION.md)** — complete setup and troubleshooting
 - **[PORTAL.md](PORTAL.md)** — remote access, tenants and invoice mail via mein-zev.ch
 - **[REMOTE_ACCESS.md](REMOTE_ACCESS.md)** — app on the phone, VPN or own DynDNS name
-- **[docs/](docs/README.md)** — connecting devices: [Loxone](docs/LOXONE.md), [Zaptec](docs/ZAPTEC.md), [E3/DC](docs/E3DC.md), [MQTT](docs/MQTT.md), [Modbus TCP / Kostal](docs/MODBUS_TCP.md), [Smart-me](docs/SMARTME.md), [Shelly & switchable devices](docs/DEVICES.md)
+- **[docs/](docs/README.md)** — connecting devices: [Loxone](docs/LOXONE.md), [Zaptec](docs/ZAPTEC.md), [E3/DC](docs/E3DC.md), [MQTT](docs/MQTT.md), [Modbus TCP / Kostal](docs/MODBUS_TCP.md), [Chargers via HTTP / Modbus](docs/CHARGER_HTTP_MODBUS.md), [Smart-me](docs/SMARTME.md), [Shelly & switchable devices](docs/DEVICES.md)
 
 ---
 
