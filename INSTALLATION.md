@@ -586,7 +586,7 @@ crontab -e
 - Test health: `curl http://localhost:8080/api/health`
 - Run the check: `curl -fsSL https://raw.githubusercontent.com/aj9599/zev-billing/main/check-system.sh | sudo bash`
 - User guide and troubleshooting: https://mein-zev.ch
-- Review Loxone integration: See `LOXONE_INTEGRATION.md`
+- Connecting meters, chargers and devices: see [docs/](docs/README.md)
 - GitHub Issues: https://github.com/aj9599/zev-billing/issues
 
 ---

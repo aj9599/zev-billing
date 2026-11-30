@@ -223,3 +223,6 @@ backend/bin/
 /update.sh
 /fresh_install.sh
 /fix_database.sh
+
+# Online licence activation (Firebase Cloud Function) — operator only, kept outside the public repo
+firebase/
