@@ -1110,7 +1110,7 @@ echo "✓ Backend rebuilt"
 echo ""
 echo "Rebuilding frontend..."
 cd ../frontend
-rm -rf node_modules package-lock.json dist
+rm -rf node_modules package-lock.json  # dist stays: old scripts keep open pages working
 npm install
 npm run build
 

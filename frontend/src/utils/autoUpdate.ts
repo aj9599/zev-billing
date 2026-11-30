@@ -55,13 +55,14 @@ async function reloadTo(build: string) {
       // the new version; it takes over by itself (autoUpdate) and then we reload.
       await reg.update();
       if (reg.installing || reg.waiting) await waitForNewServiceWorker(10000);
-    } else {
-      // Replace the browser's copy of this page with the new one.
-      await fetch(window.location.href, { cache: 'reload' });
     }
   } catch { /* reload anyway */ }
 
-  window.location.reload();
+  // The "_r" parameter makes the browser fetch the page fresh instead of
+  // showing its stored copy again (main.tsx removes it from the address bar).
+  const u = new URL(window.location.href);
+  u.searchParams.set('_r', String(Date.now()));
+  window.location.replace(u.toString());
 }
 
 async function check(reloadNow: boolean) {
