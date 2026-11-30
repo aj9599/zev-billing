@@ -270,7 +270,7 @@ func TestRemoteAccessTenant(t *testing.T) {
 	t.Setenv("REMOTE_GATEWAY_UPSTREAM", app.URL)
 
 	db := newTestDB(t)
-	insertBuilding(t, db, 1, "Erlehuus")
+	insertBuilding(t, db, 1, "Sonnenhalde")
 	mustExec := func(q string, args ...interface{}) {
 		t.Helper()
 		if _, err := db.Exec(q, args...); err != nil {
@@ -298,7 +298,7 @@ func TestRemoteAccessTenant(t *testing.T) {
 		t.Fatalf("tenants after move-out: %+v", tenants)
 	}
 	tenants = tenants[:1]
-	if len(tenants) != 1 || tenants[0].ID != 7 || tenants[0].Label != "Erlehuus · Wohnung 2" ||
+	if len(tenants) != 1 || tenants[0].ID != 7 || tenants[0].Label != "Sonnenhalde · Wohnung 2" ||
 		tenants[0].EmailHash != remoteproto.TenantEmailHash("lea@example.ch") {
 		t.Fatalf("tenants: %+v", tenants)
 	}

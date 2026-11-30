@@ -209,3 +209,17 @@ licenseadmin/
 
 # cloudflared that the app downloads for mein-zev.ch remote access
 backend/bin/
+
+# Files install.sh creates on the Pi (local settings and helper scripts)
+.zev-config
+.mqtt_credentials
+/start.sh
+/stop.sh
+/restart.sh
+/status.sh
+/logs.sh
+/mqtt-logs.sh
+/test-mqtt.sh
+/update.sh
+/fresh_install.sh
+/fix_database.sh

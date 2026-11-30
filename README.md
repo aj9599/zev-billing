@@ -6,7 +6,7 @@ It collects 15-minute electricity readings from your meters, splits production b
 
 > Built to run on a Raspberry Pi in the basement next to the meter cabinet, but it runs anywhere Go and Node do.
 
-**License:** [CC BY-NC 4.0](LICENSE) · free for non-commercial use.
+**License:** [CC BY-NC 4.0](LICENSE) · free for non-commercial use. · **Website:** [mein-zev.ch](https://mein-zev.ch) (guide, troubleshooting, remote portal)
 
 ---
 
@@ -57,7 +57,9 @@ A ZEV lets the tenants of one or more buildings share a single grid connection a
 **Billing & invoicing**
 - 💰 Multi-tier tariffs: grid power, solar power, EV charging (normal & priority), vZEV export
 - 🚗 **Two EV charging billing models** — classic *charge-mode* billing, or proportional *solar-split* billing for cloud chargers with no mode signal (e.g. Zaptec) — see [below](#how-billing-works)
-- 🧾 PDF invoices with the **Swiss QR-bill** payment part
+- 🧾 PDF invoices with the **Swiss QR-bill** payment part, your own logo and contact details
+- ➗ Percentage line items (e.g. a share of the energy amount)
+- 🪪 EV charging billed by **RFID card**: a single charge point can bill only the sessions of the tenant's own card
 - 🌍 Invoices in **German, French, Italian, English**
 - 📅 Automated billing schedules with optional invoice e-mailing
 - 🧮 Shared/common-area meters with configurable split (equal, by area, by units, custom %)
@@ -67,7 +69,11 @@ A ZEV lets the tenants of one or more buildings share a single grid connection a
 **Platform**
 - 🔆 Standalone **solar-driven device control** (EVCC-style) for Shelly / Loxone switches
 - 📤 CSV / Excel export and charger-session CSV import
-- 📱 Modern, responsive React PWA
+- 📱 Modern, responsive React PWA with dark mode, updates itself after a new version
+- 🌐 **Remote access via [mein-zev.ch](https://mein-zev.ch/portal)** — one login for all installations, no open router port (see [PORTAL.md](PORTAL.md))
+- 🏠 **Tenant portal** — tenants see their consumption and invoices on mein-zev.ch
+- ✉️ Send invoices through **info@mein-zev.ch** instead of your own mail server
+- 🔑 Free and Pro licence; Pro licence keys are given out free of charge on request (contact form on mein-zev.ch)
 - 🔐 JWT auth, bcrypt password hashing, 401 auto-redirect
 - 📧 E-mail alerts for collection / device problems
 
@@ -214,7 +220,11 @@ The backend reads its configuration from environment variables (a `.env` file wo
 | --- | --- | --- |
 | `DATABASE_PATH` | `./zev-billing.db` | SQLite database file |
 | `SERVER_PORT` | `8080` | Backend HTTP port |
-| `JWT_SECRET` | *(dev default)* | **Set a strong secret in production** |
+| `JWT_SECRET` | *(auto)* | If unset, a random secret is created once and stored as `.jwt_secret` next to the database |
+| `REMOTE_GATEWAY_PORT` | `8090` | Local port of the mein-zev.ch gateway (must match the Cloudflare tunnel) |
+| `LICENSE_ACTIVATION_URL` | *(vendor URL)* | Online licence activation endpoint (see [firebase/README.md](firebase/README.md)) |
+| `CHROMIUM_PATH` | *(auto)* | Chromium used to render invoice PDFs (install.sh sets it) |
+| `ZEV_DEBUG` / `LOG_ALL_REQUESTS` | off | `1` for verbose collector logs / log every API request |
 | `VITE_BACKEND_PORT` | `8080` | Backend port the frontend dev proxy targets |
 
 The database schema is created and migrated automatically on startup. CORS is pre-configured for the dev ports (`5173`, `4173`).
@@ -252,14 +262,13 @@ sudo systemctl start zev-billing.service
 
 **Update**
 
+The easiest way is in the app: *System logs → «Nach Updates suchen»*. On the Pi you can also run:
+
 ```bash
-cd ~/zev-billing
-sudo systemctl stop zev-billing.service
-git pull
-cd backend  && CGO_ENABLED=1 go build -o zev-billing
-cd ../frontend && npm install && npm run build
-sudo systemctl start zev-billing.service
+cd ~/zev-billing && ./update.sh
 ```
+
+`update.sh` is created by `install.sh`; it pulls the latest version, rebuilds backend and frontend and restarts the service.
 
 **Check an installation**
 
@@ -296,6 +305,8 @@ backend/
   handlers/            # HTTP handlers (auth, buildings, meters, chargers,
                        #   billing, auto-billing, devices, export, …)
   middleware/          # JWT auth
+  remoteproto/         # protocol shared with the mein-zev.ch portal
+  cmd/licensegen/      # tool to create signed licence keys
   services/            # business logic:
                        #   billing · tariff_breakdown · pdf_generator
                        #   collectors (loxone, udp, modbus, mqtt, smartme, zaptec)
@@ -310,9 +321,15 @@ frontend/
     i18n/              # DE / FR / IT / EN translations
     utils/             # helpers
 
-install.sh             # Raspberry Pi installer
-INSTALLATION.md        # full setup guide
-LOXONE_INTEGRATION.md  # Loxone Miniserver integration
+firebase/              # online licence activation (Cloud Function)
+
+install.sh             # Raspberry Pi installer (also creates update.sh etc.)
+check-system.sh        # read-only health check of an installation
+change-port.sh         # change the backend port
+cleanup.sh             # remove ZEV Billing completely from a Pi
+enable-compression.sh  # nginx compression (run by install/update)
+enable-portal-access.sh  # fallback: install cloudflared for mein-zev.ch
+enable-remote-access.sh  # own DynDNS name with HTTPS (Let's Encrypt)
 ```
 
 ---
@@ -338,16 +355,19 @@ Full troubleshooting guide in [INSTALLATION.md](INSTALLATION.md).
 
 ## Documentation
 
+- **[mein-zev.ch](https://mein-zev.ch)** — user guide (Handbuch), tenant quick guide and troubleshooting, in German
 - **[INSTALLATION.md](INSTALLATION.md)** — complete setup and troubleshooting
+- **[PORTAL.md](PORTAL.md)** — remote access, tenants and invoice mail via mein-zev.ch
+- **[REMOTE_ACCESS.md](REMOTE_ACCESS.md)** — app on the phone, VPN or own DynDNS name
 - **[LOXONE_INTEGRATION.md](LOXONE_INTEGRATION.md)** — connecting a Loxone Miniserver
-- **[CLAUDE.md](CLAUDE.md)** — architecture notes & conventions for contributors
+- **[firebase/README.md](firebase/README.md)** — online licence activation
 
 ---
 
 ## Security
 
 - Change the default `admin` password immediately after installation.
-- Set a strong `JWT_SECRET` in production.
+- Never forward ports 8080 (backend) or 1883 (MQTT) in your router. For access from outside use mein-zev.ch, a VPN or `enable-remote-access.sh`.
 - Restrict access with firewall rules; keep the system updated.
 - Take regular database backups.
 
@@ -357,4 +377,4 @@ Full troubleshooting guide in [INSTALLATION.md](INSTALLATION.md).
 
 [CC BY-NC 4.0](LICENSE) — free to use, share and adapt for **non-commercial** purposes with attribution.
 
-Copyright © 2025 — AJ
+Copyright © 2025–2026 Arno Jungen

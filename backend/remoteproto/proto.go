@@ -289,7 +289,7 @@ type Heartbeat struct {
 type TenantRef struct {
 	ID        int    `json:"id"`         // users.id on the Pi
 	EmailHash string `json:"email_hash"` // TenantEmailHash(users.email)
-	Label     string `json:"label"`      // e.g. "Erlehuus · Wohnung 2"
+	Label     string `json:"label"`      // e.g. "Sonnenhalde · Wohnung 2"
 }
 
 // MaxTenants caps the tenant list of one heartbeat.

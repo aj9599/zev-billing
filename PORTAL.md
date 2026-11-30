@@ -5,7 +5,7 @@ Anlage öffnen darf, kommt mit einem Klick in die App auf dem jeweiligen Pi, von
 Port-Weiterleitung im Router.
 
 ```
-Browser ──► mein-zev.ch (Portal, Firebase-Login)
+Browser ──► mein-zev.ch/portal (Portal, Firebase-Login)
    │            │  stellt ein Ticket aus (60 s, nur einmal gültig)
    ▼            ▼
 bachmatt.mein-zev.ch ──Cloudflare-Tunnel──► Pi (Gateway 127.0.0.1:8090) ──► App wie im Haus
@@ -22,7 +22,8 @@ Rollen im Portal: **Installateur** sieht und verwaltet alle Anlagen und Personen
 **Besitzer** sieht die eigenen Anlagen und die, für die er freigeschaltet wurde. Wer eine Anlage
 öffnet, ist dort als Administrator angemeldet (Benutzer `portal:<e-mail>`, im Admin-Log sichtbar).
 
-Das Portal selbst ist nicht Teil dieses Repos; es läuft nur beim Installateur.
+Das Portal selbst ist nicht Teil dieses Repos; es läuft nur beim Installateur. Auf mein-zev.ch liegt
+ausserdem die Projekt-Webseite mit Anleitung und Fehlersuche, das Portal selbst ist unter `/portal`.
 
 ---
 
@@ -32,7 +33,7 @@ Voraussetzung: Version mit «Fernzugriff» unter Einstellungen (ab 2.7.0).
 
 1. Im Haus die App öffnen → **Einstellungen › Fernzugriff** → «Mit mein-zev.ch koppeln».
    Die App zeigt einen Code wie `K7Q-4M2` (10 Minuten gültig).
-2. Auf mein-zev.ch → **Gerät koppeln** → Code eingeben → Name und Adresse prüfen →
+2. Auf [mein-zev.ch/portal](https://mein-zev.ch/portal) → **Gerät koppeln** → Code eingeben → Name und Adresse prüfen →
    als Installateur optional die E-Mail des Besitzers eintragen → «Koppeln».
 3. Der Pi holt sich die Zugangsdaten, lädt beim ersten Mal das Tunnel-Programm `cloudflared`
    herunter und ist nach etwa einer Minute unter `https://<adresse>.mein-zev.ch` erreichbar.
@@ -45,7 +46,7 @@ werden gelöscht). Im Portal kann der Installateur bzw. Besitzer ein Gerät eben
 
 ## Personen einladen
 
-Portal → **Benutzer & Zugriffe** → «Person einladen» → E-Mail, Rolle und Anlagen wählen.
+mein-zev.ch/portal → **Benutzer & Zugriffe** → «Person einladen» → E-Mail, Rolle und Anlagen wählen.
 Die Person registriert sich danach selbst auf mein-zev.ch mit genau dieser E-Mail (oder mit Google).
 Bei E-Mail/Passwort muss sie die Adresse zuerst über den Link in der Bestätigungsmail bestätigen;
 erst dann gilt die Einladung. Eine Einladungs-Mail verschickt das Portal (noch) nicht.
