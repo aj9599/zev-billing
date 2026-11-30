@@ -196,9 +196,9 @@ func TestModbusChargerRead(t *testing.T) {
 	bits := math.Float32bits(1234.5)
 	regs := map[uint16]uint16{
 		100: uint16(bits >> 16), 101: uint16(bits),
-		110: 67, // state
-		111: 0,  // no card
-		112: 3,  // mode
+		110: 67,                  // state
+		111: 0,                   // no card
+		112: 3,                   // mode
 		200: 0x0001, 201: 0x86A0, // uint32 100000 Wh
 	}
 	addr, stop := fakeModbusServer(t, regs)
