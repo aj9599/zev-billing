@@ -19,6 +19,30 @@
         if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         document.documentElement.dataset.theme = t;
       } catch (e) {}
+
+      // If a script of this page is missing (the browser showed an old copy
+      // of the page after an update), load the page fresh once instead of
+      // staying black. The "_r" parameter makes the browser skip its copy.
+      window.__zevRecover = function () {
+        try {
+          var last = +sessionStorage.getItem('zev-recover') || 0;
+          if (Date.now() - last < 30000) return false;
+          sessionStorage.setItem('zev-recover', String(Date.now()));
+        } catch (e) {}
+        var u = new URL(location.href);
+        u.searchParams.set('_r', String(Date.now()));
+        location.replace(u.toString());
+        return true;
+      };
+      window.addEventListener('error', function (e) {
+        var el = e.target;
+        if (el && (el.tagName === 'SCRIPT' || el.tagName === 'LINK') && /\/assets\//.test(el.src || el.href || '')) {
+          window.__zevRecover();
+        }
+      }, true);
+      window.addEventListener('vite:preloadError', function (e) {
+        if (window.__zevRecover()) e.preventDefault();
+      });
     </script>
   </head>
   <body>

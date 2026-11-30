@@ -2,6 +2,15 @@ import { useState, useRef, useCallback } from 'react';
 import { api } from '../../../api/client';
 import type { UpdateInfo } from '../types';
 
+// Loads the page fresh after an update or restart. The "_r" parameter makes
+// the browser fetch the new page instead of showing its stored copy, which
+// would point to scripts the update has replaced.
+const freshReload = () => {
+  const u = new URL(window.location.href);
+  u.searchParams.set('_r', String(Date.now()));
+  window.location.replace(u.toString());
+};
+
 export const useSystemActions = (updateInfo: UpdateInfo | null, t: any) => {
   const [rebooting, setRebooting] = useState(false);
   const [backing, setBacking] = useState(false);
@@ -35,18 +44,18 @@ export const useSystemActions = (updateInfo: UpdateInfo | null, t: any) => {
         .then(res => {
           if (res.ok) {
             // Server is back — reload the page
-            window.location.reload();
+            freshReload();
           } else if (attempts < maxAttempts) {
             setTimeout(checkServer, 2000);
           } else {
-            window.location.reload(); // Give up waiting, reload anyway
+            freshReload(); // Give up waiting, reload anyway
           }
         })
         .catch(() => {
           if (attempts < maxAttempts) {
             setTimeout(checkServer, 2000);
           } else {
-            window.location.reload();
+            freshReload();
           }
         });
     };

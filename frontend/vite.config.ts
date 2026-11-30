@@ -1,7 +1,8 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync, statSync, unlinkSync } from 'node:fs'
+import { join } from 'node:path'
 import type { Plugin } from 'vite'
 
 // Writes /version.json with the id of this build. The app compares it with
@@ -17,6 +18,45 @@ function versionFile(buildId: string): Plugin {
         fileName: 'version.json',
         source: JSON.stringify({ build: buildId }) + '\n',
       })
+    },
+  }
+}
+
+// Files of the current build, filled in while bundling. The service worker
+// only stores these, not the older files kept by keepOldAssets().
+const currentFiles = new Set<string>()
+
+// Keeps the scripts of earlier builds for a while instead of wiping dist/.
+// A browser that still shows the old page after an update (it kept the old
+// index.html, or the app was open in another tab) can then still load its
+// scripts, starts, sees the new version and reloads itself. Without this the
+// old page asks for deleted files and stays black until the cache is cleared.
+const KEEP_OLD_ASSETS_DAYS = 14
+
+function keepOldAssets(): Plugin {
+  let outDir = 'dist'
+  return {
+    name: 'zev-keep-old-assets',
+    apply: 'build',
+    configResolved(config) {
+      outDir = config.build.outDir
+    },
+    generateBundle(_options, bundle) {
+      currentFiles.clear()
+      for (const name of Object.keys(bundle)) currentFiles.add(name)
+    },
+    writeBundle() {
+      const dir = join(outDir, 'assets')
+      const cutoff = Date.now() - KEEP_OLD_ASSETS_DAYS * 24 * 60 * 60 * 1000
+      let names: string[] = []
+      try { names = readdirSync(dir) } catch { return }
+      for (const name of names) {
+        if (currentFiles.has(`assets/${name}`)) continue
+        const file = join(dir, name)
+        try {
+          if (statSync(file).mtimeMs < cutoff) unlinkSync(file)
+        } catch { /* ignore */ }
+      }
     },
   }
 }
@@ -46,6 +86,7 @@ export default defineConfig(({ mode, command }) => {
     plugins: [
       react(),
       versionFile(buildId),
+      keepOldAssets(),
       VitePWA({
         registerType: 'autoUpdate',
         includeAssets: ['favicon.svg', 'apple-touch-icon-180x180.png'],
@@ -90,6 +131,13 @@ export default defineConfig(({ mode, command }) => {
           ]
         },
         workbox: {
+          // Only this build's files, not the older ones kept in dist/assets.
+          manifestTransforms: [
+            async (entries) => ({
+              manifest: entries.filter(e => !e.url.startsWith('assets/') || currentFiles.has(e.url)),
+              warnings: [],
+            }),
+          ],
           // The mein-zev.ch gateway handles these itself (login/logout).
           navigateFallbackDenylist: [/^\/__mein-zev\//],
           // Cache API calls. Tenant portal data is never cached, so nothing of
@@ -114,6 +162,9 @@ export default defineConfig(({ mode, command }) => {
       })
     ],
     build: {
+      // Old scripts stay so pages still open on the old version keep working;
+      // keepOldAssets() removes them after two weeks.
+      emptyOutDir: false,
       rollupOptions: {
         output: {
           // Libraries in their own chunks: they rarely change, so browsers
