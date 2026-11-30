@@ -701,6 +701,24 @@ func floorTo15min(t time.Time) time.Time {
 	return t.Truncate(15 * time.Minute)
 }
 
+// activeChargerIDsForBuilding returns the IDs of all active chargers in the building.
+func (bs *BillingService) activeChargerIDsForBuilding(buildingID int) []int {
+	rows, err := bs.db.Query(`SELECT id FROM chargers WHERE building_id = ? AND is_active = 1`, buildingID)
+	if err != nil {
+		log.Printf("  [CHARGING] ERROR querying chargers for building %d: %v", buildingID, err)
+		return nil
+	}
+	defer rows.Close()
+	var ids []int
+	for rows.Next() {
+		var id int
+		if err := rows.Scan(&id); err == nil {
+			ids = append(ids, id)
+		}
+	}
+	return ids
+}
+
 // solarSplitChargerIDsForBuilding returns the IDs of active chargers in the building
 // whose billing_method is "solar_split".
 func (bs *BillingService) solarSplitChargerIDsForBuilding(buildingID int) []int {
@@ -738,30 +756,33 @@ func (bs *BillingService) chargerIntervalKwh(buildingID int, filter chargerSessi
 	if filter.useChargerIDs && len(filter.rfidCards) > 0 {
 		return bs.chargerIntervalKwhForCards(buildingID, filter.chargerIDs, filter.rfidCards, start, end, onlySolarSplit)
 	}
-
-	var where string
-	var args []interface{}
-	if filter.useChargerIDs {
-		if len(filter.chargerIDs) == 0 {
-			return result, firstSession, lastSession
-		}
-		ph := make([]string, len(filter.chargerIDs))
-		for i, id := range filter.chargerIDs {
-			ph[i] = "?"
-			args = append(args, id)
-		}
-		where = "cs.charger_id IN (" + strings.Join(ph, ",") + ")"
-	} else {
+	if !filter.useChargerIDs {
+		// RFID only (tenant billing): split each charger's shared counter per card.
+		// Reading only the tenant's own rows would bridge the counter across other
+		// tenants' sessions on the same charger and bill their energy too.
 		if len(filter.rfidCards) == 0 {
 			return result, firstSession, lastSession
 		}
-		ph := make([]string, len(filter.rfidCards))
-		for i, rfid := range filter.rfidCards {
-			ph[i] = "?"
-			args = append(args, rfid)
+		var ids []int
+		if onlySolarSplit {
+			ids = bs.solarSplitChargerIDsForBuilding(buildingID)
+		} else {
+			ids = bs.activeChargerIDsForBuilding(buildingID)
 		}
-		where = "cs.user_id IN (" + strings.Join(ph, ",") + ")"
+		return bs.chargerIntervalKwhForCards(buildingID, ids, filter.rfidCards, start, end, onlySolarSplit)
 	}
+
+	// From here on: whole chargers (every card) selected by charger_id.
+	if len(filter.chargerIDs) == 0 {
+		return result, firstSession, lastSession
+	}
+	var args []interface{}
+	ph := make([]string, len(filter.chargerIDs))
+	for i, id := range filter.chargerIDs {
+		ph[i] = "?"
+		args = append(args, id)
+	}
+	where := "cs.charger_id IN (" + strings.Join(ph, ",") + ")"
 
 	splitClause := ""
 	if onlySolarSplit {

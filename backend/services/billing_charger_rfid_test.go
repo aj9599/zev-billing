@@ -76,3 +76,55 @@ func TestChargerModeBillsOnlyRecipientRFID(t *testing.T) {
 		})
 	}
 }
+
+// TestTenantSolarSplitSharedChargerBillsOnlyOwnCard: two tenants share one
+// solar_split charger. Each tenant's bill (apartment flow, by RFID) must contain
+// only their own runs — before, reading only the tenant's rows bridged the
+// counter across the other tenant's session (MIETER_A was billed 45 kWh).
+func TestTenantSolarSplitSharedChargerBillsOnlyOwnCard(t *testing.T) {
+	db := newTestDB(t)
+	defer db.Close()
+	bs := NewBillingService(db)
+
+	if _, err := db.Exec(`INSERT INTO buildings (id, name) VALUES (1, 'Erlehuus')`); err != nil {
+		t.Fatalf("insert building: %v", err)
+	}
+	if _, err := db.Exec(`INSERT INTO chargers (id, name, brand, preset, building_id, connection_type, connection_config, billing_method)
+		VALUES (1, 'Ladestation', 'zaptec', 'zaptec', 1, 'zaptec_api', '{"state_idle":"50"}', 'solar_split')`); err != nil {
+		t.Fatalf("insert charger: %v", err)
+	}
+	at := func(min int) time.Time {
+		return time.Date(2026, 11, 3, 8, 0, 0, 0, time.UTC).Add(time.Duration(min) * time.Minute)
+	}
+	rows := []struct {
+		min      int
+		kwh      float64
+		user, st string
+	}{
+		{0, 0, "A", "67"}, {15, 6, "A", "67"}, {30, 10, "", "50"},
+		{45, 20, "B", "67"}, {60, 30, "B", "67"}, {75, 30, "", "50"},
+		{90, 40, "A", "67"}, {105, 45, "A", "67"}, {120, 45, "", "50"},
+	}
+	for _, r := range rows {
+		if _, err := db.Exec(`INSERT INTO charger_sessions (charger_id, user_id, session_time, power_kwh, mode, state)
+			VALUES (1, ?, ?, ?, '1', ?)`, r.user, at(r.min), r.kwh, r.st); err != nil {
+			t.Fatalf("insert session: %v", err)
+		}
+	}
+
+	start := time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC)
+	end := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
+	segs := []PriceSegment{{Start: start, End: end}}
+	split := func(rfids string) float64 {
+		cs, _, _ := bs.computeCharging(1, BillingModeApartments, rfids, 0, segs, start, end)
+		return cs[0].splitSolar + cs[0].splitBattery + cs[0].splitGrid
+	}
+	a, b := split("A"), split("B")
+	if !approx(a, 25) || !approx(b, 20) {
+		t.Fatalf("tenant A = %.3f, B = %.3f kWh, want 25 and 20", a, b)
+	}
+	// Together they never exceed the counter's rise.
+	if !approx(a+b, 45) {
+		t.Fatalf("A+B = %.3f, want 45", a+b)
+	}
+}
