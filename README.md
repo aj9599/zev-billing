@@ -108,23 +108,24 @@ Each charger has a **billing method**:
 
 ## Supported integrations
 
+Setup guides for each one are in [docs/](docs/README.md).
+
 ### Meters
-- **Loxone Miniserver** — WebSocket (live), HTTP and UDP
+- **Loxone Miniserver** — WebSocket API (live) and UDP
 - **Smart-me** — cloud API
-- **Modbus TCP** — industrial meters
-- **MQTT** — broker-published readings
-- **Generic HTTP / UDP** — any device that can push or expose a value
+- **MQTT** — WhatWatt Go, Shelly Pro 3EM / EM / 2PM, any JSON or plain value
+- **Modbus TCP** — industrial energy meters, **Kostal** Plenticore / PIKO inverters
+- **E3/DC** Hauskraftwerk — grid, PV, battery, house, wallbox (Modbus TCP or RSCP)
+- **Virtual meter** — computed from other meters (+ / −)
 
 ### EV chargers
-- **Weidmüller** — full support including priority charging mode
-- **Zaptec** — cloud REST API with OCMF (signed meter values) session import
-- **Generic webhooks** and **CSV session import**
+- **Weidmüller** (via Loxone) — including priority charging mode
+- **Zaptec** — cloud API with OCMF (signed meter values) sessions, RFID assignment, optional release before charging
+- **E3/DC** integrated wallbox — RSCP, billed by its own solar / grid split
+- **CSV session import**
 
 ### Solar-driven device control
-- **Shelly** and **Loxone** switches, driven by live grid-meter surplus (independent of billing)
-
-### Building management
-- Loxone Miniserver (primary), generic HTTP/UDP/MQTT/Modbus sources
+- **Shelly** relays, **Loxone** outputs and the **E3/DC** wallbox, driven by live grid-meter surplus (independent of billing)
 
 ---
 
@@ -186,7 +187,7 @@ Then open `http://YOUR_PI_IP` and sign in:
 
 > **Default credentials:** `admin` / `admin123` — **change this immediately** after first login.
 
-See [INSTALLATION.md](INSTALLATION.md) for the complete, step-by-step guide and [LOXONE_INTEGRATION.md](LOXONE_INTEGRATION.md) for wiring up a Loxone Miniserver.
+See [INSTALLATION.md](INSTALLATION.md) for the complete, step-by-step guide and [docs/](docs/README.md) for connecting meters, chargers and devices.
 
 ---
 
@@ -222,7 +223,7 @@ The backend reads its configuration from environment variables (a `.env` file wo
 | `SERVER_PORT` | `8080` | Backend HTTP port |
 | `JWT_SECRET` | *(auto)* | If unset, a random secret is created once and stored as `.jwt_secret` next to the database |
 | `REMOTE_GATEWAY_PORT` | `8090` | Local port of the mein-zev.ch gateway (must match the Cloudflare tunnel) |
-| `LICENSE_ACTIVATION_URL` | *(vendor URL)* | Online licence activation endpoint (see [firebase/README.md](firebase/README.md)) |
+| `LICENSE_ACTIVATION_URL` | *(vendor URL)* | Online licence activation endpoint (operated by the maintainer, nothing to set up) |
 | `CHROMIUM_PATH` | *(auto)* | Chromium used to render invoice PDFs (install.sh sets it) |
 | `ZEV_DEBUG` / `LOG_ALL_REQUESTS` | off | `1` for verbose collector logs / log every API request |
 | `VITE_BACKEND_PORT` | `8080` | Backend port the frontend dev proxy targets |
@@ -321,7 +322,7 @@ frontend/
     i18n/              # DE / FR / IT / EN translations
     utils/             # helpers
 
-firebase/              # online licence activation (Cloud Function)
+docs/                  # guides for meters, chargers and devices
 
 install.sh             # Raspberry Pi installer (also creates update.sh etc.)
 check-system.sh        # read-only health check of an installation
@@ -359,8 +360,7 @@ Full troubleshooting guide in [INSTALLATION.md](INSTALLATION.md).
 - **[INSTALLATION.md](INSTALLATION.md)** — complete setup and troubleshooting
 - **[PORTAL.md](PORTAL.md)** — remote access, tenants and invoice mail via mein-zev.ch
 - **[REMOTE_ACCESS.md](REMOTE_ACCESS.md)** — app on the phone, VPN or own DynDNS name
-- **[LOXONE_INTEGRATION.md](LOXONE_INTEGRATION.md)** — connecting a Loxone Miniserver
-- **[firebase/README.md](firebase/README.md)** — online licence activation
+- **[docs/](docs/README.md)** — connecting devices: [Loxone](docs/LOXONE.md), [Zaptec](docs/ZAPTEC.md), [E3/DC](docs/E3DC.md), [MQTT](docs/MQTT.md), [Modbus TCP / Kostal](docs/MODBUS_TCP.md), [Smart-me](docs/SMARTME.md), [Shelly & switchable devices](docs/DEVICES.md)
 
 ---
 

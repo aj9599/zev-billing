@@ -10,7 +10,7 @@ There are two ways to connect:
 | **Loxone WebSocket API** | recommended | none, the app reads the values directly |
 | **UDP** | legacy, still supported | a virtual output command per meter |
 
-Other meters (not Loxone) can be connected with Modbus TCP, MQTT, Smart-me, Kostal or as a virtual meter.
+Other meters and chargers: see the [overview](README.md).
 
 ---
 
@@ -93,3 +93,4 @@ journalctl -u zev-billing.service -f      # live log of the app
 **General**
 - The Pi needs a fixed address in your network (DHCP reservation in the router).
 - More help: the troubleshooting pages on [mein-zev.ch](https://mein-zev.ch) and `check-system.sh`.
+- Other devices: see [README.md](README.md) in this folder.
