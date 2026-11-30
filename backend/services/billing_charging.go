@@ -11,12 +11,16 @@ import (
 	"github.com/aj9599/zev-billing/backend/models"
 )
 
-// chargerSessionFilter selects charger sessions by either RFID (user_id) match or by charger_id list.
-// Exactly one mode is used per call.
+// chargerSessionFilter selects charger sessions by RFID (user_id) match, by charger_id
+// list, or by both:
+//   - useChargerIDs=false: every charger, only the listed RFID cards;
+//   - useChargerIDs=true, rfidCards empty: the listed chargers, every card;
+//   - useChargerIDs=true, rfidCards set: only the listed cards on the listed chargers
+//     (single-charger billing for one recipient, e.g. a company car).
 type chargerSessionFilter struct {
 	useChargerIDs bool
-	rfidCards     []string // when useChargerIDs=false
-	chargerIDs    []int    // when useChargerIDs=true
+	rfidCards     []string
+	chargerIDs    []int
 }
 
 // calculateChargingForBuilding bills every active charger in the building, regardless of RFID assignment.
@@ -165,6 +169,9 @@ func billableCharge(readings []chargeReading, idleState, modeNormal, modePriorit
 type cardCharge struct {
 	normal, priority float64
 	first, last      time.Time
+	// intervals is the card's billed energy per 15-minute interval (floored
+	// reading time), used by the solar split for single-charger RFID billing.
+	intervals map[time.Time]float64
 }
 
 // billableChargeByUser splits ONE charger's shared cumulative counter across the
@@ -192,20 +199,26 @@ func billableChargeByUser(readings []chargeReading, idleState, modeNormal, modeP
 		}
 		return out[card]
 	}
-	addBill := func(owner string, delta float64, mode string) {
+	addBill := func(owner string, delta float64, mode string, at time.Time) {
 		if delta <= 0 || owner == "" {
 			return
 		}
+		c := cc(owner)
 		if modeMatches(mode, modePriority) {
-			cc(owner).priority += delta
+			c.priority += delta
 		} else {
-			cc(owner).normal += delta // normal, or unknown/unset mode
+			c.normal += delta // normal, or unknown/unset mode
 		}
+		if c.intervals == nil {
+			c.intervals = map[time.Time]float64{}
+		}
+		c.intervals[floorTo15min(at)] += delta
 	}
 
 	var prevPower, preDipHigh, dipLow, lastPower float64
 	var hasPrev, inDip bool
 	var lastOwner, lastMode string // last charging card + its mode (owns idle tails)
+	var lastTime time.Time
 
 	for _, r := range readings {
 		// The owner/mode of this interval: the card charging now, else the last
@@ -225,6 +238,7 @@ func billableChargeByUser(readings []chargeReading, idleState, modeNormal, modeP
 			}
 		}
 		lastPower = r.PowerKwh
+		lastTime = r.SessionTime
 
 		if !hasPrev {
 			prevPower = r.PowerKwh
@@ -238,13 +252,13 @@ func billableChargeByUser(readings []chargeReading, idleState, modeNormal, modeP
 				dipLow = r.PowerKwh
 				continue
 			}
-			addBill(owner, r.PowerKwh-prevPower, mode)
+			addBill(owner, r.PowerKwh-prevPower, mode, r.SessionTime)
 			prevPower = r.PowerKwh
 			continue
 		}
 		// Inside a dip (shared counter glitch or reset).
 		if r.PowerKwh >= preDipHigh-0.001 {
-			addBill(owner, r.PowerKwh-preDipHigh, mode)
+			addBill(owner, r.PowerKwh-preDipHigh, mode, r.SessionTime)
 			inDip = false
 			prevPower = r.PowerKwh
 			continue
@@ -254,12 +268,19 @@ func billableChargeByUser(readings []chargeReading, idleState, modeNormal, modeP
 		}
 	}
 	if inDip {
-		addBill(lastOwner, lastPower-dipLow, lastMode) // genuine reset → post-reset climb
+		addBill(lastOwner, lastPower-dipLow, lastMode, lastTime) // genuine reset → post-reset climb
 	}
 	return out
 }
 
 func (bs *BillingService) calculateChargingConsumption(buildingID int, rfidCards string, start, end time.Time) (normal, priority float64, firstSession, lastSession time.Time) {
+	return bs.calculateChargingConsumptionScoped(buildingID, rfidCards, 0, start, end)
+}
+
+// calculateChargingConsumptionScoped is calculateChargingConsumption limited to one
+// charger when onlyChargerID > 0: only the given RFID cards' share of that charger is
+// billed, other cards charging on it are not.
+func (bs *BillingService) calculateChargingConsumptionScoped(buildingID int, rfidCards string, onlyChargerID int, start, end time.Time) (normal, priority float64, firstSession, lastSession time.Time) {
 	log.Printf("  [CHARGING] ========================================")
 	log.Printf("  [CHARGING] Starting calculation")
 	log.Printf("  [CHARGING] Building ID: %d", buildingID)
@@ -292,7 +313,8 @@ func (bs *BillingService) calculateChargingConsumption(buildingID int, rfidCards
 	chargerRows, err := bs.db.Query(`
 		SELECT id, name, COALESCE(connection_type, ''), connection_config FROM chargers
 		WHERE building_id = ? AND is_active = 1 AND COALESCE(billing_method, 'mode_based') NOT IN ('solar_split', 'pvision_mode')
-	`, buildingID)
+		AND (? = 0 OR id = ?)
+	`, buildingID, onlyChargerID, onlyChargerID)
 
 	if err != nil {
 		log.Printf("  [CHARGING] ERROR: Could not query chargers: %v", err)
@@ -713,6 +735,10 @@ func (bs *BillingService) chargerIntervalKwh(buildingID int, filter chargerSessi
 	result := make(map[time.Time]float64)
 	var firstSession, lastSession time.Time
 
+	if filter.useChargerIDs && len(filter.rfidCards) > 0 {
+		return bs.chargerIntervalKwhForCards(buildingID, filter.chargerIDs, filter.rfidCards, start, end, onlySolarSplit)
+	}
+
 	var where string
 	var args []interface{}
 	if filter.useChargerIDs {
@@ -857,6 +883,87 @@ func (bs *BillingService) chargerIntervalKwh(buildingID int, filter chargerSessi
 		}
 	}
 
+	return result, firstSession, lastSession
+}
+
+// chargerIntervalKwhForCards is chargerIntervalKwh for only some RFID cards on the
+// listed chargers. Each charger's FULL reading sequence is walked (every card) so
+// the shared counter is split per interval to the card charging in it; reading
+// only the target card's rows would bridge the counter across other cards' runs
+// and bill their energy too.
+func (bs *BillingService) chargerIntervalKwhForCards(buildingID int, chargerIDs []int, cards []string, start, end time.Time, onlySolarSplit bool) (map[time.Time]float64, time.Time, time.Time) {
+	result := make(map[time.Time]float64)
+	var firstSession, lastSession time.Time
+	if len(chargerIDs) == 0 || len(cards) == 0 {
+		return result, firstSession, lastSession
+	}
+	target := map[string]bool{}
+	for _, c := range cards {
+		target[c] = true
+	}
+
+	ph := make([]string, len(chargerIDs))
+	args := []interface{}{buildingID}
+	for i, id := range chargerIDs {
+		ph[i] = "?"
+		args = append(args, id)
+	}
+	args = append(args, start, end)
+	splitClause := ""
+	if onlySolarSplit {
+		splitClause = "AND COALESCE(c.billing_method, 'mode_based') = 'solar_split'"
+	}
+	rows, err := bs.db.Query(fmt.Sprintf(`
+		SELECT cs.charger_id, COALESCE(cs.user_id,''), cs.session_time, cs.power_kwh,
+		       COALESCE(cs.mode,''), COALESCE(cs.state,''), c.connection_config
+		FROM charger_sessions cs
+		JOIN chargers c ON cs.charger_id = c.id
+		WHERE c.building_id = ? AND c.is_active = 1 %s AND cs.charger_id IN (%s)
+		AND cs.session_time >= ? AND cs.session_time <= ?
+		ORDER BY cs.charger_id, cs.session_time ASC
+	`, splitClause, strings.Join(ph, ",")), args...)
+	if err != nil {
+		log.Printf("  [SOLAR-SPLIT] ERROR querying charger intervals for cards: %v", err)
+		return result, firstSession, lastSession
+	}
+	defer rows.Close()
+
+	per := map[int][]chargeReading{}
+	idle := map[int]string{}
+	for rows.Next() {
+		var cid int
+		var rd chargeReading
+		var connConfigJSON string
+		if err := rows.Scan(&cid, &rd.UserID, &rd.SessionTime, &rd.PowerKwh, &rd.Mode, &rd.State, &connConfigJSON); err != nil {
+			continue
+		}
+		if _, ok := idle[cid]; !ok {
+			idle[cid] = "50"
+			var cc map[string]interface{}
+			if json.Unmarshal([]byte(connConfigJSON), &cc) == nil {
+				idle[cid] = getConfigString(cc, "state_idle", "50")
+			}
+		}
+		per[cid] = append(per[cid], rd)
+	}
+
+	for cid, readings := range per {
+		// Mode labels don't matter here: only the per-interval energy is used.
+		for card, cc := range billableChargeByUser(readings, idle[cid], "", "") {
+			if !target[card] {
+				continue
+			}
+			for ts, v := range cc.intervals {
+				result[ts] += v
+			}
+			if !cc.first.IsZero() && (firstSession.IsZero() || cc.first.Before(firstSession)) {
+				firstSession = cc.first
+			}
+			if cc.last.After(lastSession) {
+				lastSession = cc.last
+			}
+		}
+	}
 	return result, firstSession, lastSession
 }
 
@@ -1181,13 +1288,22 @@ func (bs *BillingService) computeCharging(buildingID int, scopeMode, rfids strin
 			}
 
 		case BillingModeCharger:
+			// When the recipient has RFID cards, bill only their sessions on this
+			// charger (e.g. the company car's card), not everyone who charged there.
+			// Without cards the whole charger is billed, as before.
+			cards := cleanRfidList(rfids)
+			filter := chargerSessionFilter{useChargerIDs: true, chargerIDs: []int{singleChargerID}, rfidCards: cards}
 			if bs.chargerBillingMethod(singleChargerID) == BillingMethodPVisionMode {
-				sol, bat, pri, fS, lS := bs.calculateChargingPVisionMode(buildingID, chargerSessionFilter{useChargerIDs: true, chargerIDs: []int{singleChargerID}}, segStart, segEnd)
+				sol, bat, pri, fS, lS := bs.calculateChargingPVisionMode(buildingID, filter, segStart, segEnd)
 				cs.pvSolar, cs.pvBattery, cs.pvPriority = sol, bat, pri
 				merge(fS, lS)
 			} else if bs.chargerBillingMethod(singleChargerID) == "solar_split" {
-				sol, bat, grd, fS, lS := bs.calculateChargingSolarSplit(buildingID, chargerSessionFilter{useChargerIDs: true, chargerIDs: []int{singleChargerID}}, segStart, segEnd)
+				sol, bat, grd, fS, lS := bs.calculateChargingSolarSplit(buildingID, filter, segStart, segEnd)
 				cs.splitSolar, cs.splitBattery, cs.splitGrid = sol, bat, grd
+				merge(fS, lS)
+			} else if len(cards) > 0 {
+				nC, pC, fS, lS := bs.calculateChargingConsumptionScoped(buildingID, rfids, singleChargerID, segStart, segEnd)
+				cs.modeNormal, cs.modePriority = nC, pC
 				merge(fS, lS)
 			} else {
 				nC, pC, fS, lS := bs.calculateChargingForChargers(buildingID, []int{singleChargerID}, segStart, segEnd)
@@ -1334,7 +1450,14 @@ func (bs *BillingService) generateChargerOnlyInvoice(userPeriod UserPeriod, buil
 	// bill that spans a price change is priced correctly. Routes to the solar split
 	// or mode-based billing based on this charger's billing_method.
 	chargerID2 := chargerID
-	chargingSegs, firstSessionOverall, lastSessionOverall := bs.computeCharging(buildingID, BillingModeCharger, "", chargerID, segments, start, end)
+	// The recipient's RFID cards limit the bill to their own sessions on this charger.
+	rfidCards := strings.Join(cleanRfidList(userPeriod.ChargerIDs), ",")
+	if rfidCards != "" {
+		log.Printf("  [CHARGER-ONLY] Charger %d: billing only RFID card(s) %s of %s %s", chargerID, rfidCards, userPeriod.FirstName, userPeriod.LastName)
+	} else {
+		log.Printf("  [CHARGER-ONLY] Charger %d: recipient has no RFID card, billing every session", chargerID)
+	}
+	chargingSegs, firstSessionOverall, lastSessionOverall := bs.computeCharging(buildingID, BillingModeCharger, rfidCards, chargerID, segments, start, end)
 	log.Printf("  [CHARGER-ONLY] Charger %d (%s): %d segment(s)", chargerID, chargerName, len(chargingSegs))
 	totalAmount += appendChargingItems(&items, chargingSegs, firstSessionOverall, lastSessionOverall, multiSeg, tr, fmt.Sprintf("%s: %s", tr.CarCharging, chargerName))
 	if bs.chargingCounterResetDetected(buildingID, BillingScope{Mode: BillingModeCharger, ChargerID: &chargerID2}, "", start, end) {
@@ -1357,6 +1480,10 @@ func (bs *BillingService) generateChargerOnlyInvoice(userPeriod UserPeriod, buil
 
 	// SAFETY: never persist a 0.00 charger invoice (see generateUserInvoiceForPeriodWithOptionsAndScope).
 	if grossAmount <= zeroBillEpsilon {
+		if rfidCards != "" {
+			return nil, fmt.Errorf("%s 0.00 invoice not created for %s %s: no charging sessions with RFID card(s) %s found for this charger in the period",
+				primary.Currency, userPeriod.FirstName, userPeriod.LastName, rfidCards)
+		}
 		return nil, fmt.Errorf("%s 0.00 invoice not created for %s %s: no charging sessions found for this charger in the period",
 			primary.Currency, userPeriod.FirstName, userPeriod.LastName)
 	}

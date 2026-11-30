@@ -132,7 +132,7 @@ func (bs *BillingService) calculateChargingPVisionMode(buildingID int, filter ch
 		return
 	}
 	var cards map[string]bool
-	if !filter.useChargerIDs {
+	if !filter.useChargerIDs || len(filter.rfidCards) > 0 {
 		cards = map[string]bool{}
 		for _, c := range filter.rfidCards {
 			cards[c] = true

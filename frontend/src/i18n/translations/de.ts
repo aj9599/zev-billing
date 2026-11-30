@@ -2298,7 +2298,7 @@ export const de: Translations = {
   'billConfig.step1.modeBuilding': 'Modus: Ganzes Gebäude',
   'billConfig.step1.modeBuildingDescription': 'Für Gebäude ohne Wohnungsverwaltung. Es wird eine Rechnung an den Empfänger erstellt — inklusive aller Ladepunkte des Gebäudes (auch ohne RFID).',
   'billConfig.step1.modeCharger': 'Modus: Einzelner Ladepunkt',
-  'billConfig.step1.modeChargerDescription': 'Es wird nur der Verbrauch des ausgewählten Ladepunkts abgerechnet (z. B. um das Aufladen eines Geschäftsfahrzeugs an Ihre Firma zu fakturieren).',
+  'billConfig.step1.modeChargerDescription': 'Es wird nur der Verbrauch des ausgewählten Ladepunkts abgerechnet (z. B. um das Aufladen eines Geschäftsfahrzeugs an Ihre Firma zu fakturieren). Hat der Empfänger eine RFID-Karte, zählen nur Ladungen mit dieser Karte; ohne RFID-Karte wird alles an diesem Ladepunkt verrechnet.',
   'billConfig.step1.selectRecipient': 'Rechnungsempfänger auswählen',
   'billConfig.step1.selectRecipientPlaceholder': '— Empfänger wählen —',
   'billConfig.step1.noRecipientFound': 'Keine aktiven Nutzer in den gewählten Gebäuden gefunden. Bitte legen Sie zuerst einen Nutzer im Gebäude an.',

@@ -2297,7 +2297,7 @@ export const en: Translations = {
   'billConfig.step1.modeBuilding': 'Mode: Whole building',
   'billConfig.step1.modeBuildingDescription': 'For buildings without apartment management. One invoice is created for the recipient covering everything in the building, including all chargers (no RFID required).',
   'billConfig.step1.modeCharger': 'Mode: Single charger',
-  'billConfig.step1.modeChargerDescription': 'Only the consumption of the selected charger will be billed (e.g. invoicing your company for charging a company car at home).',
+  'billConfig.step1.modeChargerDescription': 'Only the consumption of the selected charger will be billed (e.g. invoicing your company for charging a company car at home). If the recipient has an RFID card, only sessions with that card count; without an RFID card everything on this charger is billed.',
   'billConfig.step1.selectRecipient': 'Select bill recipient',
   'billConfig.step1.selectRecipientPlaceholder': '— Select recipient —',
   'billConfig.step1.noRecipientFound': 'No active user found in the selected building(s). Please create a user in the building first.',
