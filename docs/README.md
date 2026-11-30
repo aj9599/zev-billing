@@ -22,6 +22,8 @@ step-by-step help in each form («Einrichtungsanleitung» on the Zähler, Ladest
 | Weidmüller AC Smart (via Loxone) | Loxone WebSocket API, UDP | [LOXONE.md](LOXONE.md#chargers) |
 | Zaptec Go / Pro | Zaptec Cloud API | [ZAPTEC.md](ZAPTEC.md) |
 | E3/DC integrated wallbox | E3/DC RSCP | [E3DC.md](E3DC.md#wallbox-as-a-charger) |
+| Any charger that provides energy, state and mode over HTTP | HTTP | [CHARGER_HTTP_MODBUS.md](CHARGER_HTTP_MODBUS.md#http) |
+| Any charger with Modbus TCP registers | Modbus TCP | [CHARGER_HTTP_MODBUS.md](CHARGER_HTTP_MODBUS.md#modbus-tcp) |
 
 ## Switchable devices (solar surplus control)
 

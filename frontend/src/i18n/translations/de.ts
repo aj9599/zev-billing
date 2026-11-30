@@ -1796,7 +1796,7 @@ export const de: Translations = {
   'chargers.udpDeprecatedWarning': 'UDP-Verbindung ist veraltet. Erwägen Sie Migration zu Loxone WebSocket API.',
 
   // Endpoints & Registers
-  'chargers.powerEndpoint': 'Stromverbrauchs-Endpunkt',
+  'chargers.powerEndpoint': 'Energie-Endpunkt (kWh)',
   'chargers.stateEndpoint': 'Status-Endpunkt',
   'chargers.userIdEndpoint': 'Benutzer-ID-Endpunkt',
   'chargers.modeEndpoint': 'Modus-Endpunkt',
@@ -1812,10 +1812,17 @@ export const de: Translations = {
   'chargers.supportsPriority': 'Unterstützt Prioritätsladen',
   'chargers.sharedPortInfo': 'Gemeinsamer UDP-Port: Ladestationen können denselben Port wie Zähler verwenden! Verwenden Sie eindeutige JSON-Schlüssel für die 4 Datenpunkte.',
   'chargers.loxoneSendsTo': 'Loxone sendet an Port',
-  'chargers.powerReg': 'Strom Reg',
+  'chargers.powerReg': 'Energie Reg',
   'chargers.stateReg': 'Status Reg',
   'chargers.userReg': 'Benutzer Reg',
   'chargers.modeReg': 'Modus Reg',
+  'chargers.httpHelp': "Die Ladestation wird alle 30 Sekunden abgefragt. Jede Adresse liefert einen einzelnen Wert: als Zahl, als JSON ({\"value\": 12.3}) oder als Loxone-Ausgang (/jdev/sps/io/…). Energie = Zählerstand in kWh, der nur steigt. Status und Modus werden mit den Zuordnungen unten ausgewertet. Benutzer-ID ist optional (RFID der ladenden Karte).",
+  'chargers.modbusHelp': "Die Ladestation wird alle 30 Sekunden abgefragt. Das Energie-Register enthält den Zählerstand (mit Faktor in kWh umgerechnet, z. B. 0.001 bei Wh). Status, Modus und Benutzer-ID sind je ein 16-Bit-Register. Benutzer-Register leer lassen, wenn die Station keine RFID liefert; der Wert 0 gilt als «keine Karte».",
+  'chargers.modbusRegisterType': "Registertyp",
+  'chargers.modbusHolding': "Holding-Register (FC 3)",
+  'chargers.modbusInput': "Input-Register (FC 4)",
+  'chargers.modbusEnergyType': "Datentyp Energie",
+  'chargers.modbusEnergyScale': "Faktor zu kWh",
 
   // State and Mode Value Mappings
   'chargers.stateAndModeValues': 'Status & Modus Wert-Zuordnungen',

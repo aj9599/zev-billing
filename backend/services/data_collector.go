@@ -23,6 +23,7 @@ type DataCollector struct {
 	smartmeCollector   *SmartMeCollector
 	zaptecCollector    *ZaptecCollector
 	e3dcCollector      *E3DCCollector
+	pollCollector      *ChargerPollCollector // HTTP + Modbus TCP chargers
 	mu                 sync.Mutex
 	lastCollection     time.Time
 	isCollecting       bool
@@ -120,6 +121,7 @@ func NewDataCollector(db *sql.DB) *DataCollector {
 	dc.smartmeCollector = NewSmartMeCollector(db)
 	dc.zaptecCollector = NewZaptecCollector(db)
 	dc.e3dcCollector = NewE3DCCollector(db)
+	dc.pollCollector = NewChargerPollCollector(db)
 
 	return dc
 }
@@ -135,6 +137,7 @@ func (dc *DataCollector) Start() {
 	log.Println("  - Smart-me API (cloud-based polling)")
 	log.Println("  - Zaptec API (cloud-based, session-based charger tracking)")
 	log.Println("  - E3/DC (Modbus EMS metering + RSCP wallbox, energy-integrated)")
+	log.Println("  - HTTP / Modbus TCP chargers (polled every 30 s)")
 	log.Println("Collection Interval: 15 minutes (fixed at :00, :15, :30, :45)")
 	log.Println("===================================")
 
@@ -146,6 +149,7 @@ func (dc *DataCollector) Start() {
 	go dc.smartmeCollector.Start()
 	go dc.zaptecCollector.Start()
 	go dc.e3dcCollector.Start()
+	go dc.pollCollector.Start()
 
 	dc.logSystemStatus()
 	
@@ -212,6 +216,10 @@ func (dc *DataCollector) Stop() {
 		dc.e3dcCollector.Stop()
 	}
 
+	if dc.pollCollector != nil {
+		dc.pollCollector.Stop()
+	}
+
 	log.Println("Data Collector stopped")
 }
 
@@ -230,9 +238,10 @@ func (dc *DataCollector) RestartUDPListeners() {
 	dc.smartmeCollector.RestartConnections()
 	dc.zaptecCollector.RestartConnections()
 	dc.e3dcCollector.RestartConnections()
+	dc.pollCollector.RestartConnections()
 
 	log.Println("=== All Collectors Restarted ===")
-	dc.logToDatabase("Collectors Restarted", "All collectors (Loxone, Modbus, UDP, MQTT, Smart-me, Zaptec, E3/DC) have been reinitialized")
+	dc.logToDatabase("Collectors Restarted", "All collectors (Loxone, Modbus, UDP, MQTT, Smart-me, Zaptec, E3/DC, HTTP/Modbus chargers) have been reinitialized")
 }
 
 // GetSmartMeCollector returns the Smart-me collector instance
@@ -483,6 +492,7 @@ func (dc *DataCollector) GetDebugInfo() map[string]interface{} {
 	smartmeStatus := dc.smartmeCollector.GetConnectionStatus()
 	zaptecStatus := dc.zaptecCollector.GetConnectionStatus()
 	e3dcStatus := dc.e3dcCollector.GetConnectionStatus()
+	pollStatus := dc.pollCollector.GetConnectionStatus()
 
 	result := map[string]interface{}{
 		"active_meters":           activeMeters,
@@ -518,8 +528,20 @@ func (dc *DataCollector) GetDebugInfo() map[string]interface{} {
 	for key, value := range e3dcStatus {
 		result[key] = value
 	}
+	for key, value := range pollStatus {
+		result[key] = value
+	}
 
 	return result
+}
+
+// GetPolledChargerData returns the latest values of an HTTP or Modbus TCP
+// charger (false if it has not answered in the last few minutes).
+func (dc *DataCollector) GetPolledChargerData(chargerID int) (ChargerPollData, bool) {
+	if dc.pollCollector == nil {
+		return ChargerPollData{}, false
+	}
+	return dc.pollCollector.GetChargerData(chargerID)
 }
 
 // GetE3DCChargerData returns live E3/DC wallbox data for a specific charger.
@@ -1305,19 +1327,28 @@ func (dc *DataCollector) collectAndSaveChargers() {
 		log.Printf("ERROR: Failed to query chargers: %v", err)
 		return
 	}
-	defer rows.Close()
+	// Read the charger list first and close the cursor before writing
+	// sessions: no open read cursor while inserting (avoids lock waits).
+	type chargerRow struct {
+		id                          int
+		name, brand, connectionType string
+	}
+	var chargerList []chargerRow
+	for rows.Next() {
+		var c chargerRow
+		if err := rows.Scan(&c.id, &c.name, &c.brand, &c.connectionType); err != nil {
+			continue
+		}
+		chargerList = append(chargerList, c)
+	}
+	rows.Close()
 
 	currentTime := roundToQuarterHour(time.Now())
 	successCount := 0
 	totalCount := 0
 
-	for rows.Next() {
-		var id int
-		var name, brand, connectionType string
-
-		if err := rows.Scan(&id, &name, &brand, &connectionType); err != nil {
-			continue
-		}
+	for _, c := range chargerList {
+		id, name, connectionType := c.id, c.name, c.connectionType
 
 		totalCount++
 
@@ -1369,6 +1400,19 @@ func (dc *DataCollector) collectAndSaveChargers() {
 			state = data.State
 			hasData = true
 			
+		case "http", "modbus_tcp":
+			data, exists := dc.pollCollector.GetChargerData(id)
+			if !exists {
+				log.Printf("[%d/%d] WARNING: No current %s data for charger '%s' (%s)",
+					totalCount, totalCount, connectionType, name, data.LastError)
+				continue
+			}
+			power = data.Power
+			userID = data.UserID
+			mode = data.Mode
+			state = data.State
+			hasData = true
+
 		case "zaptec_api":
 			// Zaptec uses session-based tracking - database writes happen after session completion
 			data, exists := dc.zaptecCollector.GetChargerData(id)
@@ -1405,7 +1449,7 @@ func (dc *DataCollector) collectAndSaveChargers() {
 			continue
 		}
 
-		// Save data for non-session-based chargers (UDP, MQTT)
+		// Save data for non-session-based chargers (UDP, MQTT, HTTP, Modbus TCP)
 		if hasData && mode != "" && state != "" {
 			if err := dc.saveChargerSession(id, name, currentTime, power, userID, mode, state); err != nil {
 				log.Printf("ERROR: Failed to save charger session for '%s': %v", name, err)

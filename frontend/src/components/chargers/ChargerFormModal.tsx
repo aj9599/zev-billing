@@ -1123,10 +1123,9 @@ export default function ChargerFormModal({
                     gap: '12px'
                   }}>
                     <div>
-                      <label style={labelStyle}>{t('chargers.userIdEndpoint')} *</label>
+                      <label style={labelStyle}>{t('chargers.userIdEndpoint')}</label>
                       <input
                         type="url"
-                        required
                         value={connectionConfig.user_id_endpoint}
                         onChange={(e) => onConnectionConfigChange({ ...connectionConfig, user_id_endpoint: e.target.value })}
                         placeholder="http://192.168.1.100/api/user_id"
@@ -1149,6 +1148,9 @@ export default function ChargerFormModal({
                       />
                     </div>
                   </div>
+                  <p style={{ ...helpTextStyle, marginTop: '10px' }}>
+                    {t('chargers.httpHelp')}
+                  </p>
                 </>
               )}
 
@@ -1212,10 +1214,10 @@ export default function ChargerFormModal({
                       />
                     </div>
                     <div>
-                      <label style={smallLabelStyle}>{t('chargers.userReg')} *</label>
+                      <label style={smallLabelStyle}>{t('chargers.userReg')}</label>
                       <input
-                        type="number" required value={connectionConfig.user_id_register}
-                        onChange={(e) => onConnectionConfigChange({ ...connectionConfig, user_id_register: parseInt(e.target.value) })}
+                        type="number" value={connectionConfig.user_id_register ?? ''}
+                        onChange={(e) => onConnectionConfigChange({ ...connectionConfig, user_id_register: e.target.value === '' ? undefined : parseInt(e.target.value) })}
                         placeholder="2" onFocus={focusHandler} onBlur={blurHandler}
                         style={inputStyle(isMobile)}
                       />
@@ -1239,6 +1241,54 @@ export default function ChargerFormModal({
                       />
                     </div>
                   </div>
+                  <div style={{
+                    display: 'grid',
+                    gridTemplateColumns: isMobile ? '1fr' : 'repeat(3, 1fr)',
+                    gap: '10px',
+                    marginTop: '12px'
+                  }}>
+                    <div>
+                      <label style={smallLabelStyle}>{t('chargers.modbusRegisterType')}</label>
+                      <select
+                        value={connectionConfig.function_code ?? 3}
+                        onChange={(e) => onConnectionConfigChange({ ...connectionConfig, function_code: parseInt(e.target.value) })}
+                        onFocus={focusHandler} onBlur={blurHandler}
+                        style={inputStyle(isMobile)}
+                      >
+                        <option value={3}>{t('chargers.modbusHolding')}</option>
+                        <option value={4}>{t('chargers.modbusInput')}</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label style={smallLabelStyle}>{t('chargers.modbusEnergyType')}</label>
+                      <select
+                        value={connectionConfig.power_data_type || 'float32'}
+                        onChange={(e) => onConnectionConfigChange({ ...connectionConfig, power_data_type: e.target.value })}
+                        onFocus={focusHandler} onBlur={blurHandler}
+                        style={inputStyle(isMobile)}
+                      >
+                        <option value="float32">float32</option>
+                        <option value="float32s">float32 (word-swapped)</option>
+                        <option value="uint32">uint32</option>
+                        <option value="int32">int32</option>
+                        <option value="uint16">uint16</option>
+                        <option value="int16">int16</option>
+                        <option value="float64">float64</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label style={smallLabelStyle}>{t('chargers.modbusEnergyScale')}</label>
+                      <input
+                        type="number" step="any" min="0" value={connectionConfig.power_scale ?? 1}
+                        onChange={(e) => onConnectionConfigChange({ ...connectionConfig, power_scale: parseFloat(e.target.value) })}
+                        placeholder="1" onFocus={focusHandler} onBlur={blurHandler}
+                        style={inputStyle(isMobile)}
+                      />
+                    </div>
+                  </div>
+                  <p style={{ ...helpTextStyle, marginTop: '10px' }}>
+                    {t('chargers.modbusHelp')}
+                  </p>
                 </>
               )}
 
