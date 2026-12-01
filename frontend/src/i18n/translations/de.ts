@@ -404,6 +404,8 @@ export const de: Translations = {
   'portal.logout': 'Abmelden',
   'portal.tabInvoices': 'Rechnungen',
   'portal.tabCharging': 'Laden',
+  'portal.solarMode': 'Solarmodus',
+  'portal.priorityMode': 'Prioritätsmodus',
   'portal.tabConsumption': 'Verbrauch',
   'portal.tabLive': 'Live',
   'portal.noInvoices': 'Noch keine Rechnungen',
