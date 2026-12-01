@@ -79,6 +79,10 @@ type GenerateBillsRequest struct {
 	BankName          string `json:"bank_name"`
 	BankIBAN          string `json:"bank_iban"`
 	BankAccountHolder string `json:"bank_account_holder"`
+
+	// Number of data check warnings the user saw and accepted before
+	// generating (0 = none). Only recorded in the admin log.
+	DataCheckWarnings int `json:"data_check_warnings,omitempty"`
 }
 
 func (h *BillingHandler) GetSettings(w http.ResponseWriter, r *http.Request) {
@@ -447,9 +451,11 @@ func (h *BillingHandler) GenerateBills(w http.ResponseWriter, r *http.Request) {
 	if req.IsVZEV {
 		mode = "vZEV"
 	}
-	h.logToDatabase("Bills Generated",
-		fmt.Sprintf("%s mode: %d invoices, %d PDFs, period %s to %s", mode, len(invoices), successCount, req.StartDate, req.EndDate),
-		getClientIP(r))
+	details := fmt.Sprintf("%s mode: %d invoices, %d PDFs, period %s to %s", mode, len(invoices), successCount, req.StartDate, req.EndDate)
+	if req.DataCheckWarnings > 0 {
+		details += fmt.Sprintf(" — generated despite %d data check warning(s)", req.DataCheckWarnings)
+	}
+	h.logToDatabase("Bills Generated", details, getClientIP(r))
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
@@ -457,6 +463,27 @@ func (h *BillingHandler) GenerateBills(w http.ResponseWriter, r *http.Request) {
 		"invoices": invoices,
 		"skipped":  skipped,
 	})
+}
+
+// CheckBillingData runs the data check for a planned billing run (same body as
+// GenerateBills) and returns the findings. It changes nothing.
+func (h *BillingHandler) CheckBillingData(w http.ResponseWriter, r *http.Request) {
+	var req GenerateBillsRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, "Invalid request", http.StatusBadRequest)
+		return
+	}
+	result, err := h.billingService.CheckBillingData(
+		req.BuildingIDs, req.UserIDs, req.StartDate, req.EndDate, req.IsVZEV,
+		services.BillingScope{Mode: req.BillingMode, ChargerID: req.ChargerID, Content: req.BillContent},
+		time.Now(),
+	)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(result)
 }
 
 // Helper function to load full invoice with items and user

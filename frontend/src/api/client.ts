@@ -2,7 +2,7 @@ import type {
   User, Building, Meter, Charger, BillingSettings,
   Invoice, DashboardStats, ConsumptionData, AdminLog,
   BuildingConsumption, SharedMeterConfig, CustomLineItem,
-  GenerateBillsRequest, GenerateBillsResult, MeterReplacement, MeterReplacementRequest,
+  GenerateBillsRequest, GenerateBillsResult, DataCheckResult, MeterReplacement, MeterReplacementRequest,
   SelfConsumptionData, SystemHealth, DataHealth, CostOverview, EnergyFlowData, EnergyFlowLiveData, BuildingCostPreview,
   EmailAlertSettings, PortalMailStatus, Device, DeviceLiveStatus, DeviceSwitchEvent, LoxoneControl,
   LicenseStatus, SmartMeDevice, MeterLiveReading, BillingProfile,
@@ -630,6 +630,13 @@ class ApiClient {
 
   async deleteBillingSettings(id: number) {
     return this.request(`/billing/settings/${id}`, { method: 'DELETE' });
+  }
+
+  async checkBillingData(data: GenerateBillsRequest): Promise<DataCheckResult> {
+    return this.request('/billing/check-data', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
   }
 
   async generateBills(data: GenerateBillsRequest): Promise<GenerateBillsResult> {
