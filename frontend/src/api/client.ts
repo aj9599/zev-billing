@@ -1133,7 +1133,8 @@ class ApiClient {
   }
 
   async portalCharging(): Promise<Array<{
-    start_time: string; end_time: string; total_kwh: number; solar_kwh: number; grid_kwh: number;
+    start_time: string; end_time: string; charger_name?: string; total_kwh: number; solar_kwh: number; grid_kwh: number;
+    normal_kwh?: number; priority_kwh?: number;
   }>> {
     return this.portalRequest('/charging');
   }

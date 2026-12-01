@@ -13,7 +13,9 @@ interface Invoice {
   total_amount: number; currency: string; status: string; payment_status: string; has_pdf: boolean;
 }
 interface ChargingSession {
-  start_time: string; end_time: string; total_kwh: number; solar_kwh: number; grid_kwh: number;
+  start_time: string; end_time: string; charger_name?: string; total_kwh: number; solar_kwh: number; grid_kwh: number;
+  // Chargers billed by charge mode (Zaptec, Loxone, HTTP, Modbus …): energy per mode.
+  normal_kwh?: number; priority_kwh?: number;
 }
 type Summary = Awaited<ReturnType<typeof api.portalSummary>>;
 type YearInvoice = Awaited<ReturnType<typeof api.portalYears>>[number];
@@ -32,6 +34,14 @@ const fmtDateTime = (s: string) => {
   const d = new Date(s);
   if (isNaN(d.getTime()) || d.getFullYear() < 1972) return '—';
   return d.toLocaleString('de-CH', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+};
+// End of a charging session: only the time when it ends on the start day.
+const fmtEnd = (start: string, end: string) => {
+  const s = new Date(start), e = new Date(end);
+  if (isNaN(e.getTime()) || e.getFullYear() < 1972 || e <= s) return '';
+  return s.toDateString() === e.toDateString()
+    ? e.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit', hour12: false })
+    : fmtDateTime(end);
 };
 const kwh = (v: number) => `${v.toLocaleString('de-CH', { maximumFractionDigits: v < 10 ? 1 : 0 })} kWh`;
 const money = (v: number, cur: string) => `${cur} ${v.toLocaleString('de-CH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -211,12 +221,18 @@ export default function TenantPortal() {
                 <div style={{ flex: 1, minWidth: 140 }}>
                   <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--gray-800)', display: 'flex', alignItems: 'center', gap: 6 }}>
                     <Clock size={12} color="#9ca3af" /> {fmtDateTime(s.start_time)}
+                    {fmtEnd(s.start_time, s.end_time) && <> – {fmtEnd(s.start_time, s.end_time)}</>}
                   </div>
+                  {s.charger_name && (
+                    <div style={{ fontSize: 12, color: 'var(--gray-400)', marginTop: 2 }}>{s.charger_name}</div>
+                  )}
                 </div>
                 <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap' }}>
                   <Chip icon={<Battery size={12} />} color={C.grid} text={kwh(s.total_kwh)} title={t('portal.total')} />
                   {s.solar_kwh > 0 && <Chip icon={<Sun size={12} />} color={C.solar} text={kwh(s.solar_kwh)} title={t('portal.solar')} />}
                   {s.grid_kwh > 0 && <Chip icon={<Plug size={12} />} color="#64748b" text={kwh(s.grid_kwh)} title={t('portal.grid')} />}
+                  {(s.normal_kwh ?? 0) > 0 && <Chip icon={<Sun size={12} />} color={C.solar} text={`${t('portal.solarMode')} ${kwh(s.normal_kwh!)}`} title={t('portal.solarMode')} />}
+                  {(s.priority_kwh ?? 0) > 0 && <Chip icon={<Zap size={12} />} color="#64748b" text={`${t('portal.priorityMode')} ${kwh(s.priority_kwh!)}`} title={t('portal.priorityMode')} />}
                 </div>
               </div>
             ))}

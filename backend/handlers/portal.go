@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -279,6 +280,11 @@ func resolveInvoicePDFPath(pdfPath sql.NullString, invoiceNumber string) string 
 // their profile (users.charger_ids), newest first. Only sessions that started
 // within the rent period count, because cards can be handed on to the next
 // tenant.
+//
+// E3/DC wallboxes report their own sessions (e3dc_session_history, with the
+// device's solar/grid split). All other chargers (Zaptec, Loxone, HTTP,
+// Modbus TCP, UDP, MQTT) are grouped into sessions from their 15-minute
+// readings with the same attribution the invoice uses.
 func (h *PortalHandler) Charging(w http.ResponseWriter, r *http.Request) {
 	uid, ok := portalUserID(r)
 	if !ok {
@@ -298,11 +304,16 @@ func (h *PortalHandler) Charging(w http.ResponseWriter, r *http.Request) {
 	}
 
 	type Session struct {
-		StartTime string  `json:"start_time"`
-		EndTime   string  `json:"end_time"`
-		TotalKWh  float64 `json:"total_kwh"`
-		SolarKWh  float64 `json:"solar_kwh"`
-		GridKWh   float64 `json:"grid_kwh"`
+		StartTime   string  `json:"start_time"`
+		EndTime     string  `json:"end_time"`
+		ChargerName string  `json:"charger_name"`
+		TotalKWh    float64 `json:"total_kwh"`
+		SolarKWh    float64 `json:"solar_kwh"`
+		GridKWh     float64 `json:"grid_kwh"`
+		// Mode-based chargers: energy per charge mode, as billed.
+		NormalKWh   float64 `json:"normal_kwh"`
+		PriorityKWh float64 `json:"priority_kwh"`
+		sortKey     time.Time
 	}
 	sessions := []Session{}
 	if len(cards) > 0 {
@@ -313,31 +324,62 @@ func (h *PortalHandler) Charging(w http.ResponseWriter, r *http.Request) {
 			args[i] = c
 		}
 		q := fmt.Sprintf(`
-			SELECT COALESCE(start_time, ''), COALESCE(end_time, ''), COALESCE(total_kwh, 0), COALESCE(solar_kwh, 0), COALESCE(grid_kwh, 0)
-			FROM e3dc_session_history
-			WHERE rfid IN (%s)
-			ORDER BY start_time DESC LIMIT 1000
+			SELECT COALESCE(h.start_time, ''), COALESCE(h.end_time, ''), COALESCE(c.name, ''),
+			       COALESCE(h.total_kwh, 0), COALESCE(h.solar_kwh, 0), COALESCE(h.grid_kwh, 0)
+			FROM e3dc_session_history h
+			LEFT JOIN chargers c ON c.id = h.charger_id
+			WHERE h.rfid IN (%s)
+			ORDER BY h.start_time DESC LIMIT 1000
 		`, strings.Join(ph, ","))
 		rows, err := h.db.Query(q, args...)
 		if err != nil {
 			http.Error(w, "Database error", http.StatusInternalServerError)
 			return
 		}
-		defer rows.Close()
 		for rows.Next() {
 			var s Session
-			if err := rows.Scan(&s.StartTime, &s.EndTime, &s.TotalKWh, &s.SolarKWh, &s.GridKWh); err != nil {
+			if err := rows.Scan(&s.StartTime, &s.EndTime, &s.ChargerName, &s.TotalKWh, &s.SolarKWh, &s.GridKWh); err != nil {
 				continue
 			}
 			st, ok := parseFlexibleTime(s.StartTime)
 			if !ok || !tenant.inRent(st) {
 				continue
 			}
+			s.sortKey = st
 			sessions = append(sessions, s)
 			if len(sessions) >= 500 {
 				break
 			}
 		}
+		rows.Close()
+
+		// Other chargers: at most the last 24 months, clipped to the rent.
+		now := time.Now()
+		from := time.Date(now.Year(), now.Month(), 1, 0, 0, 0, 0, now.Location()).AddDate(0, -24, 0)
+		to := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location()).AddDate(0, 0, 1)
+		if f, t, ok := tenant.clip(from, to); ok {
+			list, err := services.NewBillingService(h.db).TenantChargingSessions(cards, f, t)
+			if err != nil {
+				log.Printf("[PORTAL] charging sessions for user %d: %v", uid, err)
+			}
+			for _, cs := range list {
+				s := Session{
+					StartTime:   cs.Start.Format(time.RFC3339),
+					EndTime:     cs.End.Format(time.RFC3339),
+					ChargerName: cs.ChargerName,
+					TotalKWh:    cs.TotalKWh,
+					sortKey:     cs.Start,
+				}
+				if cs.ModeSplit {
+					s.NormalKWh, s.PriorityKWh = cs.NormalKWh, cs.PriorityKWh
+				}
+				sessions = append(sessions, s)
+			}
+		}
+	}
+	sort.SliceStable(sessions, func(i, j int) bool { return sessions[i].sortKey.After(sessions[j].sortKey) })
+	if len(sessions) > 500 {
+		sessions = sessions[:500]
 	}
 	writePortalJSON(w, sessions)
 }
