@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { X, ChevronLeft, ChevronRight, FileText } from 'lucide-react';
 import { api } from '../../../../api/client';
-import type { Building, User, Meter, SharedMeterConfig, CustomLineItem, Charger } from '../../../../types';
+import type { Building, User, Meter, SharedMeterConfig, CustomLineItem, Charger, DataCheckResult } from '../../../../types';
 import { useTranslation } from '../../../../i18n';
 import { useConfigurationState, useBillGeneration } from '../../hooks/useBillGeneration';
 import ConfigStepper from './ConfigStepper';
@@ -10,6 +10,7 @@ import ConfigStep2Dates from './ConfigStep2Dates';
 import ConfigStep3SharedMeters from './ConfigStep3SharedMeters';
 import ConfigStep4CustomItems from './ConfigStep4CustomItems';
 import ConfigStep5Review from './ConfigStep5Review';
+import DataCheckPanel from './DataCheckPanel';
 
 interface BillConfigModalProps {
   isOpen: boolean;
@@ -30,6 +31,9 @@ export default function BillConfigModal({
   const [customItems, setCustomItems] = useState<CustomLineItem[]>([]);
   const [chargers, setChargers] = useState<Charger[]>([]);
   const [chargerOnly, setChargerOnly] = useState(false);
+  // Data check of the period before invoices are created (step 5).
+  const [dataCheck, setDataCheck] = useState<{ loading: boolean; result?: DataCheckResult; error?: string }>({ loading: false });
+  const [dataCheckAck, setDataCheckAck] = useState(false);
 
   const {
     step,
@@ -109,6 +113,28 @@ export default function BillConfigModal({
       setChargerOnly(false);
     }
   }, [config.building_ids, buildings, chargerOnly, isVZEVMode]);
+
+  // Check the meter and charger data each time the review step opens.
+  useEffect(() => {
+    if (step === 5 && isOpen) {
+      runDataCheck();
+    }
+  }, [step, isOpen]);
+
+  const runDataCheck = async () => {
+    setDataCheckAck(false);
+    setDataCheck({ loading: true });
+    try {
+      const result = await api.checkBillingData(config);
+      setDataCheck({ loading: false, result });
+    } catch (err: any) {
+      setDataCheck({ loading: false, error: err?.message || String(err) });
+    }
+  };
+
+  const dataCheckWarnings = dataCheck.result?.warnings ?? 0;
+  // Generating waits for the check, and for a confirmation when it found problems.
+  const dataCheckBlocks = dataCheck.loading || (dataCheckWarnings > 0 && !dataCheckAck);
 
   // Load administrator info when reaching step 5
   useEffect(() => {
@@ -389,7 +415,8 @@ export default function BillConfigModal({
         include_shared_meters: selectedSharedMeters.length > 0,
         shared_meter_configs: sharedMeterConfigs,
         shared_meter_ids: selectedSharedMeters,
-        custom_item_ids: selectedCustomItems // Just pass the array of IDs
+        custom_item_ids: selectedCustomItems, // Just pass the array of IDs
+        data_check_warnings: dataCheckWarnings
       };
 
       const result = await generateBills(finalConfig);
@@ -550,6 +577,16 @@ export default function BillConfigModal({
             />
           )}
           {step === 5 && (
+            <DataCheckPanel
+              loading={dataCheck.loading}
+              result={dataCheck.result}
+              error={dataCheck.error}
+              acknowledged={dataCheckAck}
+              onAcknowledge={setDataCheckAck}
+              onRecheck={runDataCheck}
+            />
+          )}
+          {step === 5 && (
             <ConfigStep5Review
               isVZEVMode={isVZEVMode}
               startDate={config.start_date}
@@ -649,14 +686,15 @@ export default function BillConfigModal({
             ) : (
               <button
                 onClick={handleGenerate}
-                disabled={!canProceed() || generating}
+                disabled={!canProceed() || generating || dataCheckBlocks}
+                title={dataCheckBlocks && !dataCheck.loading ? t('dataCheck.confirmFirst') : undefined}
                 style={{
                   padding: '12px 24px',
-                  backgroundColor: (canProceed() && !generating) ? 'var(--bs-green)' : 'var(--bs-gray-400)',
+                  backgroundColor: (canProceed() && !generating && !dataCheckBlocks) ? 'var(--bs-green)' : 'var(--bs-gray-400)',
                   color: 'white',
                   border: 'none',
                   borderRadius: '6px',
-                  cursor: (canProceed() && !generating) ? 'pointer' : 'not-allowed',
+                  cursor: (canProceed() && !generating && !dataCheckBlocks) ? 'pointer' : 'not-allowed',
                   fontSize: '15px',
                   fontWeight: '500',
                   display: 'flex',
@@ -667,6 +705,8 @@ export default function BillConfigModal({
                 <FileText size={18} />
                 {generating
                   ? t('billConfig.navigation.generating')
+                  : dataCheckWarnings > 0 && dataCheckAck
+                  ? `${t('dataCheck.generateAnyway')} (${config.user_ids.length})`
                   : `${t('billConfig.navigation.generate')} ${config.user_ids.length} ${config.user_ids.length === 1 ? t('billing.invoice') : t('billing.invoicesPlural')}`
                 }
               </button>

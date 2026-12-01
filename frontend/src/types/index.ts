@@ -382,6 +382,8 @@ export interface GenerateBillsRequest {
   // Independent of building type; defaults to 'both'.
   bill_content?: BillContent;
   charger_id?: number;
+  // Data check warnings the user saw and accepted (only logged).
+  data_check_warnings?: number;
 }
 
 // A tenant whose bill was deliberately not created (e.g. a would-be CHF 0.00 invoice).
@@ -390,6 +392,27 @@ export interface SkippedBill {
   user_name: string;
   building_id: number;
   reason: string;
+}
+
+// Result of the data check before a billing run (POST /billing/check-data).
+export interface DataCheckIssue {
+  severity: 'warning' | 'info';
+  code: string;
+  building_id: number;
+  building_name: string;
+  subject: string;
+  params: Record<string, string>;
+  message: string; // German fallback text
+}
+
+export interface DataCheckResult {
+  period_start: string;
+  period_end: string;
+  checked_meters: number;
+  checked_chargers: number;
+  warnings: number;
+  infos: number;
+  issues: DataCheckIssue[];
 }
 
 export interface GenerateBillsResult {

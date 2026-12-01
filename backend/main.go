@@ -367,6 +367,7 @@ func main() {
 	api.HandleFunc("/billing/profiles", billingHandler.CreateBillingProfile).Methods("POST")
 	api.HandleFunc("/billing/profiles/{id}", billingHandler.DeleteBillingProfile).Methods("DELETE")
 	api.HandleFunc("/billing/generate", billingHandler.GenerateBills).Methods("POST")
+	api.HandleFunc("/billing/check-data", billingHandler.CheckBillingData).Methods("POST")
 	api.HandleFunc("/billing/invoices", billingHandler.ListInvoices).Methods("GET")
 	api.HandleFunc("/billing/invoices/{id}", billingHandler.GetInvoice).Methods("GET")
 	// Invoice PDFs need an admin token (were public with guessable ids).

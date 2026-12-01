@@ -276,6 +276,19 @@ func (s *AutoBillingScheduler) runConfig(id int, advanceSchedule bool) (*RunConf
 	log.Printf("Generating bills for period: %s to %s (vZEV mode: %v, scope: %q, charger: %v)",
 		result.PeriodStart, result.PeriodEnd, isVZEV, scope.Mode, scope.ChargerID)
 
+	// Data check first. Scheduled runs cannot ask anyone, so they still bill,
+	// but every finding lands in the result and the admin log.
+	var dataCheckWarnings []string
+	if dc, dcErr := s.billingService.CheckBillingData(buildingIDs, userIDs, result.PeriodStart, result.PeriodEnd, isVZEV, scope, time.Now()); dcErr != nil {
+		log.Printf("WARNING: data check for config %s failed: %v", name, dcErr)
+	} else {
+		dataCheckWarnings = dc.DataCheckSummary()
+		for _, w := range dataCheckWarnings {
+			log.Printf("WARNING: [config %s] %s", name, w)
+		}
+		result.Warnings = append(result.Warnings, dataCheckWarnings...)
+	}
+
 	invoices, skipped, err := s.billingService.GenerateBillsWithOptions(buildingIDs, userIDs,
 		result.PeriodStart, result.PeriodEnd, isVZEV, customItemIDs, scope)
 
@@ -398,6 +411,9 @@ func (s *AutoBillingScheduler) runConfig(id int, advanceSchedule bool) (*RunConf
 		"charger_id":      scope.ChargerID,
 		"custom_item_ids": customItemIDs,
 		"manual_test_run": !advanceSchedule,
+	}
+	if len(dataCheckWarnings) > 0 {
+		details["data_check_warnings"] = dataCheckWarnings
 	}
 	detailsJSON, _ := json.Marshal(details)
 
