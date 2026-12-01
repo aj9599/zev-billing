@@ -2868,7 +2868,7 @@ export const en: Translations = {
   'pricing.zevVsVzev.zev.item4': 'Standard pricing applies',
   'pricing.zevVsVzev.vzev.title': 'vZEV (Virtueller ZEV):',
   'pricing.zevVsVzev.vzev.item1': 'Select building complexes',
-  'pricing.zevVsVzev.vzev.item2': 'Separate grid connections',
+  'pricing.zevVsVzev.vzev.item2': 'Several buildings on the same grid connection point (low voltage)',
   'pricing.zevVsVzev.vzev.item3': 'Virtual energy allocation',
   'pricing.zevVsVzev.vzev.item4': 'Uses vZEV export price for surplus PV',
 
@@ -3257,7 +3257,7 @@ export const en: Translations = {
   'glossary.zev': 'ZEV',
   'glossary.zev.text': 'Self-consumption community: everyone in the building shares the solar power from the roof. The owner measures consumption and sends the electricity bills instead of the utility.',
   'glossary.vzev': 'vZEV',
-  'glossary.vzev.text': 'Virtual ZEV: like a ZEV, but across several neighbouring buildings that each have their own grid connection. Solar power is shared between them on paper.',
+  'glossary.vzev.text': 'Virtual ZEV: like a ZEV, but across several buildings connected through the grid operator\'s connection lines to the same connection point (low voltage). Solar power is shared between them on paper, quarter hour by quarter hour.',
   'glossary.complex': 'Building complex',
   'glossary.complex.text': 'A folder that groups several buildings. For a vZEV all buildings of the complex are billed together.',
   'glossary.mid': 'MID-certified',

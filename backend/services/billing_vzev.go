@@ -1,13 +1,11 @@
 package services
 
 import (
-	"database/sql"
 	"encoding/json"
 	"fmt"
 	"log"
 	"math"
 	"sort"
-	"strings"
 	"time"
 
 	"github.com/aj9599/zev-billing/backend/models"
@@ -110,6 +108,7 @@ func (bs *BillingService) generateVZEVBillsWithOptions(complexID int, groupBuild
 			segResults,
 			customItemIDs,
 			sharedMeterIDs,
+			groupBuildings,
 		)
 
 		if err != nil {
@@ -133,216 +132,122 @@ type vzevSegmentResult struct {
 	Result  *VZEVEnergyResult
 }
 
+// calculateVZEVEnergyForUser splits one tenant's consumption into own-building
+// solar, own-building battery, solar from other buildings of the complex
+// (virtual PV) and grid, interval by interval.
+//
+// Each building's pool is the same one ZEV billing uses (zevPoolFor): apartment
+// meters, solar-split chargers and solar-priced split meters share the solar,
+// battery charge/discharge is taken into account and the "total" split mode
+// applies. Per 15-minute interval and building:
+//
+//	usable solar = production − battery charge
+//	own solar    = min(usable solar, consumption)   → split by consumption share
+//	own battery  = min(discharge, rest)              → split like in ZEV
+//	surplus      = usable solar − own solar          → offered to the complex
+//	deficit      = consumption − own solar − battery → may take virtual PV
+//
+// The complex's surplus covers at most the complex's deficit; each tenant gets
+// a share proportional to their own remaining (grid) energy. So the solar given
+// out never exceeds what was produced and not stored in a battery.
 func (bs *BillingService) calculateVZEVEnergyForUser(userID, userBuildingID int, allBuildingsInComplex []int, start, end time.Time) (*VZEVEnergyResult, error) {
 	log.Printf("    [vZEV] Calculating energy for user %d in building %d", userID, userBuildingID)
 
-	type IntervalReading struct {
-		MeterID           int
-		MeterType         string
-		BuildingID        int
-		UserID            sql.NullInt64
-		ReadingTime       time.Time
-		ConsumptionKWh    float64
-		ConsumptionExport float64
-	}
-
-	// Fetch ALL readings for ALL meters in the complex
-	rows, err := bs.db.Query(`
-		SELECT m.id, m.meter_type, m.building_id, m.user_id, mr.reading_time, 
-		       mr.consumption_kwh, mr.consumption_export
-		FROM meter_readings mr
-		JOIN meters m ON mr.meter_id = m.id
-		WHERE m.building_id IN (`+buildPlaceholders(len(allBuildingsInComplex))+`)
-		AND m.meter_type IN ('apartment_meter', 'solar_meter')
-		AND mr.reading_time >= ? AND mr.reading_time <= ?
-		ORDER BY mr.reading_time, m.id
-	`, appendBuildingIDs(allBuildingsInComplex, start, end)...)
-
-	if err != nil {
-		return nil, fmt.Errorf("failed to query readings: %v", err)
-	}
-	defer rows.Close()
-
-	allReadings := []IntervalReading{}
-	for rows.Next() {
-		var r IntervalReading
-		if err := rows.Scan(&r.MeterID, &r.MeterType, &r.BuildingID, &r.UserID,
-			&r.ReadingTime, &r.ConsumptionKWh, &r.ConsumptionExport); err != nil {
-			continue
-		}
-		allReadings = append(allReadings, r)
-	}
-
-	log.Printf("    [vZEV] Fetched %d readings across %d buildings", len(allReadings), len(allBuildingsInComplex))
-
-	// Cache which solar meters store production in the main register (export 0).
-	mainRegSolar := make(map[int]bool)
-	for _, r := range allReadings {
-		if r.MeterType == "solar_meter" {
-			if _, seen := mainRegSolar[r.MeterID]; !seen {
-				mainRegSolar[r.MeterID] = bs.solarUsesMainRegister(r.MeterID)
-			}
+	pools := make(map[int]*zevPool, len(allBuildingsInComplex))
+	for _, bid := range allBuildingsInComplex {
+		if p := bs.zevPoolFor(bid, start, end); p != nil {
+			pools[bid] = p
 		}
 	}
 
-	// Organize readings by timestamp and process interval-by-interval
-	type IntervalData struct {
-		Timestamp           time.Time
-		BuildingConsumption map[int]float64 // buildingID -> consumption
-		BuildingSolarProd   map[int]float64 // buildingID -> solar production
-		UserConsumption     map[int]float64 // userID -> consumption
-		UserBuildingMap     map[int]int     // userID -> buildingID
-	}
-
-	intervals := make(map[time.Time]*IntervalData)
-
-	// Process all readings into interval structure
-	for _, reading := range allReadings {
-		if intervals[reading.ReadingTime] == nil {
-			intervals[reading.ReadingTime] = &IntervalData{
-				Timestamp:           reading.ReadingTime,
-				BuildingConsumption: make(map[int]float64),
-				BuildingSolarProd:   make(map[int]float64),
-				UserConsumption:     make(map[int]float64),
-				UserBuildingMap:     make(map[int]int),
-			}
-		}
-
-		interval := intervals[reading.ReadingTime]
-
-		if reading.MeterType == "apartment_meter" {
-			if reading.UserID.Valid {
-				uid := int(reading.UserID.Int64)
-				interval.UserConsumption[uid] += reading.ConsumptionKWh
-				interval.UserBuildingMap[uid] = reading.BuildingID
-			}
-			interval.BuildingConsumption[reading.BuildingID] += reading.ConsumptionKWh
-		} else if reading.MeterType == "solar_meter" {
-			// Production is normally the export energy, but some meters record it
-			// in the main register instead (export stays 0).
-			if mainRegSolar[reading.MeterID] {
-				interval.BuildingSolarProd[reading.BuildingID] += reading.ConsumptionKWh
-			} else {
-				interval.BuildingSolarProd[reading.BuildingID] += reading.ConsumptionExport
-			}
-		}
-	}
-
-	// Sort timestamps
-	timestamps := make([]time.Time, 0, len(intervals))
-	for ts := range intervals {
-		timestamps = append(timestamps, ts)
-	}
-	sortTimestamps(timestamps)
-
-	// Process each interval with correct vZEV logic
 	result := &VZEVEnergyResult{}
+	own := pools[userBuildingID]
+	if own == nil {
+		log.Printf("    [vZEV] No readings for building %d in this period", userBuildingID)
+		return result, nil
+	}
+	mine := own.userCons[userID]
+
 	intervalCount := 0
-
-	for _, ts := range timestamps {
-		interval := intervals[ts]
-
-		// Get user's consumption in this interval
-		userConsumption := interval.UserConsumption[userID]
+	for _, ts := range own.timestamps {
+		userConsumption := mine[ts]
 		if userConsumption <= 0 {
 			continue
 		}
-
 		intervalCount++
 		result.TotalConsumption += userConsumption
 
-		// Step 1: Calculate self-consumption for each building
-		buildingSelfConsumed := make(map[int]float64)
-		buildingSurplus := make(map[int]float64)
-		buildingDeficit := make(map[int]float64)
-
-		for _, buildingID := range allBuildingsInComplex {
-			consumption := interval.BuildingConsumption[buildingID]
-			production := interval.BuildingSolarProd[buildingID]
-
-			selfConsumed := math.Min(production, consumption)
-			buildingSelfConsumed[buildingID] = selfConsumed
-
-			if production > consumption {
-				buildingSurplus[buildingID] = production - consumption
-			} else {
-				buildingDeficit[buildingID] = consumption - production
+		// Surplus and deficit of every building of the complex in this interval.
+		totalSurplus, totalDeficit := 0.0, 0.0
+		for _, bid := range allBuildingsInComplex {
+			p := pools[bid]
+			if p == nil {
+				continue
 			}
-		}
-
-		// Step 2: Calculate total surplus and deficit in vZEV
-		totalSurplus := 0.0
-		totalDeficit := 0.0
-
-		for _, surplus := range buildingSurplus {
+			iv := p.intervals[ts]
+			if iv == nil {
+				continue
+			}
+			surplus, deficit := vzevBuildingBalance(iv)
 			totalSurplus += surplus
-		}
-		for _, deficit := range buildingDeficit {
 			totalDeficit += deficit
 		}
 
-		// Step 3: Allocate user's energy sources
-		// 3a. Self-consumed solar (if user is in a building with solar)
-		userSelfConsumed := 0.0
-		buildingConsumption := interval.BuildingConsumption[userBuildingID]
-		buildingSolarProd := interval.BuildingSolarProd[userBuildingID]
-
-		if buildingConsumption > 0 && buildingSolarProd > 0 {
-			selfConsumedInBuilding := math.Min(buildingSolarProd, buildingConsumption)
-			userSelfConsumed = selfConsumedInBuilding * (userConsumption / buildingConsumption)
+		// Own building first: solar → battery → rest, exactly like ZEV.
+		iv := own.intervals[ts]
+		var userSolar, userBattery, userRest float64
+		if iv != nil {
+			userSolar, userBattery, userRest = SplitSolarBatteryGrid(
+				userConsumption, iv.BuildingConsumption, iv.SolarProduction,
+				iv.BatteryCharge, iv.BatteryDischarge)
+		} else {
+			userRest = userConsumption
 		}
 
-		result.SelfConsumedSolar += userSelfConsumed
-
-		// 3b. Virtual PV from other buildings
+		// Then a share of the complex's surplus, in proportion to what is left.
 		userVirtualPV := 0.0
-		userDeficit := userConsumption - userSelfConsumed
-
-		if userDeficit > 0 && totalDeficit > 0 && totalSurplus > 0 {
-			// User gets proportional share of vZEV surplus based on their deficit
-			availableVirtualPV := math.Min(totalSurplus, totalDeficit)
-			userVirtualPV = availableVirtualPV * (userDeficit / totalDeficit)
+		if userRest > 0 && totalDeficit > 0 && totalSurplus > 0 {
+			userVirtualPV = math.Min(totalSurplus, totalDeficit) * (userRest / totalDeficit)
+			if userVirtualPV > userRest {
+				userVirtualPV = userRest
+			}
 		}
-
-		result.VirtualPV += userVirtualPV
-
-		// 3c. Grid energy (remainder)
-		userGrid := userConsumption - userSelfConsumed - userVirtualPV
+		userGrid := userRest - userVirtualPV
 		if userGrid < 0 {
 			userGrid = 0
 		}
 
+		result.SelfConsumedSolar += userSolar
+		result.Battery += userBattery
+		result.VirtualPV += userVirtualPV
 		result.GridEnergy += userGrid
 
-		// Log first few intervals for debugging
 		if intervalCount <= 5 {
-			log.Printf("    [vZEV] %s: User consumption: %.3f kWh -> Self: %.3f, Virtual: %.3f, Grid: %.3f",
-				ts.Format("15:04"), userConsumption, userSelfConsumed, userVirtualPV, userGrid)
+			log.Printf("    [vZEV] %s: User %.3f kWh -> own solar %.3f, battery %.3f, virtual %.3f, grid %.3f",
+				ts.Format("15:04"), userConsumption, userSolar, userBattery, userVirtualPV, userGrid)
 		}
 	}
 
 	log.Printf("    [vZEV] Processed %d intervals", intervalCount)
-
 	return result, nil
 }
 
-// Helper function to build SQL placeholders
-func buildPlaceholders(count int) string {
-	placeholders := make([]string, count)
-	for i := range placeholders {
-		placeholders[i] = "?"
+// vzevBuildingBalance returns what one building can give to the rest of the
+// complex (solar left after its own consumption and battery charging) and what
+// it still needs after its own solar and battery, for one interval.
+func vzevBuildingBalance(iv *zevInterval) (surplus, deficit float64) {
+	usable := iv.SolarProduction - iv.BatteryCharge
+	if usable < 0 {
+		usable = 0
 	}
-	return strings.Join(placeholders, ",")
-}
-
-// Helper function to append building IDs to query args
-func appendBuildingIDs(buildingIDs []int, start, end time.Time) []interface{} {
-	args := make([]interface{}, 0, len(buildingIDs)+2)
-	for _, id := range buildingIDs {
-		args = append(args, id)
+	ownSolar := math.Min(usable, iv.BuildingConsumption)
+	surplus = usable - ownSolar
+	rest := iv.BuildingConsumption - ownSolar
+	if rest < 0 {
+		rest = 0
 	}
-	args = append(args, start, end)
-	return args
+	deficit = rest - math.Min(iv.BatteryDischarge, rest)
+	return surplus, deficit
 }
 
 // sortTimestamps sorts ascending. Was an O(n²) exchange sort: a yearly bill
@@ -357,7 +262,7 @@ func sortTimestamps(timestamps []time.Time) {
 // Shared meters, custom items, proration and the meter-reading summary line
 // are computed once on the full user period; segResults[0].Segment.Settings
 // provides the invoice currency.
-func (bs *BillingService) generateVZEVInvoiceWithOptions(userPeriod UserPeriod, buildingID int, fullStart, fullEnd time.Time, segResults []vzevSegmentResult, customItemIDs []int, sharedMeterIDs *[]int) (*models.Invoice, error) {
+func (bs *BillingService) generateVZEVInvoiceWithOptions(userPeriod UserPeriod, buildingID int, fullStart, fullEnd time.Time, segResults []vzevSegmentResult, customItemIDs []int, sharedMeterIDs *[]int, complexBuildings []int) (*models.Invoice, error) {
 	if len(segResults) == 0 {
 		return nil, fmt.Errorf("no vZEV segment results supplied")
 	}
@@ -380,7 +285,7 @@ func (bs *BillingService) generateVZEVInvoiceWithOptions(userPeriod UserPeriod, 
 
 	// Add vZEV mode notice
 	items = append(items, models.InvoiceItem{
-		Description: "⚡ vZEV Mode: Virtual Self-Consumption Community",
+		Description: tr.VZEVNotice,
 		Quantity:    0,
 		UnitPrice:   0,
 		TotalPrice:  0,
@@ -449,7 +354,7 @@ func (bs *BillingService) generateVZEVInvoiceWithOptions(userPeriod UserPeriod, 
 
 	// Energy breakdown with correct vZEV logic, emitted per price segment.
 	items = append(items, models.InvoiceItem{
-		Description: "🔋 vZEV Energy Breakdown:",
+		Description: tr.VZEVBreakdown,
 		Quantity:    0,
 		UnitPrice:   0,
 		TotalPrice:  0,
@@ -466,8 +371,8 @@ func (bs *BillingService) generateVZEVInvoiceWithOptions(userPeriod UserPeriod, 
 			cost := er.SelfConsumedSolar * s.SolarPowerPrice
 			totalAmount += cost
 			items = append(items, models.InvoiceItem{
-				Description: fmt.Sprintf("  ├─ Own Building Solar%s: %.3f kWh × %.3f %s/kWh",
-					suffix, er.SelfConsumedSolar, s.SolarPowerPrice, s.Currency),
+				Description: fmt.Sprintf("%s%s: %.3f kWh × %.3f %s/kWh",
+					tr.VZEVOwnSolar, suffix, er.SelfConsumedSolar, s.SolarPowerPrice, s.Currency),
 				Quantity:   er.SelfConsumedSolar,
 				UnitPrice:  s.SolarPowerPrice,
 				TotalPrice: cost,
@@ -477,13 +382,29 @@ func (bs *BillingService) generateVZEVInvoiceWithOptions(userPeriod UserPeriod, 
 				suffix, er.SelfConsumedSolar, s.SolarPowerPrice, cost, s.Currency)
 		}
 
+		// 1b. Battery of the own building
+		if er.Battery > 0 {
+			cost := er.Battery * s.BatteryPowerPrice
+			totalAmount += cost
+			items = append(items, models.InvoiceItem{
+				Description: fmt.Sprintf("%s%s: %.3f kWh × %.3f %s/kWh",
+					tr.BatteryPower, suffix, er.Battery, s.BatteryPowerPrice, s.Currency),
+				Quantity:   er.Battery,
+				UnitPrice:  s.BatteryPowerPrice,
+				TotalPrice: cost,
+				ItemType:   "battery_power",
+			})
+			log.Printf("  Battery%s: %.3f kWh × %.3f = %.3f %s",
+				suffix, er.Battery, s.BatteryPowerPrice, cost, s.Currency)
+		}
+
 		// 2. Virtual PV (from other buildings in vZEV)
 		if er.VirtualPV > 0 {
 			cost := er.VirtualPV * s.VZEVExportPrice
 			totalAmount += cost
 			items = append(items, models.InvoiceItem{
-				Description: fmt.Sprintf("  ├─ Virtual PV (from vZEV)%s: %.3f kWh × %.3f %s/kWh",
-					suffix, er.VirtualPV, s.VZEVExportPrice, s.Currency),
+				Description: fmt.Sprintf("%s%s: %.3f kWh × %.3f %s/kWh",
+					tr.VZEVVirtualPV, suffix, er.VirtualPV, s.VZEVExportPrice, s.Currency),
 				Quantity:   er.VirtualPV,
 				UnitPrice:  s.VZEVExportPrice,
 				TotalPrice: cost,
@@ -498,7 +419,7 @@ func (bs *BillingService) generateVZEVInvoiceWithOptions(userPeriod UserPeriod, 
 			cost := er.GridEnergy * s.NormalPowerPrice
 			totalAmount += cost
 			items = append(items, models.InvoiceItem{
-				Description: fmt.Sprintf("  └─ %s%s: %.3f kWh × %.3f %s/kWh",
+				Description: fmt.Sprintf("%s%s: %.3f kWh × %.3f %s/kWh",
 					tr.NormalPowerGrid, suffix, er.GridEnergy, s.NormalPowerPrice, s.Currency),
 				Quantity:   er.GridEnergy,
 				UnitPrice:  s.NormalPowerPrice,
@@ -510,9 +431,11 @@ func (bs *BillingService) generateVZEVInvoiceWithOptions(userPeriod UserPeriod, 
 		}
 	}
 
-	// Car charging — mode-based and solar-split chargers handled together. The solar
-	// split here uses the charger's own building pool (the vZEV virtual-PV sharing
-	// applies to apartment energy, not to charger billing).
+	// Car charging — mode-based and solar-split chargers handled together. The
+	// tenant's RFID cards are looked up on the chargers of EVERY building of the
+	// complex (a shared garage is often its own building). Each charger's solar
+	// split uses its own building's pool (the vZEV virtual-PV sharing applies to
+	// apartment energy, not to charger billing).
 	if userPeriod.ChargerIDs != "" {
 		segs := make([]PriceSegment, 0, len(segResults))
 		var winStart, winEnd time.Time
@@ -525,9 +448,28 @@ func (bs *BillingService) generateVZEVInvoiceWithOptions(userPeriod UserPeriod, 
 				winEnd = sr.Segment.End
 			}
 		}
-		chargingSegs, firstSessionOverall, lastSessionOverall := bs.computeCharging(buildingID, BillingModeApartments, userPeriod.ChargerIDs, 0, segs, winStart, winEnd)
+		chargerBuildings := complexBuildings
+		if len(chargerBuildings) == 0 {
+			chargerBuildings = []int{buildingID}
+		}
+		var chargingSegs []chargingSeg
+		var firstSessionOverall, lastSessionOverall time.Time
+		counterReset := false
+		for _, cb := range chargerBuildings {
+			cs, fS, lS := bs.computeCharging(cb, BillingModeApartments, userPeriod.ChargerIDs, 0, segs, winStart, winEnd)
+			chargingSegs = mergeChargingSegs(chargingSegs, cs)
+			if !fS.IsZero() && (firstSessionOverall.IsZero() || fS.Before(firstSessionOverall)) {
+				firstSessionOverall = fS
+			}
+			if lS.After(lastSessionOverall) {
+				lastSessionOverall = lS
+			}
+			if bs.chargingCounterResetDetected(cb, BillingScope{Mode: BillingModeApartments}, userPeriod.ChargerIDs, winStart, winEnd) {
+				counterReset = true
+			}
+		}
 		totalAmount += appendChargingItems(&items, chargingSegs, firstSessionOverall, lastSessionOverall, multiSeg, tr, tr.CarCharging)
-		if bs.chargingCounterResetDetected(buildingID, BillingScope{Mode: BillingModeApartments}, userPeriod.ChargerIDs, winStart, winEnd) {
+		if counterReset {
 			items = append(items, models.InvoiceItem{Description: tr.ChargerCounterResetWarning, ItemType: "charging_warning"})
 		}
 	}
@@ -594,4 +536,27 @@ func (bs *BillingService) generateVZEVInvoiceWithOptions(userPeriod UserPeriod, 
 	}
 
 	return invoice, nil
+}
+
+// mergeChargingSegs adds the charging energy of b to a, segment by segment.
+// Both come from computeCharging with the same price segments, so they line up
+// by index; a nil a simply takes b.
+func mergeChargingSegs(a, b []chargingSeg) []chargingSeg {
+	if a == nil {
+		return b
+	}
+	for i := range a {
+		if i >= len(b) {
+			break
+		}
+		a[i].modeNormal += b[i].modeNormal
+		a[i].modePriority += b[i].modePriority
+		a[i].splitSolar += b[i].splitSolar
+		a[i].splitBattery += b[i].splitBattery
+		a[i].splitGrid += b[i].splitGrid
+		a[i].pvSolar += b[i].pvSolar
+		a[i].pvBattery += b[i].pvBattery
+		a[i].pvPriority += b[i].pvPriority
+	}
+	return a
 }

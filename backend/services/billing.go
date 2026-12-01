@@ -102,6 +102,7 @@ type UserPeriod struct {
 type VZEVEnergyResult struct {
 	TotalConsumption  float64
 	SelfConsumedSolar float64 // Solar produced and consumed in same building
+	Battery           float64 // Energy from the own building's battery
 	VirtualPV         float64 // Solar received from other buildings in vZEV
 	GridEnergy        float64 // Energy from grid
 }

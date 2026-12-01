@@ -2868,7 +2868,7 @@ export const de: Translations = {
   'pricing.zevVsVzev.zev.item4': 'Standardpreise gelten',
   'pricing.zevVsVzev.vzev.title': 'vZEV (Virtueller ZEV):',
   'pricing.zevVsVzev.vzev.item1': 'Gebäudekomplexe auswählen',
-  'pricing.zevVsVzev.vzev.item2': 'Separate Netzanschlüsse',
+  'pricing.zevVsVzev.vzev.item2': 'Mehrere Gebäude am gleichen Netzanschlusspunkt (Niederspannung)',
   'pricing.zevVsVzev.vzev.item3': 'Virtuelle Energiezuteilung',
   'pricing.zevVsVzev.vzev.item4': 'Verwendet vZEV-Exportpreis für überschüssigen PV-Strom',
 
@@ -3257,7 +3257,7 @@ export const de: Translations = {
   'glossary.zev': 'ZEV',
   'glossary.zev.text': 'Zusammenschluss zum Eigenverbrauch: Alle Parteien im Haus nutzen gemeinsam den Solarstrom vom Dach. Der Eigentümer misst den Verbrauch selbst und stellt die Stromrechnung, nicht das Elektrizitätswerk.',
   'glossary.vzev': 'vZEV',
-  'glossary.vzev.text': 'Virtueller ZEV: Wie ein ZEV, aber über mehrere benachbarte Gebäude mit je eigenem Netzanschluss. Der Solarstrom wird rechnerisch auf alle Gebäude verteilt.',
+  'glossary.vzev.text': 'Virtueller ZEV: Wie ein ZEV, aber über mehrere Gebäude, die über die Anschlussleitungen des Netzbetreibers am gleichen Anschlusspunkt (Niederspannung) hängen. Der Solarstrom wird pro Viertelstunde rechnerisch auf alle Gebäude verteilt.',
   'glossary.complex': 'Gebäudekomplex',
   'glossary.complex.text': 'Ein Ordner, der mehrere Gebäude zusammenfasst. Für einen vZEV werden alle Gebäude des Komplexes gemeinsam abgerechnet.',
   'glossary.mid': 'MID-geeicht',

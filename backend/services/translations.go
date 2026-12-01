@@ -94,6 +94,12 @@ type InvoiceTranslations struct {
 	StatusArchived string
 	Phone          string
 	OfEnergyCost   string // percentage custom items: "5 % von CHF 120.00 Stromkosten"
+
+	// vZEV invoices
+	VZEVNotice    string
+	VZEVBreakdown string
+	VZEVOwnSolar  string
+	VZEVVirtualPV string
 }
 
 // GetTranslations returns translations for the specified language
@@ -178,6 +184,10 @@ func GetTranslations(language string) InvoiceTranslations {
 			StatusArchived: "Archiviert",
 			Phone:          "Tel.",
 			OfEnergyCost:   "Stromkosten",
+			VZEVNotice:    "vZEV – virtueller Zusammenschluss zum Eigenverbrauch",
+			VZEVBreakdown: "Herkunft Ihres Stroms im vZEV",
+			VZEVOwnSolar:  "Solarstrom aus dem eigenen Gebäude",
+			VZEVVirtualPV: "Solarstrom aus anderen Gebäuden des vZEV",
 		}
 	case "fr": // French
 		return InvoiceTranslations{
@@ -258,6 +268,10 @@ func GetTranslations(language string) InvoiceTranslations {
 			StatusArchived: "Archivée",
 			Phone:          "Tél.",
 			OfEnergyCost:   "coûts d’électricité",
+			VZEVNotice:    "RCPv – regroupement virtuel dans le cadre de la consommation propre",
+			VZEVBreakdown: "Provenance de votre électricité dans le RCPv",
+			VZEVOwnSolar:  "Énergie solaire du propre bâtiment",
+			VZEVVirtualPV: "Énergie solaire d'autres bâtiments du RCPv",
 		}
 	case "it": // Italian
 		return InvoiceTranslations{
@@ -338,6 +352,10 @@ func GetTranslations(language string) InvoiceTranslations {
 			StatusArchived: "Archiviata",
 			Phone:          "Tel.",
 			OfEnergyCost:   "costi dell’elettricità",
+			VZEVNotice:    "RCPv – raggruppamento virtuale ai fini del consumo proprio",
+			VZEVBreakdown: "Provenienza della sua energia nel RCPv",
+			VZEVOwnSolar:  "Energia solare dal proprio edificio",
+			VZEVVirtualPV: "Energia solare da altri edifici del RCPv",
 		}
 	default: // English
 		return InvoiceTranslations{
@@ -418,6 +436,10 @@ func GetTranslations(language string) InvoiceTranslations {
 			StatusArchived: "Archived",
 			Phone:          "Phone",
 			OfEnergyCost:   "electricity cost",
+			VZEVNotice:    "vZEV – virtual self-consumption community",
+			VZEVBreakdown: "Where your electricity comes from in the vZEV",
+			VZEVOwnSolar:  "Solar power from your own building",
+			VZEVVirtualPV: "Solar power from other buildings in the vZEV",
 		}
 	}
 }
