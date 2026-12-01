@@ -264,3 +264,52 @@ func TestPortalAccessEndsNinetyDaysAfterMoveOut(t *testing.T) {
 		t.Fatalf("day 91: %d", c)
 	}
 }
+
+// Chargers other than E3/DC (here a Zaptec) are listed from their 15-minute
+// readings, clipped to the rent like the E3/DC sessions.
+func TestPortalChargingOtherChargers(t *testing.T) {
+	db, _, srv := portalTestEnv(t)
+	if _, err := db.Exec(`INSERT INTO chargers (id, name, brand, preset, building_id, connection_type, connection_config)
+		VALUES (6, 'Zaptec Garage', 'zaptec', 'zaptec', 1, 'zaptec_api', '{"state_idle":"1","mode_normal":"1","mode_priority":"2"}')`); err != nil {
+		t.Fatal(err)
+	}
+	rows := []struct {
+		at          string
+		kwh         float64
+		state, card string
+		mode        string
+	}{
+		{"2026-10-28 18:00:00", 50, "1", "", ""},
+		{"2026-10-28 18:15:00", 53, "3", "CARD-A", "1"}, // Anna, October
+		{"2026-10-28 18:30:00", 53, "1", "", ""},
+		{"2026-11-06 07:00:00", 53, "1", "", ""},
+		{"2026-11-06 07:15:00", 55, "3", "CARD-A", "1"}, // Ben, November
+		{"2026-11-06 07:30:00", 56, "3", "CARD-A", "2"},
+		{"2026-11-06 07:45:00", 56, "1", "", ""},
+		{"2026-11-06 08:00:00", 56, "3", "OTHER", "1"},
+		{"2026-11-06 08:15:00", 59, "3", "OTHER", "1"}, // someone else
+	}
+	for _, r := range rows {
+		if _, err := db.Exec(`INSERT INTO charger_sessions (charger_id, user_id, session_time, power_kwh, mode, state) VALUES (6, ?, ?, ?, ?, ?)`,
+			r.card, r.at, r.kwh, r.mode, r.state); err != nil {
+			t.Fatal(err)
+		}
+	}
+	type sess struct {
+		TotalKWh    float64 `json:"total_kwh"`
+		NormalKWh   float64 `json:"normal_kwh"`
+		PriorityKWh float64 `json:"priority_kwh"`
+		ChargerName string  `json:"charger_name"`
+	}
+	var s []sess
+	portalGet(srv, portalToken(2, "b@x"), "/api/portal/charging", &s)
+	// Newest first: Zaptec 6.11. (3 kWh), then E3/DC 5.11. (7 kWh).
+	if len(s) != 2 || s[0].TotalKWh != 3 || s[0].NormalKWh != 2 || s[0].PriorityKWh != 1 || s[0].ChargerName != "Zaptec Garage" || s[1].TotalKWh != 7 {
+		t.Fatalf("Ben: unexpected sessions %+v", s)
+	}
+	s = nil
+	portalGet(srv, portalToken(1, "a@x"), "/api/portal/charging", &s)
+	if len(s) != 2 || s[0].TotalKWh != 3 || s[1].TotalKWh != 11 {
+		t.Fatalf("Anna: unexpected sessions %+v", s)
+	}
+}

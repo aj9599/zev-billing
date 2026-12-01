@@ -199,9 +199,25 @@ func billableChargeByUser(readings []chargeReading, idleState, modeNormal, modeP
 		}
 		return out[card]
 	}
-	addBill := func(owner string, delta float64, mode string, at time.Time) {
+	walkSharedCounter(readings, idleState, func(i int, owner, mode string, delta float64) {
+		if i >= 0 {
+			r := readings[i]
+			if r.State != idleState && r.UserID != "" {
+				c := cc(r.UserID)
+				if c.first.IsZero() || r.SessionTime.Before(c.first) {
+					c.first = r.SessionTime
+				}
+				if r.SessionTime.After(c.last) {
+					c.last = r.SessionTime
+				}
+			}
+		}
 		if delta <= 0 || owner == "" {
 			return
+		}
+		at := readings[len(readings)-1].SessionTime
+		if i >= 0 {
+			at = readings[i].SessionTime
 		}
 		c := cc(owner)
 		if modeMatches(mode, modePriority) {
@@ -213,36 +229,40 @@ func billableChargeByUser(readings []chargeReading, idleState, modeNormal, modeP
 			c.intervals = map[time.Time]float64{}
 		}
 		c.intervals[floorTo15min(at)] += delta
-	}
+	})
+	return out
+}
 
+// walkSharedCounter walks ONE charger's full reading sequence (all cards, time
+// order) and attributes each interval's counter rise to the card that owns it.
+// It is the shared core of billableChargeByUser (billing) and the tenant
+// portal's per-session list, so both always agree on who charged what.
+//
+// visit is called once per reading, in order, with the reading index, the
+// interval's owner/mode and the billable energy (0 when nothing is billable,
+// e.g. the first reading or inside a counter dip). The owner of an interval is
+// the card charging in it; an idle interval carries the tail energy of the run
+// that just finished, so it belongs to the last charging card. Glitch handling
+// (dips/spikes/resets) runs once on the shared counter. If the sequence ends
+// inside a dip (genuine reset), visit is called one extra time with index -1 for
+// the post-reset climb, owned by the last charging card.
+func walkSharedCounter(readings []chargeReading, idleState string, visit func(i int, owner, mode string, delta float64)) {
 	var prevPower, preDipHigh, dipLow, lastPower float64
 	var hasPrev, inDip bool
 	var lastOwner, lastMode string // last charging card + its mode (owns idle tails)
-	var lastTime time.Time
 
-	for _, r := range readings {
-		// The owner/mode of this interval: the card charging now, else the last
-		// card that charged (an idle slot carries the previous run's tail energy).
+	for i, r := range readings {
 		owner, mode := lastOwner, lastMode
 		if r.State != idleState {
 			owner, mode = r.UserID, r.Mode
 			lastOwner, lastMode = r.UserID, r.Mode
-			if owner != "" {
-				c := cc(owner)
-				if c.first.IsZero() || r.SessionTime.Before(c.first) {
-					c.first = r.SessionTime
-				}
-				if r.SessionTime.After(c.last) {
-					c.last = r.SessionTime
-				}
-			}
 		}
 		lastPower = r.PowerKwh
-		lastTime = r.SessionTime
 
 		if !hasPrev {
 			prevPower = r.PowerKwh
 			hasPrev = true
+			visit(i, owner, mode, 0)
 			continue
 		}
 		if !inDip {
@@ -250,15 +270,16 @@ func billableChargeByUser(readings []chargeReading, idleState, modeNormal, modeP
 				inDip = true
 				preDipHigh = prevPower
 				dipLow = r.PowerKwh
+				visit(i, owner, mode, 0)
 				continue
 			}
-			addBill(owner, r.PowerKwh-prevPower, mode, r.SessionTime)
+			visit(i, owner, mode, r.PowerKwh-prevPower)
 			prevPower = r.PowerKwh
 			continue
 		}
 		// Inside a dip (shared counter glitch or reset).
 		if r.PowerKwh >= preDipHigh-0.001 {
-			addBill(owner, r.PowerKwh-preDipHigh, mode, r.SessionTime)
+			visit(i, owner, mode, r.PowerKwh-preDipHigh)
 			inDip = false
 			prevPower = r.PowerKwh
 			continue
@@ -266,11 +287,11 @@ func billableChargeByUser(readings []chargeReading, idleState, modeNormal, modeP
 		if r.PowerKwh < dipLow {
 			dipLow = r.PowerKwh
 		}
+		visit(i, owner, mode, 0)
 	}
 	if inDip {
-		addBill(lastOwner, lastPower-dipLow, lastMode, lastTime) // genuine reset → post-reset climb
+		visit(-1, lastOwner, lastMode, lastPower-dipLow) // genuine reset → post-reset climb
 	}
-	return out
 }
 
 func (bs *BillingService) calculateChargingConsumption(buildingID int, rfidCards string, start, end time.Time) (normal, priority float64, firstSession, lastSession time.Time) {
