@@ -32,7 +32,7 @@ dann den Pi für den ersten Start per Netzwerkkabel anschliessen.
 ## Updates
 
 Das Image enthält eine normale Installation. Updates laufen wie bei jeder
-anderen Installation in der App unter **Protokolle → «Update anwenden»**.
+anderen Installation in der App unter **Einstellungen › Protokolle › Nach Updates suchen**.
 
 ## Wie das Image gebaut wird
 

@@ -15,7 +15,7 @@ chmod +x /usr/sbin/policy-rc.d
 install -m 755 /opt/zev-image/systemctl-shim /usr/local/sbin/systemctl
 hash -r
 
-SSH_KEYS_BEFORE=$(ls /etc/ssh/ssh_host_*_key 2>/dev/null | wc -l)
+SSH_KEYS_BEFORE=$(find /etc/ssh -maxdepth 1 -name "ssh_host_*_key" 2>/dev/null | wc -l)
 
 # Service user for the app. No password: nobody logs in as "zev". The
 # person's own login (for SSH) comes from the Raspberry Pi Imager settings.
