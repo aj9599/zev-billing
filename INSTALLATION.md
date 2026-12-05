@@ -26,8 +26,11 @@ This will:
 
 **Installation takes about 10-15 minutes on Raspberry Pi 4.**
 
-After installation, access at: `http://YOUR_PI_IP` and sign in with `admin` / `admin123`
-(change the password right away).
+After installation, open `http://YOUR_PI_IP`. On the first visit the app asks you to
+create the administrator account (there is no default password).
+
+**No installation at all:** each release also has a ready-made SD card image, see
+[image/README.md](image/README.md).
 
 **Check the installation** at any time (only reads, changes nothing):
 
@@ -520,10 +523,10 @@ sqlite3 ~/zev-billing/backend/zev-billing.db "PRAGMA journal_mode;"
 
 ## Security Hardening
 
-### Change Default Password
-1. Log in with `admin` / `admin123`
-2. Go to Settings
-3. Change password immediately
+### Administrator Password
+New installations have no default password: the first visit creates the
+administrator account. Installations from before version 2.16.0 that still use
+`admin` / `admin123` are asked to change it at the next sign-in.
 
 ### Change JWT Secret
 

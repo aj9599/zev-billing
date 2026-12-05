@@ -184,9 +184,9 @@ sudo ./install.sh
 
 The installer provisions Go, Node.js and Nginx, builds the backend and frontend, and registers the systemd service.
 
-Then open `http://YOUR_PI_IP` and sign in:
+Then open `http://YOUR_PI_IP`. On the first visit the app asks you to create the administrator account; there is no default password.
 
-> **Default credentials:** `admin` / `admin123` — **change this immediately** after first login.
+**Even simpler:** every release comes with a ready-made SD card image for the Raspberry Pi. Write it with Raspberry Pi Imager, power up the Pi and open `http://zev-billing.local`. See [image/README.md](image/README.md).
 
 See [INSTALLATION.md](INSTALLATION.md) for the complete, step-by-step guide and [docs/](docs/README.md) for connecting meters, chargers and devices.
 

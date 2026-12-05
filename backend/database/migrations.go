@@ -7,7 +7,6 @@ import (
 	"log"
 	"strings"
 
-	"golang.org/x/crypto/bcrypt"
 )
 
 // runVersioned runs a named migration step once and records it in
@@ -769,7 +768,7 @@ func RunMigrations(db *sql.DB) error {
 		return err
 	}
 
-	return createDefaultAdmin(db)
+	return logAdminSetup(db)
 }
 
 // clampHistoricalConsumptionSpikes zeroes implausibly large per-interval
@@ -1524,34 +1523,18 @@ func ensureEmailAlertSettingsRow(db *sql.DB) error {
 	return nil
 }
 
-func createDefaultAdmin(db *sql.DB) error {
+// logAdminSetup used to seed admin / admin123. A fresh install now has no
+// admin account at all: whoever opens the app first chooses the user name and
+// password on the setup page (POST /api/auth/setup), so no device ever ships
+// with a known password. Existing installs keep their accounts unchanged.
+func logAdminSetup(db *sql.DB) error {
 	var count int
-	err := db.QueryRow("SELECT COUNT(*) FROM admin_users").Scan(&count)
-	if err != nil {
+	if err := db.QueryRow("SELECT COUNT(*) FROM admin_users").Scan(&count); err != nil {
 		return err
 	}
-
 	if count == 0 {
-		hashedPassword, err := bcrypt.GenerateFromPassword([]byte("admin123"), bcrypt.DefaultCost)
-		if err != nil {
-			return err
-		}
-
-		_, err = db.Exec(`
-			INSERT INTO admin_users (username, password_hash)
-			VALUES (?, ?)
-		`, "admin", string(hashedPassword))
-
-		if err != nil {
-			return err
-		}
-
-		log.Println("✓ Default admin user created")
-		log.Println("   Username: admin")
-		log.Println("   Password: admin123")
-		log.Println("   ⚠️  IMPORTANT: Change the default password immediately!")
+		log.Println("No admin account yet: open the app in a browser to create one (first-time setup)")
 	}
-
 	return nil
 }
 

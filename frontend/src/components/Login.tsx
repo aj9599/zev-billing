@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api } from '../api/client';
 import { useTranslation } from '../i18n';
 import Logo from './Logo';
@@ -20,6 +20,44 @@ export default function Login({ onLogin }: LoginProps) {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  // Fresh install without an admin account: show the first-time setup instead.
+  const [setupMode, setSetupMode] = useState(false);
+  const [confirm, setConfirm] = useState('');
+
+  useEffect(() => {
+    let alive = true;
+    api.setupNeeded().then(needed => {
+      if (alive && needed) {
+        setSetupMode(true);
+        setUsername(u => u || 'admin');
+      }
+    });
+    return () => { alive = false; };
+  }, []);
+
+  const handleSetup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    if (password.length < 8) { setError(t('firstSetup.tooShort')); return; }
+    if (password !== confirm) { setError(t('firstSetup.mismatch')); return; }
+    setLoading(true);
+    try {
+      await api.setup(username.trim(), password);
+      onLogin();
+    } catch (err) {
+      if ((err as { status?: number }).status === 409) {
+        // Someone else finished the setup in the meantime: sign in normally.
+        setSetupMode(false);
+        setPassword('');
+        setConfirm('');
+        setError(t('firstSetup.alreadyDone'));
+      } else {
+        setError(t('firstSetup.failed'));
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -94,6 +132,68 @@ export default function Login({ onLogin }: LoginProps) {
           <ThemeToggle size={32} />
         </div>
 
+        {setupMode ? (
+        <form className="login-box" onSubmit={handleSetup} autoComplete="on">
+          <h1>{t('firstSetup.title')}</h1>
+          <p className="login-sub">{t('firstSetup.intro')}</p>
+
+          {error && <div className="login-err" role="alert">{error}</div>}
+
+          <label htmlFor="setup-username">{t('login.username')}</label>
+          <div className="login-field">
+            <input
+              id="setup-username"
+              name="username"
+              type="text"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              required
+              maxLength={64}
+              autoComplete="username"
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
+            />
+          </div>
+
+          <label htmlFor="setup-password">{t('firstSetup.password')}</label>
+          <div className="login-field login-pw">
+            <input
+              id="setup-password"
+              name="new-password"
+              type={showPassword ? 'text' : 'password'}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              minLength={8}
+              autoComplete="new-password"
+              placeholder={t('firstSetup.passwordHint')}
+            />
+            <button type="button" onClick={() => setShowPassword(s => !s)} aria-controls="setup-password">
+              {showPassword ? t('login.hidePassword') : t('login.showPassword')}
+            </button>
+          </div>
+
+          <label htmlFor="setup-confirm">{t('firstSetup.confirm')}</label>
+          <div className="login-field">
+            <input
+              id="setup-confirm"
+              name="confirm-password"
+              type={showPassword ? 'text' : 'password'}
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+              required
+              autoComplete="new-password"
+            />
+          </div>
+
+          <button className="login-btn" type="submit" disabled={loading}>
+            {loading ? t('firstSetup.saving') : t('firstSetup.submit')}
+          </button>
+
+          <p className="login-portal">{t('firstSetup.note')}</p>
+        </form>
+        ) : (
         <form className="login-box" onSubmit={handleSubmit} autoComplete="on">
           <h1>{t('login.signIn')}</h1>
           <p className="login-sub">{t('login.welcome')}</p>
@@ -146,6 +246,7 @@ export default function Login({ onLogin }: LoginProps) {
 
           <p className="login-portal">{t('login.tenantHint')}</p>
         </form>
+        )}
       </section>
 
       <style>{`

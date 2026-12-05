@@ -14,11 +14,14 @@ permissions:
 jobs:
   tag:
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
       - name: Tag and release
+        id: release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -37,4 +40,16 @@ jobs:
           fi
           git tag "$TAG"
           git push origin "$TAG"
+          printf '\n**SD-Karten-Image für den Raspberry Pi:** `zev-billing-%s-pi-arm64.img.xz` unten bei den Dateien (erscheint etwa eine Stunde nach der Version). Anleitung: [image/README.md](https://github.com/aj9599/zev-billing/blob/main/image/README.md)\n' "$VERSION" >> notes.md
           gh release create "$TAG" --title "Version $VERSION (Build $BUILD)" --notes-file notes.md
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+  # Ready-made SD card image for this version, attached to the release.
+  image:
+    needs: tag
+    if: needs.tag.outputs.tag != ''
+    uses: ./.github/workflows/pi-image.yml
+    with:
+      tag: ${{ needs.tag.outputs.tag }}
+    permissions:
+      contents: write

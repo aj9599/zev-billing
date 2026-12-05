@@ -1,0 +1,92 @@
+# Builds the ready-made SD card image for the Raspberry Pi
+# (zev-billing-<version>-pi-arm64.img.xz), see image/README.md.
+#
+# - New release (VERSION changed on main): release-tag.yml calls this
+#   workflow and the image is attached to that GitHub release. (A release
+#   made with the workflow token does not start other workflows by itself.)
+# - "Run workflow" by hand with a tag such as v2.16.0: builds that version and
+#   attaches the image to its release. Without a tag: test build of the branch.
+# - Pull request that changes image/ or install.sh: test build.
+# Test builds are kept for 3 days as a workflow artifact.
+name: Pi image
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to attach the image to (e.g. v2.16.0), empty = test build"
+        type: string
+        required: false
+  pull_request:
+    paths:
+      - image/**
+      - install.sh
+      - .github/workflows/pi-image.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pi-image-${{ inputs.tag || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # Native 64-bit ARM, free for public repositories: the app is built
+    # inside the image without emulation.
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the app shows the build number (commit count)
+          ref: ${{ inputs.tag || github.ref }}
+
+      - name: Tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq parted e2fsprogs zerofree xz-utils
+
+      - name: Download Raspberry Pi OS Lite (64-bit)
+        run: |
+          curl -fsSL -o base.img.xz https://downloads.raspberrypi.com/raspios_lite_arm64_latest
+          curl -fsSL -o base.img.xz.sha256 https://downloads.raspberrypi.com/raspios_lite_arm64_latest.sha256 || true
+          if [ -s base.img.xz.sha256 ]; then
+            echo "$(cut -d' ' -f1 base.img.xz.sha256)  base.img.xz" | sha256sum -c -
+          fi
+          ls -la base.img.xz
+
+      - name: Build image
+        run: |
+          VERSION=$(head -n1 VERSION | tr -d '[:space:]')
+          NAME="zev-billing-${VERSION}-pi-arm64"
+          echo "NAME=$NAME" >> "$GITHUB_ENV"
+          sudo bash image/build-image.sh base.img.xz "$NAME.img"
+          rm -f base.img.xz
+
+      - name: Compress
+        run: |
+          xz -T0 -6 -v "$NAME.img"
+          sha256sum "$NAME.img.xz" > "$NAME.img.xz.sha256"
+          ls -la "$NAME".img.xz*
+
+      - name: Attach to release
+        if: inputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: gh release upload "$TAG" "$NAME.img.xz" "$NAME.img.xz.sha256" --clobber
+
+      - name: Keep test build
+        if: inputs.tag == ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.NAME }}
+          path: ${{ env.NAME }}.img.xz*
+          retention-days: 3
+          compression-level: 0

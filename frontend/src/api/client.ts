@@ -153,6 +153,37 @@ class ApiClient {
     return data;
   }
 
+  /** True on a fresh install that has no admin account yet. */
+  async setupNeeded(): Promise<boolean> {
+    try {
+      const response = await fetch(`${API_BASE}/auth/setup`);
+      if (!response.ok) return false;
+      const data = await response.json();
+      return data.needed === true;
+    } catch {
+      return false;
+    }
+  }
+
+  /** First-time setup: creates the first admin account and signs it in. */
+  async setup(username: string, password: string) {
+    const response = await fetch(`${API_BASE}/auth/setup`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password }),
+    });
+    if (!response.ok) {
+      const err = new Error((await response.text()).trim() || 'Setup failed') as Error & { status?: number };
+      err.status = response.status;
+      throw err;
+    }
+    const data = await response.json();
+    this.token = data.token;
+    localStorage.setItem('token', data.token);
+    localStorage.removeItem('must_change_password');
+    return data;
+  }
+
   /** True when this browser came in through the mein-zev.ch portal. */
   isRemoteSession(): boolean {
     return document.cookie.split(';').some(c => c.trim() === 'zevr_remote=1');
