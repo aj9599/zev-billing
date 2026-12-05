@@ -15,6 +15,10 @@ chmod +x /usr/sbin/policy-rc.d
 install -m 755 /opt/zev-image/systemctl-shim /usr/local/sbin/systemctl
 hash -r
 
+# Raspberry Pi OS Lite has no git; install.sh needs it (and sudo) before it starts.
+apt-get update -qq
+apt-get install -y -qq git sudo ca-certificates curl >/dev/null
+
 SSH_KEYS_BEFORE=$(find /etc/ssh -maxdepth 1 -name "ssh_host_*_key" 2>/dev/null | wc -l)
 
 # Service user for the app. No password: nobody logs in as "zev". The
