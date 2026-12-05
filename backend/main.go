@@ -211,6 +211,8 @@ func main() {
 
 	// Public routes (no authentication required)
 	r.HandleFunc("/api/auth/login", authHandler.Login).Methods("POST")
+	r.HandleFunc("/api/auth/setup", authHandler.SetupStatus).Methods("GET")
+	r.HandleFunc("/api/auth/setup", authHandler.Setup).Methods("POST")
 	r.HandleFunc("/api/health", healthCheck).Methods("GET")
 
 
@@ -511,8 +513,6 @@ func main() {
 	log.Println("  - POST/GET /webhook/charger?charger_id=X")
 	log.Println("  - GET /webhook/charger-release?charger_id=X&key=K[&user=1|2|9]")
 	log.Printf("Invoice PDFs will be served from: %s", invoicesDir)
-	log.Println("Default credentials: admin / admin123")
-	log.Println("IMPORTANT: Change default password after first login!")
 	log.Println("===========================================")
 
 	if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {

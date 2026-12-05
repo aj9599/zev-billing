@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"strings"
 	"sync"
 	"time"
 
@@ -340,4 +341,104 @@ func (h *AuthHandler) RefreshToken(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(map[string]string{"token": tokenString})
+}
+
+// SetupRequest creates the first admin account on a fresh install.
+type SetupRequest struct {
+	Username string `json:"username"`
+	Password string `json:"password"`
+}
+
+// minSetupPasswordLen is the shortest password the first-time setup accepts.
+const minSetupPasswordLen = 8
+
+// setupNeeded reports whether no admin account exists yet.
+func (h *AuthHandler) setupNeeded() (bool, error) {
+	var count int
+	if err := h.db.QueryRow("SELECT COUNT(*) FROM admin_users").Scan(&count); err != nil {
+		return false, err
+	}
+	return count == 0, nil
+}
+
+// SetupStatus tells the login page whether to show the first-time setup
+// (no admin account yet) instead of the sign-in form. Public.
+func (h *AuthHandler) SetupStatus(w http.ResponseWriter, r *http.Request) {
+	needed, err := h.setupNeeded()
+	if err != nil {
+		http.Error(w, "Database error", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(map[string]bool{"needed": needed})
+}
+
+// Setup creates the first admin account and signs it in. It only works while
+// no admin account exists; afterwards it answers 409, so it cannot be used to
+// add or overwrite accounts. Public (there is nobody to sign in yet).
+func (h *AuthHandler) Setup(w http.ResponseWriter, r *http.Request) {
+	clientIP := getClientIP(r)
+
+	var req SetupRequest
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		http.Error(w, "Invalid request", http.StatusBadRequest)
+		return
+	}
+	req.Username = strings.TrimSpace(req.Username)
+	if req.Username == "" || len(req.Username) > 64 || strings.HasPrefix(req.Username, "portal:") {
+		http.Error(w, "Invalid user name", http.StatusBadRequest)
+		return
+	}
+	if len(req.Password) < minSetupPasswordLen {
+		http.Error(w, "Password too short", http.StatusBadRequest)
+		return
+	}
+
+	hash, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
+	if err != nil {
+		http.Error(w, "Failed to hash password", http.StatusInternalServerError)
+		return
+	}
+
+	// Insert only while the table is empty, in one statement, so two browsers
+	// racing through the setup cannot both create an account.
+	res, err := h.db.Exec(`
+		INSERT INTO admin_users (username, password_hash)
+		SELECT ?, ? WHERE NOT EXISTS (SELECT 1 FROM admin_users)
+	`, req.Username, string(hash))
+	if err != nil {
+		http.Error(w, "Database error", http.StatusInternalServerError)
+		return
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		http.Error(w, "Setup already done", http.StatusConflict)
+		return
+	}
+	id, err := res.LastInsertId()
+	if err != nil {
+		http.Error(w, "Database error", http.StatusInternalServerError)
+		return
+	}
+
+	var user models.AdminUser
+	if err := h.db.QueryRow(`
+		SELECT id, username, password_hash, created_at, updated_at
+		FROM admin_users WHERE id = ?
+	`, id).Scan(&user.ID, &user.Username, &user.PasswordHash, &user.CreatedAt, &user.UpdatedAt); err != nil {
+		http.Error(w, "Database error", http.StatusInternalServerError)
+		return
+	}
+
+	now := time.Now()
+	tokenString, err := authtoken.Issue(h.jwtSecret, user.ID, user.Username, user.PasswordHash, now, now)
+	if err != nil {
+		http.Error(w, "Failed to generate token", http.StatusInternalServerError)
+		return
+	}
+
+	log.Printf("[AUTH] First-time setup: admin '%s' created from %s", user.Username, clientIP)
+	h.logToDatabase("Setup", fmt.Sprintf("First admin '%s' created", user.Username), clientIP)
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(LoginResponse{Token: tokenString, User: user})
 }

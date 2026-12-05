@@ -1,0 +1,9 @@
+#!/bin/bash
+# Used only while building the SD card image. In a chroot systemd is not
+# running: the real systemctl already ignores start/stop/restart there, but
+# "is-active" would report the services as stopped and install.sh would give
+# up. Report them as active instead; they start for real on the first boot.
+case "$1" in
+    is-active) exit 0 ;;
+    *) exec /usr/bin/systemctl "$@" ;;
+esac

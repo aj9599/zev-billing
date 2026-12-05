@@ -67,7 +67,14 @@ if [ "$EUID" -ne 0 ]; then
     exec sudo -E bash "$0" "$@"
 fi
 
-clear
+# Unattended mode, used to build the ready-made SD card image
+# (image/build-image.sh): no questions, defaults everywhere.
+#   ZEV_NONINTERACTIVE=1  answer every question with its default
+#   ZEV_SKIP_PULL=1       use the code already in ~/zev-billing as it is
+NONINTERACTIVE=false
+[ "${ZEV_NONINTERACTIVE:-}" = "1" ] && NONINTERACTIVE=true
+
+[ "$NONINTERACTIVE" = false ] && clear
 echo -e "${CYAN}${BOLD}"
 cat << "EOF"
 ┌──────────────────────────────────────────────────────────┐
@@ -132,7 +139,8 @@ if [ -f "$CONFIG_FILE" ] && [ "$FRESH_INSTALL" = false ]; then
     source "$CONFIG_FILE"
     print_success "Using saved port: $BACKEND_PORT"
     echo ""
-    read -p "Do you want to change the port? (yes/no) [no]: " change_port
+    change_port=no
+    [ "$NONINTERACTIVE" = false ] && read -p "Do you want to change the port? (yes/no) [no]: " change_port
     if [ "$change_port" == "yes" ] || [ "$change_port" == "y" ]; then
         BACKEND_PORT=""
     fi
@@ -331,7 +339,8 @@ if command -v mosquitto &> /dev/null; then
     fi
     
     # Ask about authentication
-    read -p "Enable MQTT authentication? (recommended for production) (yes/no) [no]: " enable_auth
+    enable_auth=no
+    [ "$NONINTERACTIVE" = false ] && read -p "Enable MQTT authentication? (recommended for production) (yes/no) [no]: " enable_auth
     if [ "$enable_auth" == "yes" ] || [ "$enable_auth" == "y" ]; then
         MQTT_AUTH_ENABLED=true
         
@@ -601,7 +610,10 @@ if [ -d "$INSTALL_DIR" ]; then
     print_info "Directory $INSTALL_DIR exists..."
     
     # Check if it's a git repository
-    if [ -d "$INSTALL_DIR/.git" ]; then
+    if [ -d "$INSTALL_DIR/.git" ] && [ "${ZEV_SKIP_PULL:-}" = "1" ]; then
+        print_info "Using the code already in $INSTALL_DIR (ZEV_SKIP_PULL=1)"
+        cd "$INSTALL_DIR"
+    elif [ -d "$INSTALL_DIR/.git" ]; then
         print_info "Directory is a git repository, pulling latest changes..."
         cd "$INSTALL_DIR"
         if ! sudo -u "$ACTUAL_USER" git pull --ff-only 2>/dev/null; then
@@ -612,7 +624,8 @@ if [ -d "$INSTALL_DIR" ]; then
                 print_success "Repository updated (any local changes saved in 'git stash')"
             else
                 print_warning "Still could not update from GitHub (connection issue?)"
-                read -p "Continue with existing files? (yes/no) [yes]: " continue_anyway
+                continue_anyway=yes
+                [ "$NONINTERACTIVE" = false ] && read -p "Continue with existing files? (yes/no) [yes]: " continue_anyway
                 if [ "$continue_anyway" == "no" ]; then
                     exit 1
                 fi
@@ -636,7 +649,8 @@ if [ -d "$INSTALL_DIR" ]; then
         echo "  1. Remove directory and clone fresh from GitHub"
         echo "  2. Initialize as git repository and pull"
         echo "  3. Keep existing files and skip git operations"
-        read -p "Choose option (1/2/3) [3]: " git_option
+        git_option=3
+        [ "$NONINTERACTIVE" = false ] && read -p "Choose option (1/2/3) [3]: " git_option
         
         case "$git_option" in
             1)
@@ -1370,11 +1384,10 @@ echo -e "  ${GREEN}${BOLD}http://$RASPBERRY_PI_IP${NC}"
 echo -e "  ${GREEN}http://localhost${NC} (if on the Pi)"
 echo ""
 
-echo -e "${CYAN}${BOLD}Default Login Credentials:${NC}"
-echo -e "  Username: ${GREEN}admin${NC}"
-echo -e "  Password: ${GREEN}admin123${NC}"
-echo ""
-echo -e "${RED}${BOLD}⚠️ IMPORTANT: Change the default password immediately!${NC}"
+echo -e "${CYAN}${BOLD}First Login:${NC}"
+echo "  On a new installation there is no default password. Open the address"
+echo "  above: the app asks you to create the administrator account first."
+echo "  (An existing installation keeps its accounts.)"
 echo ""
 
 echo -e "${CYAN}${BOLD}Service Management:${NC}"
