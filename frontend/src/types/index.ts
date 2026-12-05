@@ -21,6 +21,8 @@ export interface User {
   is_active: boolean;
   rent_start_date?: string; // Rent period start date (required for regular users)
   rent_end_date?: string;   // Rent period end date (default: 2099-01-01)
+  portal_invited_at?: string; // Last tenant portal invitation (to the current e-mail), read-only
+  portal_last_login?: string; // Last time the tenant opened the tenant portal, read-only
   created_at: string;
   updated_at: string;
 }

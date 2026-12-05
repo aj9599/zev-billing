@@ -1,4 +1,4 @@
-import { X, Home, Calendar, CreditCard, Building, Info, User, Shield } from 'lucide-react';
+import { X, Home, Calendar, CreditCard, Building, Info, User, Shield, Send } from 'lucide-react';
 import type { User as UserType, Building as BuildingType } from '../../types';
 import { getAvailableApartments } from './utils/userUtils';
 
@@ -9,6 +9,8 @@ interface UserFormModalProps {
   buildings: BuildingType[];
   onSubmit: (e: React.FormEvent) => void;
   onClose: () => void;
+  /** «Invite to the tenant portal» option shown when creating a tenant. */
+  invite?: { available: boolean; reason?: string; checked: boolean; onChange: (v: boolean) => void };
   t: (key: string) => string;
 }
 
@@ -19,6 +21,7 @@ export default function UserFormModal({
   buildings,
   onSubmit,
   onClose,
+  invite,
   t
 }: UserFormModalProps) {
   const availableApartments = getAvailableApartments(
@@ -164,6 +167,27 @@ export default function UserFormModal({
                   onFocus={focusHandler} onBlur={blurHandler}
                 />
               </div>
+              {invite && !editingUser && formData.user_type === 'regular' && (
+                <label style={{
+                  display: 'flex', alignItems: 'flex-start', gap: '10px', marginTop: '12px',
+                  padding: '10px 12px', borderRadius: '10px',
+                  backgroundColor: 'var(--gray-50)', border: '1px solid var(--gray-200)',
+                  cursor: invite.available ? 'pointer' : 'default',
+                  opacity: invite.available ? 1 : 0.75
+                }}>
+                  <input type="checkbox" checked={invite.available && invite.checked} disabled={!invite.available}
+                    onChange={(e) => invite.onChange(e.target.checked)}
+                    style={{ marginTop: '3px', accentColor: 'var(--brand)' }} />
+                  <span style={{ fontSize: '13px', color: 'var(--gray-700)', lineHeight: 1.45 }}>
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontWeight: 600 }}>
+                      <Send size={13} /> {t('users.portalInvite.onCreate')}
+                    </span>
+                    <span style={{ display: 'block', color: 'var(--gray-500)', fontSize: '12px', marginTop: '2px' }}>
+                      {invite.available ? t('users.portalInvite.onCreateHint') : invite.reason}
+                    </span>
+                  </span>
+                </label>
+              )}
             </div>
 
             {/* Building Assignment - Only for Regular Users */}

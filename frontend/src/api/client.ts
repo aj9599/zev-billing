@@ -205,6 +205,14 @@ class ApiClient {
     });
   }
 
+  async getPortalInviteStatus(): Promise<PortalInviteStatus> {
+    return this.request('/portal-invite/status');
+  }
+
+  async sendPortalInvite(id: number): Promise<{ portal_invited_at: string }> {
+    return this.request(`/users/${id}/portal-invite`, { method: 'POST' });
+  }
+
   async deleteUser(id: number) {
     return this.request(`/users/${id}`, { method: 'DELETE' });
   }
@@ -1192,4 +1200,11 @@ export interface RemoteAccessStatus {
   pairing_code?: string;
   pairing_expires?: string;
   cloudflared_path?: string;
+}
+
+/** Whether tenant portal invitations can be mailed right now (and if not, why). */
+export interface PortalInviteStatus {
+  available: boolean;
+  reason?: 'not_paired' | 'remote_off' | 'mail_not_ready' | string;
+  portal_url?: string;
 }

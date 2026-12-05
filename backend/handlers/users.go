@@ -130,9 +130,43 @@ func (h *UserHandler) List(w http.ResponseWriter, r *http.Request) {
 
 		users = append(users, u)
 	}
+	rows.Close()
+	h.fillPortalStatus(users)
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(users)
+}
+
+// fillPortalStatus adds when each tenant was invited to the tenant portal (only
+// if the invitation went to the address they have now) and last opened it.
+func (h *UserHandler) fillPortalStatus(users []models.User) {
+	if len(users) == 0 {
+		return
+	}
+	rows, err := h.db.Query(`SELECT id,
+		CASE WHEN LOWER(TRIM(COALESCE(portal_invited_email,''))) = LOWER(TRIM(COALESCE(email,''))) THEN COALESCE(portal_invited_at,'') ELSE '' END,
+		COALESCE(portal_last_login,'')
+		FROM users WHERE COALESCE(portal_invited_at,'') != '' OR COALESCE(portal_last_login,'') != ''`)
+	if err != nil {
+		log.Printf("Error loading portal status: %v", err)
+		return
+	}
+	defer rows.Close()
+	type st struct{ invited, login string }
+	byID := map[int]st{}
+	for rows.Next() {
+		var id int
+		var v st
+		if rows.Scan(&id, &v.invited, &v.login) == nil {
+			byID[id] = v
+		}
+	}
+	for i := range users {
+		if v, ok := byID[users[i].ID]; ok {
+			users[i].PortalInvitedAt = v.invited
+			users[i].PortalLastLogin = v.login
+		}
+	}
 }
 
 func (h *UserHandler) Get(w http.ResponseWriter, r *http.Request) {

@@ -65,6 +65,17 @@ und sehen dort die Karte «Mein Verbrauch». «Öffnen» bringt sie direkt in ih
   «Aktiver Benutzer» aus oder eine geänderte E-Mail beendet ihn sofort.
 - Die früheren Zugangscodes («Portalzugang») gibt es seit 2.9.0 nicht mehr; Mieter melden sich nur noch über mein-zev.ch an.
 
+### Mieter einladen (ab 2.16.0)
+
+Unter Benutzer › ⋯ › «Ins Mieterportal einladen» (oder beim Erfassen mit dem Häkchen
+«Per E-Mail ins Mieterportal einladen») schickt die App dem Mieter eine Mail mit Link und
+drei Schritten. Der Link `<Portal>/portal/#einladung=<E-Mail>` öffnet «Konto erstellen» mit
+der Adresse schon ausgefüllt (die Adresse steht nur im Fragment und erreicht keinen Server).
+Voraussetzungen: Gerät gekoppelt, Fernzugriff eingeschaltet, Mailversand eingerichtet
+(eigener SMTP oder über mein-zev.ch). Die Mail kommt in der Rechnungssprache des Mieters
+(de, fr, it, en). In der Liste steht danach «Eingeladen <Datum>», und sobald der Mieter sein
+Portal geöffnet hat «Im Mieterportal».
+
 ## Rechnungen über info@mein-zev.ch verschicken
 
 Ab 2.10.0 gibt es unter **E-Mail-Einstellungen › Versand über** zwei Möglichkeiten:

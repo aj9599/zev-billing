@@ -202,6 +202,7 @@ func main() {
 	remoteAccess.ListenGateway(getRemoteGatewayPort())
 	defer remoteAccess.Stop()
 	remoteAccessHandler := handlers.NewRemoteAccessHandler(remoteAccess)
+	portalInviteHandler := handlers.NewPortalInviteHandler(db, emailAlerter, remoteAccess)
 
 	r := mux.NewRouter()
 
@@ -295,6 +296,8 @@ func main() {
 	api.HandleFunc("/users/{id}", userHandler.Update).Methods("PUT")
 	api.HandleFunc("/users/{id}", userHandler.Delete).Methods("DELETE")
 	api.HandleFunc("/users/admin-for-buildings", userHandler.GetAdminUsersForBuildings).Methods("GET")
+	api.HandleFunc("/users/{id}/portal-invite", portalInviteHandler.Send).Methods("POST")
+	api.HandleFunc("/portal-invite/status", portalInviteHandler.Status).Methods("GET")
 
 	// Building routes
 	api.HandleFunc("/buildings", buildingHandler.List).Methods("GET")

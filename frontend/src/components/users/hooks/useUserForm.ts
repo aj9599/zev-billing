@@ -93,7 +93,7 @@ export function useUserForm(loadData: () => Promise<void>) {
     data: Partial<UserType>,
     editing: UserType | null,
     buildingsList: BuildingType[],
-    onSuccess: () => void
+    onSuccess: (created?: UserType) => void
   ) => {
     e.preventDefault();
 
@@ -120,13 +120,14 @@ export function useUserForm(loadData: () => Promise<void>) {
           : undefined
       };
 
+      let created: UserType | undefined;
       if (editing) {
         await api.updateUser(editing.id, dataToSend);
       } else {
-        await api.createUser(dataToSend);
+        created = await api.createUser(dataToSend);
       }
-      
-      onSuccess();
+
+      onSuccess(created);
       await loadData();
     } catch (err: any) {
       console.error('Save error:', err);
