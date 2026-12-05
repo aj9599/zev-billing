@@ -28,6 +28,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/aj9599/zev-billing/backend/authtoken"
 	"html/template"
 	"io"
 	"log"
@@ -64,7 +65,6 @@ const (
 	gatewaySessionTTL = 30 * 24 * time.Hour
 	gatewayRenewEvery = 12 * time.Hour
 	gatewaySessionMax = 90 * 24 * time.Hour
-	appTokenTTL       = 7 * 24 * time.Hour // same as a local login; the app refreshes it
 )
 
 // RemoteLiveFunc returns current solar, consumption and grid power in kW.
@@ -812,18 +812,15 @@ func (s *RemoteAccessService) enter(w http.ResponseWriter, r *http.Request) {
 		s.enterTenant(w, r, cfg, tk)
 		return
 	}
-	userID, username, err := s.ensurePortalAdmin(tk.Email, tk.UID)
+	userID, username, pwHash, err := s.ensurePortalAdmin(tk.Email, tk.UID)
 	if err != nil {
 		log.Printf("[REMOTE] cannot prepare app user: %v", err)
 		http.Error(w, "Could not sign you in.", http.StatusInternalServerError)
 		return
 	}
 	now := time.Now()
-	appToken, err := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
-		"user_id":  userID,
-		"username": username,
-		"exp":      now.Add(appTokenTTL).Unix(),
-	}).SignedString([]byte(s.jwtSecret))
+	// Same sliding login as a local sign-in; the app renews it while used.
+	appToken, err := authtoken.Issue(s.jwtSecret, userID, username, pwHash, now, now)
 	if err != nil {
 		http.Error(w, "Could not sign you in.", http.StatusInternalServerError)
 		return
@@ -947,34 +944,35 @@ func (s *RemoteAccessService) useJTI(jti string, exp time.Time) bool {
 // ensurePortalAdmin returns the app login for a portal person, creating it on
 // first use. It is named "portal:<email>" so the admin log shows who did what.
 // Its password is random and never shown, so it only works through the portal.
-func (s *RemoteAccessService) ensurePortalAdmin(email, uid string) (int, string, error) {
+func (s *RemoteAccessService) ensurePortalAdmin(email, uid string) (int, string, string, error) {
 	who := strings.ToLower(strings.TrimSpace(email))
 	if who == "" {
 		who = uid
 	}
 	username := "portal:" + who
 	var id int
-	err := s.db.QueryRow(`SELECT id FROM admin_users WHERE username = ?`, username).Scan(&id)
+	var existing string
+	err := s.db.QueryRow(`SELECT id, password_hash FROM admin_users WHERE username = ?`, username).Scan(&id, &existing)
 	if err == nil {
-		return id, username, nil
+		return id, username, existing, nil
 	}
 	if err != sql.ErrNoRows {
-		return 0, "", err
+		return 0, "", "", err
 	}
 	pw := make([]byte, 32)
 	if _, err := rand.Read(pw); err != nil {
-		return 0, "", err
+		return 0, "", "", err
 	}
 	hash, err := bcrypt.GenerateFromPassword([]byte(hex.EncodeToString(pw)), bcrypt.DefaultCost)
 	if err != nil {
-		return 0, "", err
+		return 0, "", "", err
 	}
 	res, err := s.db.Exec(`INSERT INTO admin_users (username, password_hash) VALUES (?, ?)`, username, string(hash))
 	if err != nil {
-		return 0, "", err
+		return 0, "", "", err
 	}
 	nid, err := res.LastInsertId()
-	return int(nid), username, err
+	return int(nid), username, string(hash), err
 }
 
 func (s *RemoteAccessService) logAdmin(action, details, ip string) {

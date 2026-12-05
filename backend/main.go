@@ -236,7 +236,7 @@ func main() {
 
 	// Protected API routes (authentication required)
 	api := r.PathPrefix("/api").Subrouter()
-	api.Use(middleware.AuthMiddleware(cfg.JWTSecret))
+	api.Use(middleware.AuthMiddleware(cfg.JWTSecret, authHandler.SessionValid))
 	api.Use(middleware.LicenseMiddleware(licenseService))
 
 	// License status / activation (not gated by the license middleware itself)

@@ -16,25 +16,39 @@ class ApiClient {
   private token: string | null = localStorage.getItem('token');
   private refreshingToken: Promise<void> | null = null;
 
-  // Decode JWT payload to check expiration (no verification needed, just reading claims)
-  private getTokenExpiry(): number | null {
+  // Decode the JWT payload (no verification needed, just reading claims)
+  private getTokenClaims(): { exp?: number; iat?: number } | null {
     if (!this.token) return null;
     try {
       const parts = this.token.split('.');
       if (parts.length !== 3) return null;
-      const payload = JSON.parse(atob(parts[1]));
-      return payload.exp || null;
+      return JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/')));
     } catch {
       return null;
     }
   }
 
-  // Check if token expires within the next 24 hours
+  // A login lasts 30 days without use and is renewed while the app is used
+  // (the server caps it at 90 days after sign-in). Renew once the token is
+  // older than 12 hours, so opening the app now and then keeps you signed in.
   private isTokenExpiringSoon(): boolean {
-    const exp = this.getTokenExpiry();
-    if (!exp) return false;
-    const oneDayFromNow = Math.floor(Date.now() / 1000) + 86400;
-    return exp < oneDayFromNow;
+    const c = this.getTokenClaims();
+    if (!c || !c.exp) return false;
+    const now = Math.floor(Date.now() / 1000);
+    if (!c.iat) return true; // token from before sliding logins: renew once
+    return now - c.iat > 12 * 3600 || c.exp - now < 86400;
+  }
+
+  /** Renew the login when the app is opened or comes back to the foreground. */
+  async keepSessionAlive(): Promise<void> {
+    if (this.token) await this.ensureFreshToken();
+  }
+
+  /** The session is over: drop the token and sign in again. Through mein-zev.ch
+   *  that happens without typing while the portal account is signed in. */
+  handleUnauthorized() {
+    this.logout();
+    window.location.href = this.isRemoteSession() ? '/__mein-zev/login' : '/login';
   }
 
   // Silently refresh the token if it's expiring soon
@@ -97,8 +111,7 @@ class ApiClient {
     });
 
     if (response.status === 401) {
-      this.logout();
-      window.location.href = '/login';
+      this.handleUnauthorized();
     }
 
     if (!response.ok) {
@@ -152,10 +165,17 @@ class ApiClient {
   }
 
   async changePassword(old_password: string, new_password: string) {
-    return this.request('/auth/change-password', {
+    const data = await this.request('/auth/change-password', {
       method: 'POST',
       body: JSON.stringify({ old_password, new_password }),
     });
+    // Changing the password signs out every other device; this one gets a
+    // fresh token so it stays signed in.
+    if (data?.token) {
+      this.token = data.token;
+      localStorage.setItem('token', data.token);
+    }
+    return data;
   }
 
   // Users
@@ -692,8 +712,7 @@ class ApiClient {
       });
       if (response.status === 401) {
         win?.close();
-        this.logout();
-        window.location.href = '/login';
+        this.handleUnauthorized();
         return;
       }
       if (!response.ok) throw new Error(`PDF download failed (${response.status})`);
@@ -918,8 +937,7 @@ class ApiClient {
       headers: this.token ? { Authorization: `Bearer ${this.token}` } : {},
     });
     if (response.status === 401) {
-      this.logout();
-      window.location.href = '/login';
+      this.handleUnauthorized();
       return;
     }
     if (!response.ok) throw new Error(`PDF download failed (${response.status})`);
