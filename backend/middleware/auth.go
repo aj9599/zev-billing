@@ -12,10 +12,18 @@ type contextKey string
 
 const UserIDKey contextKey = "userID"
 
+// ClaimsKey carries the admin token's claims (jwt.MapClaims), e.g. for refresh.
+const ClaimsKey contextKey = "authClaims"
+
+// AdminSessionCheck decides whether an admin token is still allowed: the user
+// still exists and the password fingerprint ("pwv") matches. Tokens issued
+// before the fingerprint existed pass an empty one.
+type AdminSessionCheck func(userID int, pwv string) bool
+
 // PortalUserIDKey carries the tenant's users.id for portal requests.
 const PortalUserIDKey contextKey = "portalUserID"
 
-func AuthMiddleware(jwtSecret string) func(http.Handler) http.Handler {
+func AuthMiddleware(jwtSecret string, check AdminSessionCheck) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			authHeader := r.Header.Get("Authorization")
@@ -51,8 +59,20 @@ func AuthMiddleware(jwtSecret string) func(http.Handler) http.Handler {
 				return
 			}
 
-			userID := int(claims["user_id"].(float64))
+			uid, ok := claims["user_id"].(float64)
+			if !ok {
+				http.Error(w, "Invalid token claims", http.StatusUnauthorized)
+				return
+			}
+			userID := int(uid)
+			pwv, _ := claims["pwv"].(string)
+			if check != nil && !check(userID, pwv) {
+				// Password changed or user removed: this login is over.
+				http.Error(w, "Session expired", http.StatusUnauthorized)
+				return
+			}
 			ctx := context.WithValue(r.Context(), UserIDKey, userID)
+			ctx = context.WithValue(ctx, ClaimsKey, claims)
 			next.ServeHTTP(w, r.WithContext(ctx))
 		})
 	}

@@ -56,6 +56,28 @@ function App() {
     setIsAuthenticated(!!token);
   }, []);
 
+  // Stay signed in: ask the browser not to evict this app's storage (where the
+  // login lives), renew the login on start and whenever the app comes back to
+  // the foreground (phones suspend installed apps instead of closing them).
+  useEffect(() => {
+    if (window.location.pathname.startsWith('/portal')) return;
+    navigator.storage?.persist?.().catch(() => { /* not supported */ });
+    if (!isAuthenticated) return;
+    api.keepSessionAlive();
+    const onVisible = () => { if (document.visibilityState === 'visible') api.keepSessionAlive(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [isAuthenticated]);
+
+  // Came in through mein-zev.ch before but the login is gone (expired or
+  // cleared by the phone): sign in again through the portal, no typing needed
+  // while the portal account is still signed in. An explicit logout clears
+  // the marker cookie, so this does not undo it.
+  const remoteReentry = !isAuthenticated && !window.location.pathname.startsWith('/portal') && api.isRemoteSession();
+  useEffect(() => {
+    if (remoteReentry) window.location.replace('/__mein-zev/login');
+  }, [remoteReentry]);
+
   // Tenant self-service portal lives entirely outside the admin auth gate; it
   // manages its own access token ('portal_token').
   if (window.location.pathname.startsWith('/portal')) {

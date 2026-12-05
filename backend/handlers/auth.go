@@ -9,6 +9,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/aj9599/zev-billing/backend/authtoken"
 	"github.com/aj9599/zev-billing/backend/middleware"
 	"github.com/aj9599/zev-billing/backend/models"
 	"github.com/golang-jwt/jwt/v5"
@@ -16,11 +17,6 @@ import (
 )
 
 const (
-	// tokenTTL is how long an issued auth token stays valid. Kept short so a
-	// stolen token has a limited window; the frontend silently refreshes active
-	// sessions before expiry, so users aren't logged out mid-use.
-	tokenTTL = 7 * 24 * time.Hour
-
 	// defaultAdminPassword is the seeded admin password. Logging in with it
 	// flags the session so the UI can force a change.
 	defaultAdminPassword = "admin123"
@@ -99,10 +95,60 @@ type AuthHandler struct {
 	db        *sql.DB
 	jwtSecret string
 	limiter   *loginLimiter
+
+	stampMu sync.Mutex
+	stamps  map[int]cachedStamp // user id -> password fingerprint
 }
 
+// cachedStamp avoids a database read on every API request.
+type cachedStamp struct {
+	stamp  string
+	exists bool
+	at     time.Time
+}
+
+// stampCacheTTL bounds how long a removed user's token keeps working when the
+// removal did not go through this handler (password changes clear the cache).
+const stampCacheTTL = time.Minute
+
 func NewAuthHandler(db *sql.DB, jwtSecret string) *AuthHandler {
-	return &AuthHandler{db: db, jwtSecret: jwtSecret, limiter: newLoginLimiter()}
+	return &AuthHandler{db: db, jwtSecret: jwtSecret, limiter: newLoginLimiter(), stamps: map[int]cachedStamp{}}
+}
+
+// SessionValid is the admin session check for middleware.AuthMiddleware: the
+// user must still exist and, for tokens that carry one, the password
+// fingerprint must match the current password.
+func (h *AuthHandler) SessionValid(userID int, pwv string) bool {
+	now := time.Now()
+	h.stampMu.Lock()
+	c, ok := h.stamps[userID]
+	h.stampMu.Unlock()
+	if !ok || now.Sub(c.at) > stampCacheTTL {
+		var hash string
+		err := h.db.QueryRow("SELECT password_hash FROM admin_users WHERE id = ?", userID).Scan(&hash)
+		if err != nil && err != sql.ErrNoRows {
+			// Database hiccup: do not log people out over it.
+			log.Printf("[AUTH] session check for user %d: %v", userID, err)
+			return true
+		}
+		c = cachedStamp{exists: err == nil, at: now}
+		if c.exists {
+			c.stamp = authtoken.PasswordStamp(hash)
+		}
+		h.stampMu.Lock()
+		h.stamps[userID] = c
+		h.stampMu.Unlock()
+	}
+	if !c.exists {
+		return false
+	}
+	return pwv == "" || pwv == c.stamp
+}
+
+func (h *AuthHandler) forgetStamp(userID int) {
+	h.stampMu.Lock()
+	delete(h.stamps, userID)
+	h.stampMu.Unlock()
 }
 
 type LoginRequest struct {
@@ -191,14 +237,7 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 	// Successful auth — clear the failure counter for this IP.
 	h.limiter.reset(clientIP)
 
-	// Generate JWT token
-	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
-		"user_id":  user.ID,
-		"username": user.Username,
-		"exp":      now.Add(tokenTTL).Unix(),
-	})
-
-	tokenString, err := token.SignedString([]byte(h.jwtSecret))
+	tokenString, err := authtoken.Issue(h.jwtSecret, user.ID, user.Username, user.PasswordHash, now, now)
 	if err != nil {
 		http.Error(w, "Failed to generate token", http.StatusInternalServerError)
 		return
@@ -237,7 +276,8 @@ func (h *AuthHandler) ChangePassword(w http.ResponseWriter, r *http.Request) {
 	if err := bcrypt.CompareHashAndPassword([]byte(currentHash), []byte(req.OldPassword)); err != nil {
 		log.Printf("[AUTH] Password change failed: wrong old password for user '%s'", username)
 		h.logToDatabase("Password Change Failed", fmt.Sprintf("Wrong old password for user '%s'", username), clientIP)
-		http.Error(w, "Invalid old password", http.StatusUnauthorized)
+		// 403, not 401: a typo here must not end the session.
+		http.Error(w, "Invalid old password", http.StatusForbidden)
 		return
 	}
 
@@ -260,34 +300,39 @@ func (h *AuthHandler) ChangePassword(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	h.forgetStamp(userID)
 	log.Printf("[AUTH] Password changed successfully for user '%s'", username)
 	h.logToDatabase("Password Changed", fmt.Sprintf("User '%s' changed password", username), clientIP)
 
+	// Other devices are signed out by the new fingerprint; this one gets a
+	// fresh token so it stays signed in.
+	now := time.Now()
+	tokenString, err := authtoken.Issue(h.jwtSecret, userID, username, string(newHash), now, now)
+	if err != nil {
+		http.Error(w, "Failed to generate token", http.StatusInternalServerError)
+		return
+	}
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(map[string]string{"message": "Password changed successfully"})
+	json.NewEncoder(w).Encode(map[string]string{"message": "Password changed successfully", "token": tokenString})
 }
 
-// RefreshToken issues a new JWT token for an authenticated user.
-// The caller must already have a valid (non-expired) token.
+// RefreshToken issues a new token for an authenticated user (sliding login):
+// valid authtoken.IdleTTL from now, but never beyond authtoken.MaxAge after the
+// original sign-in. The caller must already have a valid (non-expired) token.
 func (h *AuthHandler) RefreshToken(w http.ResponseWriter, r *http.Request) {
 	userID := r.Context().Value(middleware.UserIDKey).(int)
+	claims, _ := r.Context().Value(middleware.ClaimsKey).(jwt.MapClaims)
 
 	// Verify user still exists
-	var username string
-	err := h.db.QueryRow("SELECT username FROM admin_users WHERE id = ?", userID).Scan(&username)
+	var username, hash string
+	err := h.db.QueryRow("SELECT username, password_hash FROM admin_users WHERE id = ?", userID).Scan(&username, &hash)
 	if err != nil {
 		http.Error(w, "User not found", http.StatusUnauthorized)
 		return
 	}
 
-	// Issue new token with the standard TTL.
-	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
-		"user_id":  userID,
-		"username": username,
-		"exp":      time.Now().Add(tokenTTL).Unix(),
-	})
-
-	tokenString, err := token.SignedString([]byte(h.jwtSecret))
+	now := time.Now()
+	tokenString, err := authtoken.Issue(h.jwtSecret, userID, username, hash, authtoken.AuthTime(claims, now), now)
 	if err != nil {
 		http.Error(w, "Failed to generate token", http.StatusInternalServerError)
 		return
