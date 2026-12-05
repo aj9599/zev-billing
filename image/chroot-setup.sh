@@ -24,7 +24,9 @@ SSH_KEYS_BEFORE=$(find /etc/ssh -maxdepth 1 -name "ssh_host_*_key" 2>/dev/null |
 # Service user for the app. No password: nobody logs in as "zev". The
 # person's own login (for SSH) comes from the Raspberry Pi Imager settings.
 if ! id "$ZEV_USER" >/dev/null 2>&1; then
-    useradd -m -s /bin/bash -c "ZEV Billing" "$ZEV_USER"
+    # System user (uid below 1000): Raspberry Pi OS treats uid 1000 as "the"
+    # login user and renames it when a user is set up headless (userconf).
+    useradd -r -m -d "$ZEV_HOME" -s /bin/bash -c "ZEV Billing" "$ZEV_USER"
 fi
 passwd -l "$ZEV_USER" >/dev/null
 usermod -aG dialout "$ZEV_USER" 2>/dev/null || true
