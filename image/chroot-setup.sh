@@ -82,7 +82,11 @@ find /var/log -type f -exec truncate -s 0 {} +
 
 # Diagnostics for the build log.
 echo "--- First-boot setup units in this image:"
-systemctl list-unit-files 2>/dev/null | grep -Ei 'userconf|cloud-init|firstboot|resize|regenerate' || true
+ls /usr/lib/systemd/system /etc/systemd/system 2>/dev/null | grep -Ei 'userconf|cloud|firstboot|resize|regenerate|sshswitch' | sort -u || true
+dpkg -l cloud-init userconf-pi raspberrypi-sys-mods rpi-cloud-init-mods 2>/dev/null | grep '^ii' || true
+echo "--- cmdline.txt: $(cat /boot/firmware/cmdline.txt 2>/dev/null)"
+ls /boot/firmware | grep -Ei 'user-data|network-config|meta-data|firstrun|userconf' || true
+echo "--- Disk use: $(du -sh /usr /home /var 2>/dev/null | tr '\n' ' ')"
 echo "--- Installed:"
 /usr/local/go/bin/go version || true
 node --version || true
