@@ -763,6 +763,13 @@ func RunMigrations(db *sql.DB) error {
 		return err
 	}
 
+	// Tenant portal invitations: when the owner last mailed a tenant an
+	// invitation (and to which address), and when the tenant last opened the
+	// tenant portal. Plain TEXT so the driver never turns them into times.
+	if err := runVersioned(db, "0032_portal_invites", addPortalInviteColumns); err != nil {
+		return err
+	}
+
 	// One-time cleanup of historical per-interval consumption spikes left by
 	// meters added with a large existing counter (before the spike cap existed).
 	if err := clampHistoricalConsumptionSpikes(db); err != nil {
@@ -2162,5 +2169,18 @@ func dedupeAndIndexMeterReadings(db *sql.DB) error {
 		return err
 	}
 	log.Printf("✓ meter_readings: %d duplicate rows moved to meter_readings_duplicates_backup (%d removed); unique index on (meter_id, instant) ready", backedUp, removed)
+	return nil
+}
+
+func addPortalInviteColumns(db *sql.DB) error {
+	for _, stmt := range []string{
+		`ALTER TABLE users ADD COLUMN portal_invited_at TEXT NOT NULL DEFAULT ''`,
+		`ALTER TABLE users ADD COLUMN portal_invited_email TEXT NOT NULL DEFAULT ''`,
+		`ALTER TABLE users ADD COLUMN portal_last_login TEXT NOT NULL DEFAULT ''`,
+	} {
+		if _, err := db.Exec(stmt); err != nil && !contains(err.Error(), "duplicate column") {
+			return fmt.Errorf("portal invite columns: %v", err)
+		}
+	}
 	return nil
 }

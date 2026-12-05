@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import { UsersIcon, Shield, UserCheck, Archive } from 'lucide-react';
-import { api } from '../api/client';
+import { api, type PortalInviteStatus } from '../api/client';
+import { notify } from '../utils/toast';
+import { inviteErrorText, inviteReasonText } from './users/portalInvite';
 import type { User as UserType, Building as BuildingType } from '../types';
 import { useTranslation } from '../i18n';
 import { useUserForm } from './users/hooks/useUserForm';
@@ -23,6 +25,8 @@ export default function Users() {
   const [showArchive, setShowArchive] = useState(false);
   const [loading, setLoading] = useState(true);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
+  const [inviteStatus, setInviteStatus] = useState<PortalInviteStatus | null>(null);
+  const [sendInvite, setSendInvite] = useState(false);
 
   const { selectedBuildingId, searchQuery, setSelectedBuildingId, setSearchQuery } = useUserFilters();
 
@@ -49,6 +53,29 @@ export default function Users() {
     loadData();
   }, [showArchive]);
 
+  useEffect(() => {
+    api.getPortalInviteStatus().then(setInviteStatus).catch(() => setInviteStatus(null));
+  }, []);
+
+  // Mails a tenant the invitation to the tenant portal.
+  async function handleInvite(user: UserType) {
+    if (!inviteStatus?.available) {
+      notify.info(inviteReasonText(inviteStatus?.reason || 'not_paired', t));
+      return;
+    }
+    if (!user.email?.trim()) {
+      notify.error(t('users.portalInvite.noEmail'));
+      return;
+    }
+    try {
+      await api.sendPortalInvite(user.id);
+      notify.success(t('users.portalInvite.sent').replace('{email}', user.email));
+      await loadData();
+    } catch (err) {
+      notify.error(inviteErrorText(err, t));
+    }
+  }
+
   async function loadData() {
     try {
       const [usersData, buildingsData] = await Promise.all([
@@ -64,15 +91,18 @@ export default function Users() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await submitForm(e, formData, editingUser, buildings, () => {
+    const invite = sendInvite && !editingUser && formData.user_type === 'regular';
+    await submitForm(e, formData, editingUser, buildings, (created) => {
       setShowModal(false);
       setEditingUser(null);
       resetForm();
+      if (invite && created?.id) void handleInvite(created);
     });
   };
 
   const openModal = () => {
     resetForm();
+    setSendInvite(!!inviteStatus?.available);
     setShowModal(true);
   };
 
@@ -181,6 +211,7 @@ export default function Users() {
           handleToggleActive={handleToggleActive}
           handleEdit={handleEditUser}
           handleDelete={handleDelete}
+          handleInvite={handleInvite}
           isMobile={isMobile}
           t={t}
         />
@@ -202,6 +233,12 @@ export default function Users() {
           buildings={buildings}
           onSubmit={handleSubmit}
           onClose={closeModal}
+          invite={{
+            available: !!inviteStatus?.available,
+            reason: inviteStatus?.available ? undefined : inviteReasonText(inviteStatus?.reason || 'not_paired', t),
+            checked: sendInvite,
+            onChange: setSendInvite,
+          }}
           t={t}
         />
       )}

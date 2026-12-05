@@ -14,30 +14,35 @@ type AdminUser struct {
 }
 
 type User struct {
-	ID                int       `json:"id"`
-	FirstName         string    `json:"first_name"`
-	LastName          string    `json:"last_name"`
-	Email             string    `json:"email"`
-	Phone             string    `json:"phone"`
-	AddressStreet     string    `json:"address_street"`
-	AddressCity       string    `json:"address_city"`
-	AddressZip        string    `json:"address_zip"`
-	AddressCountry    string    `json:"address_country"`
-	BankName          string    `json:"bank_name"`
-	BankIBAN          string    `json:"bank_iban"`
-	BankAccountHolder string    `json:"bank_account_holder"`
-	ChargerIDs        string    `json:"charger_ids"`
-	Notes             string    `json:"notes"`
-	BuildingID        *int      `json:"building_id"`
-	ApartmentUnit     string    `json:"apartment_unit"`
-	UserType          string    `json:"user_type"`
-	ManagedBuildings  string    `json:"managed_buildings"`
-	Language          string    `json:"language"`
-	IsActive          bool      `json:"is_active"`
-	RentStartDate     *string   `json:"rent_start_date"`
-	RentEndDate       *string   `json:"rent_end_date"`
-	CreatedAt         time.Time `json:"created_at"`
-	UpdatedAt         time.Time `json:"updated_at"`
+	ID                int     `json:"id"`
+	FirstName         string  `json:"first_name"`
+	LastName          string  `json:"last_name"`
+	Email             string  `json:"email"`
+	Phone             string  `json:"phone"`
+	AddressStreet     string  `json:"address_street"`
+	AddressCity       string  `json:"address_city"`
+	AddressZip        string  `json:"address_zip"`
+	AddressCountry    string  `json:"address_country"`
+	BankName          string  `json:"bank_name"`
+	BankIBAN          string  `json:"bank_iban"`
+	BankAccountHolder string  `json:"bank_account_holder"`
+	ChargerIDs        string  `json:"charger_ids"`
+	Notes             string  `json:"notes"`
+	BuildingID        *int    `json:"building_id"`
+	ApartmentUnit     string  `json:"apartment_unit"`
+	UserType          string  `json:"user_type"`
+	ManagedBuildings  string  `json:"managed_buildings"`
+	Language          string  `json:"language"`
+	IsActive          bool    `json:"is_active"`
+	RentStartDate     *string `json:"rent_start_date"`
+	RentEndDate       *string `json:"rent_end_date"`
+	// Tenant portal status (read-only, filled by the user list): when the
+	// tenant was last invited by mail to the address they have now, and when
+	// they last opened the tenant portal. Empty = never.
+	PortalInvitedAt string    `json:"portal_invited_at,omitempty"`
+	PortalLastLogin string    `json:"portal_last_login,omitempty"`
+	CreatedAt       time.Time `json:"created_at"`
+	UpdatedAt       time.Time `json:"updated_at"`
 }
 
 type Building struct {

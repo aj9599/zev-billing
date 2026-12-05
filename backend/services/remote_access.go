@@ -863,6 +863,8 @@ func (s *RemoteAccessService) enterTenant(w http.ResponseWriter, r *http.Request
 	}
 	setSessionCookies(w, cfg.DeviceSecret, remoteproto.Session{UID: tk.UID, Email: tk.Email, Issued: now.Unix(), Scope: remoteproto.ScopeTenant, TenantID: tk.TenantID}, now)
 	log.Printf("[REMOTE] tenant %d opened the tenant portal via mein-zev.ch", tk.TenantID)
+	// Lets the owner see in the user list that the invitation worked.
+	_, _ = s.db.Exec(`UPDATE users SET portal_last_login = ? WHERE id = ?`, now.Format(time.RFC3339), tk.TenantID)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	_ = enterTenantPage.Execute(w, map[string]string{"Token": portalToken})
 }

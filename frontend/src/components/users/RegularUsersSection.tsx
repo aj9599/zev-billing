@@ -1,9 +1,10 @@
-import { UsersIcon, CheckCircle, XCircle, MapPin, CreditCard, Home, Calendar } from 'lucide-react';
+import { UsersIcon, CheckCircle, XCircle, MapPin, CreditCard, Home, Calendar, Send } from 'lucide-react';
 import type { User as UserType, Building as BuildingType } from '../../types';
 import { filterUsers, getBuildingName } from './utils/userUtils';
 import { formatRentPeriod } from './utils/dateUtils';
 import { UserMobileCard, userMenuItems } from './AdminUsersSection';
-import CardMenu from '../ui/CardMenu';
+import CardMenu, { type CardMenuItem } from '../ui/CardMenu';
+import { PortalStatusChip, isInvited } from './portalInvite';
 
 interface RegularUsersSectionProps {
   users: UserType[];
@@ -14,6 +15,8 @@ interface RegularUsersSectionProps {
   handleToggleActive: (user: UserType) => void;
   handleEdit: (user: UserType) => void;
   handleDelete: (id: number) => void;
+  /** Mails the tenant an invitation to the tenant portal. */
+  handleInvite?: (user: UserType) => void;
   isMobile: boolean;
   t: (key: string) => string;
 }
@@ -27,9 +30,17 @@ export default function RegularUsersSection({
   handleToggleActive,
   handleEdit,
   handleDelete,
+  handleInvite,
   isMobile,
   t
 }: RegularUsersSectionProps) {
+  const inviteItems = (user: UserType): CardMenuItem[] => handleInvite ? [{
+    key: 'portal-invite',
+    label: isInvited(user) || user.portal_last_login ? t('users.portalInvite.again') : t('users.portalInvite.action'),
+    icon: <Send size={15} />,
+    onClick: () => handleInvite(user),
+    hidden: !user.is_active,
+  }] : [];
   const filteredUsers = filterUsers(users, buildings, selectedBuildingId, searchQuery, showArchive);
   const regularUsers = filteredUsers.filter(u => u.user_type === 'regular');
 
@@ -106,7 +117,12 @@ export default function RegularUsersSection({
                     {user.first_name} {user.last_name}
                   </span>
                 </td>
-                <td style={{ ...tdStyle, color: 'var(--gray-500)', fontSize: '13px' }}>{user.email}</td>
+                <td style={{ ...tdStyle, color: 'var(--gray-500)', fontSize: '13px' }}>
+                  <div>{user.email}</div>
+                  {(user.portal_last_login || user.portal_invited_at) && (
+                    <div style={{ marginTop: '4px' }}><PortalStatusChip user={user} t={t} /></div>
+                  )}
+                </td>
                 <td style={tdStyle}>
                   {user.apartment_unit ? (
                     <span style={{
@@ -171,7 +187,7 @@ export default function RegularUsersSection({
                 </td>
                 <td style={{ ...tdStyle, textAlign: 'right' }}>
                   <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                    <CardMenu items={userMenuItems(user, { handleToggleActive, handleEdit, handleDelete, t })} />
+                    <CardMenu items={userMenuItems(user, { handleToggleActive, handleEdit, handleDelete, t }, inviteItems(user))} />
                   </div>
                 </td>
               </tr>
@@ -195,8 +211,12 @@ export default function RegularUsersSection({
             typeBadge={t('users.regular')}
             typeBadgeColor="#15803d"
             typeBadgeBg="#f0fdf4"
+            extraItems={inviteItems(user)}
             extra={
               <>
+                {(user.portal_last_login || user.portal_invited_at) && (
+                  <div style={{ marginTop: '5px' }}><PortalStatusChip user={user} t={t} /></div>
+                )}
                 {user.apartment_unit && (
                   <div style={{ fontSize: '12px', color: 'var(--green-700)', display: 'flex', alignItems: 'center', gap: '5px', marginTop: '4px' }}>
                     <Home size={12} /> {user.apartment_unit}
