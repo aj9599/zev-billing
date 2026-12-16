@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"sort"
+	"strings"
 	"sync"
 	"time"
 	"unicode/utf8"
@@ -99,6 +100,11 @@ func (m *MQTTMonitor) SetTarget(t MonitorTarget) error {
 }
 
 func (m *MQTTMonitor) record(topic string, payload []byte, retain bool) {
+	// The built-in broker publishes its own statistics under $SYS; they only
+	// clutter the view.
+	if strings.HasPrefix(topic, "$SYS") {
+		return
+	}
 	p := payload
 	if len(p) > monitorMaxPayload {
 		p = p[:monitorMaxPayload]

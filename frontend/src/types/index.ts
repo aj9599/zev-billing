@@ -666,7 +666,18 @@ export interface AnnualReport {
   months: AnnualMonth[];
   totals: AnnualTotals;
   previous: { year: number; has_data: boolean; months: AnnualMonth[]; totals: AnnualTotals };
+  peaks?: AnnualPeak[];
+  has_peaks?: boolean;
   computed_at: string;
+}
+
+// Highest 15-min power per month at the grid meter (kW = kWh × 4).
+export interface AnnualPeak {
+  month: number;
+  import_kw: number;
+  export_kw: number;
+  import_at?: string;
+  export_at?: string;
 }
 
 // Saved sender/banking profile for manual bill creation.

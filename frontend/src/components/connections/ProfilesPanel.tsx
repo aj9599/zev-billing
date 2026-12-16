@@ -169,7 +169,7 @@ export default function ProfilesPanel({ specs, onChanged }: Props) {
                     ]} />
                   </div>
                   <div style={{ fontWeight: 700, color: 'var(--ink)', paddingRight: 40 }}>{p.name}</div>
-                  <div style={{ fontSize: 13, color: 'var(--ink-2)', marginTop: 4 }}>
+                  <div style={{ fontSize: 13, color: 'var(--ink-2)', marginTop: 4, paddingRight: 40 }}>
                     {host}{p.config.mqtt_port || p.config.port ? `:${p.config.mqtt_port || p.config.port}` : ''}
                     {user && <> · {user}</>}
                     {p.secrets_set.length > 0 && <> · <KeyRound size={12} style={{ verticalAlign: '-1px' }} /> {t('connections.secretStoredShort')}</>}

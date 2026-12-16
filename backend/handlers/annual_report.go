@@ -66,6 +66,9 @@ type AnnualReport struct {
 	Months        []AnnualMonth  `json:"months"`
 	Totals        AnnualTotals   `json:"totals"`
 	Previous      AnnualPrevious `json:"previous"`
+	// Highest 15-min power per month at the grid meter (only with a grid meter).
+	Peaks    []AnnualPeak `json:"peaks"`
+	HasPeaks bool         `json:"has_peaks"`
 	ComputedAt    time.Time      `json:"computed_at"`
 }
 
@@ -224,6 +227,7 @@ func computeAnnualReport(db *sql.DB, ctx context.Context, bid, year int, now tim
 		r.Months[i] = m.rounded()
 	}
 	r.Totals = totalsOf(sum, r.HasGrid)
+	r.Peaks, r.HasPeaks = computeAnnualPeaks(db, ctx, set.grid, yearStart, end)
 
 	// Previous year: full months for the chart, totals for the same dates.
 	prevStart := yearStart.AddDate(-1, 0, 0)

@@ -199,7 +199,7 @@ export default function MqttPanel() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 10, alignItems: 'end' }}>
           <div>
             <label style={labelStyle}>{t('connections.username')}</label>
-            <input style={inputStyle} value={newUser.username} autoComplete="off" onChange={e => setNewUser({ ...newUser, username: e.target.value })} placeholder="zev-billing" />
+            <input style={inputStyle} value={newUser.username} autoComplete="off" onChange={e => setNewUser({ ...newUser, username: e.target.value })} />
           </div>
           <div>
             <label style={labelStyle}>{t('connections.password')}</label>

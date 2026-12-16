@@ -97,7 +97,7 @@ export default function Connections() {
     const states = deviceStates(m.type, debug, meters, chargers);
     const online = states.filter(s => s.ok).length;
     return { ...m, states, online, total: states.length };
-  }), [overview, debug, meters, chargers]);
+  }).sort((a, b) => Number(b.meters + b.chargers > 0) - Number(a.meters + a.chargers > 0)), [overview, debug, meters, chargers]);
 
   return (
     <div style={{ width: '100%' }}>

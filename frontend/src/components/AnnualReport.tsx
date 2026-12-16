@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { BarChart3, Download, Loader2 } from 'lucide-react';
-import { ComposedChart, Bar, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
+import { BarChart3, Download, Loader2, Zap } from 'lucide-react';
+import { ComposedChart, BarChart, Bar, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from 'recharts';
 import { api } from '../api/client';
 import { useTranslation } from '../i18n';
 import type { AnnualReport as Report, AnnualMonth, Building } from '../types';
@@ -21,6 +21,8 @@ const NEUTRAL = '#64748b';
 const UP = '#16a34a';
 const DOWN = '#dc2626';
 const TICK = '#6b7280';
+const PEAK_IMPORT = '#7d8f99';
+const PEAK_EXPORT = '#355a96';
 
 function num(v: number, digits = 0) {
   return v.toLocaleString('de-CH', { minimumFractionDigits: digits, maximumFractionDigits: digits });
@@ -157,6 +159,26 @@ export default function AnnualReport() {
     const color = Math.abs(d) < 1 ? 'var(--ink-2)' : d > 0 ? UP : DOWN;
     return <span style={{ color }}>{t('annual.vsPrevPoints').replace('{sign}', d >= 0 ? '+' : '−').replace('{value}', num(Math.abs(d))).replace('{year}', String(prev.year))}</span>;
   };
+
+  // Peak power per month: from the first to the last month with a peak.
+  const peakData = useMemo(() => {
+    const peaks = r?.has_peaks ? r.peaks || [] : [];
+    const idx = peaks.map((p, i) => (p.import_kw > 0 || p.export_kw > 0 ? i : -1)).filter(i => i >= 0);
+    if (idx.length === 0) return [];
+    const fmtAt = (s?: string) => {
+      if (!s) return '';
+      const d = new Date(s);
+      return isNaN(d.getTime()) ? '' : d.toLocaleString('de-CH', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    };
+    return peaks.slice(idx[0], idx[idx.length - 1] + 1).map(p => ({
+      name: months[p.month - 1],
+      long: monthsLong[p.month - 1],
+      imp: p.import_kw || null,
+      exp: p.export_kw || null,
+      impAt: fmtAt(p.import_at),
+      expAt: fmtAt(p.export_at),
+    }));
+  }, [r]);
 
   const chartData = useMemo(() => {
     if (!r) return [];
@@ -303,6 +325,40 @@ export default function AnnualReport() {
               </div>
             )}
           </div>
+
+          {peakData.length > 0 && (
+            <div className="ui-card" style={{ padding: isMobile ? 14 : '18px 20px', marginBottom: 16 }}>
+              <h2 style={{ fontSize: 16, margin: '0 0 4px', display: 'flex', alignItems: 'center', gap: 8 }}>
+                <Zap size={18} style={{ color: PEAK_EXPORT }} /> {t('annual.peaks')}
+              </h2>
+              <p style={{ fontSize: 13, color: 'var(--ink-2)', margin: '0 0 10px' }}>{t('annual.peaksNote')}</p>
+              <div style={{ height: isMobile ? 220 : 280 }}>
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={peakData} margin={{ top: 6, right: 6, left: 0, bottom: 0 }}>
+                    <CartesianGrid vertical={false} stroke="#eef0f3" />
+                    <XAxis dataKey="name" tick={{ fontSize: 11, fill: TICK }} tickLine={false} axisLine={false} interval={0} />
+                    <YAxis tick={{ fontSize: 11, fill: TICK }} tickLine={false} axisLine={false} width={52}
+                      tickFormatter={(v: number) => `${num(v)} kW`} />
+                    <Tooltip
+                      cursor={{ fill: 'rgba(100,116,139,0.08)' }}
+                      contentStyle={{ borderRadius: 10, border: '1px solid var(--line)', background: 'var(--surface)', fontSize: 13 }}
+                      labelFormatter={(_l, p) => (p && p[0] ? (p[0].payload as { long: string }).long : '')}
+                      formatter={(v, name, item) => {
+                        const at = (item?.payload as any)?.[item?.dataKey === 'imp' ? 'impAt' : 'expAt'];
+                        return [`${num(Number(v), 1)} kW${at ? ` · ${at}` : ''}`, name];
+                      }}
+                    />
+                    <Bar dataKey="imp" name={t('annual.peakImport')} fill={PEAK_IMPORT} radius={[3, 3, 0, 0]} maxBarSize={28} />
+                    <Bar dataKey="exp" name={t('annual.peakExport')} fill={PEAK_EXPORT} radius={[3, 3, 0, 0]} maxBarSize={28} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 14px', fontSize: 13, color: 'var(--ink-2)', marginTop: 6 }}>
+                <span><i style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 3, background: PEAK_IMPORT, marginRight: 6 }} />{t('annual.peakImport')}</span>
+                <span><i style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 3, background: PEAK_EXPORT, marginRight: 6 }} />{t('annual.peakExport')}</span>
+              </div>
+            </div>
+          )}
 
           <div className="ui-card" style={{ padding: isMobile ? 14 : '18px 20px', marginBottom: 12 }}>
             <h2 style={{ fontSize: 16, margin: '0 0 8px' }}>{t('annual.details')}</h2>
