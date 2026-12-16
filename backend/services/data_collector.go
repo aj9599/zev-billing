@@ -1930,3 +1930,11 @@ func (dc *DataCollector) LivePowerForMeter(meterID int, connectionType string) (
 	}
 	return 0, 0, false
 }
+
+// LastMQTTPayload returns the last MQTT message of a meter (field mapping preview).
+func (dc *DataCollector) LastMQTTPayload(meterID int) (string, time.Time, bool) {
+	if dc.mqttCollector == nil {
+		return "", time.Time{}, false
+	}
+	return dc.mqttCollector.LastPayload(meterID)
+}

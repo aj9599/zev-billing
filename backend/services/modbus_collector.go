@@ -51,6 +51,10 @@ type ModbusClient struct {
 	lastPowerW           float64
 	lastPowerExpW        float64
 	lastPowerAt          time.Time
+	// Optional reactive registers (display only): 3.7.0, 4.7.0 (var after
+	// powerScale) and 3.8.0, 4.8.0 (kvarh after scale). -1 = not configured.
+	reactiveAddrs        [4]int
+	reactive             ReactiveValues
 	mu                   sync.Mutex
 }
 
@@ -74,6 +78,9 @@ type ModbusMeterConfig struct {
 	PowerRegisterAddr    int
 	PowerExpRegisterAddr int
 	PowerScale           float64
+	// Optional reactive registers: Q import, Q export, reactive energy
+	// import, export. -1 = not configured.
+	ReactiveAddrs        [4]int
 }
 
 func NewModbusCollector(db *sql.DB) *ModbusCollector {
@@ -195,6 +202,7 @@ func (mc *ModbusCollector) createModbusClient(config ModbusMeterConfig) *ModbusC
 		hasPowerExpRegister:  config.PowerExpRegisterAddr >= 0,
 		powerExpRegisterAddr: uint16(maxInt(config.PowerExpRegisterAddr, 0)),
 		powerScale:           config.PowerScale,
+		reactiveAddrs:        config.ReactiveAddrs,
 		isConnected:        false,
 	}
 }
@@ -368,6 +376,10 @@ func (mc *ModbusCollector) GetConnectionStatus() map[string]interface{} {
 			clientStatus["live_power_w"] = client.lastPowerW
 			clientStatus["live_power_export_w"] = client.lastPowerExpW
 		}
+		havePower := !client.lastPowerAt.IsZero() && client.lastPowerAt.Sub(client.reactive.At).Abs() < time.Minute
+		if rm := client.reactive.StatusMap(client.lastPowerW, client.lastPowerExpW, havePower, 20*time.Minute); rm != nil {
+			clientStatus["reactive"] = rm
+		}
 		status[fmt.Sprintf("%d", meterID)] = clientStatus
 		client.mu.Unlock()
 	}
@@ -504,6 +516,35 @@ func (c *ModbusClient) readValues() (float64, float64, error) {
 		}
 	}
 
+	// Optional reactive registers (information only, failures are ignored).
+	if c.reactiveAddrs != [4]int{-1, -1, -1, -1} && c.reactiveAddrs != [4]int{} {
+		ps := c.powerScale
+		if ps == 0 {
+			ps = 1.0
+		}
+		var vals [4]float64
+		var got [4]bool
+		for i, a := range c.reactiveAddrs {
+			if a < 0 {
+				continue
+			}
+			if v, rerr := c.readRegister(uint16(a), c.registerCount); rerr == nil {
+				if i < 2 {
+					vals[i] = v * ps
+				} else {
+					vals[i] = v * scale
+				}
+				got[i] = true
+			}
+		}
+		rv := ReactiveValues{QInVar: vals[0], QOutVar: vals[1], EInKvarh: vals[2], EOutKvarh: vals[3],
+			HasPower: got[0] || got[1], HasEnergy: got[2] || got[3]}
+		if rv.HasPower || rv.HasEnergy {
+			rv.At = time.Now()
+			c.reactive = rv
+		}
+	}
+
 	// Update status
 	c.lastReadingImport = importValue
 	c.lastReadingExport = exportValue
@@ -631,6 +672,7 @@ func parseModbusConfig(configJSON string) (ModbusMeterConfig, error) {
 		PowerRegisterAddr:    -1,
 		PowerExpRegisterAddr: -1,
 		PowerScale:           1.0,
+		ReactiveAddrs:        [4]int{-1, -1, -1, -1},
 	}
 	
 	if ip, ok := rawConfig["ip_address"].(string); ok {
@@ -682,6 +724,14 @@ func parseModbusConfig(configJSON string) (ModbusMeterConfig, error) {
 		}
 		if ps, ok := rawConfig["power_scale"].(float64); ok && ps != 0 {
 			result.PowerScale = ps
+		}
+	}
+
+	if hasReactive, _ := rawConfig["has_reactive_registers"].(bool); hasReactive {
+		for i, key := range []string{"reactive_power_in_address", "reactive_power_out_address", "reactive_energy_in_address", "reactive_energy_out_address"} {
+			if a, ok := rawConfig[key].(float64); ok && a >= 0 {
+				result.ReactiveAddrs[i] = int(a)
+			}
 		}
 	}
 

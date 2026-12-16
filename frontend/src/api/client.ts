@@ -7,7 +7,7 @@ import type {
   EmailAlertSettings, PortalMailStatus, Device, DeviceLiveStatus, DeviceSwitchEvent, LoxoneControl,
   LicenseStatus, SmartMeDevice, MeterLiveReading, BillingProfile,
   AnnualReport, BillLayout,
-  ConnectionsOverview, ConnectionProfile, MqttBrokerStatus, MqttMonitorTarget, MqttMonitorSnapshot,
+  ConnectionsOverview, ConnectionProfile, MqttBrokerStatus, MqttFieldPreviewResponse, MqttMonitorTarget, MqttMonitorSnapshot,
 } from '../types';
 import type { UpdateInfo, VersionInfo } from '../components/admin-logs/types';
 
@@ -1023,6 +1023,10 @@ class ApiClient {
 
   async stopMqttMonitor(): Promise<void> {
     await this.request('/connections/mqtt/monitor/stop', { method: 'POST' });
+  }
+
+  async previewMqttFields(data: { payload?: string; meter_id?: number; fields?: Record<string, string> }): Promise<MqttFieldPreviewResponse> {
+    return this.request('/connections/mqtt/preview', { method: 'POST', body: JSON.stringify(data) });
   }
 
   async getMqttMonitor(since: number): Promise<MqttMonitorSnapshot> {

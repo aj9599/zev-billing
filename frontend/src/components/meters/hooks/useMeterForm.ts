@@ -6,6 +6,33 @@ import { generateUniqueDataKey, generateUniqueMqttTopic } from '../utils/meterUt
 import { useTranslation } from '../../../i18n';
 import { profileTypeFor } from '../../connections/media';
 
+export interface MqttFieldMap {
+    e_in?: string;
+    e_out?: string;
+    p_in?: string;
+    p_out?: string;
+    rp_in?: string;
+    rp_out?: string;
+    re_in?: string;
+    re_out?: string;
+    power_unit?: 'kW' | 'W';
+    energy_unit?: 'kWh' | 'Wh';
+}
+
+/** Drops empty entries so an untouched mapping is stored as nothing at all. */
+export function cleanFieldMap(fm?: MqttFieldMap): MqttFieldMap | undefined {
+    if (!fm) return undefined;
+    const out: Record<string, string> = {};
+    for (const [k, v] of Object.entries(fm)) {
+        const t = typeof v === 'string' ? v.trim() : '';
+        if (!t) continue;
+        if (k === 'power_unit' && t === 'kW') continue;
+        if (k === 'energy_unit' && t === 'kWh') continue;
+        out[k] = t;
+    }
+    return Object.keys(out).length ? (out as MqttFieldMap) : undefined;
+}
+
 interface ConnectionConfig {
     profile_id?: number; // connection preset (Settings › Verbindungen)
     endpoint?: string;
@@ -41,6 +68,14 @@ interface ConnectionConfig {
     mqtt_username?: string;
     mqtt_password?: string;
     mqtt_qos?: number;
+    // Optional JSON field mapping for MQTT messages (empty = default names E_In, E_Out, P_In, P_Out …)
+    mqtt_fields?: MqttFieldMap;
+    // Optional reactive registers (Modbus, display only): 3.7.0, 4.7.0, 3.8.0, 4.8.0
+    has_reactive_registers?: boolean;
+    reactive_power_in_address?: number;
+    reactive_power_out_address?: number;
+    reactive_energy_in_address?: number;
+    reactive_energy_out_address?: number;
     // Smart-me configuration
     auth_type?: 'basic' | 'apikey' | 'oauth';
     username?: string;
@@ -253,6 +288,12 @@ export function useMeterForm(loadData: () => void, fetchConnectionStatus: () => 
                 mqtt_username: config.mqtt_username || '',
                 mqtt_password: config.mqtt_password || '',
                 mqtt_qos: config.mqtt_qos || 1,
+                mqtt_fields: config.mqtt_fields || undefined,
+                has_reactive_registers: config.has_reactive_registers || false,
+                reactive_power_in_address: config.reactive_power_in_address ?? -1,
+                reactive_power_out_address: config.reactive_power_out_address ?? -1,
+                reactive_energy_in_address: config.reactive_energy_in_address ?? -1,
+                reactive_energy_out_address: config.reactive_energy_out_address ?? -1,
                 // Smart-me config
                 auth_type: config.auth_type || 'apikey',
                 username: config.username || '',
@@ -412,7 +453,12 @@ export function useMeterForm(loadData: () => void, fetchConnectionStatus: () => 
                 has_power_register: connectionConfig.has_power_register || false,
                 power_register_address: connectionConfig.power_register_address ?? 0,
                 power_export_register_address: connectionConfig.power_export_register_address ?? -1,
-                power_scale: connectionConfig.power_scale || 1
+                power_scale: connectionConfig.power_scale || 1,
+                has_reactive_registers: connectionConfig.has_reactive_registers || false,
+                reactive_power_in_address: connectionConfig.reactive_power_in_address ?? -1,
+                reactive_power_out_address: connectionConfig.reactive_power_out_address ?? -1,
+                reactive_energy_in_address: connectionConfig.reactive_energy_in_address ?? -1,
+                reactive_energy_out_address: connectionConfig.reactive_energy_out_address ?? -1
             };
         } else if (formData.connection_type === 'kostal') {
             // Kostal inverter (Plenticore/PIKO) over Modbus TCP. We preset the
@@ -445,6 +491,8 @@ export function useMeterForm(loadData: () => void, fetchConnectionStatus: () => 
                 mqtt_password: connectionConfig.mqtt_password,
                 mqtt_qos: connectionConfig.mqtt_qos
             };
+            const fm = cleanFieldMap(connectionConfig.mqtt_fields);
+            if (fm) config.mqtt_fields = fm;
         } else if (formData.connection_type === 'e3dc') {
             // E3/DC EMS metering. Modbus is read-only (no auth); RSCP needs
             // portal credentials + the device RSCP key. The value read is
