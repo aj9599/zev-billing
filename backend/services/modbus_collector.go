@@ -42,6 +42,15 @@ type ModbusClient struct {
 	lastReadingExport    float64
 	lastReadTime         time.Time
 	lastError            string
+	// Optional live power registers (e.g. WhatWatt Go 1.7.0 / 2.7.0 in W).
+	hasPowerRegister     bool
+	powerRegisterAddr    uint16
+	hasPowerExpRegister  bool
+	powerExpRegisterAddr uint16
+	powerScale           float64
+	lastPowerW           float64
+	lastPowerExpW        float64
+	lastPowerAt          time.Time
 	mu                   sync.Mutex
 }
 
@@ -61,6 +70,10 @@ type ModbusMeterConfig struct {
 	Scale                float64
 	HasExportRegister    bool
 	ExportRegisterAddr   int
+	// Optional live power (W after PowerScale). -1 = not configured.
+	PowerRegisterAddr    int
+	PowerExpRegisterAddr int
+	PowerScale           float64
 }
 
 func NewModbusCollector(db *sql.DB) *ModbusCollector {
@@ -177,6 +190,11 @@ func (mc *ModbusCollector) createModbusClient(config ModbusMeterConfig) *ModbusC
 		scale:              config.Scale,
 		hasExportRegister:  config.HasExportRegister,
 		exportRegisterAddr: uint16(config.ExportRegisterAddr),
+		hasPowerRegister:     config.PowerRegisterAddr >= 0,
+		powerRegisterAddr:    uint16(maxInt(config.PowerRegisterAddr, 0)),
+		hasPowerExpRegister:  config.PowerExpRegisterAddr >= 0,
+		powerExpRegisterAddr: uint16(maxInt(config.PowerExpRegisterAddr, 0)),
+		powerScale:           config.PowerScale,
 		isConnected:        false,
 	}
 }
@@ -231,6 +249,30 @@ func (mc *ModbusCollector) ReadMeter(meterID int) (float64, float64, error) {
 	}
 	
 	return client.readValues()
+}
+
+// GetMeterLivePower returns the last live power (W) read from the meter's
+// optional power registers, if read within the last 90 seconds.
+func (mc *ModbusCollector) GetMeterLivePower(meterID int) (float64, float64, bool) {
+	mc.mu.RLock()
+	client, exists := mc.clients[meterID]
+	mc.mu.RUnlock()
+	if !exists {
+		return 0, 0, false
+	}
+	client.mu.Lock()
+	defer client.mu.Unlock()
+	if (!client.hasPowerRegister && !client.hasPowerExpRegister) || client.lastPowerAt.IsZero() || time.Since(client.lastPowerAt) > 90*time.Second {
+		return 0, 0, false
+	}
+	return client.lastPowerW, client.lastPowerExpW, true
+}
+
+func maxInt(a, b int) int {
+	if a > b {
+		return a
+	}
+	return b
 }
 
 // ReadAllMeters reads all meters in parallel
@@ -321,6 +363,10 @@ func (mc *ModbusCollector) GetConnectionStatus() map[string]interface{} {
 		}
 		if client.hasExportRegister {
 			clientStatus["export_register_addr"] = client.exportRegisterAddr
+		}
+		if !client.lastPowerAt.IsZero() {
+			clientStatus["live_power_w"] = client.lastPowerW
+			clientStatus["live_power_export_w"] = client.lastPowerExpW
 		}
 		status[fmt.Sprintf("%d", meterID)] = clientStatus
 		client.mu.Unlock()
@@ -427,6 +473,37 @@ func (c *ModbusClient) readValues() (float64, float64, error) {
 		}
 	}
 	
+	// Optional live power registers. A failure here never fails the energy read.
+	if c.hasPowerRegister || c.hasPowerExpRegister {
+		ps := c.powerScale
+		if ps == 0 {
+			ps = 1.0
+		}
+		var pIn, pOut float64
+		okAll := true
+		if c.hasPowerRegister {
+			if v, perr := c.readRegister(c.powerRegisterAddr, c.registerCount); perr == nil {
+				pIn = v * ps
+			} else {
+				okAll = false
+			}
+		}
+		if c.hasPowerExpRegister {
+			if v, perr := c.readRegister(c.powerExpRegisterAddr, c.registerCount); perr == nil {
+				pOut = v * ps
+			} else {
+				okAll = false
+			}
+		}
+		if okAll {
+			// A single signed register: negative = export.
+			if pIn < 0 && !c.hasPowerExpRegister {
+				pIn, pOut = 0, -pIn
+			}
+			c.lastPowerW, c.lastPowerExpW, c.lastPowerAt = pIn, pOut, time.Now()
+		}
+	}
+
 	// Update status
 	c.lastReadingImport = importValue
 	c.lastReadingExport = exportValue
@@ -551,6 +628,9 @@ func parseModbusConfig(configJSON string) (ModbusMeterConfig, error) {
 		Scale:              1.0,
 		HasExportRegister:  false,
 		ExportRegisterAddr: 0,
+		PowerRegisterAddr:    -1,
+		PowerExpRegisterAddr: -1,
+		PowerScale:           1.0,
 	}
 	
 	if ip, ok := rawConfig["ip_address"].(string); ok {
@@ -593,6 +673,18 @@ func parseModbusConfig(configJSON string) (ModbusMeterConfig, error) {
 		result.ExportRegisterAddr = int(exportAddr)
 	}
 	
+	if hasPower, _ := rawConfig["has_power_register"].(bool); hasPower {
+		if a, ok := rawConfig["power_register_address"].(float64); ok {
+			result.PowerRegisterAddr = int(a)
+		}
+		if a, ok := rawConfig["power_export_register_address"].(float64); ok && a >= 0 {
+			result.PowerExpRegisterAddr = int(a)
+		}
+		if ps, ok := rawConfig["power_scale"].(float64); ok && ps != 0 {
+			result.PowerScale = ps
+		}
+	}
+
 	if result.IPAddress == "" {
 		return result, fmt.Errorf("ip_address is required")
 	}

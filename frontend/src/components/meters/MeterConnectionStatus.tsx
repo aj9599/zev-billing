@@ -115,7 +115,7 @@ export default function MeterConnectionStatus({
             return <ConnectionBadge
                 icon={WifiOff} color="#ef4444" bgColor="rgba(239, 68, 68, 0.1)"
                 label="MQTT Broker Disconnected"
-                detail="Cannot reach MQTT broker"
+                detail={mqttStatus?.[meter.id]?.last_error || 'Cannot reach MQTT broker'}
             />;
         }
         const status = mqttStatus[meter.id];

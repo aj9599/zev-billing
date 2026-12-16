@@ -21,6 +21,10 @@ interface ConnectionConfig {
     scale?: number; // multiplier for raw Modbus values (Kostal: 0.001 Wh→kWh)
     has_export_register?: boolean;
     export_register_address?: number;
+    has_power_register?: boolean;
+    power_register_address?: number;
+    power_export_register_address?: number;
+    power_scale?: number;
     listen_port?: number;
     data_key?: string;
     loxone_host?: string;
@@ -1981,6 +1985,27 @@ export default function MeterFormModal({
                                         </p>
                                     </div>
 
+                                    {/* WhatWatt Go: what to set on the device */}
+                                    {formData.device_type === 'whatwatt-go' && (
+                                        <div style={{
+                                            backgroundColor: 'var(--blue-50)',
+                                            padding: '14px',
+                                            borderRadius: '10px',
+                                            marginBottom: '14px',
+                                            border: '1px solid var(--blue-200)',
+                                            fontSize: '13px',
+                                            color: 'var(--blue-800)',
+                                            lineHeight: 1.6
+                                        }}>
+                                            <strong>{t('meters.whatwattSetupTitle')}</strong><br />
+                                            {t('meters.whatwattSetupUrl')}: <code>{`mqtt://${(connectionConfig.mqtt_broker && !['localhost', '127.0.0.1'].includes(connectionConfig.mqtt_broker)) ? connectionConfig.mqtt_broker : window.location.hostname}:${connectionConfig.mqtt_port || 1883}`}</code><br />
+                                            {t('meters.whatwattSetupTopic')}: <code>{connectionConfig.mqtt_topic || '…'}</code><br />
+                                            {t('meters.whatwattSetupTemplate')}:
+                                            <pre style={{ margin: '6px 0 0', padding: '8px', background: 'var(--surface)', borderRadius: '6px', fontSize: '12px', overflowX: 'auto' }}>{`{ "P_In": \${1_7_0}, "P_Out": \${2_7_0}, "E_In": \${1_8_0}, "E_Out": \${2_8_0} }`}</pre>
+                                            <span style={{ fontSize: '12px' }}>{t('meters.whatwattSetupHint')}</span>
+                                        </div>
+                                    )}
+
                                     {/* Supported Formats */}
                                     <div style={{
                                         backgroundColor: 'var(--gray-50)',
@@ -1997,6 +2022,9 @@ export default function MeterFormModal({
 
                                         <strong>{t('meters.mqttShelly2pmFormat')}:</strong><br />
                                         {`{ "id": 1, "aenergy": {"total": 170204.016}, "ret_aenergy": {"total": 168518.016} }`}<br /><br />
+
+                                        <strong>WhatWatt Go (Payload Template):</strong><br />
+                                        {`{ "P_In": 1.2, "P_Out": 0, "E_In": 12345.678, "E_Out": 2345.6 }`}<br /><br />
 
                                         <strong>{t('meters.mqttFormat1')}</strong><br />
                                         {`{ "device_id": "...", "energy": 123.456, "power": 1500 }`}<br /><br />
@@ -2114,6 +2142,35 @@ export default function MeterFormModal({
                                             <strong>{t('meters.modbusConfigTitle')}</strong><br />
                                             {t('meters.modbusConfigDescription')}
                                         </p>
+                                    </div>
+
+                                    {/* Device templates (fill the register map in one click) */}
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap', marginBottom: '16px' }}>
+                                        <span style={{ fontSize: '13px', color: 'var(--gray-600)', fontWeight: 600 }}>{t('meters.modbusTemplate')}:</span>
+                                        <button
+                                            type="button"
+                                            className="ui-btn"
+                                            onClick={() => onConnectionConfigChange({
+                                                ...connectionConfig,
+                                                port: connectionConfig.port || 502,
+                                                unit_id: 1,
+                                                function_code: 4,
+                                                data_type: 'float32',
+                                                register_count: 2,
+                                                register_address: 549,
+                                                has_export_register: true,
+                                                export_register_address: 553,
+                                                scale: 0.001,
+                                                has_power_register: true,
+                                                power_register_address: 501,
+                                                power_export_register_address: 505,
+                                                power_scale: 1
+                                            })}
+                                            style={{ padding: '6px 12px', fontSize: '13px', borderRadius: '8px', border: '1px solid var(--blue-200)', background: 'var(--surface)', color: 'var(--blue-800)', cursor: 'pointer', fontWeight: 600 }}
+                                        >
+                                            WhatWatt Go
+                                        </button>
+                                        <span style={{ fontSize: '12px', color: 'var(--gray-500)' }}>{t('meters.modbusTemplateWhatwattHelp')}</span>
                                     </div>
 
                                     {/* IP + Port */}
@@ -2241,6 +2298,24 @@ export default function MeterFormModal({
                                         </p>
                                     </div>
 
+                                    {/* Scale */}
+                                    <div style={{ marginBottom: '14px' }}>
+                                        <label style={labelStyle}>{t('meters.modbusScale')}</label>
+                                        <input
+                                            type="number"
+                                            step="any"
+                                            value={connectionConfig.scale ?? 1}
+                                            onChange={(e) => onConnectionConfigChange({
+                                                ...connectionConfig,
+                                                scale: parseFloat(e.target.value) || 1
+                                            })}
+                                            onFocus={focusHandler}
+                                            onBlur={blurHandler}
+                                            style={inputStyle(isMobile)}
+                                        />
+                                        <p style={helpTextStyle}>{t('meters.modbusScaleHelp')}</p>
+                                    </div>
+
                                     {/* Import Energy */}
                                     <div style={{
                                         backgroundColor: 'var(--green-50)',
@@ -2334,6 +2409,47 @@ export default function MeterFormModal({
                                             )}
                                         </div>
                                     )}
+
+                                    {/* Live power (optional) */}
+                                    <div style={{
+                                        backgroundColor: 'var(--gray-50)',
+                                        padding: '14px',
+                                        borderRadius: '10px',
+                                        marginBottom: '14px',
+                                        border: '1px solid var(--gray-200)'
+                                    }}>
+                                        <CustomCheckbox
+                                            checked={connectionConfig.has_power_register === true}
+                                            onChange={(checked) => onConnectionConfigChange({
+                                                ...connectionConfig,
+                                                has_power_register: checked
+                                            })}
+                                            label={t('meters.modbusPowerRegister')}
+                                        />
+                                        {connectionConfig.has_power_register && (
+                                            <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr 1fr', gap: '12px', marginTop: '12px' }}>
+                                                <div>
+                                                    <label style={labelStyle}>{t('meters.modbusPowerImportAddress')}</label>
+                                                    <input type="number" value={connectionConfig.power_register_address ?? 0}
+                                                        onChange={(e) => onConnectionConfigChange({ ...connectionConfig, power_register_address: parseInt(e.target.value) })}
+                                                        onFocus={focusHandler} onBlur={blurHandler} style={inputStyle(isMobile)} />
+                                                </div>
+                                                <div>
+                                                    <label style={labelStyle}>{t('meters.modbusPowerExportAddress')}</label>
+                                                    <input type="number" value={connectionConfig.power_export_register_address ?? -1}
+                                                        onChange={(e) => onConnectionConfigChange({ ...connectionConfig, power_export_register_address: parseInt(e.target.value) })}
+                                                        onFocus={focusHandler} onBlur={blurHandler} style={inputStyle(isMobile)} />
+                                                </div>
+                                                <div>
+                                                    <label style={labelStyle}>{t('meters.modbusPowerScale')}</label>
+                                                    <input type="number" step="any" value={connectionConfig.power_scale ?? 1}
+                                                        onChange={(e) => onConnectionConfigChange({ ...connectionConfig, power_scale: parseFloat(e.target.value) || 1 })}
+                                                        onFocus={focusHandler} onBlur={blurHandler} style={inputStyle(isMobile)} />
+                                                </div>
+                                                <p style={{ ...helpTextStyle, gridColumn: '1 / -1', margin: 0 }}>{t('meters.modbusPowerHelp')}</p>
+                                            </div>
+                                        )}
+                                    </div>
 
                                     {/* Summary */}
                                     <div style={{
