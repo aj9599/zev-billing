@@ -857,3 +857,35 @@ export interface MqttMonitorSnapshot {
   messages: MqttMonitorMessage[];
   topics: MqttMonitorTopic[];
 }
+
+export interface MqttFieldPreview {
+  ok: boolean;
+  error?: string;
+  energy_in_kwh?: number;
+  energy_out_kwh?: number;
+  power_in_w?: number;
+  power_out_w?: number;
+  reactive_in_kvar?: number;
+  reactive_out_kvar?: number;
+  reactive_energy_in_kvarh?: number;
+  reactive_energy_out_kvarh?: number;
+  cos_phi?: number;
+  keys: string[];
+}
+
+export interface MqttFieldPreviewResponse {
+  preview: MqttFieldPreview;
+  payload?: string;
+  source: 'pasted' | 'last' | 'none';
+  received?: string;
+}
+
+/** Reactive values of a meter (status API, display only). */
+export interface MeterReactive {
+  q_in_kvar?: number;
+  q_out_kvar?: number;
+  e_in_kvarh?: number;
+  e_out_kvarh?: number;
+  cos_phi?: number;
+  updated: string;
+}

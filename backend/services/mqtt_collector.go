@@ -26,6 +26,8 @@ type MQTTCollector struct {
 	brokerErrors   map[string]string         // broker URL -> last connect error ("" = ok)
 	meterLastMsg   map[int]time.Time         // meter_id -> last message received (parsed or not)
 	meterParseErr  map[int]string            // meter_id -> why the last message could not be used
+	meterFields    map[int]MQTTFieldMap      // meter_id -> custom JSON field mapping (empty = default names)
+	meterLastRaw   map[int]string            // meter_id -> last payload (max 4 KB), for the field mapping preview
 	stopChan       chan bool
 	stopOnce       sync.Once                 // Prevents double-close panic on stopChan
 }
@@ -40,6 +42,7 @@ type MQTTMeterReading struct {
 	LastUpdated   time.Time
 	IsConnected   bool      // Track if this specific meter's broker is connected
 	LivePowerAt   time.Time // when LivePowerW/LivePowerExpW were last set explicitly (WhatWatt template)
+	Reactive      ReactiveValues // optional reactive power/energy, display only
 }
 
 // MQTTChargerData stores the latest data from an MQTT charger
@@ -161,6 +164,8 @@ func NewMQTTCollector(db *sql.DB) *MQTTCollector {
 		subscriptions: make(map[string][]string),
 		brokerErrors:  make(map[string]string),
 		meterLastMsg:  make(map[int]time.Time),
+		meterFields:   make(map[int]MQTTFieldMap),
+		meterLastRaw:  make(map[int]string),
 		meterParseErr: make(map[int]string),
 		stopChan:      make(chan bool),
 	}
@@ -553,6 +558,7 @@ func (mc *MQTTCollector) subscribeToDevices(brokerURL string) {
 		mc.mu.Lock()
 		mc.meterBrokers[id] = brokerURL
 		mc.meterTopics[id] = topic
+		mc.meterFields[id] = mqttFieldMapFromConfig(config)
 		mc.mu.Unlock()
 
 		// Subscribe to the meter's topic
@@ -701,15 +707,24 @@ func (mc *MQTTCollector) createMeterHandler(meterID int, meterName string, devic
 
 		mc.mu.Lock()
 		mc.meterLastMsg[meterID] = time.Now()
+		if len(payload) <= 4096 {
+			mc.meterLastRaw[meterID] = string(payload)
+		}
 		mc.mu.Unlock()
 
 		// WhatWatt Go payload template (P_In/P_Out/E_In/E_Out or OBIS keys).
 		// Tried first for whatwatt-go and for generic/custom meters, so a
 		// WhatWatt works whichever of these device types was picked.
-		if deviceType == "whatwatt-go" || deviceType == "generic" || deviceType == "custom" || deviceType == "" {
-			if ww, ok := parseWhatWattTemplate(payload); ok {
+		mc.mu.RLock()
+		fields := mc.meterFields[meterID]
+		mc.mu.RUnlock()
+		if deviceType == "whatwatt-go" || deviceType == "generic" || deviceType == "custom" || deviceType == "" || !fields.IsEmpty() {
+			if ww, ok := parseMQTTFields(payload, fields); ok {
 				mc.mu.Lock()
 				existing := mc.meterReadings[meterID]
+				if ww.Reactive.HasPower || ww.Reactive.HasEnergy {
+					existing.Reactive = ww.Reactive
+				}
 				if ww.HasPower {
 					existing.LivePowerW = ww.PowerInW
 					existing.LivePowerExpW = ww.PowerOutW
@@ -952,7 +967,11 @@ func (mc *MQTTCollector) createMeterHandler(meterID int, meterName string, devic
 			log.Printf("WARNING: Could not parse MQTT message for meter '%s' (device type: %s): %s",
 				meterName, deviceType, string(payload))
 			mc.mu.Lock()
-			mc.meterParseErr[meterID] = "Nachricht empfangen, Format nicht erkannt"
+			if !fields.IsEmpty() && fields.EnergyIn != "" {
+				mc.meterParseErr[meterID] = fmt.Sprintf("Nachricht empfangen, Feld «%s» (Bezug) nicht gefunden", fields.EnergyIn)
+			} else {
+				mc.meterParseErr[meterID] = "Nachricht empfangen, Format nicht erkannt"
+			}
 			mc.mu.Unlock()
 		}
 	}
@@ -1129,6 +1148,7 @@ func (mc *MQTTCollector) RestartConnections() {
 	mc.meterTopics = make(map[int]string)
 	mc.brokerErrors = make(map[string]string)
 	mc.meterParseErr = make(map[int]string)
+	mc.meterFields = make(map[int]MQTTFieldMap)
 	mc.mu.Unlock()
 
 	time.Sleep(2 * time.Second)
@@ -1182,6 +1202,10 @@ func (mc *MQTTCollector) GetConnectionStatus() map[string]interface{} {
 			"last_reading_export": reading.PowerExport,
 			"last_update":        reading.LastUpdated.Format(time.RFC3339),
 			"topic":              topic,
+		}
+		havePower := !reading.LivePowerAt.IsZero() && time.Since(reading.LivePowerAt) < 2*time.Minute
+		if rm := reading.Reactive.StatusMap(reading.LivePowerW, reading.LivePowerExpW, havePower, 5*time.Minute); rm != nil {
+			mqttConnections[meterID]["reactive"] = rm
 		}
 		
 		if !isBrokerConnected {
@@ -1281,4 +1305,11 @@ func (mc *MQTTCollector) GetConnectionStatus() map[string]interface{} {
 		"mqtt_connections":          mqttConnections,
 		"mqtt_charger_connections":  mqttChargerConnections,
 	}
+}
+// LastPayload returns the last message received for a meter (if any).
+func (mc *MQTTCollector) LastPayload(meterID int) (string, time.Time, bool) {
+	mc.mu.RLock()
+	defer mc.mu.RUnlock()
+	p, ok := mc.meterLastRaw[meterID]
+	return p, mc.meterLastMsg[meterID], ok
 }

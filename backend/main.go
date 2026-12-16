@@ -307,6 +307,7 @@ func main() {
 	api.HandleFunc("/connections/profiles", connectionsHandler.SaveProfile).Methods("POST")
 	api.HandleFunc("/connections/profiles/{id}", connectionsHandler.SaveProfile).Methods("PUT")
 	api.HandleFunc("/connections/profiles/{id}", connectionsHandler.DeleteProfile).Methods("DELETE")
+	api.HandleFunc("/connections/mqtt/preview", connectionsHandler.MQTTFieldPreview).Methods("POST")
 	api.HandleFunc("/connections/mqtt/broker", connectionsHandler.BrokerStatus).Methods("GET")
 	api.HandleFunc("/connections/mqtt/broker", connectionsHandler.UpdateBroker).Methods("PUT")
 	api.HandleFunc("/connections/mqtt/broker/users", connectionsHandler.SetBrokerUser).Methods("POST")

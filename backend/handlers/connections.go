@@ -6,6 +6,8 @@ import (
 	"log"
 	"net/http"
 	"strconv"
+	"strings"
+	"time"
 	"sync"
 
 	"github.com/aj9599/zev-billing/backend/services"
@@ -258,4 +260,36 @@ func (h *ConnectionsHandler) StopMonitor(w http.ResponseWriter, r *http.Request)
 func (h *ConnectionsHandler) MonitorSnapshot(w http.ResponseWriter, r *http.Request) {
 	since, _ := strconv.ParseInt(r.URL.Query().Get("since"), 10, 64)
 	writeJSON(w, http.StatusOK, h.monitor.Snapshot(since))
+}
+
+// MQTTFieldPreview parses a sample message with a field mapping
+// (POST /api/connections/mqtt/preview {payload?, meter_id?, fields}). Without
+// payload the last message received for meter_id is used.
+func (h *ConnectionsHandler) MQTTFieldPreview(w http.ResponseWriter, r *http.Request) {
+	var req struct {
+		Payload string                `json:"payload"`
+		MeterID int                   `json:"meter_id"`
+		Fields  services.MQTTFieldMap `json:"fields"`
+	}
+	if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 64*1024)).Decode(&req); err != nil {
+		jsonError(w, http.StatusBadRequest, "invalid request")
+		return
+	}
+	source := "pasted"
+	var received string
+	if strings.TrimSpace(req.Payload) == "" && req.MeterID > 0 && h.dataCollector != nil {
+		p, at, ok := h.dataCollector.LastMQTTPayload(req.MeterID)
+		if !ok {
+			writeJSON(w, http.StatusOK, map[string]interface{}{"preview": services.MQTTFieldPreview{Error: "Noch keine Nachricht für diesen Zähler empfangen", Keys: []string{}}, "source": "none"})
+			return
+		}
+		req.Payload, source, received = p, "last", at.Format(time.RFC3339)
+	}
+	prev := services.PreviewMQTTFields(req.Payload, req.Fields)
+	writeJSON(w, http.StatusOK, map[string]interface{}{
+		"preview":  prev,
+		"payload":  req.Payload,
+		"source":   source,
+		"received": received,
+	})
 }

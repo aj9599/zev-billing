@@ -8,6 +8,8 @@ import { pollWhileVisible } from '../../utils/polling';
 import LoxoneDiscovery from '../LoxoneDiscovery';
 import SmartMeDiscovery from '../SmartMeDiscovery';
 import ProfilePicker from '../connections/ProfilePicker';
+import MqttFieldMapping from './MqttFieldMapping';
+import type { MqttFieldMap } from './hooks/useMeterForm';
 
 interface ConnectionConfig {
     profile_id?: number;
@@ -43,6 +45,12 @@ interface ConnectionConfig {
     mqtt_username?: string;
     mqtt_password?: string;
     mqtt_qos?: number;
+    mqtt_fields?: MqttFieldMap;
+    has_reactive_registers?: boolean;
+    reactive_power_in_address?: number;
+    reactive_power_out_address?: number;
+    reactive_energy_in_address?: number;
+    reactive_energy_out_address?: number;
     // Smart-me configuration
     auth_type?: 'basic' | 'apikey' | 'oauth';
     username?: string;
@@ -2016,10 +2024,23 @@ export default function MeterFormModal({
                                             {t('meters.whatwattSetupUrl')}: <code>{`mqtt://${(connectionConfig.mqtt_broker && !['localhost', '127.0.0.1'].includes(connectionConfig.mqtt_broker)) ? connectionConfig.mqtt_broker : window.location.hostname}:${connectionConfig.mqtt_port || 1883}`}</code><br />
                                             {t('meters.whatwattSetupTopic')}: <code>{connectionConfig.mqtt_topic || '…'}</code><br />
                                             {t('meters.whatwattSetupTemplate')}:
-                                            <pre style={{ margin: '6px 0 0', padding: '8px', background: 'var(--surface)', borderRadius: '6px', fontSize: '12px', overflowX: 'auto' }}>{`{ "P_In": \${1_7_0}, "P_Out": \${2_7_0}, "E_In": \${1_8_0}, "E_Out": \${2_8_0} }`}</pre>
+                                            <pre style={{ margin: '6px 0 0', padding: '8px', background: 'var(--surface)', borderRadius: '6px', fontSize: '12px', overflowX: 'auto' }}>{`{
+  "P_In": \${1_7_0}, "P_Out": \${2_7_0},
+  "E_In": \${1_8_0}, "E_Out": \${2_8_0},
+  "rP_In": \${3_7_0}, "rP_Out": \${4_7_0},
+  "rE_In": \${3_8_0}, "rE_Out": \${4_8_0}
+}`}</pre>
                                             <span style={{ fontSize: '12px' }}>{t('meters.whatwattSetupHint')}</span>
                                         </div>
                                     )}
+
+                                    {/* Optional: which JSON key holds which value */}
+                                    <MqttFieldMapping
+                                        value={connectionConfig.mqtt_fields}
+                                        onChange={(fm) => onConnectionConfigChange({ ...connectionConfig, mqtt_fields: fm })}
+                                        meterId={editingMeter?.id}
+                                        isMobile={isMobile}
+                                    />
 
                                     {/* Supported Formats */}
                                     <div style={{
@@ -2179,7 +2200,12 @@ export default function MeterFormModal({
                                                 has_power_register: true,
                                                 power_register_address: 501,
                                                 power_export_register_address: 505,
-                                                power_scale: 1
+                                                power_scale: 1,
+                                                has_reactive_registers: true,
+                                                reactive_power_in_address: 503,
+                                                reactive_power_out_address: 507,
+                                                reactive_energy_in_address: 551,
+                                                reactive_energy_out_address: 555
                                             })}
                                             style={{ padding: '6px 12px', fontSize: '13px', borderRadius: '8px', border: '1px solid var(--blue-200)', background: 'var(--surface)', color: 'var(--blue-800)', cursor: 'pointer', fontWeight: 600 }}
                                         >
@@ -2462,6 +2488,31 @@ export default function MeterFormModal({
                                                         onFocus={focusHandler} onBlur={blurHandler} style={inputStyle(isMobile)} />
                                                 </div>
                                                 <p style={{ ...helpTextStyle, gridColumn: '1 / -1', margin: 0 }}>{t('meters.modbusPowerHelp')}</p>
+                                            </div>
+                                        )}
+                                        <div style={{ marginTop: '12px' }}>
+                                            <CustomCheckbox
+                                                checked={connectionConfig.has_reactive_registers === true}
+                                                onChange={(checked) => onConnectionConfigChange({ ...connectionConfig, has_reactive_registers: checked })}
+                                                label={t('meters.modbusReactiveRegisters')}
+                                            />
+                                        </div>
+                                        {connectionConfig.has_reactive_registers && (
+                                            <div style={{ display: 'grid', gridTemplateColumns: isMobile ? '1fr' : '1fr 1fr', gap: '12px', marginTop: '12px' }}>
+                                                {([
+                                                    ['reactive_power_in_address', 'meters.fieldReactivePowerIn'],
+                                                    ['reactive_power_out_address', 'meters.fieldReactivePowerOut'],
+                                                    ['reactive_energy_in_address', 'meters.fieldReactiveEnergyIn'],
+                                                    ['reactive_energy_out_address', 'meters.fieldReactiveEnergyOut'],
+                                                ] as const).map(([key, label]) => (
+                                                    <div key={key}>
+                                                        <label style={labelStyle}>{t(label)}</label>
+                                                        <input type="number" value={connectionConfig[key] ?? -1}
+                                                            onChange={(e) => onConnectionConfigChange({ ...connectionConfig, [key]: parseInt(e.target.value) })}
+                                                            onFocus={focusHandler} onBlur={blurHandler} style={inputStyle(isMobile)} />
+                                                    </div>
+                                                ))}
+                                                <p style={{ ...helpTextStyle, gridColumn: '1 / -1', margin: 0 }}>{t('meters.modbusReactiveHelp')}</p>
                                             </div>
                                         )}
                                     </div>

@@ -1,8 +1,8 @@
-import { Edit2, Trash2, RefreshCw, Building, Archive, ArchiveRestore, TrendingUp, TrendingDown, Sun, Calculator, ShieldCheck, ShieldAlert } from 'lucide-react';
+import { Edit2, Trash2, RefreshCw, Building, Archive, ArchiveRestore, TrendingUp, TrendingDown, Sun, Calculator, ShieldCheck, ShieldAlert, Waves } from 'lucide-react';
 import { useTranslation } from '../../i18n';
 import CardMenu from '../ui/CardMenu';
 import InfoTip from '../ui/InfoTip';
-import type { Meter, User } from '../../types';
+import type { Meter, MeterReactive, User } from '../../types';
 import { getMeterTypeLabel } from './utils/meterUtils';
 import MeterConnectionStatus from './MeterConnectionStatus';
 
@@ -435,6 +435,32 @@ export default function MeterCard({
                     </span>
                 </div>
             </div>
+
+            {/* Reactive power: only when the device sends it (info, not billing) */}
+            {(() => {
+                const st = meter.connection_type === 'mqtt' ? mqttStatus?.[meter.id]
+                    : (meter.connection_type === 'modbus_tcp' ? modbusStatus?.[meter.id] : undefined);
+                const r: MeterReactive | undefined = st?.reactive;
+                if (!r) return null;
+                const n = (v: number | undefined, d: number) => v === undefined ? '–' : v.toLocaleString('de-CH', { minimumFractionDigits: d, maximumFractionDigits: d });
+                const row = (label: string, value: string) => (
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '13px', marginTop: '4px' }}>
+                        <span style={{ color: 'var(--gray-500)' }}>{label}</span>
+                        <span style={{ fontWeight: 600, color: 'var(--gray-800)', fontVariantNumeric: 'tabular-nums' }}>{value}</span>
+                    </div>
+                );
+                return (
+                    <div style={{ margin: '0 0 12px', padding: '10px 12px', borderRadius: '10px', background: 'var(--gray-50)', border: '1px solid var(--gray-200)' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 600, color: 'var(--gray-600)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                            <Waves size={14} /> {t('meters.reactiveTitle')}
+                        </div>
+                        {r.q_in_kvar !== undefined && row(`${t('meters.reactivePower')} ${t('meters.reactiveIn')} / ${t('meters.reactiveOut')}`, `${n(r.q_in_kvar, 2)} / ${n(r.q_out_kvar, 2)} kvar`)}
+                        {r.cos_phi !== undefined && row(`${t('meters.powerFactor')} cos φ`, n(r.cos_phi, 2))}
+                        {r.e_in_kvarh !== undefined && row(`${t('meters.reactiveEnergy')} ${t('meters.reactiveIn')}`, `${n(r.e_in_kvarh, 1)} kvarh`)}
+                        {r.e_out_kvarh !== undefined && row(`${t('meters.reactiveEnergy')} ${t('meters.reactiveOut')}`, `${n(r.e_out_kvarh, 1)} kvarh`)}
+                    </div>
+                );
+            })()}
 
             {/* Connection Status */}
             <MeterConnectionStatus
