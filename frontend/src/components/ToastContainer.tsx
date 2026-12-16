@@ -3,9 +3,9 @@ import { CheckCircle2, AlertTriangle, Info, X } from 'lucide-react';
 import { subscribeToasts, dismissToast, type Toast } from '../utils/toast';
 
 const STYLES: Record<Toast['type'], { bg: string; border: string; fg: string; Icon: typeof Info }> = {
-  success: { bg: 'var(--tint-ecfdf5)', border: '#10b981', fg: '#065f46', Icon: CheckCircle2 },
-  error: { bg: 'var(--tint-fef2f2)', border: '#ef4444', fg: '#991b1b', Icon: AlertTriangle },
-  info: { bg: 'var(--tint-eff6ff)', border: '#3b82f6', fg: '#1e3a8a', Icon: Info },
+  success: { bg: 'var(--tint-ecfdf5)', border: '#10b981', fg: 'var(--toast-success-fg)', Icon: CheckCircle2 },
+  error: { bg: 'var(--tint-fef2f2)', border: '#ef4444', fg: 'var(--toast-error-fg)', Icon: AlertTriangle },
+  info: { bg: 'var(--tint-eff6ff)', border: '#3b82f6', fg: 'var(--toast-info-fg)', Icon: Info },
 };
 
 // Mounted once near the app root; renders the stacked toasts from the store.
@@ -57,7 +57,7 @@ export default function ToastContainer() {
             <button
               onClick={() => dismissToast(t.id)}
               aria-label="Dismiss"
-              style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: s.fg, opacity: 0.6, padding: 0, flexShrink: 0 }}
+              style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: s.fg, opacity: 0.75, padding: 0, flexShrink: 0 }}
             >
               <X size={16} />
             </button>

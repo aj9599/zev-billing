@@ -296,7 +296,8 @@ func (ea *EmailAlerter) checkMeterOffline() {
 
 	rows, err := ea.db.Query(`
 		SELECT m.id, m.name, COALESCE(b.name, ''),
-		       (SELECT MAX(reading_time) FROM meter_readings WHERE meter_id = m.id)
+		       (SELECT reading_time FROM meter_readings WHERE meter_id = m.id
+		        ORDER BY reading_time DESC LIMIT 1)
 		FROM meters m
 		LEFT JOIN buildings b ON m.building_id = b.id
 		WHERE COALESCE(m.is_active, 1) = 1
@@ -317,9 +318,16 @@ func (ea *EmailAlerter) checkMeterOffline() {
 	for rows.Next() {
 		var id int
 		var name, building string
-		var last sql.NullTime
-		if err := rows.Scan(&id, &name, &building, &last); err != nil {
+		// The subquery comes back as TEXT; scanning it into a time failed for
+		// every meter, so this alert never fired. Parse it instead.
+		var lastStr sql.NullString
+		if err := rows.Scan(&id, &name, &building, &lastStr); err != nil {
+			log.Printf("[EMAIL-ALERT] meter-offline scan: %v", err)
 			continue
+		}
+		var last sql.NullTime
+		if t, ok := parseDBTime(lastStr.String); lastStr.Valid && ok {
+			last = sql.NullTime{Time: t, Valid: true}
 		}
 		offline := !last.Valid || now.Sub(last.Time) > meterOfflineThreshold
 		if !offline {
@@ -613,14 +621,9 @@ func (ea *EmailAlerter) sendHealthReport(config *EmailAlertConfig) {
 			}
 			status := "offline"
 			if lastReading.Valid {
-				if t, err := time.Parse("2006-01-02 15:04:05", lastReading.String); err == nil {
-					age := now.Sub(t)
-					if age < 30*time.Minute {
-						status = "online"
-					} else if age < 2*time.Hour {
-						status = "stale"
-					}
-				} else if t, err := time.Parse("2006-01-02T15:04:05Z", lastReading.String); err == nil {
+				// Stored with UTC offset («2026-12-16 21:00:00+01:00»); the old
+				// fixed layouts did not match it, so every meter read as offline.
+				if t, ok := parseDBTime(lastReading.String); ok {
 					age := now.Sub(t)
 					if age < 30*time.Minute {
 						status = "online"

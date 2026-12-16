@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Edit2, Trash2, Sun, Zap, Building2, Car, Layers, Home, Battery, BarChart3 } from 'lucide-react';
+import { Edit2, Trash2, Sun, Zap, Building2, Car, Layers, Home, Battery, BarChart3, WifiOff } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from '../../../i18n';
 import { api } from '../../../api/client';
@@ -71,6 +71,10 @@ export default function EnergyFlowCard({
     batteryNet: (live.battery_charge_power_kw || 0) - (live.battery_discharge_power_kw || 0),
   } : stored;
   const batterySoc = live?.battery_soc_pct;
+  // Meters/chargers without a current value count as 0 on the server; say so
+  // instead of showing an empty or misleading diagram.
+  const offlineN = live?.offline_sources ?? 0;
+  const allOffline = offlineN > 0 && (live?.live_sources ?? 0) + (live?.average_sources ?? 0) === 0;
 
   const buildingMeters = getBuildingMeters(building.id, meters);
   const buildingChargers = getBuildingChargers(building.id, chargers);
@@ -113,6 +117,15 @@ export default function EnergyFlowCard({
       {/* ─── Energy Flow - compact horizontal layout ─── */}
       {hasData ? (
         <div style={{ marginBottom: '16px' }}>
+          {offlineN > 0 && (
+            <div
+              title={t('dashboard.energyFlowSomeOfflineHint').replace('{count}', String(offlineN))}
+              style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 600, color: 'var(--red-700)', marginBottom: '8px' }}
+            >
+              <WifiOff size={14} />
+              {t('dashboard.energyFlowSomeOffline').replace('{count}', String(offlineN))}
+            </div>
+          )}
           {/* Shared energy-flow hub — same diagram as the dashboard. */}
           <EnergyFlowHub
             isMobile={isMobile}
@@ -186,8 +199,18 @@ export default function EnergyFlowCard({
           color: 'var(--gray-400)',
           fontSize: '13px'
         }}>
-          <Zap size={24} color="#d1d5db" style={{ marginBottom: '8px' }} />
-          <p style={{ margin: 0 }}>{t('buildings.noConsumptionData')}</p>
+          {allOffline ? (
+            <>
+              <WifiOff size={24} color="var(--red-500)" style={{ marginBottom: '8px' }} />
+              <p style={{ margin: 0, fontWeight: 600, color: 'var(--red-700)' }}>{t('dashboard.energyFlowOffline')}</p>
+              <p style={{ margin: '4px auto 0', maxWidth: '420px' }}>{t('dashboard.energyFlowOfflineHint')}</p>
+            </>
+          ) : (
+            <>
+              <Zap size={24} color="#d1d5db" style={{ marginBottom: '8px' }} />
+              <p style={{ margin: 0 }}>{t('buildings.noConsumptionData')}</p>
+            </>
+          )}
         </div>
       )}
 

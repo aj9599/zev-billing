@@ -464,19 +464,29 @@ export default function Dashboard() {
                 // average of the last stored 15-minute interval.
                 const liveN = energyFlowLiveData.live_sources ?? 0;
                 const avgN = energyFlowLiveData.average_sources ?? 0;
-                const kind = avgN === 0 ? 'live' : liveN === 0 ? 'average' : 'mixed';
-                const label = kind === 'live' ? t('dashboard.energyFlowLiveTrue')
+                const offN = energyFlowLiveData.offline_sources ?? 0;
+                // Offline meters count as 0 (not their last old value); say so.
+                const kind = liveN + avgN === 0 && offN > 0 ? 'offline'
+                  : avgN === 0 ? 'live' : liveN === 0 ? 'average' : 'mixed';
+                let label = kind === 'offline' ? t('dashboard.energyFlowOffline')
+                  : kind === 'live' ? t('dashboard.energyFlowLiveTrue')
                   : kind === 'mixed' ? t('dashboard.energyFlowLiveMixed')
                   : t('dashboard.energyFlowLiveAverage');
-                const hint = kind === 'live' ? t('dashboard.energyFlowLiveTrueHint')
+                let hint = kind === 'offline' ? t('dashboard.energyFlowOfflineHint')
+                  : kind === 'live' ? t('dashboard.energyFlowLiveTrueHint')
                   : kind === 'mixed' ? t('dashboard.energyFlowLiveMixedHint')
                   : t('dashboard.energyFlowLiveAverageHint');
-                const isLive = kind !== 'average';
+                if (kind !== 'offline' && offN > 0) {
+                  label += ' · ' + t('dashboard.energyFlowSomeOffline').replace('{count}', String(offN));
+                  hint += ' ' + t('dashboard.energyFlowSomeOfflineHint').replace('{count}', String(offN));
+                }
+                const isLive = kind === 'live' || kind === 'mixed';
+                const isOffline = kind === 'offline';
                 return (
                   <div title={hint} style={{
                     position: 'absolute', top: '0', left: '0',
-                    backgroundColor: isLive ? 'var(--green-100)' : 'var(--amber-100)',
-                    color: isLive ? 'var(--green-700)' : 'var(--yellow-700)',
+                    backgroundColor: isOffline ? 'var(--red-100)' : isLive ? 'var(--green-100)' : 'var(--amber-100)',
+                    color: isOffline ? 'var(--red-700)' : isLive ? 'var(--green-700)' : 'var(--yellow-700)',
                     padding: '4px 10px',
                     borderRadius: '20px',
                     fontSize: '11px',
@@ -484,7 +494,7 @@ export default function Dashboard() {
                     display: 'flex', alignItems: 'center', gap: '4px',
                     cursor: 'help'
                   }}>
-                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: isLive ? 'var(--green-500)' : 'var(--amber-500)', animation: isLive ? 'pulse-dot 1.5s infinite' : undefined }} />
+                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: isOffline ? 'var(--red-500)' : isLive ? 'var(--green-500)' : 'var(--amber-500)', animation: isLive ? 'pulse-dot 1.5s infinite' : undefined }} />
                     {label}
                   </div>
                 );

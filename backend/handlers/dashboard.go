@@ -944,7 +944,8 @@ func (h *DashboardHandler) GetSystemHealth(w http.ResponseWriter, r *http.Reques
 	// Query meters with their latest reading time
 	meterRows, err := h.db.QueryContext(ctx, `
 		SELECT m.id, m.name, m.meter_type, COALESCE(b.name, ''), COALESCE(m.is_active, 1),
-			(SELECT MAX(reading_time) FROM meter_readings WHERE meter_id = m.id)
+			(SELECT reading_time FROM meter_readings WHERE meter_id = m.id
+			 ORDER BY reading_time DESC LIMIT 1)
 		FROM meters m
 		LEFT JOIN buildings b ON m.building_id = b.id
 		ORDER BY m.name
@@ -954,15 +955,17 @@ func (h *DashboardHandler) GetSystemHealth(w http.ResponseWriter, r *http.Reques
 	} else {
 		for meterRows.Next() {
 			var d models.DeviceHealth
-			var lastReading sql.NullTime
+			// The subquery comes back as TEXT: scanning it into a time failed for
+			// every meter, so meters never showed up here (only chargers did).
+			var lastReading sql.NullString
 			var isActive int
 			if err := meterRows.Scan(&d.ID, &d.Name, &d.MeterType, &d.BuildingName, &isActive, &lastReading); err != nil {
+				log.Printf("SystemHealth: meter row scan failed: %v", err)
 				continue
 			}
 			d.Type = "meter"
 			d.IsActive = isActive == 1
-			if lastReading.Valid {
-				t := lastReading.Time
+			if t, ok := parseFlexibleTime(lastReading.String); lastReading.Valid && ok {
 				d.LastReading = &t
 			}
 
@@ -1154,7 +1157,11 @@ func (h *DashboardHandler) GetDataHealth(w http.ResponseWriter, r *http.Request)
 
 	rows, err := h.db.QueryContext(ctx, `
 		SELECT m.id, m.name, COALESCE(b.name, ''),
-			(SELECT MAX(reading_time) FROM meter_readings WHERE meter_id = m.id)
+			-- Latest by real instant (rows carry their UTC offset). A subquery
+			-- comes back as TEXT, so it is parsed below: scanning it straight
+			-- into a time failed for every meter and the card showed «0 Zähler».
+			(SELECT reading_time FROM meter_readings WHERE meter_id = m.id
+			 ORDER BY reading_time DESC LIMIT 1)
 		FROM meters m
 		LEFT JOIN buildings b ON m.building_id = b.id
 		WHERE COALESCE(m.is_active, 1) = 1
@@ -1169,13 +1176,13 @@ func (h *DashboardHandler) GetDataHealth(w http.ResponseWriter, r *http.Request)
 
 	for rows.Next() {
 		var m models.MeterDataHealth
-		var lastReading sql.NullTime
-		if err := rows.Scan(&m.ID, &m.Name, &m.BuildingName, &lastReading); err != nil {
+		var lastReadingStr sql.NullString
+		if err := rows.Scan(&m.ID, &m.Name, &m.BuildingName, &lastReadingStr); err != nil {
+			log.Printf("DataHealth: scan meter row: %v", err)
 			continue
 		}
 
-		if lastReading.Valid {
-			t := lastReading.Time
+		if t, ok := parseFlexibleTime(lastReadingStr.String); lastReadingStr.Valid && ok {
 			m.LastReading = &t
 			age := now.Sub(t)
 			m.AgeMinutes = int(age.Minutes())
@@ -1973,7 +1980,10 @@ func (h *DashboardHandler) getEnergyFlowLiveFromDB(w http.ResponseWriter, r *htt
 
 	// liveCount / avgCount tell the UI whether the figures are true live values
 	// or the average of the last stored 15-minute interval.
-	liveCount, avgCount := 0, 0
+	// offlineCount counts meters/chargers whose last value is too old to show:
+	// they contribute 0 instead of a frozen old reading.
+	liveCount, avgCount, offlineCount := 0, 0, 0
+	now := time.Now()
 	for meterRows.Next() {
 		var meterID, bID int
 		var meterType, connType string
@@ -2000,14 +2010,19 @@ func (h *DashboardHandler) getEnergyFlowLiveFromDB(w http.ResponseWriter, r *htt
 				readingTime = sql.NullTime{Time: time.Now(), Valid: true}
 				isLive = true
 				liveCount++
-			} else if readingTime.Valid {
-				avgCount++
 			}
-		} else if readingTime.Valid {
-			avgCount++
 		}
-		if !readingTime.Valid {
-			continue
+		if !isLive {
+			if !readingTime.Valid {
+				continue
+			}
+			if !liveFallbackFresh(readingTime.Time, now) {
+				// Meter offline: its last stored interval may be hours old
+				// (e.g. 1.8 kW solar from noon shown at night). Show 0.
+				offlineCount++
+				continue
+			}
+			avgCount++
 		}
 
 		// Convert consumption (kWh over 15 min) to power (kW)
@@ -2078,6 +2093,12 @@ func (h *DashboardHandler) getEnergyFlowLiveFromDB(w http.ResponseWriter, r *htt
 			// Live charger power straight from the collector when it has it.
 			if h.dataCollector != nil {
 				if status, ok := h.dataCollector.GetChargerLiveStatus(chargerID); ok && status != nil {
+					if !status.IsOnline {
+						// The collector keeps the last state of an offline
+						// charger (e.g. "charging 10 kW"); don't show it as live.
+						offlineCount++
+						continue
+					}
 					if status.SessionActive || status.CurrentPower_kW > 0.1 {
 						bp.evChargingKw += status.CurrentPower_kW
 					}
@@ -2116,6 +2137,10 @@ func (h *DashboardHandler) getEnergyFlowLiveFromDB(w http.ResponseWriter, r *htt
 			}
 			rows2.Close()
 			if !gotLatest || !gotPrev {
+				continue
+			}
+			if !liveFallbackFresh(tLatest, now) {
+				offlineCount++
 				continue
 			}
 			deltaKwh := cumLatest - cumPrev
@@ -2203,6 +2228,7 @@ func (h *DashboardHandler) getEnergyFlowLiveFromDB(w http.ResponseWriter, r *htt
 		BatterySocPct:           batterySocPct,
 		LiveSources:             liveCount,
 		AverageSources:          avgCount,
+		OfflineSources:          offlineCount,
 	}
 
 	if buildingID == 0 {
@@ -2243,4 +2269,15 @@ func (h *DashboardHandler) getEnergyFlowLiveFromDB(w http.ResponseWriter, r *htt
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(response)
+}
+
+// liveFallbackMaxAge is how old the last stored 15-minute interval may be before
+// the live energy flow treats a meter or charger as offline. One missed quarter
+// plus the collector's delay after the boundary still counts as current.
+const liveFallbackMaxAge = 35 * time.Minute
+
+// liveFallbackFresh reports whether a stored reading at t is recent enough to
+// stand in for live power at now.
+func liveFallbackFresh(t, now time.Time) bool {
+	return now.Sub(t) <= liveFallbackMaxAge
 }

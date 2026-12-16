@@ -463,6 +463,7 @@ type EnergyFlowLiveData struct {
 	BatterySocPct           float64                  `json:"battery_soc_pct"`            // Latest state of charge %, 0 if unknown
 	LiveSources             int                      `json:"live_sources"`               // Meters/chargers shown with true live power
 	AverageSources          int                      `json:"average_sources"`            // Meters shown as the last 15-min average (no live power available)
+	OfflineSources          int                      `json:"offline_sources"`            // Meters/chargers without a current value (offline); they count as 0
 	PerBuilding             []BuildingEnergyFlowLive `json:"per_building,omitempty"`
 }
 
