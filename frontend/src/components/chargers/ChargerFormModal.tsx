@@ -4,7 +4,7 @@ import type { Charger, Building as BuildingType, LoxoneControl } from '../../typ
 import type { ChargerConnectionConfig } from './hooks/useChargerForm';
 import { CHARGER_PRESETS, getPreset } from '../chargerPresets';
 import LoxoneDiscovery from '../LoxoneDiscovery';
-import ProfilePicker from '../connections/ProfilePicker';
+import ProfilePicker, { usePresetActive } from '../connections/ProfilePicker';
 import { api } from '../../api/client';
 
 interface ChargerFormModalProps {
@@ -107,6 +107,8 @@ export default function ChargerFormModal({
   t
 }: ChargerFormModalProps) {
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+  // Linked to a preset: host, user and password come from it, the fields are hidden.
+  const viaPreset = usePresetActive(formData.connection_type || '', connectionConfig as any);
   // Discovered Loxone controls (auto-discovery picker). Config-only, never billing.
   const [loxoneControls, setLoxoneControls] = useState<LoxoneControl[]>([]);
 
@@ -445,10 +447,10 @@ export default function ChargerFormModal({
                   </div>
 
                   {/* Connection Mode */}
-                  <div style={{ marginBottom: '14px' }}>
+                  <div data-preset-hidden={viaPreset ? "true" : undefined} style={{ marginBottom: '14px' }}>
                     <label style={labelStyle}>{t('meters.loxoneConnectionMode')} *</label>
                     <select
-                      required
+                      required={!viaPreset}
                       value={connectionConfig.loxone_connection_mode || 'local'}
                       onChange={(e) => onConnectionConfigChange({
                         ...connectionConfig,
@@ -496,11 +498,11 @@ export default function ChargerFormModal({
 
                   {/* Remote: MAC / Local: IP */}
                   {connectionConfig.loxone_connection_mode === 'remote' ? (
-                    <div style={{ marginBottom: '14px' }}>
+                    <div data-preset-hidden={viaPreset ? "true" : undefined} style={{ marginBottom: '14px' }}>
                       <label style={labelStyle}>{t('meters.loxoneMacAddress')} *</label>
                       <input
                         type="text"
-                        required
+                        required={!viaPreset}
                         value={connectionConfig.loxone_mac_address || ''}
                         onChange={(e) => {
                           const cleaned = e.target.value.toUpperCase().replace(/[^0-9A-F]/g, '');
@@ -536,11 +538,11 @@ export default function ChargerFormModal({
                       </div>
                     </div>
                   ) : (
-                    <div style={{ marginBottom: '14px' }}>
+                    <div data-preset-hidden={viaPreset ? "true" : undefined} style={{ marginBottom: '14px' }}>
                       <label style={labelStyle}>{t('chargers.loxoneHost')} *</label>
                       <input
                         type="text"
-                        required
+                        required={!viaPreset}
                         value={connectionConfig.loxone_host || ''}
                         onChange={(e) => onConnectionConfigChange({ ...connectionConfig, loxone_host: e.target.value })}
                         placeholder="192.168.1.100"
@@ -650,11 +652,11 @@ export default function ChargerFormModal({
                     gap: '12px',
                     marginBottom: '14px'
                   }}>
-                    <div>
+                    <div data-preset-hidden={viaPreset ? "true" : undefined}>
                       <label style={labelStyle}>{t('chargers.loxoneUsername')} *</label>
                       <input
                         type="text"
-                        required
+                        required={!viaPreset}
                         value={connectionConfig.loxone_username || ''}
                         onChange={(e) => onConnectionConfigChange({ ...connectionConfig, loxone_username: e.target.value })}
                         placeholder="admin"
@@ -663,11 +665,11 @@ export default function ChargerFormModal({
                         style={inputStyle(isMobile)}
                       />
                     </div>
-                    <div>
+                    <div data-preset-hidden={viaPreset ? "true" : undefined}>
                       <label style={labelStyle}>{t('chargers.loxonePassword')} *</label>
                       <input
                         type="password"
-                        required
+                        required={!viaPreset}
                         value={connectionConfig.loxone_password || ''}
                         onChange={(e) => onConnectionConfigChange({ ...connectionConfig, loxone_password: e.target.value })}
                         placeholder="••••••••"
@@ -683,6 +685,7 @@ export default function ChargerFormModal({
                     host={connectionConfig.loxone_host || ''}
                     username={connectionConfig.loxone_username || ''}
                     password={connectionConfig.loxone_password || ''}
+                                        profileId={viaPreset ? (connectionConfig as any).profile_id : undefined}
                     category="charger"
                     onControls={setLoxoneControls}
                     isMobile={isMobile}
@@ -826,11 +829,11 @@ export default function ChargerFormModal({
                     </p>
                   </div>
 
-                  <div style={{ marginBottom: '14px' }}>
+                  <div data-preset-hidden={viaPreset ? "true" : undefined} style={{ marginBottom: '14px' }}>
                     <label style={labelStyle}>{t('chargers.zaptecUsernameEmail')} *</label>
                     <input
                       type="email"
-                      required
+                      required={!viaPreset}
                       value={connectionConfig.zaptec_username || ''}
                       onChange={(e) => onConnectionConfigChange({ ...connectionConfig, zaptec_username: e.target.value })}
                       placeholder="your.email@example.com"
@@ -840,11 +843,11 @@ export default function ChargerFormModal({
                     />
                   </div>
 
-                  <div style={{ marginBottom: '14px' }}>
+                  <div data-preset-hidden={viaPreset ? "true" : undefined} style={{ marginBottom: '14px' }}>
                     <label style={labelStyle}>{t('chargers.zaptecPassword')} *</label>
                     <input
                       type="password"
-                      required
+                      required={!viaPreset}
                       value={connectionConfig.zaptec_password || ''}
                       onChange={(e) => onConnectionConfigChange({ ...connectionConfig, zaptec_password: e.target.value })}
                       placeholder="••••••••"
@@ -1009,11 +1012,11 @@ export default function ChargerFormModal({
                     </p>
                   </div>
 
-                  <div style={{ marginBottom: '14px' }}>
+                  <div data-preset-hidden={viaPreset ? "true" : undefined} style={{ marginBottom: '14px' }}>
                     <label style={labelStyle}>{t('chargers.e3dcHost')} *</label>
                     <input
                       type="text"
-                      required
+                      required={!viaPreset}
                       value={connectionConfig.e3dc_host || ''}
                       onChange={(e) => onConnectionConfigChange({ ...connectionConfig, e3dc_host: e.target.value })}
                       placeholder="192.168.1.50"
@@ -1051,11 +1054,11 @@ export default function ChargerFormModal({
                     </div>
                   </div>
 
-                  <div style={{ marginBottom: '14px' }}>
+                  <div data-preset-hidden={viaPreset ? "true" : undefined} style={{ marginBottom: '14px' }}>
                     <label style={labelStyle}>{t('chargers.e3dcUser')} *</label>
                     <input
                       type="text"
-                      required
+                      required={!viaPreset}
                       value={connectionConfig.e3dc_user || ''}
                       onChange={(e) => onConnectionConfigChange({ ...connectionConfig, e3dc_user: e.target.value })}
                       placeholder="your.email@example.com"
@@ -1065,11 +1068,11 @@ export default function ChargerFormModal({
                     />
                   </div>
 
-                  <div style={{ marginBottom: '14px' }}>
+                  <div data-preset-hidden={viaPreset ? "true" : undefined} style={{ marginBottom: '14px' }}>
                     <label style={labelStyle}>{t('chargers.e3dcPassword')} *</label>
                     <input
                       type="password"
-                      required
+                      required={!viaPreset}
                       value={connectionConfig.e3dc_password || ''}
                       onChange={(e) => onConnectionConfigChange({ ...connectionConfig, e3dc_password: e.target.value })}
                       placeholder="••••••••"
@@ -1079,11 +1082,11 @@ export default function ChargerFormModal({
                     />
                   </div>
 
-                  <div>
+                  <div data-preset-hidden={viaPreset ? "true" : undefined}>
                     <label style={labelStyle}>{t('chargers.e3dcRscpKey')} *</label>
                     <input
                       type="password"
-                      required
+                      required={!viaPreset}
                       value={connectionConfig.e3dc_rscp_key || ''}
                       onChange={(e) => onConnectionConfigChange({ ...connectionConfig, e3dc_rscp_key: e.target.value })}
                       placeholder="RSCP password set on the device screen"
@@ -1180,11 +1183,11 @@ export default function ChargerFormModal({
                     gap: '12px',
                     marginBottom: '14px'
                   }}>
-                    <div>
+                    <div data-preset-hidden={viaPreset ? "true" : undefined}>
                       <label style={labelStyle}>{t('meters.ipAddress')} *</label>
                       <input
                         type="text"
-                        required
+                        required={!viaPreset}
                         value={connectionConfig.ip_address}
                         onChange={(e) => onConnectionConfigChange({ ...connectionConfig, ip_address: e.target.value })}
                         placeholder="192.168.1.100"
@@ -1193,11 +1196,11 @@ export default function ChargerFormModal({
                         style={inputStyle(isMobile)}
                       />
                     </div>
-                    <div>
+                    <div data-preset-hidden={viaPreset ? "true" : undefined}>
                       <label style={labelStyle}>{t('meters.port')} *</label>
                       <input
                         type="number"
-                        required
+                        required={!viaPreset}
                         value={connectionConfig.port}
                         onChange={(e) => onConnectionConfigChange({ ...connectionConfig, port: parseInt(e.target.value) })}
                         placeholder="502"

@@ -220,11 +220,12 @@ func (r ReactiveValues) StatusMap(pInW, pOutW float64, havePower bool, maxAge ti
 	return m
 }
 
-// powerFactor = |P| / sqrt(P² + Q²). Not meaningful when (almost) nothing
-// flows, so below 20 VA apparent power ok is false.
+// powerFactor = |P| / sqrt(P² + Q²). Not meaningful when (almost) no active
+// power flows (it would read 0.00 although nothing is wrong), so below 100 W
+// ok is false.
 func powerFactor(pW, qVar float64) (float64, bool) {
 	s := math.Hypot(pW, qVar)
-	if s < 20 {
+	if math.Abs(pW) < 100 || s < 20 {
 		return 0, false
 	}
 	return math.Round(math.Abs(pW)/s*1000) / 1000, true

@@ -268,10 +268,30 @@ func (h *DeviceHandler) Discover(w http.ResponseWriter, r *http.Request) {
 		// Category: "switch"/"" → switchable outputs (devices); "meter"/"charger"/
 		// "all" → every control with an action UUID (meter/charger pickers).
 		Category string `json:"category"`
+		// ProfileID: the form is linked to a connection preset; host, user and
+		// password then come from the preset (the browser never sees the password).
+		ProfileID int `json:"profile_id"`
 	}
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		http.Error(w, "Invalid request", http.StatusBadRequest)
 		return
+	}
+	if req.ProfileID > 0 {
+		in, _ := json.Marshal(map[string]interface{}{"profile_id": req.ProfileID, "loxone_host": req.Host, "loxone_username": req.Username, "loxone_password": req.Password})
+		if out, err := services.ApplyProfileToConfig(h.db, "meter", "loxone_api", string(in)); err == nil {
+			var cfg map[string]interface{}
+			if json.Unmarshal([]byte(out), &cfg) == nil {
+				if v, ok := cfg["loxone_host"].(string); ok && v != "" && req.Host == "" {
+					req.Host = v
+				}
+				if v, ok := cfg["loxone_username"].(string); ok {
+					req.Username = v
+				}
+				if v, ok := cfg["loxone_password"].(string); ok {
+					req.Password = v
+				}
+			}
+		}
 	}
 	if req.Driver != "" && req.Driver != "loxone" {
 		http.Error(w, "Discovery is only supported for Loxone", http.StatusBadRequest)

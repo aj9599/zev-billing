@@ -535,3 +535,6 @@ button.info-tip::after {
 
 /* MQTT live view: topics above messages on small screens */
 @media (max-width: 760px) { .mqtt-live-grid { grid-template-columns: 1fr !important; } }
+
+/* Meter/charger form: fields that come from a connection preset */
+[data-preset-hidden="true"] { display: none !important; }

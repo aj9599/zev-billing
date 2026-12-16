@@ -7,7 +7,7 @@ import { api } from '../../api/client';
 import { pollWhileVisible } from '../../utils/polling';
 import LoxoneDiscovery from '../LoxoneDiscovery';
 import SmartMeDiscovery from '../SmartMeDiscovery';
-import ProfilePicker from '../connections/ProfilePicker';
+import ProfilePicker, { usePresetActive } from '../connections/ProfilePicker';
 import MqttFieldMapping from './MqttFieldMapping';
 import type { MqttFieldMap } from './hooks/useMeterForm';
 
@@ -193,6 +193,8 @@ export default function MeterFormModal({
 }: MeterFormModalProps) {
     const { t } = useTranslation();
     const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+    // Linked to a preset: host, user and password come from it, the fields are hidden.
+    const viaPreset = usePresetActive(formData.connection_type || '', connectionConfig as any);
     // Discovered Loxone controls (auto-discovery picker). Config-only, never billing.
     const [loxoneControls, setLoxoneControls] = useState<LoxoneControl[]>([]);
     // Discovered Smart-me devices (auto-discovery picker). Config-only, never billing.
@@ -779,12 +781,12 @@ export default function MeterFormModal({
                                     </div>
 
                                     {/* Connection Mode */}
-                                    <div style={{ marginBottom: '14px' }}>
+                                    <div data-preset-hidden={viaPreset ? "true" : undefined} style={{ marginBottom: '14px' }}>
                                         <label style={labelStyle}>
                                             {t('meters.loxoneConnectionMode')} *
                                         </label>
                                         <select
-                                            required
+                                            required={!viaPreset}
                                             value={connectionConfig.loxone_connection_mode || 'local'}
                                             onChange={(e) => onConnectionConfigChange({
                                                 ...connectionConfig,
@@ -806,13 +808,13 @@ export default function MeterFormModal({
 
                                     {/* Remote: MAC Address / Local: IP Address */}
                                     {connectionConfig.loxone_connection_mode === 'remote' ? (
-                                        <div style={{ marginBottom: '14px' }}>
+                                        <div data-preset-hidden={viaPreset ? "true" : undefined} style={{ marginBottom: '14px' }}>
                                             <label style={labelStyle}>
                                                 {t('meters.loxoneMacAddress')} *
                                             </label>
                                             <input
                                                 type="text"
-                                                required
+                                                required={!viaPreset}
                                                 value={connectionConfig.loxone_mac_address || ''}
                                                 onChange={(e) => {
                                                     const cleaned = e.target.value.toUpperCase().replace(/[^0-9A-F]/g, '');
@@ -847,13 +849,13 @@ export default function MeterFormModal({
                                             </div>
                                         </div>
                                     ) : (
-                                        <div style={{ marginBottom: '14px' }}>
+                                        <div data-preset-hidden={viaPreset ? "true" : undefined} style={{ marginBottom: '14px' }}>
                                             <label style={labelStyle}>
                                                 {t('meters.loxoneHost')} *
                                             </label>
                                             <input
                                                 type="text"
-                                                required
+                                                required={!viaPreset}
                                                 value={connectionConfig.loxone_host || ''}
                                                 onChange={(e) => onConnectionConfigChange({
                                                     ...connectionConfig,
@@ -965,13 +967,13 @@ export default function MeterFormModal({
                                         gap: '12px',
                                         marginBottom: '14px'
                                     }}>
-                                        <div>
+                                        <div data-preset-hidden={viaPreset ? "true" : undefined}>
                                             <label style={labelStyle}>
                                                 {t('meters.loxoneUsername')} *
                                             </label>
                                             <input
                                                 type="text"
-                                                required
+                                                required={!viaPreset}
                                                 value={connectionConfig.loxone_username || ''}
                                                 onChange={(e) => onConnectionConfigChange({
                                                     ...connectionConfig,
@@ -983,13 +985,13 @@ export default function MeterFormModal({
                                                 style={inputStyle(isMobile)}
                                             />
                                         </div>
-                                        <div>
+                                        <div data-preset-hidden={viaPreset ? "true" : undefined}>
                                             <label style={labelStyle}>
                                                 {t('meters.loxonePassword')} *
                                             </label>
                                             <input
                                                 type="password"
-                                                required
+                                                required={!viaPreset}
                                                 value={connectionConfig.loxone_password || ''}
                                                 onChange={(e) => onConnectionConfigChange({
                                                     ...connectionConfig,
@@ -1002,7 +1004,7 @@ export default function MeterFormModal({
                                             />
                                         </div>
                                     </div>
-                                    <p style={{ ...helpTextStyle, marginBottom: '14px' }}>
+                                    <p data-preset-hidden={viaPreset ? "true" : undefined} style={{ ...helpTextStyle, marginBottom: '14px' }}>
                                         {t('meters.loxoneCredentialsDescription')}
                                     </p>
 
@@ -1011,6 +1013,7 @@ export default function MeterFormModal({
                                         host={connectionConfig.loxone_host || ''}
                                         username={connectionConfig.loxone_username || ''}
                                         password={connectionConfig.loxone_password || ''}
+                                        profileId={viaPreset ? (connectionConfig as any).profile_id : undefined}
                                         category="meter"
                                         onControls={setLoxoneControls}
                                         isMobile={isMobile}
@@ -1118,12 +1121,12 @@ export default function MeterFormModal({
                                     </div>
 
                                     {/* Auth Type */}
-                                    <div style={{ marginBottom: '14px' }}>
+                                    <div data-preset-hidden={viaPreset ? "true" : undefined} style={{ marginBottom: '14px' }}>
                                         <label style={labelStyle}>
                                             {t('meters.smartmeAuthType')} *
                                         </label>
                                         <select
-                                            required
+                                            required={!viaPreset}
                                             value={connectionConfig.auth_type || 'apikey'}
                                             onChange={(e) => onConnectionConfigChange({
                                                 ...connectionConfig,
@@ -1144,13 +1147,13 @@ export default function MeterFormModal({
 
                                     {/* API Key Auth */}
                                     {connectionConfig.auth_type === 'apikey' && (
-                                        <div style={{ marginBottom: '14px' }}>
+                                        <div data-preset-hidden={viaPreset ? "true" : undefined} style={{ marginBottom: '14px' }}>
                                             <label style={labelStyle}>
                                                 {t('meters.smartmeApiKey')} *
                                             </label>
                                             <input
                                                 type="text"
-                                                required
+                                                required={!viaPreset}
                                                 value={connectionConfig.api_key || ''}
                                                 onChange={(e) => onConnectionConfigChange({
                                                     ...connectionConfig,
@@ -1175,13 +1178,13 @@ export default function MeterFormModal({
                                             gap: '12px',
                                             marginBottom: '14px'
                                         }}>
-                                            <div>
+                                            <div data-preset-hidden={viaPreset ? "true" : undefined}>
                                                 <label style={labelStyle}>
                                                     {t('meters.smartmeUsername')} *
                                                 </label>
                                                 <input
                                                     type="text"
-                                                    required
+                                                    required={!viaPreset}
                                                     value={connectionConfig.username || ''}
                                                     onChange={(e) => onConnectionConfigChange({
                                                         ...connectionConfig,
@@ -1193,13 +1196,13 @@ export default function MeterFormModal({
                                                     style={inputStyle(isMobile)}
                                                 />
                                             </div>
-                                            <div>
+                                            <div data-preset-hidden={viaPreset ? "true" : undefined}>
                                                 <label style={labelStyle}>
                                                     {t('meters.smartmePassword')} *
                                                 </label>
                                                 <input
                                                     type="password"
-                                                    required
+                                                    required={!viaPreset}
                                                     value={connectionConfig.password || ''}
                                                     onChange={(e) => onConnectionConfigChange({
                                                         ...connectionConfig,
@@ -1222,13 +1225,13 @@ export default function MeterFormModal({
                                             gap: '12px',
                                             marginBottom: '14px'
                                         }}>
-                                            <div>
+                                            <div data-preset-hidden={viaPreset ? "true" : undefined}>
                                                 <label style={labelStyle}>
                                                     {t('meters.smartmeClientId')} *
                                                 </label>
                                                 <input
                                                     type="text"
-                                                    required
+                                                    required={!viaPreset}
                                                     value={connectionConfig.client_id || ''}
                                                     onChange={(e) => onConnectionConfigChange({
                                                         ...connectionConfig,
@@ -1240,13 +1243,13 @@ export default function MeterFormModal({
                                                     style={inputStyle(isMobile, true)}
                                                 />
                                             </div>
-                                            <div>
+                                            <div data-preset-hidden={viaPreset ? "true" : undefined}>
                                                 <label style={labelStyle}>
                                                     {t('meters.smartmeClientSecret')} *
                                                 </label>
                                                 <input
                                                     type="password"
-                                                    required
+                                                    required={!viaPreset}
                                                     value={connectionConfig.client_secret || ''}
                                                     onChange={(e) => onConnectionConfigChange({
                                                         ...connectionConfig,
@@ -1891,13 +1894,13 @@ export default function MeterFormModal({
                                         gap: '12px',
                                         marginBottom: '14px'
                                     }}>
-                                        <div>
+                                        <div data-preset-hidden={viaPreset ? "true" : undefined}>
                                             <label style={labelStyle}>
                                                 {t('meters.mqttBrokerHost')} *
                                             </label>
                                             <input
                                                 type="text"
-                                                required
+                                                required={!viaPreset}
                                                 value={connectionConfig.mqtt_broker || ''}
                                                 onChange={(e) => onConnectionConfigChange({
                                                     ...connectionConfig,
@@ -1909,13 +1912,13 @@ export default function MeterFormModal({
                                                 style={inputStyle(isMobile)}
                                             />
                                         </div>
-                                        <div>
+                                        <div data-preset-hidden={viaPreset ? "true" : undefined}>
                                             <label style={labelStyle}>
                                                 {t('meters.port')} *
                                             </label>
                                             <input
                                                 type="number"
-                                                required
+                                                required={!viaPreset}
                                                 value={connectionConfig.mqtt_port || 1883}
                                                 onChange={(e) => onConnectionConfigChange({
                                                     ...connectionConfig,
@@ -1936,7 +1939,7 @@ export default function MeterFormModal({
                                         gap: '12px',
                                         marginBottom: '14px'
                                     }}>
-                                        <div>
+                                        <div data-preset-hidden={viaPreset ? "true" : undefined}>
                                             <label style={labelStyle}>
                                                 {t('meters.mqttUsername')} ({t('common.optional')})
                                             </label>
@@ -1953,7 +1956,7 @@ export default function MeterFormModal({
                                                 style={inputStyle(isMobile)}
                                             />
                                         </div>
-                                        <div>
+                                        <div data-preset-hidden={viaPreset ? "true" : undefined}>
                                             <label style={labelStyle}>
                                                 {t('meters.mqttPassword')} ({t('common.optional')})
                                             </label>
@@ -2221,13 +2224,13 @@ export default function MeterFormModal({
                                         gap: '12px',
                                         marginBottom: '14px'
                                     }}>
-                                        <div>
+                                        <div data-preset-hidden={viaPreset ? "true" : undefined}>
                                             <label style={labelStyle}>
                                                 {t('meters.ipAddress')} *
                                             </label>
                                             <input
                                                 type="text"
-                                                required
+                                                required={!viaPreset}
                                                 value={connectionConfig.ip_address || ''}
                                                 onChange={(e) => onConnectionConfigChange({
                                                     ...connectionConfig,
@@ -2239,13 +2242,13 @@ export default function MeterFormModal({
                                                 style={inputStyle(isMobile)}
                                             />
                                         </div>
-                                        <div>
+                                        <div data-preset-hidden={viaPreset ? "true" : undefined}>
                                             <label style={labelStyle}>
                                                 {t('meters.port')} *
                                             </label>
                                             <input
                                                 type="number"
-                                                required
+                                                required={!viaPreset}
                                                 value={connectionConfig.port || 502}
                                                 onChange={(e) => onConnectionConfigChange({
                                                     ...connectionConfig,
@@ -2563,11 +2566,11 @@ export default function MeterFormModal({
                                         gap: '12px',
                                         marginBottom: '14px'
                                     }}>
-                                        <div>
+                                        <div data-preset-hidden={viaPreset ? "true" : undefined}>
                                             <label style={labelStyle}>{t('meters.ipAddress')} *</label>
                                             <input
                                                 type="text"
-                                                required
+                                                required={!viaPreset}
                                                 value={connectionConfig.ip_address || ''}
                                                 onChange={(e) => onConnectionConfigChange({ ...connectionConfig, ip_address: e.target.value })}
                                                 placeholder="192.168.1.100"
@@ -2576,7 +2579,7 @@ export default function MeterFormModal({
                                                 style={inputStyle(isMobile)}
                                             />
                                         </div>
-                                        <div>
+                                        <div data-preset-hidden={viaPreset ? "true" : undefined}>
                                             <label style={labelStyle}>{t('meters.port')}</label>
                                             <input
                                                 type="number"
@@ -2658,11 +2661,11 @@ export default function MeterFormModal({
                                     </div>
 
                                     <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '12px', marginBottom: '14px' }}>
-                                        <div>
+                                        <div data-preset-hidden={viaPreset ? "true" : undefined}>
                                             <label style={labelStyle}>{t('meters.e3dcHost')} *</label>
                                             <input
                                                 type="text"
-                                                required
+                                                required={!viaPreset}
                                                 value={connectionConfig.e3dc_host || ''}
                                                 onChange={(e) => onConnectionConfigChange({ ...connectionConfig, e3dc_host: e.target.value })}
                                                 placeholder="192.168.1.50"
@@ -2686,11 +2689,11 @@ export default function MeterFormModal({
 
                                     {connectionConfig.e3dc_protocol === 'rscp' ? (
                                         <>
-                                            <div style={{ marginBottom: '14px' }}>
+                                            <div data-preset-hidden={viaPreset ? "true" : undefined} style={{ marginBottom: '14px' }}>
                                                 <label style={labelStyle}>{t('meters.e3dcUser')} *</label>
                                                 <input
                                                     type="text"
-                                                    required
+                                                    required={!viaPreset}
                                                     value={connectionConfig.e3dc_user || ''}
                                                     onChange={(e) => onConnectionConfigChange({ ...connectionConfig, e3dc_user: e.target.value })}
                                                     placeholder="your.email@example.com"
@@ -2699,11 +2702,11 @@ export default function MeterFormModal({
                                                     style={inputStyle(isMobile)}
                                                 />
                                             </div>
-                                            <div style={{ marginBottom: '14px' }}>
+                                            <div data-preset-hidden={viaPreset ? "true" : undefined} style={{ marginBottom: '14px' }}>
                                                 <label style={labelStyle}>{t('meters.e3dcPassword')} *</label>
                                                 <input
                                                     type="password"
-                                                    required
+                                                    required={!viaPreset}
                                                     value={connectionConfig.e3dc_password || ''}
                                                     onChange={(e) => onConnectionConfigChange({ ...connectionConfig, e3dc_password: e.target.value })}
                                                     placeholder="••••••••"
@@ -2712,11 +2715,11 @@ export default function MeterFormModal({
                                                     style={inputStyle(isMobile)}
                                                 />
                                             </div>
-                                            <div>
+                                            <div data-preset-hidden={viaPreset ? "true" : undefined}>
                                                 <label style={labelStyle}>{t('meters.e3dcRscpKey')} *</label>
                                                 <input
                                                     type="password"
-                                                    required
+                                                    required={!viaPreset}
                                                     value={connectionConfig.e3dc_rscp_key || ''}
                                                     onChange={(e) => onConnectionConfigChange({ ...connectionConfig, e3dc_rscp_key: e.target.value })}
                                                     placeholder="RSCP password set on the device screen"

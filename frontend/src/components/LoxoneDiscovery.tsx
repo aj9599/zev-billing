@@ -9,6 +9,8 @@ interface LoxoneDiscoveryProps {
     host: string;
     username: string;
     password: string;
+    /** Connection preset of the form, if any (password comes from it). */
+    profileId?: number;
     /** "meter" | "charger" — returns every control with an action UUID. */
     category: 'meter' | 'charger';
     /** Called with the discovered controls so the parent can render pickers. */
@@ -20,7 +22,7 @@ interface LoxoneDiscoveryProps {
 // list of controls, so the user can pick their meter/charger block by name
 // instead of hunting for a UUID by hand. It is a pure config helper — it never
 // touches the billing data path.
-export default function LoxoneDiscovery({ host, username, password, category, onControls, isMobile }: LoxoneDiscoveryProps) {
+export default function LoxoneDiscovery({ host, username, password, category, onControls, isMobile, profileId }: LoxoneDiscoveryProps) {
     const { t } = useTranslation();
     const [ip, setIp] = useState(host || '');
     const [busy, setBusy] = useState(false);
@@ -38,7 +40,7 @@ export default function LoxoneDiscovery({ host, username, password, category, on
         setCount(null);
         onControls([]);
         try {
-            const list = await api.discoverLoxoneControls({ host: target, username, password, category });
+            const list = await api.discoverLoxoneControls({ host: target, username, password, category, profile_id: profileId });
             onControls(list);
             setCount(list.length);
             if (list.length === 0) setError(t('loxone.discoverEmpty'));

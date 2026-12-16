@@ -56,7 +56,18 @@ export default function MeterCard({
     // read timing out), so we surface whether real data is arriving. A
     // never-set timestamp parses to year 1 (renders as a nonsense local time),
     // so anything before 2000 counts as "never reported".
-    const lastTs = meter.last_reading_time;
+    // Until the first 15-minute value is stored, fall back to what the live
+    // connection (MQTT / Modbus) already reports, so a freshly connected meter
+    // does not show «Noch keine Daten» while values are arriving.
+    const liveStatus = meter.connection_type === 'mqtt' ? mqttStatus?.[meter.id]
+        : (meter.connection_type === 'modbus_tcp' || meter.connection_type === 'kostal') ? modbusStatus?.[meter.id] : undefined;
+    const dbHasReading = !!meter.last_reading_time && new Date(meter.last_reading_time).getFullYear() > 2000;
+    const liveOk = !!liveStatus?.is_connected && (liveStatus?.last_reading || 0) > 0
+        && !!liveStatus?.last_update && new Date(liveStatus.last_update).getFullYear() > 2000;
+    const shown = (!dbHasReading && liveOk)
+        ? { ...meter, last_reading: liveStatus.last_reading, last_reading_export: liveStatus.last_reading_export || 0, last_reading_time: liveStatus.last_update }
+        : meter;
+    const lastTs = shown.last_reading_time;
     const hasReading = !!lastTs && new Date(lastTs).getFullYear() > 2000;
     const ageMinutes = hasReading ? (Date.now() - new Date(lastTs as string).getTime()) / 60000 : Infinity;
     // Meters poll every 15 min; flag as stale after ~2.5 missed cycles.
@@ -325,7 +336,7 @@ export default function MeterCard({
                                 </span>
                             </div>
                             <div style={{ fontSize: '15px', fontWeight: '600', color: 'var(--gray-800)' }}>
-                                {meter.last_reading ? `${meter.last_reading.toFixed(3)} kWh` : '-'}
+                                {shown.last_reading ? `${shown.last_reading.toFixed(3)} kWh` : '-'}
                             </div>
                         </div>
 
@@ -348,7 +359,7 @@ export default function MeterCard({
                                 </span>
                             </div>
                             <div style={{ fontSize: '15px', fontWeight: '600', color: 'var(--gray-800)' }}>
-                                {meter.last_reading_export ? `${meter.last_reading_export.toFixed(3)} kWh` : '0.000 kWh'}
+                                {shown.last_reading_export ? `${shown.last_reading_export.toFixed(3)} kWh` : '0.000 kWh'}
                             </div>
                         </div>
                     </div>
@@ -372,7 +383,7 @@ export default function MeterCard({
                         </div>
                         <div style={{ fontSize: '15px', fontWeight: '600', color: 'var(--gray-800)' }}>
                             {(() => {
-                                const production = meter.last_reading_export || meter.last_reading;
+                                const production = shown.last_reading_export || shown.last_reading;
                                 return production ? `${production.toFixed(3)} kWh` : '0.000 kWh';
                             })()}
                         </div>
@@ -385,7 +396,7 @@ export default function MeterCard({
                                 {t('meters.lastReading')}
                             </span>
                             <span style={{ fontSize: '15px', fontWeight: '600', color: 'var(--gray-800)' }}>
-                                {meter.last_reading ? `${meter.last_reading.toFixed(3)} kWh` : '-'}
+                                {shown.last_reading ? `${shown.last_reading.toFixed(3)} kWh` : '-'}
                             </span>
                         </div>
                     </div>
@@ -450,7 +461,7 @@ export default function MeterCard({
                     </div>
                 );
                 return (
-                    <div style={{ margin: '0 0 12px', padding: '10px 12px', borderRadius: '10px', background: 'var(--gray-50)', border: '1px solid var(--gray-200)' }}>
+                    <div style={{ margin: '16px 0 12px', padding: '10px 12px', borderRadius: '10px', background: 'var(--gray-50)', border: '1px solid var(--gray-200)' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 600, color: 'var(--gray-600)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>
                             <Waves size={14} /> {t('meters.reactiveTitle')}
                         </div>
@@ -458,6 +469,9 @@ export default function MeterCard({
                         {r.cos_phi !== undefined && row(`${t('meters.powerFactor')} cos φ`, n(r.cos_phi, 2))}
                         {r.e_in_kvarh !== undefined && row(`${t('meters.reactiveEnergy')} ${t('meters.reactiveIn')}`, `${n(r.e_in_kvarh, 1)} kvarh`)}
                         {r.e_out_kvarh !== undefined && row(`${t('meters.reactiveEnergy')} ${t('meters.reactiveOut')}`, `${n(r.e_out_kvarh, 1)} kvarh`)}
+                        {((r.q_in_kvar || 0) > 100 || (r.q_out_kvar || 0) > 100) && (
+                            <div style={{ marginTop: '6px', fontSize: '12px', color: '#d97706', lineHeight: 1.4 }}>{t('meters.reactiveImplausible')}</div>
+                        )}
                     </div>
                 );
             })()}
