@@ -23,6 +23,9 @@ type MQTTCollector struct {
 	meterBrokers   map[int]string            // meter_id -> broker URL
 	meterTopics    map[int]string            // meter_id -> topic
 	subscriptions  map[string][]string       // broker URL -> list of topics
+	brokerErrors   map[string]string         // broker URL -> last connect error ("" = ok)
+	meterLastMsg   map[int]time.Time         // meter_id -> last message received (parsed or not)
+	meterParseErr  map[int]string            // meter_id -> why the last message could not be used
 	stopChan       chan bool
 	stopOnce       sync.Once                 // Prevents double-close panic on stopChan
 }
@@ -36,6 +39,7 @@ type MQTTMeterReading struct {
 	Timestamp     time.Time
 	LastUpdated   time.Time
 	IsConnected   bool      // Track if this specific meter's broker is connected
+	LivePowerAt   time.Time // when LivePowerW/LivePowerExpW were last set explicitly (WhatWatt template)
 }
 
 // MQTTChargerData stores the latest data from an MQTT charger
@@ -155,6 +159,9 @@ func NewMQTTCollector(db *sql.DB) *MQTTCollector {
 		meterBrokers:  make(map[int]string),
 		meterTopics:   make(map[int]string),
 		subscriptions: make(map[string][]string),
+		brokerErrors:  make(map[string]string),
+		meterLastMsg:  make(map[int]time.Time),
+		meterParseErr: make(map[int]string),
 		stopChan:      make(chan bool),
 	}
 }
@@ -211,9 +218,15 @@ func (mc *MQTTCollector) Stop() {
 
 func (mc *MQTTCollector) connectToAllBrokers() error {
 	// Get all unique broker configurations from meters
+	// Meters AND chargers: a broker that only serves MQTT chargers must be
+	// connected too (before 2.18 it was skipped when no meter used it).
 	rows, err := mc.db.Query(`
 		SELECT DISTINCT connection_config
 		FROM meters 
+		WHERE is_active = 1 AND connection_type = 'mqtt'
+		UNION
+		SELECT DISTINCT connection_config
+		FROM chargers
 		WHERE is_active = 1 AND connection_type = 'mqtt'
 	`)
 	if err != nil {
@@ -235,22 +248,42 @@ func (mc *MQTTCollector) connectToAllBrokers() error {
 			continue
 		}
 
-		broker, _ := config["mqtt_broker"].(string)
-		port, _ := config["mqtt_port"].(float64)
-		if broker == "" {
-			broker = "localhost"
+		brokerURL := mqttBrokerURL(config)
+		if _, seen := brokerConfigs[brokerURL]; seen {
+			// Keep the first config that carries credentials.
+			if u, _ := brokerConfigs[brokerURL]["mqtt_username"].(string); u != "" {
+				continue
+			}
 		}
-		if port == 0 {
-			port = 1883
-		}
-
-		brokerURL := fmt.Sprintf("tcp://%s:%.0f", broker, port)
 		brokerConfigs[brokerURL] = config
 	}
 
 	if len(brokerConfigs) == 0 {
 		log.Println("No MQTT brokers configured")
 		return nil
+	}
+
+	// Remember broker + topic of every MQTT meter up front, so the status can
+	// explain a meter whose broker never connected.
+	if mrows, err := mc.db.Query(`SELECT id, connection_config FROM meters WHERE is_active = 1 AND connection_type = 'mqtt'`); err == nil {
+		mc.mu.Lock()
+		for mrows.Next() {
+			var id int
+			var cfgJSON string
+			if mrows.Scan(&id, &cfgJSON) != nil {
+				continue
+			}
+			var cfg map[string]interface{}
+			if json.Unmarshal([]byte(cfgJSON), &cfg) != nil {
+				continue
+			}
+			mc.meterBrokers[id] = mqttBrokerURL(cfg)
+			if topic, _ := cfg["mqtt_topic"].(string); topic != "" {
+				mc.meterTopics[id] = topic
+			}
+		}
+		mc.mu.Unlock()
+		mrows.Close()
 	}
 
 	// Connect to each unique broker
@@ -294,20 +327,82 @@ func (mc *MQTTCollector) connectToBroker(brokerURL string, config map[string]int
 
 	log.Printf("Connecting to MQTT broker at %s...", brokerURL)
 	
-	if token := client.Connect(); token.Wait() && token.Error() != nil {
-		return fmt.Errorf("failed to connect: %v", token.Error())
-	}
-
+	// Keep the client even when the first attempt fails (broker not up yet
+	// after a reboot, wrong password, ...): monitorConnections retries it every
+	// 30 s. Before 2.18 a failed first attempt was never retried until the
+	// next restart, so the meter stayed at «MQTT Connecting...» forever.
 	mc.mu.Lock()
 	mc.clients[brokerURL] = client
 	mc.mu.Unlock()
+
+	token := client.Connect()
+	if !token.WaitTimeout(15*time.Second) {
+		mc.setBrokerError(brokerURL, "timeout")
+		return fmt.Errorf("failed to connect: timeout")
+	}
+	if token.Error() != nil {
+		mc.setBrokerError(brokerURL, token.Error().Error())
+		return fmt.Errorf("failed to connect: %v", token.Error())
+	}
+	mc.setBrokerError(brokerURL, "")
 
 	log.Printf("✓ Connected to MQTT broker successfully: %s", brokerURL)
 	return nil
 }
 
+func (mc *MQTTCollector) setBrokerError(brokerURL, msg string) {
+	mc.mu.Lock()
+	mc.brokerErrors[brokerURL] = msg
+	mc.mu.Unlock()
+}
+
+// mqttBrokerURL builds the paho broker URL (tcp://host:port) from a meter or
+// charger config. Accepts a host typed with scheme and/or port as well
+// ("mqtt://10.1.1.166:1883", "10.1.1.166:1884").
+func mqttBrokerURL(config map[string]interface{}) string {
+	broker, _ := config["mqtt_broker"].(string)
+	port := 0
+	switch p := config["mqtt_port"].(type) {
+	case float64:
+		port = int(p)
+	case string:
+		fmt.Sscanf(p, "%d", &port)
+	}
+	host, hostPort := normalizeMQTTHost(broker)
+	if port == 0 {
+		port = hostPort
+	}
+	if port == 0 {
+		port = 1883
+	}
+	return fmt.Sprintf("tcp://%s:%d", host, port)
+}
+
+// normalizeMQTTHost strips a scheme (mqtt://, tcp://) and returns host and an
+// explicit port (0 when none was given). Empty host means localhost.
+func normalizeMQTTHost(raw string) (string, int) {
+	h := strings.TrimSpace(raw)
+	for _, pre := range []string{"mqtt://", "tcp://", "mqtts://", "ssl://", "ws://"} {
+		if strings.HasPrefix(strings.ToLower(h), pre) {
+			h = h[len(pre):]
+			break
+		}
+	}
+	h = strings.TrimSuffix(h, "/")
+	port := 0
+	if i := strings.LastIndex(h, ":"); i > 0 && !strings.Contains(h[:i], ":") {
+		fmt.Sscanf(h[i+1:], "%d", &port)
+		h = h[:i]
+	}
+	if h == "" {
+		h = "localhost"
+	}
+	return h, port
+}
+
 func (mc *MQTTCollector) createOnConnectHandler(brokerURL string) func(mqtt.Client) {
 	return func(client mqtt.Client) {
+		mc.setBrokerError(brokerURL, "")
 		log.Printf("MQTT connection established to %s, subscribing to device topics...", brokerURL)
 		mc.subscribeToDevices(brokerURL)
 	}
@@ -316,6 +411,9 @@ func (mc *MQTTCollector) createOnConnectHandler(brokerURL string) func(mqtt.Clie
 func (mc *MQTTCollector) createConnectionLostHandler(brokerURL string) func(mqtt.Client, error) {
 	return func(client mqtt.Client, err error) {
 		log.Printf("⚠️ MQTT connection lost to %s: %v - Will attempt to reconnect", brokerURL, err)
+		if err != nil {
+			mc.setBrokerError(brokerURL, err.Error())
+		}
 		
 		// Mark all meters using this broker as disconnected
 		mc.mu.Lock()
@@ -341,15 +439,23 @@ func (mc *MQTTCollector) monitorConnections() {
 			return
 		case <-ticker.C:
 			mc.mu.RLock()
+			pending := map[string]mqtt.Client{}
 			for brokerURL, client := range mc.clients {
-				if !client.IsConnected() {
-					log.Printf("MQTT client disconnected from %s, attempting to reconnect...", brokerURL)
-					if token := client.Connect(); token.Wait() && token.Error() != nil {
-						log.Printf("Failed to reconnect to %s: %v", brokerURL, token.Error())
-					}
+				if !client.IsConnected() && !client.IsConnectionOpen() {
+					pending[brokerURL] = client
 				}
 			}
 			mc.mu.RUnlock()
+			for brokerURL, client := range pending {
+				log.Printf("MQTT client disconnected from %s, attempting to reconnect...", brokerURL)
+				token := client.Connect()
+				if !token.WaitTimeout(15 * time.Second) {
+					mc.setBrokerError(brokerURL, "timeout")
+				} else if token.Error() != nil {
+					log.Printf("Failed to reconnect to %s: %v", brokerURL, token.Error())
+					mc.setBrokerError(brokerURL, token.Error().Error())
+				}
+			}
 		}
 	}
 }
@@ -426,15 +532,7 @@ func (mc *MQTTCollector) subscribeToDevices(brokerURL string) {
 		}
 
 		// Check if this meter uses this broker
-		broker, _ := config["mqtt_broker"].(string)
-		port, _ := config["mqtt_port"].(float64)
-		if broker == "" {
-			broker = "localhost"
-		}
-		if port == 0 {
-			port = 1883
-		}
-		meterBrokerURL := fmt.Sprintf("tcp://%s:%.0f", broker, port)
+		meterBrokerURL := mqttBrokerURL(config)
 
 		if meterBrokerURL != brokerURL {
 			continue // This meter uses a different broker
@@ -537,15 +635,7 @@ func (mc *MQTTCollector) subscribeToDevices(brokerURL string) {
 		}
 
 		// Check if this charger uses this broker
-		broker, _ := config["mqtt_broker"].(string)
-		port, _ := config["mqtt_port"].(float64)
-		if broker == "" {
-			broker = "localhost"
-		}
-		if port == 0 {
-			port = 1883
-		}
-		chargerBrokerURL := fmt.Sprintf("tcp://%s:%.0f", broker, port)
+		chargerBrokerURL := mqttBrokerURL(config)
 
 		if chargerBrokerURL != brokerURL {
 			continue // This charger uses a different broker
@@ -609,6 +699,42 @@ func (mc *MQTTCollector) createMeterHandler(meterID int, meterName string, devic
 		var timestamp time.Time
 		found := false
 
+		mc.mu.Lock()
+		mc.meterLastMsg[meterID] = time.Now()
+		mc.mu.Unlock()
+
+		// WhatWatt Go payload template (P_In/P_Out/E_In/E_Out or OBIS keys).
+		// Tried first for whatwatt-go and for generic/custom meters, so a
+		// WhatWatt works whichever of these device types was picked.
+		if deviceType == "whatwatt-go" || deviceType == "generic" || deviceType == "custom" || deviceType == "" {
+			if ww, ok := parseWhatWattTemplate(payload); ok {
+				mc.mu.Lock()
+				existing := mc.meterReadings[meterID]
+				if ww.HasPower {
+					existing.LivePowerW = ww.PowerInW
+					existing.LivePowerExpW = ww.PowerOutW
+					existing.LivePowerAt = time.Now()
+				}
+				if ww.HasEnergy {
+					existing.Power = ww.EnergyIn
+					existing.PowerExport = ww.EnergyOut
+					existing.Timestamp = time.Now()
+				}
+				existing.LastUpdated = time.Now()
+				existing.IsConnected = true
+				mc.meterReadings[meterID] = existing
+				if ww.HasEnergy {
+					delete(mc.meterParseErr, meterID)
+				} else {
+					mc.meterParseErr[meterID] = "Nur Leistung empfangen, Zählerstand (E_In / 1_8_0) fehlt"
+				}
+				mc.mu.Unlock()
+				debugf("✓ Parsed WhatWatt template for '%s': E_In=%.3f kWh E_Out=%.3f kWh P_In=%.0f W P_Out=%.0f W",
+					meterName, ww.EnergyIn, ww.EnergyOut, ww.PowerInW, ww.PowerOutW)
+				return
+			}
+		}
+
 		// Parse based on device type
 		switch deviceType {
 		case "whatwatt-go":
@@ -616,7 +742,10 @@ func (mc *MQTTCollector) createMeterHandler(meterID int, meterName string, devic
 			if err := json.Unmarshal(payload, &whatwattMsg); err == nil && whatwattMsg.Energy > 0 {
 				importValue = whatwattMsg.Energy
 				exportValue = 0 // WhatWatt Go doesn't track export
-				timestamp = time.Unix(whatwattMsg.Timestamp/1000, 0)
+				timestamp = time.Now()
+				if whatwattMsg.Timestamp > 0 {
+					timestamp = time.Unix(whatwattMsg.Timestamp/1000, 0)
+				}
 				found = true
 				debugf("✓ Parsed WhatWatt Go format: import=%.3f kWh", importValue)
 			}
@@ -814,6 +943,7 @@ func (mc *MQTTCollector) createMeterHandler(meterID int, meterName string, devic
 			existing.IsConnected = true
 			// Keep LivePowerW and LivePowerExpW if they were set from em:0 topic
 			mc.meterReadings[meterID] = existing
+			delete(mc.meterParseErr, meterID)
 			mc.mu.Unlock()
 
 			debugf("✓ MQTT: Saved reading for meter '%s': import=%.3f kWh, export=%.3f kWh (live power preserved: %.1f W)",
@@ -821,6 +951,9 @@ func (mc *MQTTCollector) createMeterHandler(meterID int, meterName string, devic
 		} else {
 			log.Printf("WARNING: Could not parse MQTT message for meter '%s' (device type: %s): %s",
 				meterName, deviceType, string(payload))
+			mc.mu.Lock()
+			mc.meterParseErr[meterID] = "Nachricht empfangen, Format nicht erkannt"
+			mc.mu.Unlock()
 		}
 	}
 }
@@ -937,6 +1070,12 @@ func (mc *MQTTCollector) GetMeterLivePower(meterID int) (float64, float64, bool)
 		return 0, 0, false
 	}
 
+	// Devices that send power explicitly (WhatWatt P_In/P_Out): 0 W is a
+	// valid value, accept it for up to 2 minutes (publish interval ~30 s).
+	if !reading.LivePowerAt.IsZero() && time.Since(reading.LivePowerAt) < 2*time.Minute {
+		return reading.LivePowerW, reading.LivePowerExpW, true
+	}
+
 	// Return live power if we have any live power data
 	// Note: Both can be 0 if the power flow is exactly balanced
 	// We check if the values are non-negative (they should always be >= 0 after processing)
@@ -984,6 +1123,12 @@ func (mc *MQTTCollector) RestartConnections() {
 	mc.mu.Lock()
 	mc.stopOnce = sync.Once{}
 	mc.stopChan = make(chan bool)
+	// Forget brokers/meters of the old config (deleted meters, changed brokers).
+	mc.clients = make(map[string]mqtt.Client)
+	mc.meterBrokers = make(map[int]string)
+	mc.meterTopics = make(map[int]string)
+	mc.brokerErrors = make(map[string]string)
+	mc.meterParseErr = make(map[int]string)
 	mc.mu.Unlock()
 
 	time.Sleep(2 * time.Second)
@@ -1046,6 +1191,44 @@ func (mc *MQTTCollector) GetConnectionStatus() map[string]interface{} {
 		}
 	}
 
+	// Meters that are subscribed but have no usable reading yet: say why
+	// (broker error, nothing received on the topic, or unknown format).
+	for meterID, brokerURL := range mc.meterBrokers {
+		if _, ok := mqttConnections[meterID]; ok {
+			if perr := mc.meterParseErr[meterID]; perr != "" {
+				mqttConnections[meterID]["last_error"] = perr
+			}
+			continue
+		}
+		client := mc.clients[brokerURL]
+		isBrokerConnected := client != nil && client.IsConnected()
+		entry := map[string]interface{}{
+			"is_connected": false,
+			"topic":        mc.meterTopics[meterID],
+			"broker":       brokerURL,
+		}
+		switch {
+		case !isBrokerConnected:
+			msg := mc.brokerErrors[brokerURL]
+			if msg == "" {
+				msg = "nicht erreichbar"
+			}
+			entry["last_error"] = fmt.Sprintf("Broker %s: %s", brokerURL, msg)
+		case mc.meterParseErr[meterID] != "":
+			entry["last_error"] = mc.meterParseErr[meterID]
+		case mc.meterLastMsg[meterID].IsZero():
+			entry["last_error"] = "Broker verbunden, noch keine Nachricht auf diesem Topic"
+		}
+		mqttConnections[meterID] = entry
+	}
+
+	brokerErrors := map[string]string{}
+	for url, msg := range mc.brokerErrors {
+		if msg != "" {
+			brokerErrors[url] = msg
+		}
+	}
+
 	// Build per-charger connection status
 	mqttChargerConnections := make(map[string]interface{})
 	for chargerID, data := range mc.chargerData {
@@ -1090,6 +1273,7 @@ func (mc *MQTTCollector) GetConnectionStatus() map[string]interface{} {
 		"mqtt_brokers_total":        totalBrokers,
 		"mqtt_brokers_connected":    len(connectedBrokers),
 		"mqtt_connected_brokers":    connectedBrokers,
+		"mqtt_broker_errors":        brokerErrors,
 		"mqtt_meters_count":         mqttMeterCount,
 		"mqtt_chargers_count":       mqttChargerCount,
 		"mqtt_recent_readings":      recentReadings,

@@ -18,6 +18,11 @@ interface ConnectionConfig {
     scale?: number; // multiplier for raw Modbus values (Kostal: 0.001 Wh→kWh)
     has_export_register?: boolean;
     export_register_address?: number;
+    // Optional live power registers (W after power_scale), e.g. WhatWatt Go 501/505
+    has_power_register?: boolean;
+    power_register_address?: number;
+    power_export_register_address?: number;
+    power_scale?: number;
     listen_port?: number;
     data_key?: string;
     loxone_host?: string;
@@ -226,6 +231,10 @@ export function useMeterForm(loadData: () => void, fetchConnectionStatus: () => 
                 scale: config.scale || 1,
                 has_export_register: config.has_export_register || false,
                 export_register_address: config.export_register_address || 0,
+                has_power_register: config.has_power_register || false,
+                power_register_address: config.power_register_address ?? 0,
+                power_export_register_address: config.power_export_register_address ?? -1,
+                power_scale: config.power_scale || 1,
                 listen_port: config.listen_port || 8888,
                 data_key: config.data_key || 'power_kwh',
                 loxone_host: config.loxone_host || '',
@@ -395,7 +404,12 @@ export function useMeterForm(loadData: () => void, fetchConnectionStatus: () => 
                 register_address: connectionConfig.register_address,
                 register_count: connectionConfig.register_count,
                 has_export_register: connectionConfig.has_export_register,
-                export_register_address: connectionConfig.export_register_address
+                export_register_address: connectionConfig.export_register_address,
+                scale: connectionConfig.scale || 1,
+                has_power_register: connectionConfig.has_power_register || false,
+                power_register_address: connectionConfig.power_register_address ?? 0,
+                power_export_register_address: connectionConfig.power_export_register_address ?? -1,
+                power_scale: connectionConfig.power_scale || 1
             };
         } else if (formData.connection_type === 'kostal') {
             // Kostal inverter (Plenticore/PIKO) over Modbus TCP. We preset the

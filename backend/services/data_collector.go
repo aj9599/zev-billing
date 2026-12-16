@@ -1640,7 +1640,11 @@ func (dc *DataCollector) GetLiveMeterReadings(buildingID int) ([]MeterLiveReadin
 					reading.TotalImportKwh = importVal
 					reading.TotalExportKwh = exportVal
 					reading.IsOnline = true
-					if isSolarMeter {
+					if pIn, pOut, ok := dc.modbusCollector.GetMeterLivePower(meterID); ok {
+						reading.CurrentPowerW = pIn
+						reading.CurrentPowerExpW = pOut
+						reading.HasLivePower = true
+					} else if isSolarMeter {
 						reading.CurrentPowerW = dc.estimatePowerFromRecentReadingsExport(meterID, exportVal)
 					} else {
 						reading.CurrentPowerW = dc.estimatePowerFromRecentReadings(meterID, importVal)
@@ -1719,7 +1723,11 @@ func (dc *DataCollector) GetLiveMeterReadings(buildingID int) ([]MeterLiveReadin
 					reading.TotalImportKwh = importVal
 					reading.TotalExportKwh = exportVal
 					reading.IsOnline = true
-					if isSolarMeter {
+					if pIn, pOut, ok := dc.modbusCollector.GetMeterLivePower(meterID); ok {
+						reading.CurrentPowerW = pIn
+						reading.CurrentPowerExpW = pOut
+						reading.HasLivePower = true
+					} else if isSolarMeter {
 						reading.CurrentPowerW = dc.estimatePowerFromRecentReadingsExport(meterID, exportVal)
 					} else {
 						reading.CurrentPowerW = dc.estimatePowerFromRecentReadings(meterID, importVal)
@@ -1748,7 +1756,11 @@ func (dc *DataCollector) GetLiveMeterReadings(buildingID int) ([]MeterLiveReadin
 					reading.TotalImportKwh = importVal
 					reading.TotalExportKwh = exportVal
 					reading.IsOnline = true
-					if isSolarMeter {
+					if pIn, pOut, ok := dc.modbusCollector.GetMeterLivePower(meterID); ok {
+						reading.CurrentPowerW = pIn
+						reading.CurrentPowerExpW = pOut
+						reading.HasLivePower = true
+					} else if isSolarMeter {
 						reading.CurrentPowerW = dc.estimatePowerFromRecentReadingsExport(meterID, exportVal)
 					} else {
 						reading.CurrentPowerW = dc.estimatePowerFromRecentReadings(meterID, importVal)
@@ -1910,6 +1922,10 @@ func (dc *DataCollector) LivePowerForMeter(meterID int, connectionType string) (
 	case "e3dc":
 		if dc.e3dcCollector != nil {
 			return dc.e3dcCollector.GetMeterLivePower(meterID)
+		}
+	case "modbus_tcp":
+		if dc.modbusCollector != nil {
+			return dc.modbusCollector.GetMeterLivePower(meterID)
 		}
 	}
 	return 0, 0, false
