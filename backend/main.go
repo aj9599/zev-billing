@@ -162,6 +162,16 @@ func main() {
 	deviceController = services.NewDeviceController(db, dataCollector)
 	backupScheduler := services.NewBackupScheduler(db, cfg.BackupHour, cfg.BackupRetention)
 
+	// Built-in MQTT broker (Settings › Verbindungen); started before the
+	// collectors so MQTT meters pointing at it connect on the first try.
+	mqttBroker := services.NewMQTTBroker(db)
+	if err := services.EnsureConnectionTables(db); err != nil {
+		log.Printf("WARNING: connection tables: %v", err)
+	}
+	mqttBroker.Start()
+	defer mqttBroker.Stop()
+	mqttMonitor := services.NewMQTTMonitor(db, mqttBroker)
+
 	go dataCollector.Start()
 	go autoBillingScheduler.Start()
 	go emailAlerter.Start()
@@ -191,6 +201,7 @@ func main() {
 	billLayoutHandler := handlers.NewBillLayoutHandler(db)
 	licenseHandler := handlers.NewLicenseHandler(licenseService)
 	portalHandler := handlers.NewPortalHandler(db, cfg.JWTSecret)
+	connectionsHandler := handlers.NewConnectionsHandler(db, dataCollector, mqttBroker, mqttMonitor)
 
 	// Remote access via the mein-zev.ch portal (tunnel + gateway + heartbeat).
 	remoteAccess := services.NewRemoteAccessService(db, cfg.JWTSecret, filepath.Dir(cfg.DatabasePath),
@@ -287,6 +298,24 @@ func main() {
 	api.HandleFunc("/settings/email-alerts/test", emailAlertHandler.TestEmail).Methods("POST")
 	api.HandleFunc("/settings/email-alerts/test-health", emailAlertHandler.TestHealthReport).Methods("POST")
 	api.HandleFunc("/settings/email-alerts/portal-status", emailAlertHandler.PortalStatus).Methods("GET")
+
+	// Settings › Verbindungen (media on/off, presets, MQTT broker + live view)
+	api.HandleFunc("/connections", connectionsHandler.Overview).Methods("GET")
+	api.HandleFunc("/connections/media", connectionsHandler.GetMedia).Methods("GET")
+	api.HandleFunc("/connections/media", connectionsHandler.UpdateMedia).Methods("PUT")
+	api.HandleFunc("/connections/profiles", connectionsHandler.ListProfiles).Methods("GET")
+	api.HandleFunc("/connections/profiles", connectionsHandler.SaveProfile).Methods("POST")
+	api.HandleFunc("/connections/profiles/{id}", connectionsHandler.SaveProfile).Methods("PUT")
+	api.HandleFunc("/connections/profiles/{id}", connectionsHandler.DeleteProfile).Methods("DELETE")
+	api.HandleFunc("/connections/mqtt/broker", connectionsHandler.BrokerStatus).Methods("GET")
+	api.HandleFunc("/connections/mqtt/broker", connectionsHandler.UpdateBroker).Methods("PUT")
+	api.HandleFunc("/connections/mqtt/broker/users", connectionsHandler.SetBrokerUser).Methods("POST")
+	api.HandleFunc("/connections/mqtt/broker/users/{name}", connectionsHandler.DeleteBrokerUser).Methods("DELETE")
+	api.HandleFunc("/connections/mqtt/monitor/target", connectionsHandler.GetMonitorTarget).Methods("GET")
+	api.HandleFunc("/connections/mqtt/monitor/target", connectionsHandler.SetMonitorTarget).Methods("PUT")
+	api.HandleFunc("/connections/mqtt/monitor/start", connectionsHandler.StartMonitor).Methods("POST")
+	api.HandleFunc("/connections/mqtt/monitor/stop", connectionsHandler.StopMonitor).Methods("POST")
+	api.HandleFunc("/connections/mqtt/monitor", connectionsHandler.MonitorSnapshot).Methods("GET")
 
 	// User routes
 	api.HandleFunc("/users", userHandler.List).Methods("GET")

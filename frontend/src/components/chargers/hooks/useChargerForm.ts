@@ -3,8 +3,10 @@ import { useState, useCallback } from 'react';
 import { api } from '../../../api/client';
 import type { Charger } from '../../../types';
 import { getPreset } from '../../chargerPresets';
+import { profileTypeFor } from '../../connections/media';
 
 export interface ChargerConnectionConfig {
+  profile_id?: number; // connection preset (Settings › Verbindungen)
   power_endpoint?: string;
   state_endpoint?: string;
   user_id_endpoint?: string;
@@ -310,7 +312,8 @@ export const useChargerForm = (onSubmitSuccess: () => void) => {
         e3dc_user: config.e3dc_user || '',
         e3dc_password: config.e3dc_password || '',
         e3dc_rscp_key: config.e3dc_rscp_key || '',
-        e3dc_wallbox_index: config.e3dc_wallbox_index || 0
+        e3dc_wallbox_index: config.e3dc_wallbox_index || 0,
+        profile_id: config.profile_id || undefined
       });
     } catch (e) {
       console.error('Failed to parse config:', e);
@@ -486,6 +489,11 @@ export const useChargerForm = (onSubmitSuccess: () => void) => {
       };
     }
   
+    // Keep the link to a connection preset (the server fills host/user/password).
+    if (connectionConfig.profile_id && profileTypeFor(formData.connection_type || '')) {
+      (config as any).profile_id = connectionConfig.profile_id;
+    }
+
     const dataToSend = {
       ...formData,
       connection_config: JSON.stringify(config)

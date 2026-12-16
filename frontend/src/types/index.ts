@@ -764,3 +764,85 @@ export interface PortalMailStatus {
   from?: string;
   error?: string;
 }
+// Settings › Verbindungen
+export interface ConnectionMediaInfo {
+  type: string;
+  enabled: boolean;
+  meters: number;
+  chargers: number;
+}
+
+export interface ConnectionProfileSpec {
+  type: string;
+  fields: string[];
+  secrets: string[] | null;
+  meter_types: string[] | null;
+  charger_types: string[] | null;
+}
+
+export interface ConnectionsOverview {
+  media: ConnectionMediaInfo[];
+  disabled_media: string[];
+  profile_specs: Record<string, ConnectionProfileSpec>;
+}
+
+export interface ConnectionProfile {
+  id: number;
+  name: string;
+  type: string;
+  config: Record<string, any>;
+  secrets_set: string[];
+  notes: string;
+  meters: { id: number; name: string }[];
+  chargers: { id: number; name: string }[];
+  updated_at: string;
+}
+
+export interface MqttBrokerStatus {
+  enabled: boolean;
+  port: number;
+  allow_anonymous: boolean;
+  users: string[];
+  running: boolean;
+  error?: string;
+  clients: number;
+  client_list: string[];
+  since?: string;
+  mosquitto: { active: boolean; port_1883_open: boolean };
+}
+
+export interface MqttMonitorTarget {
+  source: 'builtin' | 'external';
+  host: string;
+  port: number;
+  username: string;
+  password_set: boolean;
+}
+
+export interface MqttMonitorMessage {
+  seq: number;
+  time: string;
+  topic: string;
+  payload: string;
+  retain: boolean;
+  size: number;
+}
+
+export interface MqttMonitorTopic {
+  topic: string;
+  payload: string;
+  count: number;
+  last: string;
+  size: number;
+}
+
+export interface MqttMonitorSnapshot {
+  running: boolean;
+  connected: boolean;
+  error?: string;
+  source: string;
+  target: string;
+  seq: number;
+  messages: MqttMonitorMessage[];
+  topics: MqttMonitorTopic[];
+}

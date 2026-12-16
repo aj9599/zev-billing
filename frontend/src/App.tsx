@@ -20,6 +20,7 @@ const AutoBilling = lazy(() => import('./components/AutoBilling'));
 const PricingSettings = lazy(() => import('./components/PricingSettings'));
 const Settings = lazy(() => import('./components/Settings'));
 const EmailSettings = lazy(() => import('./components/EmailSettings'));
+const Connections = lazy(() => import('./components/Connections'));
 const AdminLogs = lazy(() => import('./components/AdminLogs'));
 const CSVUpload = lazy(() => import('./components/CSVUpload'));
 const License = lazy(() => import('./components/License'));
@@ -143,6 +144,7 @@ function App() {
               <Route path="auto-billing" element={<AutoBilling />} />
               <Route path="pricing" element={<PricingSettings />} />
               <Route path="settings" element={<Settings />} />
+              <Route path="connections" element={<Connections />} />
               <Route path="email-settings" element={<EmailSettings />} />
               <Route path="license" element={<License />} />
               <Route path="logs" element={<AdminLogs />} />
