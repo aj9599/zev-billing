@@ -597,6 +597,7 @@ export interface EnergyFlowLiveData {
   battery_soc_pct?: number;
   live_sources?: number;
   average_sources?: number;
+  offline_sources?: number;
   per_building?: BuildingEnergyFlowLive[];
 }
 

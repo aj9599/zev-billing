@@ -142,6 +142,10 @@
   --tint-e7f3ff: #e7f3ff;
   --tint-e8f5e9: #e8f5e9;
   --tint-ecfdf5: #ecfdf5;
+  /* Toasts: text colour per type (dark mode below uses light text on dark tint) */
+  --toast-success-fg: #065f46;
+  --toast-error-fg: #991b1b;
+  --toast-info-fg: #1e3a8a;
   --tint-ede9fe: #ede9fe;
   --tint-eef0ff: #eef0ff;
   --tint-eef2f7: #eef2f7;
@@ -240,6 +244,9 @@
   --tint-e7f3ff: #142f47;
   --tint-e8f5e9: #1c3b28;
   --tint-ecfdf5: #183f33;
+  --toast-success-fg: #d1fae5;
+  --toast-error-fg: #fee2e2;
+  --toast-info-fg: #dbeafe;
   --tint-ede9fe: #1d1c45;
   --tint-eef0ff: #141f47;
   --tint-eef2f7: #232b2f;
