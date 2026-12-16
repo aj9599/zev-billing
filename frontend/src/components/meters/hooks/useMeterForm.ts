@@ -4,8 +4,10 @@ import { api } from '../../../api/client';
 import type { Meter } from '../../../types';
 import { generateUniqueDataKey, generateUniqueMqttTopic } from '../utils/meterUtils';
 import { useTranslation } from '../../../i18n';
+import { profileTypeFor } from '../../connections/media';
 
 interface ConnectionConfig {
+    profile_id?: number; // connection preset (Settings › Verbindungen)
     endpoint?: string;
     power_field?: string;
     ip_address?: string;
@@ -271,7 +273,8 @@ export function useMeterForm(loadData: () => void, fetchConnectionStatus: () => 
                 e3dc_password: config.e3dc_password || '',
                 e3dc_rscp_key: config.e3dc_rscp_key || '',
                 e3dc_value: config.e3dc_value || 'grid',
-                e3dc_external_power: config.e3dc_external_power || false
+                e3dc_external_power: config.e3dc_external_power || false,
+                profile_id: config.profile_id || undefined
             });
         } catch (e) {
             console.error('Failed to parse config:', e);
@@ -497,6 +500,11 @@ export function useMeterForm(loadData: () => void, fetchConnectionStatus: () => 
                 return;
             }
             config = { sources, mode } as any;
+        }
+
+        // Keep the link to a connection preset (the server fills host/user/password).
+        if (connectionConfig.profile_id && profileTypeFor(formData.connection_type || '')) {
+            (config as any).profile_id = connectionConfig.profile_id;
         }
 
         // Ensure device_type is set, with default fallback

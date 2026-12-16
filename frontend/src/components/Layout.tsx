@@ -1,6 +1,6 @@
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useState, useEffect, useCallback } from 'react';
-import { LayoutDashboard, Users, Building, Car, FileText, Settings as SettingsIcon, LogOut, Activity, DollarSign, Menu, X, Calendar, Zap, ChevronDown, ChevronRight, Lock, Database, Mail, Power, KeyRound, BarChart3 } from 'lucide-react';
+import { LayoutDashboard, Users, Building, Car, FileText, Settings as SettingsIcon, LogOut, Activity, DollarSign, Menu, X, Calendar, Zap, ChevronDown, ChevronRight, Lock, Database, Mail, Power, KeyRound, BarChart3, Plug } from 'lucide-react';
 import { api } from '../api/client';
 import type { LicenseStatus } from '../types';
 import { useTranslation } from '../i18n';
@@ -95,6 +95,7 @@ export default function Layout({ onLogout }: LayoutProps) {
   const settingsNavItems = [
     { path: '/logs', icon: Activity, label: t('nav.logs') },
     { path: '/csv-upload', icon: Database, label: t('nav.csvUpload') },
+    { path: '/connections', icon: Plug, label: t('nav.connections') },
     { path: '/email-settings', icon: Mail, label: t('nav.emailSettings') },
     { path: '/license', icon: KeyRound, label: t('nav.license') },
     { path: '/settings', icon: Lock, label: t('nav.passwordChange') },
@@ -268,7 +269,7 @@ export default function Layout({ onLogout }: LayoutProps) {
                 padding: '12px 16px',
                 marginBottom: '4px',
                 borderRadius: '8px',
-                backgroundColor: settingsOpen || ['/logs', '/csv-upload', '/email-settings', '/settings'].includes(location.pathname) ? '#11586a' : 'transparent',
+                backgroundColor: settingsOpen || ['/logs', '/csv-upload', '/connections', '/email-settings', '/license', '/settings'].includes(location.pathname) ? '#11586a' : 'transparent',
                 color: 'white',
                 border: 'none',
                 textDecoration: 'none',
@@ -277,12 +278,12 @@ export default function Layout({ onLogout }: LayoutProps) {
                 fontSize: '14px'
               }}
               onMouseEnter={(e) => {
-                if (!settingsOpen && !['/logs', '/csv-upload', '/email-settings', '/settings'].includes(location.pathname)) {
+                if (!settingsOpen && !['/logs', '/csv-upload', '/connections', '/email-settings', '/license', '/settings'].includes(location.pathname)) {
                   e.currentTarget.style.backgroundColor = '#0d4552';
                 }
               }}
               onMouseLeave={(e) => {
-                if (!settingsOpen && !['/logs', '/csv-upload', '/email-settings', '/settings'].includes(location.pathname)) {
+                if (!settingsOpen && !['/logs', '/csv-upload', '/connections', '/email-settings', '/license', '/settings'].includes(location.pathname)) {
                   e.currentTarget.style.backgroundColor = 'transparent';
                 }
               }}

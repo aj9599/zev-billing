@@ -4,6 +4,8 @@ import type { Charger, Building as BuildingType, LoxoneControl } from '../../typ
 import type { ChargerConnectionConfig } from './hooks/useChargerForm';
 import { CHARGER_PRESETS, getPreset } from '../chargerPresets';
 import LoxoneDiscovery from '../LoxoneDiscovery';
+import ProfilePicker from '../connections/ProfilePicker';
+import { api } from '../../api/client';
 
 interface ChargerFormModalProps {
   editingCharger: Charger | null;
@@ -119,6 +121,12 @@ export default function ChargerFormModal({
   };
 
   // Determine if we're using single-block mode
+  // Media switched off in Settings › Verbindungen are hidden from the menus,
+  // except the one this charger already uses.
+  const [disabledMedia, setDisabledMedia] = useState<string[]>([]);
+  useEffect(() => { api.getDisabledMedia().then(setDisabledMedia).catch(() => {}); }, []);
+  const showMedia = (type: string) => !disabledMedia.includes(type) || formData.connection_type === type;
+
   const isSingleBlockMode = connectionConfig.loxone_uuid_mode === 'single';
   const isMultiUuidMode = !isSingleBlockMode && formData.connection_type === 'loxone_api';
 
@@ -299,7 +307,9 @@ export default function ChargerFormModal({
                   onBlur={blurHandler}
                   style={inputStyle(isMobile)}
                 >
-                  {Object.values(CHARGER_PRESETS).map(preset => (
+                  {Object.values(CHARGER_PRESETS)
+                    .filter(preset => !(preset.name === 'zaptec' || preset.name === 'e3dc') || !disabledMedia.includes(preset.name) || formData.brand === preset.name)
+                    .map(preset => (
                     <option key={preset.name} value={preset.name}>{preset.label}</option>
                   ))}
                 </select>
@@ -380,10 +390,10 @@ export default function ChargerFormModal({
                     onBlur={blurHandler}
                     style={inputStyle(isMobile)}
                   >
-                    <option value="loxone_api">{t('chargers.loxoneApiRecommended')}</option>
-                    <option value="udp">{t('chargers.udpAlternative')}</option>
-                    <option value="http">{t('meters.http')}</option>
-                    <option value="modbus_tcp">{t('meters.modbusTcp')}</option>
+                    {showMedia('loxone_api') && <option value="loxone_api">{t('chargers.loxoneApiRecommended')}</option>}
+                    {showMedia('udp') && <option value="udp">{t('chargers.udpAlternative')}</option>}
+                    {showMedia('http') && <option value="http">{t('meters.http')}</option>}
+                    {showMedia('modbus_tcp') && <option value="modbus_tcp">{t('meters.modbusTcp')}</option>}
                   </select>
                 </div>
               )}
@@ -407,6 +417,13 @@ export default function ChargerFormModal({
               }}>
                 {t('chargers.connectionConfig')}
               </h3>
+
+              {/* Connection preset (Settings › Verbindungen) */}
+              <ProfilePicker
+                connectionType={formData.connection_type || ''}
+                config={connectionConfig as any}
+                onChange={(c) => onConnectionConfigChange(c)}
+              />
 
               {/* ===== Loxone API ===== */}
               {(isSingleBlockMode || isMultiUuidMode) && (

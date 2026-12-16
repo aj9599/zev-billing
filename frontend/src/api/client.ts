@@ -7,6 +7,7 @@ import type {
   EmailAlertSettings, PortalMailStatus, Device, DeviceLiveStatus, DeviceSwitchEvent, LoxoneControl,
   LicenseStatus, SmartMeDevice, MeterLiveReading, BillingProfile,
   AnnualReport, BillLayout,
+  ConnectionsOverview, ConnectionProfile, MqttBrokerStatus, MqttMonitorTarget, MqttMonitorSnapshot,
 } from '../types';
 import type { UpdateInfo, VersionInfo } from '../components/admin-logs/types';
 
@@ -960,6 +961,72 @@ class ApiClient {
       return this.request(`/dashboard/logs?since=${encodeURIComponent(since)}`);
     }
     return this.request(`/dashboard/logs?limit=${limit}`);
+  }
+
+  // Settings › Verbindungen
+  async getConnectionsOverview(): Promise<ConnectionsOverview> {
+    return this.request('/connections');
+  }
+
+  async getDisabledMedia(): Promise<string[]> {
+    const r = await this.request('/connections/media');
+    return r?.disabled_media || [];
+  }
+
+  async setDisabledMedia(disabled: string[]): Promise<string[]> {
+    const r = await this.request('/connections/media', { method: 'PUT', body: JSON.stringify({ disabled }) });
+    return r?.disabled_media || [];
+  }
+
+  async getConnectionProfiles(): Promise<ConnectionProfile[]> {
+    return this.request('/connections/profiles');
+  }
+
+  async saveConnectionProfile(id: number | null, data: { name: string; type: string; config: Record<string, any>; notes?: string; clear_secrets?: string[] }): Promise<{ id: number; devices_updated: number }> {
+    return this.request(id ? `/connections/profiles/${id}` : '/connections/profiles', {
+      method: id ? 'PUT' : 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async deleteConnectionProfile(id: number): Promise<void> {
+    await this.request(`/connections/profiles/${id}`, { method: 'DELETE' });
+  }
+
+  async getMqttBroker(): Promise<MqttBrokerStatus> {
+    return this.request('/connections/mqtt/broker');
+  }
+
+  async updateMqttBroker(data: { enabled: boolean; port: number; allow_anonymous: boolean }): Promise<MqttBrokerStatus> {
+    return this.request('/connections/mqtt/broker', { method: 'PUT', body: JSON.stringify(data) });
+  }
+
+  async setMqttBrokerUser(username: string, password: string): Promise<MqttBrokerStatus> {
+    return this.request('/connections/mqtt/broker/users', { method: 'POST', body: JSON.stringify({ username, password }) });
+  }
+
+  async deleteMqttBrokerUser(username: string): Promise<MqttBrokerStatus> {
+    return this.request(`/connections/mqtt/broker/users/${encodeURIComponent(username)}`, { method: 'DELETE' });
+  }
+
+  async getMqttMonitorTarget(): Promise<MqttMonitorTarget> {
+    return this.request('/connections/mqtt/monitor/target');
+  }
+
+  async setMqttMonitorTarget(t: { source: string; host: string; port: number; username: string; password?: string }): Promise<MqttMonitorTarget> {
+    return this.request('/connections/mqtt/monitor/target', { method: 'PUT', body: JSON.stringify(t) });
+  }
+
+  async startMqttMonitor(): Promise<MqttMonitorSnapshot> {
+    return this.request('/connections/mqtt/monitor/start', { method: 'POST' });
+  }
+
+  async stopMqttMonitor(): Promise<void> {
+    await this.request('/connections/mqtt/monitor/stop', { method: 'POST' });
+  }
+
+  async getMqttMonitor(since: number): Promise<MqttMonitorSnapshot> {
+    return this.request(`/connections/mqtt/monitor?since=${since}`);
   }
 
   // Debug/System

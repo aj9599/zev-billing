@@ -17,6 +17,8 @@ var annualLabels = map[string]map[string]string{
 		"title": "Jahresübersicht", "compare": "Vergleich mit", "solar": "Solarertrag", "consumption": "Verbrauch Haus",
 		"selfuse": "Eigenverbrauch", "selfuseSub": "kWh vom Solarstrom selbst genutzt", "savings": "Ersparnis (geschätzt)",
 		"savingsSub": "Solarstrom statt Netzstrom", "noPrices": "keine Tarife hinterlegt", "autarky": "Autarkie",
+		"peaks": "Spitzenleistung pro Monat", "peaksNote": "Höchste 15-Minuten-Leistung je Monat am Netzzähler (kW = kWh × 4), relevant für Leistungstarife.",
+		"peakImport": "Netzbezug-Spitze", "peakExport": "Einspeise-Spitze",
 		"gridImport": "Netzbezug", "gridExport": "Einspeisung", "ev": "E-Auto geladen", "vsPrev": "gegenüber",
 		"points": "Punkte", "monthly": "Monatsverlauf", "monthlyNote": "Balken: Verbrauch, aufgeteilt in Solar und Netz. Unter der Linie: eingespeister Überschuss. Gestrichelt: Verbrauch",
 		"selfUsed": "Solar selbst genutzt", "details": "Monate im Detail", "month": "Monat", "total": "Total",
@@ -29,6 +31,8 @@ var annualLabels = map[string]map[string]string{
 		"title": "Annual overview", "compare": "compared with", "solar": "Solar yield", "consumption": "Building consumption",
 		"selfuse": "Self-consumption", "selfuseSub": "kWh of solar power used on site", "savings": "Savings (estimated)",
 		"savingsSub": "solar instead of grid power", "noPrices": "no tariffs configured", "autarky": "Self-sufficiency",
+		"peaks": "Peak power per month", "peaksNote": "Highest 15-minute power per month at the grid meter (kW = kWh × 4), relevant for demand tariffs.",
+		"peakImport": "Import peak", "peakExport": "Feed-in peak",
 		"gridImport": "Grid import", "gridExport": "Feed-in", "ev": "EV charged", "vsPrev": "vs.",
 		"points": "points", "monthly": "Monthly trend", "monthlyNote": "Bars: consumption split into solar and grid. Below the line: surplus fed into the grid. Dashed: consumption",
 		"selfUsed": "Solar used on site", "details": "Months in detail", "month": "Month", "total": "Total",
@@ -262,6 +266,7 @@ tr.muted td{color:#9ca3af}
 %s%s
 <div class="box"><h2>%s</h2><p class="note">%s %d.</p>%s
 <div class="legend"><span><i style="background:%s"></i>%s</span><span><i style="background:%s"></i>%s</span><span><i style="background:%s"></i>%s</span>%s</div></div>
+%s
 <div class="box"><h2>%s</h2>%s
 <table class="m"><thead><tr><th>%s</th><th>%s kWh</th><th>%s kWh</th><th>%s kWh</th><th>%s kWh</th><th>%s kWh</th><th>%s</th><th>%s %s</th></tr></thead>
 <tbody>%s</tbody>
@@ -276,6 +281,7 @@ tr.muted td{color:#9ca3af}
 		L["monthly"], L["monthlyNote"], r.Previous.Year, annualChartSVG(r, months),
 		colSolar, L["selfUsed"], colGrid, L["gridImport"], colSolarSoft, L["gridExport"],
 		prevLegend(hasPrev, L["consumption"], r.Previous.Year),
+		annualPeakBox(r, L, months),
 		L["details"], batteryLine,
 		L["month"], L["solar"], L["consumption"], L["gridImport"], L["gridExport"], L["ev"], L["autarky"], L["savings"], cur,
 		rows.String(),

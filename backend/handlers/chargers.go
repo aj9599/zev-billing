@@ -164,6 +164,11 @@ func (h *ChargerHandler) Create(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	// Connection preset: copy host/user/password from the referenced preset.
+	if cfg, perr := services.ApplyProfileToConfig(h.db, "charger", c.ConnectionType, c.ConnectionConfig); perr == nil {
+		c.ConnectionConfig = cfg
+	}
+
 	result, err := h.db.Exec(`
 		INSERT INTO chargers (
 			name, brand, preset, building_id, connection_type,
@@ -240,6 +245,11 @@ func (h *ChargerHandler) Update(w http.ResponseWriter, r *http.Request) {
 		} else {
 			c.BillingMethod = "mode_based"
 		}
+	}
+
+	// Connection preset: copy host/user/password from the referenced preset.
+	if cfg, perr := services.ApplyProfileToConfig(h.db, "charger", c.ConnectionType, c.ConnectionConfig); perr == nil {
+		c.ConnectionConfig = cfg
 	}
 
 	_, err = h.db.Exec(`

@@ -272,6 +272,11 @@ func (h *MeterHandler) Create(w http.ResponseWriter, r *http.Request) {
 		m.DeviceType = "generic"
 	}
 
+	// Connection preset: copy host/user/password from the referenced preset.
+	if cfg, perr := services.ApplyProfileToConfig(h.db, "meter", m.ConnectionType, m.ConnectionConfig); perr == nil {
+		m.ConnectionConfig = cfg
+	}
+
 	result, err := h.db.Exec(`
 		INSERT INTO meters (
 			name, meter_type, building_id, user_id, apartment_unit,
@@ -321,6 +326,11 @@ func (h *MeterHandler) Update(w http.ResponseWriter, r *http.Request) {
 	// Default device_type to 'generic' if not specified
 	if m.DeviceType == "" {
 		m.DeviceType = "generic"
+	}
+
+	// Connection preset: copy host/user/password from the referenced preset.
+	if cfg, perr := services.ApplyProfileToConfig(h.db, "meter", m.ConnectionType, m.ConnectionConfig); perr == nil {
+		m.ConnectionConfig = cfg
 	}
 
 	_, err = h.db.Exec(`

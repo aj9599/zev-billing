@@ -532,3 +532,6 @@ button.info-tip::after {
 
 /* Tenant portal: icon-only logout on small phones */
 @media (max-width: 520px) { .portal-logout-label { display: none; } }
+
+/* MQTT live view: topics above messages on small screens */
+@media (max-width: 760px) { .mqtt-live-grid { grid-template-columns: 1fr !important; } }

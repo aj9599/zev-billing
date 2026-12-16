@@ -7,8 +7,10 @@ import { api } from '../../api/client';
 import { pollWhileVisible } from '../../utils/polling';
 import LoxoneDiscovery from '../LoxoneDiscovery';
 import SmartMeDiscovery from '../SmartMeDiscovery';
+import ProfilePicker from '../connections/ProfilePicker';
 
 interface ConnectionConfig {
+    profile_id?: number;
     endpoint?: string;
     power_field?: string;
     ip_address?: string;
@@ -270,6 +272,12 @@ export default function MeterFormModal({
         { value: 'shelly-2pm', label: t('meters.deviceTypes.shelly2pm') },
         { value: 'custom', label: t('meters.deviceTypes.custom') }
     ];
+
+    // Media switched off in Settings › Verbindungen are hidden from the type
+    // menu, except the one this meter already uses.
+    const [disabledMedia, setDisabledMedia] = useState<string[]>([]);
+    useEffect(() => { api.getDisabledMedia().then(setDisabledMedia).catch(() => {}); }, []);
+    const showMedia = (type: string) => !disabledMedia.includes(type) || formData.connection_type === type;
 
     const handleNameChange = (name: string) => {
         const building = buildings.find(b => b.id === formData.building_id);
@@ -705,14 +713,14 @@ export default function MeterFormModal({
                                     onBlur={blurHandler}
                                     style={inputStyle(isMobile)}
                                 >
-                                    <option value="loxone_api">{t('meters.loxoneApiRecommended')}</option>
-                                    <option value="smartme">{t('meters.smartmeApi')}</option>
-                                    <option value="mqtt">{t('meters.mqttProtocol')}</option>
-                                    <option value="udp">{t('meters.udpAlternative')}</option>
-                                    <option value="modbus_tcp">{t('meters.modbusTcp')}</option>
-                                    <option value="kostal">{t('meters.kostalInverter')}</option>
-                                    <option value="e3dc">E3/DC Hauskraftwerk</option>
-                                    <option value="virtual">{t('meters.virtualMeter')}</option>
+                                    {showMedia('loxone_api') && <option value="loxone_api">{t('meters.loxoneApiRecommended')}</option>}
+                                    {showMedia('smartme') && <option value="smartme">{t('meters.smartmeApi')}</option>}
+                                    {showMedia('mqtt') && <option value="mqtt">{t('meters.mqttProtocol')}</option>}
+                                    {showMedia('udp') && <option value="udp">{t('meters.udpAlternative')}</option>}
+                                    {showMedia('modbus_tcp') && <option value="modbus_tcp">{t('meters.modbusTcp')}</option>}
+                                    {showMedia('kostal') && <option value="kostal">{t('meters.kostalInverter')}</option>}
+                                    {showMedia('e3dc') && <option value="e3dc">E3/DC Hauskraftwerk</option>}
+                                    {showMedia('virtual') && <option value="virtual">{t('meters.virtualMeter')}</option>}
                                 </select>
                             </div>
                         </div>
@@ -735,6 +743,13 @@ export default function MeterFormModal({
                             }}>
                                 {t('meters.connectionConfig')}
                             </h3>
+
+                            {/* Connection preset (Settings › Verbindungen) */}
+                            <ProfilePicker
+                                connectionType={formData.connection_type || ''}
+                                config={connectionConfig as any}
+                                onChange={(c) => onConnectionConfigChange(c)}
+                            />
 
                             {/* ===== Loxone API Configuration ===== */}
                             {formData.connection_type === 'loxone_api' && (
