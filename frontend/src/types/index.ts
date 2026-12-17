@@ -767,6 +767,7 @@ export interface EmailAlertSettings {
   invoice_email_body?: string;
   mail_transport?: 'own' | 'portal';
   mail_reply_to?: string;
+  meter_offline_minutes?: number;
 }
 
 export interface PortalMailStatus {

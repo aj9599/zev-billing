@@ -32,6 +32,7 @@ func (h *EmailAlertHandler) GetSettings(w http.ResponseWriter, r *http.Request) 
 	var lastAlertSent, lastHealthReportSent sql.NullString
 	var invoiceEmailSubject, invoiceEmailBody string
 	var mailTransport, mailReplyTo string
+	var meterOfflineMinutes sql.NullInt64
 
 	err := h.db.QueryRow(`
 		SELECT smtp_host, smtp_port, smtp_user, smtp_password, smtp_from,
@@ -39,7 +40,8 @@ func (h *EmailAlertHandler) GetSettings(w http.ResponseWriter, r *http.Request) 
 		       health_report_enabled, health_report_frequency, health_report_day,
 		       health_report_hour, last_health_report_sent,
 		       invoice_email_subject, invoice_email_body,
-		       COALESCE(mail_transport, 'own'), COALESCE(mail_reply_to, '')
+		       COALESCE(mail_transport, 'own'), COALESCE(mail_reply_to, ''),
+		       meter_offline_minutes
 		FROM email_alert_settings WHERE id = 1
 	`).Scan(
 		&smtpHost, &smtpPort, &smtpUser, &smtpPassword, &smtpFrom,
@@ -48,6 +50,7 @@ func (h *EmailAlertHandler) GetSettings(w http.ResponseWriter, r *http.Request) 
 		&healthReportHour, &lastHealthReportSent,
 		&invoiceEmailSubject, &invoiceEmailBody,
 		&mailTransport, &mailReplyTo,
+		&meterOfflineMinutes,
 	)
 	if err != nil {
 		log.Printf("[EMAIL-ALERT] Failed to read settings: %v", err)
@@ -80,6 +83,7 @@ func (h *EmailAlertHandler) GetSettings(w http.ResponseWriter, r *http.Request) 
 		"invoice_email_body":      invoiceEmailBody,
 		"mail_transport":          mailTransport,
 		"mail_reply_to":           mailReplyTo,
+		"meter_offline_minutes":   services.ClampMeterOfflineMinutes(int(meterOfflineMinutes.Int64)),
 	}
 
 	w.Header().Set("Content-Type", "application/json")
@@ -105,6 +109,8 @@ func (h *EmailAlertHandler) UpdateSettings(w http.ResponseWriter, r *http.Reques
 		InvoiceEmailBody      string `json:"invoice_email_body"`
 		MailTransport         string `json:"mail_transport"`
 		MailReplyTo           string `json:"mail_reply_to"`
+		// nil: keep the stored value (older app versions don't send it)
+		MeterOfflineMinutes *int `json:"meter_offline_minutes"`
 	}
 
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
@@ -179,6 +185,13 @@ func (h *EmailAlertHandler) UpdateSettings(w http.ResponseWriter, r *http.Reques
 			log.Printf("[EMAIL-ALERT] Failed to update settings: %v", err)
 			http.Error(w, "Failed to update settings", http.StatusInternalServerError)
 			return
+		}
+	}
+
+	if req.MeterOfflineMinutes != nil {
+		if _, err := h.db.Exec(`UPDATE email_alert_settings SET meter_offline_minutes = ? WHERE id = 1`,
+			services.ClampMeterOfflineMinutes(*req.MeterOfflineMinutes)); err != nil {
+			log.Printf("[EMAIL-ALERT] Failed to save meter offline minutes: %v", err)
 		}
 	}
 

@@ -166,14 +166,12 @@ const (
 	configCacheDuration = 5 * time.Minute
 	checkInterval       = 60 * time.Second
 
-	// A meter that hasn't reported in this long is treated as offline. The
-	// standard collection cadence is 15 minutes, so 24h is well clear of a few
-	// missed cycles.
-	meterOfflineThreshold = 24 * time.Hour
+	// The offline threshold itself is set in the app (MeterOfflineThreshold,
+	// default one hour).
 	// Don't re-raise the same meter's offline alert more often than this.
 	meterReAlertInterval = 24 * time.Hour
 	// How often to scan for offline meters.
-	meterCheckInterval = time.Hour
+	meterCheckInterval = 5 * time.Minute
 )
 
 func NewEmailAlerter(db *sql.DB) *EmailAlerter {
@@ -280,12 +278,14 @@ func (ea *EmailAlerter) loadConfig() *EmailAlertConfig {
 	return &cfg
 }
 
-// checkMeterOffline scans (hourly) for active meters that have stopped
-// reporting and records a "Meter Offline" entry in admin_logs, which the error
+// checkMeterOffline scans (every few minutes) for active meters that have
+// stopped reporting for longer than the threshold set in the app (default one
+// hour) and records a "Meter Offline" entry in admin_logs, which the error
 // digest then picks up and e-mails. State is kept in-memory so a still-offline
 // meter isn't re-logged more than once a day, and a meter that recovers can
 // raise a fresh alert if it goes down again. Silent data gaps are a top cause
-// of billing errors, so surfacing them proactively is high value.
+// of billing errors, so surfacing them proactively is high value. The same
+// list goes to mein-zev.ch with every heartbeat for push notifications.
 func (ea *EmailAlerter) checkMeterOffline() {
 	defer logPanic("email alert: meter offline")
 	now := time.Now()
@@ -294,67 +294,45 @@ func (ea *EmailAlerter) checkMeterOffline() {
 	}
 	ea.lastMeterCheck = now
 
-	rows, err := ea.db.Query(`
-		SELECT m.id, m.name, COALESCE(b.name, ''),
-		       (SELECT reading_time FROM meter_readings WHERE meter_id = m.id
-		        ORDER BY reading_time DESC LIMIT 1)
-		FROM meters m
-		LEFT JOIN buildings b ON m.building_id = b.id
-		WHERE COALESCE(m.is_active, 1) = 1
-	`)
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	threshold := MeterOfflineThreshold(ctx, ea.db)
+	list, err := ListOfflineMeters(ctx, ea.db, threshold, now)
 	if err != nil {
 		log.Printf("[EMAIL-ALERT] meter-offline scan failed: %v", err)
 		return
 	}
-	defer rows.Close()
-
-	type offlineMeter struct {
-		name, building string
-		age            time.Duration
-		hasReading     bool
-	}
-	var newlyOffline []offlineMeter
-
-	for rows.Next() {
-		var id int
-		var name, building string
-		// The subquery comes back as TEXT; scanning it into a time failed for
-		// every meter, so this alert never fired. Parse it instead.
-		var lastStr sql.NullString
-		if err := rows.Scan(&id, &name, &building, &lastStr); err != nil {
-			log.Printf("[EMAIL-ALERT] meter-offline scan: %v", err)
-			continue
-		}
-		var last sql.NullTime
-		if t, ok := parseDBTime(lastStr.String); lastStr.Valid && ok {
-			last = sql.NullTime{Time: t, Valid: true}
-		}
-		offline := !last.Valid || now.Sub(last.Time) > meterOfflineThreshold
-		if !offline {
-			delete(ea.offlineAlerted, id) // recovered → allow a future alert
-			continue
-		}
-		if t, alerted := ea.offlineAlerted[id]; alerted && now.Sub(t) < meterReAlertInterval {
+	offlineNow := make(map[int]bool, len(list))
+	var newlyOffline []OfflineMeter
+	for _, m := range list {
+		offlineNow[m.ID] = true
+		if t, alerted := ea.offlineAlerted[m.ID]; alerted && now.Sub(t) < meterReAlertInterval {
 			continue // already alerted recently
 		}
-		ea.offlineAlerted[id] = now
-		m := offlineMeter{name: name, building: building, hasReading: last.Valid}
-		if last.Valid {
-			m.age = now.Sub(last.Time)
-		}
+		ea.offlineAlerted[m.ID] = now
 		newlyOffline = append(newlyOffline, m)
+	}
+	for id := range ea.offlineAlerted {
+		if !offlineNow[id] {
+			delete(ea.offlineAlerted, id) // recovered → allow a future alert
+		}
 	}
 
 	for _, m := range newlyOffline {
 		loc := ""
-		if m.building != "" {
-			loc = " (" + m.building + ")"
+		if m.Building != "" {
+			loc = " (" + m.Building + ")"
 		}
 		var detail string
-		if m.hasReading {
-			detail = fmt.Sprintf("Meter '%s'%s has not reported a reading for %.0f hours", m.name, loc, m.age.Hours())
+		if !m.Last.IsZero() {
+			age := now.Sub(m.Last)
+			if age < 2*time.Hour {
+				detail = fmt.Sprintf("Meter '%s'%s has not reported a reading for %.0f minutes", m.Name, loc, age.Minutes())
+			} else {
+				detail = fmt.Sprintf("Meter '%s'%s has not reported a reading for %.0f hours", m.Name, loc, age.Hours())
+			}
 		} else {
-			detail = fmt.Sprintf("Meter '%s'%s has never reported a reading", m.name, loc)
+			detail = fmt.Sprintf("Meter '%s'%s has never reported a reading", m.Name, loc)
 		}
 		if _, err := ea.db.Exec(
 			`INSERT INTO admin_logs (action, details, ip_address) VALUES ('Meter Offline', ?, 'system')`,
@@ -364,7 +342,7 @@ func (ea *EmailAlerter) checkMeterOffline() {
 		}
 	}
 	if len(newlyOffline) > 0 {
-		log.Printf("[EMAIL-ALERT] %d meter(s) newly offline (no reading > %dh)", len(newlyOffline), int(meterOfflineThreshold.Hours()))
+		log.Printf("[EMAIL-ALERT] %d meter(s) newly offline (no reading > %d min)", len(newlyOffline), int(threshold.Minutes()))
 	}
 }
 
