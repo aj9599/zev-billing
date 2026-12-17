@@ -102,6 +102,14 @@ func portalMailError(code int, data []byte) string {
 		return "mail is too large"
 	case "mail_failed":
 		return "the mail server refused the mail"
+	case "push_endpoint":
+		return "this browser uses an unknown push service"
+	case "push_keys":
+		return "the browser sent invalid push keys, please try again"
+	case "push_too_many":
+		return "too many devices with push for this installation, remove an old one first"
+	case "too_many":
+		return "too many tests, please try again later"
 	case "unknown_device":
 		return "this device is no longer known to the portal (pair it again)"
 	}

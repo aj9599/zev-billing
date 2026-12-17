@@ -138,6 +138,8 @@ export default defineConfig(({ mode, command }) => {
               warnings: [],
             }),
           ],
+          // Push notifications from mein-zev.ch (public/push-handler.js).
+          importScripts: ['push-handler.js'],
           // The mein-zev.ch gateway handles these itself (login/logout).
           navigateFallbackDenylist: [/^\/__mein-zev\//],
           // Cache API calls. Tenant portal data is never cached, so nothing of

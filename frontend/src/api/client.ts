@@ -1172,6 +1172,27 @@ class ApiClient {
     return this.request('/settings/email-alerts/test', { method: 'POST' });
   }
 
+  // Push notifications (sent by mein-zev.ch, see Settings › Push-Nachrichten)
+  async getPush(): Promise<PushStatus> {
+    return this.request('/push');
+  }
+
+  async pushSubscribe(body: { endpoint: string; keys: { p256dh: string; auth: string }; label: string; prefs: PushPrefs }): Promise<{ ok: boolean }> {
+    return this.request('/push/subscribe', { method: 'POST', body: JSON.stringify(body) });
+  }
+
+  async pushUnsubscribe(endpoint: string): Promise<{ ok: boolean }> {
+    return this.request('/push/unsubscribe', { method: 'POST', body: JSON.stringify({ endpoint }) });
+  }
+
+  async pushTest(endpoint?: string): Promise<{ sent: number; failed: number; errors?: string[] }> {
+    return this.request('/push/test', { method: 'POST', body: JSON.stringify({ endpoint: endpoint || '' }) });
+  }
+
+  async setMeterOfflineMinutes(minutes: number): Promise<{ meter_offline_minutes: number }> {
+    return this.request('/push/meter-offline', { method: 'PUT', body: JSON.stringify({ minutes }) });
+  }
+
   async getPortalMailStatus(): Promise<PortalMailStatus> {
     return this.request('/settings/email-alerts/portal-status');
   }
@@ -1247,6 +1268,32 @@ class ApiClient {
 }
 
 export const api = new ApiClient();
+export interface PushPrefs {
+  meters: boolean;
+  device: boolean;
+  recovery: boolean;
+  device_after_min: number;
+}
+
+export interface PushSubscriptionInfo {
+  endpoint: string;
+  label: string;
+  user: string;
+  prefs: PushPrefs;
+  created_at: string;
+  last_ok?: string;
+  last_error?: string;
+}
+
+export interface PushStatus {
+  paired: boolean;
+  public_key?: string;
+  error?: string;
+  meter_offline_minutes: number;
+  subscriptions: PushSubscriptionInfo[];
+  device_choices: number[];
+}
+
 export interface RemoteAccessStatus {
   portal_url: string;
   enabled: boolean;

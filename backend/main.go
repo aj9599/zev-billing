@@ -213,6 +213,7 @@ func main() {
 	remoteAccess.ListenGateway(getRemoteGatewayPort())
 	defer remoteAccess.Stop()
 	remoteAccessHandler := handlers.NewRemoteAccessHandler(remoteAccess)
+	pushHandler := handlers.NewPushHandler(db, remoteAccess)
 
 	r := mux.NewRouter()
 
@@ -260,6 +261,11 @@ func main() {
 	api.HandleFunc("/remote-access", remoteAccessHandler.Unpair).Methods("DELETE")
 	api.HandleFunc("/remote-access/pairing", remoteAccessHandler.StartPairing).Methods("POST")
 	api.HandleFunc("/remote-access/pairing", remoteAccessHandler.CancelPairing).Methods("DELETE")
+	api.HandleFunc("/push", pushHandler.Get).Methods("GET")
+	api.HandleFunc("/push/subscribe", pushHandler.Subscribe).Methods("POST")
+	api.HandleFunc("/push/unsubscribe", pushHandler.Unsubscribe).Methods("POST")
+	api.HandleFunc("/push/test", pushHandler.Test).Methods("POST")
+	api.HandleFunc("/push/meter-offline", pushHandler.SetMeterOffline).Methods("PUT")
 
 	api.HandleFunc("/auth/change-password", authHandler.ChangePassword).Methods("POST")
 	api.HandleFunc("/auth/refresh", authHandler.RefreshToken).Methods("POST")

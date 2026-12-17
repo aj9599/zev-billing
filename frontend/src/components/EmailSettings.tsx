@@ -14,7 +14,7 @@ export default function EmailSettings() {
     health_report_enabled: false, health_report_frequency: 'weekly',
     health_report_day: 1, health_report_hour: 8,
     invoice_email_subject: '', invoice_email_body: '',
-    mail_transport: 'own', mail_reply_to: '',
+    mail_transport: 'own', mail_reply_to: '', meter_offline_minutes: 60,
   });
   const [portalStatus, setPortalStatus] = useState<PortalMailStatus | null>(null);
   const usesPortal = emailForm.mail_transport === 'portal';
@@ -43,7 +43,7 @@ export default function EmailSettings() {
   const loadEmailSettings = async () => {
     try {
       const data = await api.getEmailAlertSettings();
-      setEmailForm({ ...data, mail_transport: data.mail_transport || 'own', mail_reply_to: data.mail_reply_to || '' });
+      setEmailForm({ ...data, mail_transport: data.mail_transport || 'own', mail_reply_to: data.mail_reply_to || '', meter_offline_minutes: data.meter_offline_minutes || 60 });
     } catch {
       // Settings not configured yet, use defaults
     }
@@ -337,6 +337,21 @@ export default function EmailSettings() {
                     <div style={{ fontSize: '11px', color: 'var(--gray-500)' }}>{t('settings.enableErrorAlertsDesc')}</div>
                   </div>
                 </label>
+                <div style={{ marginTop: '12px', display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                  <Clock size={14} color="#6b7280" />
+                  <label htmlFor="meter-offline-after" style={{ fontSize: '12px', color: 'var(--gray-500)' }}>{t('settings.meterOfflineAfter')}:</label>
+                  <select
+                    id="meter-offline-after"
+                    value={emailForm.meter_offline_minutes || 60}
+                    onChange={(e) => setEmailForm({ ...emailForm, meter_offline_minutes: parseInt(e.target.value) || 60 })}
+                    style={{ padding: '4px 8px', border: '1px solid var(--gray-200)', borderRadius: '6px', fontSize: '13px', outline: 'none' }}
+                  >
+                    {[15, 30, 60, 120, 360, 720, 1440].map((m) => (
+                      <option key={m} value={m}>{m < 60 ? `${m} ${t('settings.minutesShort')}` : `${m / 60} ${t('settings.hoursShort')}`}</option>
+                    ))}
+                  </select>
+                  <div style={{ fontSize: '11px', color: 'var(--gray-500)', flexBasis: '100%' }}>{t('settings.meterOfflineAfterDesc')}</div>
+                </div>
                 {emailForm.is_enabled && (
                   <div style={{ marginTop: '12px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <Clock size={14} color="#6b7280" />

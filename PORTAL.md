@@ -81,11 +81,30 @@ das Postfach eingerichtet (`set-mail.sh` im Portal-Ordner). Die Karte zeigt an, 
 «Test-E-Mail senden» schickt eine Probe an den Empfänger für Systemmeldungen.
 Pro Pi gehen höchstens 100 Mails pro Stunde und 400 pro Tag über das Portal.
 
+## Push-Nachrichten (ab 2.21.0)
+
+Push wird in der App der Anlage eingeschaltet, nicht auf mein-zev.ch: die Anlage über ihre Adresse
+`<name>.mein-zev.ch` öffnen, **Einstellungen › Push-Nachrichten** › «Auf diesem Gerät einschalten»,
+dann «Test-Push senden». Jedes Handy und jeder Computer schaltet einzeln ein.
+Gemeldet wird, wenn ein Zähler keine Werte mehr sendet und wenn der Pi sich nicht mehr beim Portal meldet
+(zum Beispiel ohne Strom oder Internet), auf Wunsch auch die Entwarnung.
+
+- Verschickt werden die Nachrichten vom Portal (Schlüssel des Portals). Nur so kommt auch
+  «Anlage nicht erreichbar» an, wenn der Pi selbst aus ist. Die Anlage muss deshalb mit mein-zev.ch verbunden sein.
+- Push geht nur über die https-Adresse `<name>.mein-zev.ch`, nicht über die lokale Adresse (http://192.168…),
+  weil Browser Push nur auf sicheren Seiten erlauben.
+- Der Pi schickt mit jedem Heartbeat die Liste der Zähler ohne Werte. Ab wann ein Zähler als offline gilt,
+  ist in der Push-Karte und unter Einstellungen › E-Mail einstellbar (15 Min. bis 24 Std., Standard 1 Std.).
+  Derselbe Wert gilt für die Fehler-Mail «Meter Offline» (vorher fest 24 Std.).
+- «Nicht erreichbar» erkennt das Portal selbst, Zeit pro Gerät einstellbar (Standard 10 Min.).
+- iPhone/iPad: ab iOS 16.4, und die App der Anlage muss über Safari › Teilen › «Zum Home-Bildschirm» installiert sein.
+
 ## Was das Portal pro Gerät speichert
 
 Name, Adresse, Besitzer, Version, letzter Kontakt und eine kleine Status-Momentaufnahme
 (Solar/Verbrauch/Netz jetzt, Anzahl Zähler, Ladestationen, Mieter, offene Rechnungen und Betrag).
-Dazu pro Mieter nur Nummer, E-Mail-Hash und Wohnungsbezeichnung (siehe oben).
+Dazu pro Mieter nur Nummer, E-Mail-Hash und Wohnungsbezeichnung (siehe oben), und Name und Gebäude
+der Zähler, die gerade keine Werte senden (für Push-Nachrichten).
 Keine Zählerstände, keine Rechnungen, keine Namen oder Adressen von Mietern.
 
 ## Hinweise
