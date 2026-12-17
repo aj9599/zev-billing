@@ -134,17 +134,30 @@ export default defineConfig(({ mode, command }) => {
           // Only this build's files, not the older ones kept in dist/assets.
           manifestTransforms: [
             async (entries) => ({
-              manifest: entries.filter(e => !e.url.startsWith('assets/') || currentFiles.has(e.url)),
+              manifest: entries.filter(e => e.url !== 'index.html' && (!e.url.startsWith('assets/') || currentFiles.has(e.url))),
               warnings: [],
             }),
           ],
           // Push notifications from mein-zev.ch (public/push-handler.js).
           importScripts: ['push-handler.js'],
-          // The mein-zev.ch gateway handles these itself (login/logout).
-          navigateFallbackDenylist: [/^\/__mein-zev\//],
+          // The page itself always comes from the Pi when it can be reached,
+          // so an update shows up at once without clearing website data.
+          // index.html is not precached; the stored copy is only for offline.
+          navigateFallback: null,
           // Cache API calls. Tenant portal data is never cached, so nothing of
           // one tenant stays on a shared device after logout.
           runtimeCaching: [
+            {
+              // The mein-zev.ch gateway handles /__mein-zev/ itself (login/logout).
+              urlPattern: ({ request, url }) => request.mode === 'navigate' && !url.pathname.startsWith('/__mein-zev/'),
+              handler: 'NetworkFirst',
+              options: {
+                cacheName: 'pages',
+                networkTimeoutSeconds: 5,
+                expiration: { maxEntries: 10 },
+                cacheableResponse: { statuses: [200] }
+              }
+            },
             {
               urlPattern: /^https:\/\/.*\/api\/(?!portal\/).*/i,
               handler: 'NetworkFirst',

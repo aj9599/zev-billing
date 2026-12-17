@@ -3519,6 +3519,8 @@ export const en: Translations = {
   'push.disabled': 'Turned off on this device.',
   'push.denied': 'Notifications were not allowed. Without permission no push notifications can arrive.',
   'push.enableFailed': 'Could not turn on:',
+  'push.workerTimeout': 'The app background service does not start. Close the app completely, open it again and retry.',
+  'push.portalTimeout': 'mein-zev.ch does not answer. Is the new portal package installed?',
   'push.serviceTimeout': 'The browser push service does not answer. Please try again later.',
   'push.testSent': 'Test sent to {n} device(s). It should appear within seconds.',
   'push.testFailed': 'Not reached:',
