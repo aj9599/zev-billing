@@ -286,6 +286,8 @@ export const de: Translations = {
   'connections.presetActive': "Host, Benutzer und Passwort kommen aus dem Preset «{name}». Ändern unter Einstellungen › Verbindungen.",
   'nav.emailSettings': 'E-Mail',
   'nav.license': 'Lizenz',
+  'nav.push': 'Push-Nachrichten',
+  'push.pageSubtitle': 'Mitteilungen aufs Handy oder den Computer, wenn bei dieser Anlage etwas nicht stimmt',
   'nav.passwordChange': 'Passwort ändern',
 
   // License page
@@ -3527,7 +3529,7 @@ export const de: Translations = {
   'push.iosTitle': 'Auf dem iPhone: zuerst auf den Home-Bildschirm (iOS 16.4 oder neuer)',
   'push.iosStep1': 'Diese Seite in Safari öffnen und unten auf «Teilen» tippen.',
   'push.iosStep2': '«Zum Home-Bildschirm» wählen und hinzufügen.',
-  'push.iosStep3': 'Die App vom Home-Bildschirm aus öffnen, hier wieder «Einstellungen» und Push einschalten.',
+  'push.iosStep3': 'Die App vom Home-Bildschirm aus öffnen, dort «Einstellungen › Push-Nachrichten» öffnen und Push einschalten.',
   'push.unsupported': 'Dieser Browser kann keine Push-Nachrichten empfangen. Verwenden Sie einen aktuellen Chrome, Edge, Firefox oder Safari.',
   'push.blocked': 'Mitteilungen sind für diese Seite blockiert. Im Browser beim Schloss-Symbol neben der Adresse Benachrichtigungen erlauben und die Seite neu laden.',
   'push.blockedIOS': 'Mitteilungen sind blockiert. iPhone: Einstellungen › Mitteilungen › ZEV Billing › Mitteilungen erlauben.',

@@ -286,6 +286,8 @@ export const en: Translations = {
   'connections.presetActive': "Host, user and password come from the preset «{name}». Change them under Settings › Connections.",
   'nav.emailSettings': 'Email Settings',
   'nav.license': 'License',
+  'nav.push': 'Push notifications',
+  'push.pageSubtitle': 'Alerts on your phone or computer when something is wrong with this installation',
   'nav.passwordChange': 'Password Change',
 
   // License page
@@ -3527,7 +3529,7 @@ export const en: Translations = {
   'push.iosTitle': 'On iPhone: add to the home screen first (iOS 16.4 or later)',
   'push.iosStep1': 'Open this page in Safari and tap «Share».',
   'push.iosStep2': 'Choose «Add to Home Screen».',
-  'push.iosStep3': 'Open the app from the home screen, go to Settings again and turn on push.',
+  'push.iosStep3': 'Open the app from the home screen, open Settings › Push notifications and turn on push.',
   'push.unsupported': 'This browser cannot receive push notifications. Use a current Chrome, Edge, Firefox or Safari.',
   'push.blocked': 'Notifications are blocked for this site. Allow them via the lock icon next to the address and reload.',
   'push.blockedIOS': 'Notifications are blocked. iPhone: Settings › Notifications › ZEV Billing › Allow Notifications.',
