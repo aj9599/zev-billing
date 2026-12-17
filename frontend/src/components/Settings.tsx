@@ -4,6 +4,7 @@ import { api } from '../api/client';
 import { useTranslation } from '../i18n';
 import BackupsCard from './BackupsCard';
 import RemoteAccessCard from './RemoteAccessCard';
+import PushCard from './PushCard';
 
 export default function Settings() {
   const { t } = useTranslation();
@@ -305,6 +306,9 @@ export default function Settings() {
 
         {/* Remote access (mein-zev.ch) */}
         <RemoteAccessCard t={t} />
+
+        {/* Push notifications (sent by mein-zev.ch) */}
+        <PushCard t={t} />
 
         {/* Backups Card */}
         <BackupsCard t={t} />

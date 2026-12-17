@@ -181,8 +181,6 @@ export default function RemoteAccessCard({ t }: { t: T }) {
               </div>
             )}
 
-            <div style={{ fontSize: 12.5, color: 'var(--gray-500)', margin: '6px 0 4px' }}>{t('remote.pushHint')}</div>
-
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
               <a href={st.portal_url} target="_blank" rel="noreferrer" style={{ ...btn(true), textDecoration: 'none' }}>
                 {t('remote.openPortal')}

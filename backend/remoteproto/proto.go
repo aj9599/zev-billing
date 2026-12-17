@@ -398,3 +398,70 @@ type MailStatus struct {
 	Available bool   `json:"available"`
 	From      string `json:"from,omitempty"` // e.g. info@mein-zev.ch
 }
+
+// ---------------------------------------------------------------------------
+// Push notifications through the app on the device address
+// (<slug>.mein-zev.ch). The browser subscribes there with the portal's public
+// key, the Pi passes the subscription on, and the portal sends: so it can also
+// report a Pi that stopped calling in.
+// ---------------------------------------------------------------------------
+
+const (
+	PushKeyPath         = "/api/device/push/key"         // -> PushKey
+	PushSubscribePath   = "/api/device/push/subscribe"   // DevicePushSub
+	PushUnsubscribePath = "/api/device/push/unsubscribe" // PushEndpoint
+	PushListPath        = "/api/device/push/list"        // -> PushList
+	PushTestPath        = "/api/device/push/test"        // PushEndpoint (empty: all) -> PushTestResult
+)
+
+// PushKey is the portal's VAPID public key (applicationServerKey).
+type PushKey struct {
+	PublicKey string `json:"public_key"`
+}
+
+// PushPrefs are the choices of one subscribed browser.
+type PushPrefs struct {
+	Meters         bool `json:"meters"`           // meter sends no values
+	Device         bool `json:"device"`           // Pi does not call in
+	Recovery       bool `json:"recovery"`         // all clear
+	DeviceAfterMin int  `json:"device_after_min"` // minutes until «nicht erreichbar»
+}
+
+// DevicePushSub is a browser that subscribed in the app of this device.
+type DevicePushSub struct {
+	Endpoint string    `json:"endpoint"`
+	P256dh   string    `json:"p256dh"`
+	Auth     string    `json:"auth"`
+	Label    string    `json:"label"` // e.g. "iPhone · Home-Bildschirm"
+	User     string    `json:"user"`  // who turned it on (app user name)
+	Prefs    PushPrefs `json:"prefs"`
+}
+
+// DevicePushSubInfo is a subscription as the portal lists it.
+type DevicePushSubInfo struct {
+	Endpoint  string     `json:"endpoint"`
+	Label     string     `json:"label"`
+	User      string     `json:"user"`
+	Prefs     PushPrefs  `json:"prefs"`
+	CreatedAt time.Time  `json:"created_at"`
+	LastOK    *time.Time `json:"last_ok,omitempty"`
+	LastError string     `json:"last_error,omitempty"`
+}
+
+// PushList answers PushListPath.
+type PushList struct {
+	Subscriptions []DevicePushSubInfo `json:"subscriptions"`
+	DeviceChoices []int               `json:"device_choices"`
+}
+
+// PushEndpoint names one subscription.
+type PushEndpoint struct {
+	Endpoint string `json:"endpoint,omitempty"`
+}
+
+// PushTestResult answers PushTestPath.
+type PushTestResult struct {
+	Sent   int      `json:"sent"`
+	Failed int      `json:"failed"`
+	Errors []string `json:"errors,omitempty"`
+}
