@@ -3236,6 +3236,10 @@ export const en: Translations = {
   'settings.enableErrorAlerts': 'Enable Error Alerts',
   'settings.enableErrorAlertsDesc': 'Send email when system errors are detected',
   'settings.rateLimitMinutes': 'Digest Interval (minutes)',
+  'settings.meterOfflineAfter': 'Meter counts as offline after',
+  'settings.meterOfflineAfterDesc': 'Used for the error e-mail and for push notifications via mein-zev.ch. Meters report every 15 minutes.',
+  'settings.minutesShort': 'min',
+  'settings.hoursShort': 'h',
   'settings.rateLimitDesc': 'Minimum time between alert emails',
   'settings.healthReports': 'Health Reports',
   'settings.enableHealthReports': 'Enable Health Reports',
@@ -3498,5 +3502,6 @@ export const en: Translations = {
   'remote.refresh': 'Refresh',
   'remote.unpair': 'Unpair',
   'remote.unpairConfirm': 'Really unpair remote access? The system will no longer be reachable via mein-zev.ch. At home everything keeps working.',
+  'remote.pushHint': 'Push notifications to your phone (meter offline, Pi unreachable): turn them on at mein-zev.ch under «Benachrichtigungen».',
   'remote.noTunnel': 'The portal has not set up an internet address for this device yet. Status and values still show in the portal.',
 };

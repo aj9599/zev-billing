@@ -81,11 +81,24 @@ das Postfach eingerichtet (`set-mail.sh` im Portal-Ordner). Die Karte zeigt an, 
 «Test-E-Mail senden» schickt eine Probe an den Empfänger für Systemmeldungen.
 Pro Pi gehen höchstens 100 Mails pro Stunde und 400 pro Tag über das Portal.
 
+## Push-Nachrichten (ab 2.21.0)
+
+Auf mein-zev.ch unter **Benachrichtigungen** Push einschalten (pro Handy/Computer) und mit «Test-Push senden» prüfen.
+Gemeldet wird, wenn ein Zähler keine Werte mehr sendet und wenn der Pi sich nicht mehr beim Portal meldet
+(zum Beispiel ohne Strom oder Internet), auf Wunsch auch die Entwarnung.
+
+- Der Pi schickt mit jedem Heartbeat die Liste der Zähler ohne Werte. Ab wann ein Zähler als offline gilt,
+  steht in der App unter Einstellungen › E-Mail › «Zähler gilt als offline nach» (15 Min. bis 24 Std., Standard 1 Std.).
+  Derselbe Wert gilt für die Fehler-Mail «Meter Offline» (vorher fest 24 Std.).
+- «Nicht erreichbar» erkennt das Portal selbst, Zeit auf der Seite einstellbar (Standard 10 Min.).
+- iPhone/iPad: ab iOS 16.4, und mein-zev.ch muss über Safari › Teilen › «Zum Home-Bildschirm» installiert sein.
+
 ## Was das Portal pro Gerät speichert
 
 Name, Adresse, Besitzer, Version, letzter Kontakt und eine kleine Status-Momentaufnahme
 (Solar/Verbrauch/Netz jetzt, Anzahl Zähler, Ladestationen, Mieter, offene Rechnungen und Betrag).
-Dazu pro Mieter nur Nummer, E-Mail-Hash und Wohnungsbezeichnung (siehe oben).
+Dazu pro Mieter nur Nummer, E-Mail-Hash und Wohnungsbezeichnung (siehe oben), und Name und Gebäude
+der Zähler, die gerade keine Werte senden (für Push-Nachrichten).
 Keine Zählerstände, keine Rechnungen, keine Namen oder Adressen von Mietern.
 
 ## Hinweise

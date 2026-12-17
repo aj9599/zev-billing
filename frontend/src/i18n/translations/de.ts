@@ -3236,6 +3236,10 @@ export const de: Translations = {
   'settings.enableErrorAlerts': 'Fehlermeldungen aktivieren',
   'settings.enableErrorAlertsDesc': 'E-Mail senden wenn Systemfehler erkannt werden',
   'settings.rateLimitMinutes': 'Zusammenfassungsintervall (Minuten)',
+  'settings.meterOfflineAfter': 'Zähler gilt als offline nach',
+  'settings.meterOfflineAfterDesc': 'Gilt für die Fehler-Mail und für Push-Nachrichten über mein-zev.ch. Zähler melden sich alle 15 Minuten.',
+  'settings.minutesShort': 'Min.',
+  'settings.hoursShort': 'Std.',
   'settings.rateLimitDesc': 'Mindestzeit zwischen Benachrichtigungs-E-Mails',
   'settings.healthReports': 'Zustandsberichte',
   'settings.enableHealthReports': 'Zustandsberichte aktivieren',
@@ -3498,5 +3502,6 @@ export const de: Translations = {
   'remote.refresh': 'Aktualisieren',
   'remote.unpair': 'Entkoppeln',
   'remote.unpairConfirm': 'Fernzugriff wirklich entkoppeln? Die Anlage ist danach nicht mehr über mein-zev.ch erreichbar. Im Haus läuft alles normal weiter.',
+  'remote.pushHint': 'Push-Nachrichten aufs Handy (Zähler offline, Pi nicht erreichbar): auf mein-zev.ch unter «Benachrichtigungen» einschalten.',
   'remote.noTunnel': 'Das Portal hat für dieses Gerät noch keine Internet-Adresse eingerichtet. Status und Werte erscheinen trotzdem im Portal.',
 };

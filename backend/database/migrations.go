@@ -763,6 +763,18 @@ func RunMigrations(db *sql.DB) error {
 		return err
 	}
 
+	// Meters count as offline after this many minutes without a reading
+	// (e-mail alert and push via mein-zev.ch). Used to be a fixed 24 hours.
+	if err := runVersioned(db, "0032_meter_offline_minutes", func(db *sql.DB) error {
+		_, err := db.Exec(`ALTER TABLE email_alert_settings ADD COLUMN meter_offline_minutes INTEGER NOT NULL DEFAULT 60`)
+		if err != nil && !contains(err.Error(), "duplicate column") {
+			return fmt.Errorf("meter_offline_minutes: %v", err)
+		}
+		return nil
+	}); err != nil {
+		return err
+	}
+
 	// One-time cleanup of historical per-interval consumption spikes left by
 	// meters added with a large existing counter (before the spike cap existed).
 	if err := clampHistoricalConsumptionSpikes(db); err != nil {

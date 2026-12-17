@@ -284,7 +284,23 @@ type Heartbeat struct {
 	// sign in there with the e-mail stored on the Pi. Only a hash of the
 	// e-mail leaves the Pi.
 	Tenants []TenantRef `json:"tenants,omitempty"`
+	// Meters without a reading for longer than OfflineAfterMin minutes (set in
+	// the app, default 60). The portal sends a push notification when a meter
+	// joins or leaves this list.
+	OfflineMeters   []OfflineMeterRef `json:"offline_meters,omitempty"`
+	OfflineAfterMin int               `json:"offline_after_min,omitempty"`
 }
+
+// OfflineMeterRef is one offline meter in a heartbeat.
+type OfflineMeterRef struct {
+	ID       int        `json:"id"`
+	Name     string     `json:"name"`
+	Building string     `json:"building,omitempty"`
+	Since    *time.Time `json:"since,omitempty"` // newest reading; nil = never reported
+}
+
+// MaxOfflineMeters caps the offline list of one heartbeat.
+const MaxOfflineMeters = 50
 
 // TenantRef is one tenant in a heartbeat.
 type TenantRef struct {

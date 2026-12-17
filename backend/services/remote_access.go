@@ -485,7 +485,32 @@ func (s *RemoteAccessService) collectHeartbeat(ctx context.Context) remoteproto.
 	}
 	hb.TunnelState, _, _ = s.tunnel.state()
 	hb.Tenants = s.portalTenants(ctx)
+	hb.OfflineMeters, hb.OfflineAfterMin = s.offlineMeters(ctx)
 	return hb
+}
+
+// offlineMeters lists the meters that are offline right now, for push
+// notifications through mein-zev.ch.
+func (s *RemoteAccessService) offlineMeters(ctx context.Context) ([]remoteproto.OfflineMeterRef, int) {
+	threshold := MeterOfflineThreshold(ctx, s.db)
+	list, err := ListOfflineMeters(ctx, s.db, threshold, time.Now())
+	if err != nil {
+		log.Printf("[REMOTE] listing offline meters: %v", err)
+		return nil, int(threshold.Minutes())
+	}
+	out := make([]remoteproto.OfflineMeterRef, 0, len(list))
+	for _, m := range list {
+		if len(out) >= remoteproto.MaxOfflineMeters {
+			break
+		}
+		ref := remoteproto.OfflineMeterRef{ID: m.ID, Name: m.Name, Building: m.Building}
+		if !m.Last.IsZero() {
+			t := m.Last
+			ref.Since = &t
+		}
+		out = append(out, ref)
+	}
+	return out, int(threshold.Minutes())
 }
 
 // TenantAccessDays is how long a tenant keeps portal access after the end of
