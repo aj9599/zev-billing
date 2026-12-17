@@ -52,6 +52,26 @@ const hhmm = (t: number) => { const d = new Date(t); return `${pad2(d.getHours()
 const WD_DE = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 const WD_EN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
+/** Adds empty days so every chart shows all days of the period. */
+function fillDays(days: Point[], keys: string[], start: number, end: number): Point[] {
+  const byDay = new Map(days.map(d => [d.t, d]));
+  const out: Point[] = [];
+  const d = new Date(start);
+  d.setHours(0, 0, 0, 0);
+  for (; d.getTime() <= end; d.setDate(d.getDate() + 1)) {
+    const t = d.getTime();
+    let day = byDay.get(t);
+    if (!day) {
+      day = { t, load: 0, pv: 0, direct: 0, dis: 0, grid: 0, chg: 0, exp: 0, slots: 0 };
+      for (const k of keys) day[k] = 0;
+    }
+    out.push(day);
+  }
+  // Days outside the window (time zone edge cases) are kept as they were.
+  for (const day of days) if (!out.includes(day)) out.push(day);
+  return out.sort((a, b) => a.t - b.t);
+}
+
 function fmtNum(v: number, digits: number) {
   return v.toLocaleString('de-CH', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
@@ -99,8 +119,18 @@ export default function BuildingEnergyChart({ building, period }: Props) {
     ...(energy.hasSolar ? [{ key: 'exp', name: t('dashboard.chart.toGrid'), color: col(BALANCE_COLORS.solar), hatch: true }] : []),
   ];
 
+  // Every building chart shows the whole selected period (e.g. the last 24 h
+  // up to now), not just the part with data. Otherwise a building whose
+  // meters only report since midnight got a shorter time axis than the others.
+  const win = useMemo(() => {
+    const end = Date.now();
+    const span = { '1h': 1, '24h': 24, '7d': 7 * 24, '30d': 30 * 24 }[period] ?? 24;
+    return { start: end - span * 3600000, end };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [building, period]);
+
   const data = useMemo(() => {
-    const base: Point[] = daily ? toDaily(energy.points, consumers.map(c => c.key)) : energy.points;
+    const base: Point[] = daily ? fillDays(toDaily(energy.points, consumers.map(c => c.key)), consumers.map(c => c.key), win.start, win.end) : energy.points;
     // Plot copies ("~key"); the surplus goes below the zero line. A value of
     // exactly 0 would make the sign stack drop that series to the baseline,
     // which draws a spike through the areas, so it becomes a hair above 0.
@@ -110,14 +140,14 @@ export default function BuildingEnergyChart({ building, period }: Props) {
       for (const k of keys) q['~' + k] = (p[k] as number | undefined) || EPS;
       return q;
     });
-  }, [energy, daily, consumers]);
+  }, [energy, daily, consumers, win]);
 
   const sum = useMemo(() => totals(energy.points), [energy]);
 
   // X ticks on whole hours (or quarter hours for the 1h view).
   const ticks = useMemo(() => {
-    if (daily || data.length === 0) return undefined;
-    const first = data[0].t, last = data[data.length - 1].t;
+    if (daily) return undefined;
+    const first = win.start, last = win.end;
     const step = period === '1h' ? 15 * 60000 : 3 * 3600000;
     const out: number[] = [];
     const d = new Date(first);
@@ -125,7 +155,7 @@ export default function BuildingEnergyChart({ building, period }: Props) {
     else { d.setMinutes(0, 0, 0); d.setHours(Math.ceil((d.getHours() + (first > d.getTime() ? 1 : 0)) / 3) * 3); }
     for (let x = d.getTime(); x <= last; x += step) if (x >= first) out.push(x);
     return out;
-  }, [data, daily, period]);
+  }, [win, daily, period]);
 
   // Y axis on round steps (1, 2, 2.5, 5 × 10^n), shared by both signs.
   const yAxis = useMemo(() => {
@@ -302,7 +332,7 @@ export default function BuildingEnergyChart({ building, period }: Props) {
                 <XAxis dataKey="t" type="category" tickFormatter={dayLabel} tick={{ fontSize: 12, fill: TICK }}
                   axisLine={{ stroke: AXIS }} tickLine={false} minTickGap={12} />
               ) : (
-                <XAxis dataKey="t" type="number" scale="time" domain={['dataMin', 'dataMax']} ticks={ticks}
+                <XAxis dataKey="t" type="number" scale="time" domain={[win.start, win.end]} allowDataOverflow ticks={ticks}
                   tickFormatter={hhmm} tick={{ fontSize: 12, fill: TICK }} axisLine={{ stroke: AXIS }} tickLine={false} />
               )}
               <YAxis domain={yAxis.domain} ticks={yAxis.ticks} allowDataOverflow tick={{ fontSize: 12, fill: TICK }} axisLine={false} tickLine={false} width={48}

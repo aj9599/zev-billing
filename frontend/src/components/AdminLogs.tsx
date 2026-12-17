@@ -94,23 +94,21 @@ export default function AdminLogs() {
 
   // Initial load
   useEffect(() => {
-    loadLogs();
-    loadDebugInfo();
     checkForUpdates();
   }, []);
 
-  // Live refresh every 5 seconds
+  // Load now (also when the view changes) and refresh live every 5 seconds
   useEffect(() => {
-    const stop = pollWhileVisible(() => {
-      loadLogs();
-      loadDebugInfo();
-    }, 5000);
+    const refresh = () => Promise.all([loadLogs(), loadDebugInfo()]);
+    refresh();
+    const stop = pollWhileVisible(refresh, 5000);
 
     return () => stop();
   }, [logMode]);
 
+  // Only the first load shows «Lade Protokolle…»; the live refresh every few
+  // seconds updates the table in place instead of making it jump.
   const loadLogs = async () => {
-    setLoading(true);
     try {
       let data: AdminLog[];
       if (logMode === '24h') {
