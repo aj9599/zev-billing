@@ -54,7 +54,7 @@ async function reloadTo(build: string) {
       // The service worker serves the page from its own store. Let it fetch
       // the new version; it takes over by itself (autoUpdate) and then we reload.
       await reg.update();
-      if (reg.installing || reg.waiting) await waitForNewServiceWorker(10000);
+      if (reg.installing || reg.waiting) await waitForNewServiceWorker(30000);
     }
   } catch { /* reload anyway */ }
 

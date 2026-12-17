@@ -3519,6 +3519,8 @@ export const de: Translations = {
   'push.disabled': 'Auf diesem Gerät ausgeschaltet.',
   'push.denied': 'Mitteilungen wurden nicht erlaubt. Ohne Erlaubnis kommen keine Push-Nachrichten.',
   'push.enableFailed': 'Einschalten hat nicht geklappt:',
+  'push.workerTimeout': 'Der Hintergrunddienst der App startet nicht. App ganz schliessen, neu öffnen und nochmals versuchen.',
+  'push.portalTimeout': 'mein-zev.ch antwortet nicht. Ist das neue Portal-Paket installiert?',
   'push.serviceTimeout': 'Der Push-Dienst des Browsers antwortet nicht. Bitte später nochmals versuchen.',
   'push.testSent': 'Test an {n} Gerät(e) gesendet. Die Mitteilung sollte in wenigen Sekunden erscheinen.',
   'push.testFailed': 'Nicht erreicht:',

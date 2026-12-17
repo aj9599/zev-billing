@@ -55,6 +55,13 @@ const sel: React.CSSProperties = { padding: '5px 8px', border: '1px solid var(--
 
 const minLabel = (m: number, t: T) => (m < 60 ? `${m} ${t('settings.minutesShort')}` : `${m / 60} ${t('settings.hoursShort')}`);
 
+function withTimeout<T>(p: Promise<T>, ms: number, text: () => string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(text())), ms);
+    p.then((v) => { clearTimeout(timer); resolve(v); }, (e) => { clearTimeout(timer); reject(e); });
+  });
+}
+
 export default function PushCard({ t }: { t: T }) {
   const [st, setSt] = useState<PushStatus | null>(null);
   const [sub, setSub] = useState<PushSubscription | null>(null);
@@ -82,27 +89,37 @@ export default function PushCard({ t }: { t: T }) {
 
   const here = st && sub ? st.subscriptions.find((x) => x.endpoint === sub.endpoint) : undefined;
 
+  // Waits for the app's service worker, registering it if the browser has none
+  // (e.g. after clearing website data). Never waits forever.
+  const workerReady = async (timeoutText: string): Promise<ServiceWorkerRegistration> => {
+    let reg = await navigator.serviceWorker.getRegistration();
+    if (!reg) reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+    if (reg.active) return reg;
+    return withTimeout(navigator.serviceWorker.ready, 20000, () => {
+      const r = reg!;
+      const state = r.installing ? 'installing' : r.waiting ? 'waiting' : 'none';
+      return `${timeoutText} (${state})`;
+    });
+  };
+
   const enable = async () => {
     if (!st?.public_key) return;
     setBusy(true); setMsg(null);
     try {
       const perm = await Notification.requestPermission();
       if (perm !== 'granted') { setMsg({ kind: 'error', text: t('push.denied') }); return; }
-      const reg = await navigator.serviceWorker.ready;
+      const reg = await workerReady(t('push.workerTimeout'));
       let s = await reg.pushManager.getSubscription();
       const key = keyBytes(st.public_key);
       const old = s?.options?.applicationServerKey ? new Uint8Array(s.options.applicationServerKey) : null;
       if (s && old && (old.length !== key.length || old.some((v, i) => v !== key[i]))) { await s.unsubscribe(); s = null; }
       if (!s) {
-        s = await Promise.race([
-          reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }),
-          new Promise<never>((_, rej) => setTimeout(() => rej(new Error(t('push.serviceTimeout'))), 20000)),
-        ]);
+        s = await withTimeout(reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key }), 20000, () => t('push.serviceTimeout'));
       }
       const j = s.toJSON();
-      await api.pushSubscribe({ endpoint: j.endpoint!, keys: { p256dh: j.keys!.p256dh, auth: j.keys!.auth }, label: browserLabel(), prefs });
+      await withTimeout(api.pushSubscribe({ endpoint: j.endpoint!, keys: { p256dh: j.keys!.p256dh, auth: j.keys!.auth }, label: browserLabel(), prefs }), 30000, () => t('push.portalTimeout'));
       setSub(s);
-      const r = await api.pushTest(j.endpoint).catch(() => null);
+      const r = await withTimeout(api.pushTest(j.endpoint), 30000, () => '').catch(() => null);
       await load();
       setMsg({ kind: 'ok', text: r && r.sent ? t('push.enabledTest') : t('push.enabled') });
     } catch (e) {
